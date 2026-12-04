@@ -44,13 +44,13 @@ Depuis la racine du dépôt, pour Boudry :
 
 ```bash
 .venv/bin/python pipeline/build_site.py --tiles data/lac-neuchatel \
-  --bounds 2556400 1199300 2557600 1201300 --lake-level 429.3 --out data/boudry
+  --bounds 2556400 1199300 2557600 1201300 --lake-level 429.3 --out public/tiles/boudry
 ```
 
 - `--bounds` : ouest, sud, est, nord, en mètres LV95 entiers.
 - `--lake-level` : niveau du lac en mètres, dans le système d'altitude des tuiles (LN02).
-- Fichiers produits : `data/boudry/isobaths.pmtiles` (couche `isobaths`) et `data/boudry/depth.pmtiles`. Ils sont
-  remplacés à chaque lancement.
+- Fichiers produits : `public/tiles/boudry/isobaths.pmtiles` (couche `isobaths`) et `public/tiles/boudry/depth.pmtiles`. Ils
+  sont remplacés à chaque lancement et servis par le site en local ; Git les ignore.
 - Pour les contrôler : ouvrir les fichiers sur https://pmtiles.io.
 
 ### Lire la profondeur

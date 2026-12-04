@@ -107,7 +107,7 @@ Une application monopage compilée en fichiers statiques : une carte plein écra
 | Carte | MapLibre GL JS avec `react-map-gl` |
 | Lecture PMTiles | Bibliothèque `pmtiles` |
 | Accès Supabase | `@supabase/supabase-js` |
-| Traductions | `react-i18next` |
+| Traductions | Fichier de textes français au MVP, `react-i18next` avec la deuxième langue |
 | Tests | Vitest, Playwright |
 
 Structure du code :
@@ -239,12 +239,12 @@ Une étape correspond à une branche et à une demande de fusion. Le résultat v
 | Étape | Contenu | Résultat vérifiable |
 | --- | --- | --- |
 | 1. Données | Script Python : swissBATHY3D vers PMTiles (isobathes et terrain-RGB) pour Boudry | Deux fichiers `.pmtiles` ouverts dans le visualiseur PMTiles |
-| 2. Carte | Projet Vite, MapLibre, couches, étiquettes, profondeur sous le curseur, choix de la vue | Carte en ligne sur divercity.me, sans épingles |
+| 2. Carte | Projet Vite, MapLibre, couches, étiquettes, profondeur sous le curseur, choix de la vue | Carte qui fonctionne en local, sans épingles |
 | 3. Supabase | Projet à Zurich, migrations, RLS, déclencheur d'historique, inscription par lien magique avec CAPTCHA | Lecture anonyme possible, écriture anonyme refusée |
 | 4. Épingles | Création, édition, déplacement, suppression réversible, liste, filtres, export | Un second compte modifie une épingle, la version précédente est dans l'historique |
 | 5. Outils de repérage | Lien direct vers une épingle ou une vue, distance et cap entre deux points, position GPS | Un lien reçu par message ouvre la carte sur l'épingle ; la distance mesurée correspond à celle de map.geo.admin.ch |
 | 6. Pages légales | Politique de confidentialité, conditions d'utilisation, mention des sources | Pages en ligne, liées depuis la carte |
-| 7. Finition | GitHub Actions pour le déploiement et la requête quotidienne anti-pause, test de bout en bout sur trois tailles d'écran, sauvegarde hebdomadaire | Déploiement sur fusion, test vert sur téléphone, tablette et ordinateur |
+| 7. Finition | Mise en ligne sur divercity.me, GitHub Actions pour le déploiement et la requête quotidienne anti-pause, test de bout en bout sur trois tailles d'écran, sauvegarde hebdomadaire | Site en ligne, déploiement sur fusion, test vert sur téléphone, tablette et ordinateur |
 
 ## Décisions ouvertes
 
