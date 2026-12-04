@@ -1,8 +1,16 @@
+import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import { describe, expect, it } from "vitest";
+import { LIGHT_ISOBATH, isobathLayers } from "./isobath-layers";
 import { mapStyle } from "./style";
 
+function layerOf(style: StyleSpecification, id: string): LayerSpecification {
+  const layer = style.layers.find((l) => l.id === id);
+  if (!layer) throw new Error(`No layer ${id}`);
+  return layer;
+}
+
 describe("mapStyle", () => {
-  const style = mapStyle();
+  const style = mapStyle("https://example.test");
 
   it("shows the grey national map of swisstopo", () => {
     expect(style.sources.basemap).toEqual({
@@ -17,8 +25,128 @@ describe("mapStyle", () => {
   });
 
   it("draws the national map at 60 % opacity", () => {
-    expect(style.layers).toEqual([
-      { id: "basemap", type: "raster", source: "basemap", paint: { "raster-opacity": 0.6 } },
+    expect(layerOf(style, "basemap")).toEqual({
+      id: "basemap",
+      type: "raster",
+      source: "basemap",
+      paint: { "raster-opacity": 0.6 },
+    });
+  });
+
+  it("reads depths from the depth file", () => {
+    expect(style.sources.depth).toEqual({
+      type: "raster-dem",
+      url: "pmtiles://https://example.test/tiles/boudry/depth.pmtiles",
+      encoding: "mapbox",
+      tileSize: 512,
+    });
+  });
+
+  it("colours the lake in blues, land and places without depth left clear", () => {
+    expect(layerOf(style, "depth-colours")).toEqual({
+      id: "depth-colours",
+      type: "color-relief",
+      source: "depth",
+      paint: {
+        "color-relief-color": [
+          "interpolate",
+          ["linear"],
+          ["elevation"],
+          -130,
+          "#0b2545",
+          -60,
+          "#13406b",
+          -40,
+          "#1b5a8c",
+          -30,
+          "#2a73a8",
+          -20,
+          "#3f8fc2",
+          -10,
+          "#64afd6",
+          -5,
+          "#8fcbe6",
+          -2,
+          "#b9e2f1",
+          -0.1,
+          "#dff2f9",
+          0,
+          "rgba(255, 255, 255, 0)",
+          1,
+          "rgba(255, 255, 255, 0)",
+        ],
+      },
+    });
+  });
+
+  it("shades the relief of the lake bed", () => {
+    expect(layerOf(style, "depth-shading")).toEqual({
+      id: "depth-shading",
+      type: "hillshade",
+      source: "depth",
+      paint: { "hillshade-exaggeration": 0.5 },
+    });
+  });
+
+  it("draws isobaths from the isobath file", () => {
+    expect(style.sources.isobaths).toEqual({
+      type: "vector",
+      url: "pmtiles://https://example.test/tiles/boudry/isobaths.pmtiles",
+    });
+  });
+
+  it("draws 10 m lines thicker than 5 m lines, and 5 m thicker than 1 m", () => {
+    expect(layerOf(style, "isobaths")).toEqual({
+      id: "isobaths",
+      type: "line",
+      source: "isobaths",
+      "source-layer": "isobaths",
+      paint: {
+        "line-color": "#0b2545",
+        "line-opacity": 0.8,
+        "line-width": ["match", ["get", "rank"], 10, 1.6, 5, 1, 0.5],
+      },
+    });
+  });
+
+  it("labels the 5 m and 10 m isobaths with their depth", () => {
+    expect(layerOf(style, "isobath-labels")).toEqual({
+      id: "isobath-labels",
+      type: "symbol",
+      source: "isobaths",
+      "source-layer": "isobaths",
+      filter: [">=", ["get", "rank"], 5],
+      layout: {
+        "symbol-placement": "line",
+        "text-field": ["concat", ["to-string", ["get", "depth"]], " m"],
+        "text-font": ["NotoSans-Regular"],
+        "text-size": 12,
+      },
+      paint: { "text-color": "#0b2545", "text-halo-color": "#ffffff", "text-halo-width": 1.5 },
+    });
+  });
+
+  it("serves label glyphs from the site itself", () => {
+    expect(style.glyphs).toBe("https://example.test/fonts/{fontstack}/{range}.pbf");
+  });
+
+  it("stacks the isobaths and their labels over the depth layers", () => {
+    expect(style.layers.map((l) => l.id)).toEqual([
+      "basemap",
+      "depth-colours",
+      "depth-shading",
+      "isobaths",
+      "isobath-labels",
     ]);
+  });
+
+  it("keeps label text dark on white isobath lines", () => {
+    const [lines, labels] = isobathLayers(LIGHT_ISOBATH);
+    expect(lines?.paint).toMatchObject({ "line-color": "#ffffff" });
+    expect(labels?.paint).toEqual({
+      "text-color": "#0b2545",
+      "text-halo-color": "#ffffff",
+      "text-halo-width": 1.5,
+    });
   });
 });

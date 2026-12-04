@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { expectBoudryTilesServed } from "./tiles";
 
 const CREDIT = "Source : Office fédéral de topographie swisstopo";
 const GREY_TILE = "ch.swisstopo.pixelkarte-grau/default/current/3857";
@@ -16,6 +17,10 @@ function greyZ15Column(url: string): number | null {
   const match = url.match(/pixelkarte-grau\/default\/current\/3857\/15\/(\d+)\/\d+\.jpeg/);
   return match?.[1] ? Number(match[1]) : null;
 }
+
+test.beforeEach(async ({ request }) => {
+  await expectBoudryTilesServed(request);
+});
 
 test("opens on Boudry at zoom 14", async ({ page }) => {
   const centreTile = waitForCentreTile(page);
@@ -92,4 +97,26 @@ test("contacts no other service than swisstopo", async ({ page }) => {
   await page.waitForLoadState("networkidle");
 
   expect([...hosts].filter((host) => !ALLOWED_HOSTS.has(host))).toEqual([]);
+});
+
+test("draws the Boudry isobaths with their labels", async ({ page }) => {
+  const isobaths = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/tiles/boudry/isobaths.pmtiles") &&
+      [200, 206].includes(response.status()),
+  );
+  const depth = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/tiles/boudry/depth.pmtiles") &&
+      [200, 206].includes(response.status()),
+  );
+  // MapLibre only asks for glyphs when it has labels to place.
+  const glyphs = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/fonts/NotoSans-Regular/0-255.pbf") && response.status() === 200,
+  );
+  await page.goto("/");
+  await isobaths;
+  await depth;
+  await glyphs;
 });
