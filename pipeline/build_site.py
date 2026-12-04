@@ -1,4 +1,4 @@
-"""Build the isobath tiles of one site from swissBATHY3D tiles."""
+"""Build the isobath and depth tiles of one site from swissBATHY3D tiles."""
 
 import argparse
 import sys
@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+from depth_tiles import write_depth_pmtiles
 from isobaths import isobath_lines, to_features, write_isobaths_pmtiles
 from smoothing import smooth
 from swissbathy import Bounds, mosaic, read_tile, tiles_in_bounds, to_depth
@@ -49,6 +50,7 @@ def main(argv: list[str] | None = None) -> None:
     if not lines:
         raise SystemExit("No lake bed 1 m or more below the lake level within the bounds")
     write_isobaths_pmtiles(to_features(lines), options.out_dir / "isobaths.pmtiles")
+    write_depth_pmtiles(elevation_m, options.bounds, options.lake_level_m, options.out_dir / "depth.pmtiles")
 
 
 if __name__ == "__main__":
