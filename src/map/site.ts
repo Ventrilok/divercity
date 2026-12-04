@@ -6,3 +6,7 @@ export const BOUDRY = {
 
 export const MIN_ZOOM = 10;
 export const MAX_ZOOM = 18;
+
+export function tilesUrl(origin: string, file: "isobaths.pmtiles" | "depth.pmtiles"): string {
+  return `${origin}${BOUDRY.tilesPath}/${file}`;
+}
