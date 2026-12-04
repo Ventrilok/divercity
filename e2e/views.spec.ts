@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { expectBoudryTilesServed } from "./tiles";
 
+const CREDIT = "Source : Office fédéral de topographie swisstopo";
+
 test.beforeEach(async ({ request }) => {
   await expectBoudryTilesServed(request);
 });
@@ -18,6 +20,7 @@ test("switches to the aerial photo", async ({ page }) => {
   await page.getByText("Photo aérienne").click();
   await expect(page.getByRole("radio", { name: "Photo aérienne" })).toBeChecked();
   await photo;
+  await expect(page.getByText(CREDIT)).toBeVisible();
 });
 
 test("switches to the national map", async ({ page }) => {
@@ -29,6 +32,7 @@ test("switches to the national map", async ({ page }) => {
   await page.getByText("Carte nationale").click();
   await expect(page.getByRole("radio", { name: "Carte nationale" })).toBeChecked();
   await colourMap;
+  await expect(page.getByText(CREDIT)).toBeVisible();
 });
 
 test("offers view buttons at least 44 px tall", async ({ page }) => {
@@ -57,5 +61,23 @@ test("keeps the view buttons inside a 360 px wide screen", async ({ page }) => {
     const box = await page.locator("label").filter({ hasText: name }).boundingBox();
     expect((box?.x ?? 0) + (box?.width ?? 0), name).toBeLessThanOrEqual(360);
     expect(box?.height, name).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test("labels the map controls in French", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Zoom avant" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Zoom arrière" })).toBeVisible();
+});
+
+test("offers navigation buttons at least 44 px square on touch screens", async ({ page }) => {
+  test.skip(!test.info().project.use.hasTouch, "The 44 px rule applies to touch screens");
+  await page.goto("/");
+  const buttons = page.locator(".maplibregl-ctrl-group button");
+  await expect(buttons.first()).toBeVisible();
+  for (const button of await buttons.all()) {
+    const box = await button.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
   }
 });

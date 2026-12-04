@@ -17,7 +17,7 @@ fichiers, zooms 12 à 16 :
 - Source : [swissBATHY3D](https://www.swisstopo.admin.ch/en/height-model-swissbathy3d), tuiles de 1 km² au format
   ESRI ASCII, cellules de 1 m, altitudes en mètres.
 - Les tuiles ne font pas toutes 1000 sur 1000 cellules : certaines, en bord de lac, sont tronquées.
-- Les fichiers bruts et les sorties vont dans `data/`, ignoré par Git.
+- Les fichiers bruts vont dans `data/` et les tuiles du site dans `public/tiles/<site>/` (option `--out`), tous deux ignorés par Git.
 
 ## Paramètres du premier site
 

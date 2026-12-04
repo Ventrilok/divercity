@@ -13,4 +13,11 @@ export const fr = {
     aerial: "Photo aérienne",
     national: "Carte nationale",
   },
+  // MapLibre's own texts, passed to the map as its locale.
+  mapLibre: {
+    "Map.Title": "Carte",
+    "NavigationControl.ZoomIn": "Zoom avant",
+    "NavigationControl.ZoomOut": "Zoom arrière",
+    "NavigationControl.ResetBearing": "Glisser pour tourner la carte, cliquer pour revenir au nord",
+  },
 } as const;

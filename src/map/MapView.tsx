@@ -6,6 +6,7 @@ import {
   NavigationControl,
   type MapMouseEvent,
 } from "react-map-gl/maplibre";
+import { fr } from "../i18n/fr";
 import "./map.css";
 import "./setup";
 import { readBoudryDepth } from "./boudry-depth";
@@ -34,6 +35,7 @@ export function MapView() {
       minZoom={MIN_ZOOM}
       maxZoom={MAX_ZOOM}
       mapStyle={style}
+      locale={fr.mapLibre}
       attributionControl={{ compact: false }}
       style={{ position: "absolute", inset: 0 }}
       onMouseMove={(event) => readAt(pointOf(event), false)}

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Lv95 } from "../src/lib/coords";
-import { pointAt } from "./pointer";
+import { pointAt, screenPosition } from "./pointer";
 import { expectBoudryTilesServed } from "./tiles";
 
 const CENTRE_TILE = "ch.swisstopo.pixelkarte-grau/default/current/3857/15/17009/11531.jpeg";
@@ -31,13 +31,13 @@ test.beforeEach(async ({ request }) => {
 test("reads 121,4 m at the deep reference point", async ({ page }) => {
   await openReadyMap(page);
   await pointAt(page, DEEP);
-  await expect(readoutOf(page)).toContainText("121,4 m");
+  await expect(readoutOf(page)).toContainText("Profondeur 121,4 m");
 });
 
 test("reads 3,2 m on the plateau", async ({ page }) => {
   await openReadyMap(page);
   await pointAt(page, PLATEAU);
-  await expect(readoutOf(page)).toContainText("3,2 m");
+  await expect(readoutOf(page)).toContainText("Profondeur 3,2 m");
 });
 
 test("shows no depth on land", async ({ page }) => {
@@ -66,10 +66,23 @@ test("shows the LV95 coordinates of the point", async ({ page }) => {
 });
 
 test("marks the tapped point", async ({ page }) => {
-  test.skip(!test.info().project.use.hasTouch, "The marker only shows after a tap");
+  test.skip(!test.info().project.use.hasTouch, "Desktop is covered by the click test below");
   await openReadyMap(page);
   await pointAt(page, DEEP);
   await expect(page.locator(".maplibregl-marker")).toBeVisible();
+});
+
+test("marks the clicked point until the mouse moves", async ({ page }) => {
+  test.skip(!!test.info().project.use.hasTouch, "Touch is covered by the tap test above");
+  await openReadyMap(page);
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error("The viewport size is not set");
+  const { x, y } = screenPosition(DEEP, viewport);
+  await page.mouse.click(x, y);
+  await expect(page.locator(".maplibregl-marker")).toHaveCount(1);
+  await expect(page.locator(".maplibregl-marker")).toBeVisible();
+  await page.mouse.move(x + 6, y + 6);
+  await expect(page.locator(".maplibregl-marker")).toHaveCount(0);
 });
 
 test("shows no depth when the depth file is missing", async ({ page }) => {

@@ -209,7 +209,7 @@ Le schéma et les règles vivent dans le dépôt, en migrations SQL appliquées 
 | Base, authentification | Supabase, projet en région Zurich | Migrations SQL appliquées avec la CLI |
 | Code source | Dépôt GitHub | GitHub Actions compile et déploie à chaque fusion sur `main` |
 
-À vérifier sur l'hébergement avant l'étape 2 :
+À vérifier sur l'hébergement avant l'étape 7 :
 
 - Le serveur répond aux requêtes partielles (`Range`) sur les fichiers `.pmtiles`.
 - Un accès SSH ou SFTP est disponible pour le déploiement automatique.
