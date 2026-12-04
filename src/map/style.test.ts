@@ -87,7 +87,55 @@ describe("mapStyle", () => {
     });
   });
 
-  it("stacks the depth layers over the national map", () => {
-    expect(style.layers.map((l) => l.id)).toEqual(["basemap", "depth-colours", "depth-shading"]);
+  it("draws isobaths from the isobath file", () => {
+    expect(style.sources.isobaths).toEqual({
+      type: "vector",
+      url: "pmtiles://https://example.test/tiles/boudry/isobaths.pmtiles",
+    });
+  });
+
+  it("draws 10 m lines thicker than 5 m lines, and 5 m thicker than 1 m", () => {
+    expect(layerOf(style, "isobaths")).toEqual({
+      id: "isobaths",
+      type: "line",
+      source: "isobaths",
+      "source-layer": "isobaths",
+      paint: {
+        "line-color": "#0b2545",
+        "line-opacity": 0.8,
+        "line-width": ["match", ["get", "rank"], 10, 1.6, 5, 1, 0.5],
+      },
+    });
+  });
+
+  it("labels the 5 m and 10 m isobaths with their depth", () => {
+    expect(layerOf(style, "isobath-labels")).toEqual({
+      id: "isobath-labels",
+      type: "symbol",
+      source: "isobaths",
+      "source-layer": "isobaths",
+      filter: [">=", ["get", "rank"], 5],
+      layout: {
+        "symbol-placement": "line",
+        "text-field": ["concat", ["to-string", ["get", "depth"]], " m"],
+        "text-font": ["NotoSans-Regular"],
+        "text-size": 12,
+      },
+      paint: { "text-color": "#0b2545", "text-halo-color": "#ffffff", "text-halo-width": 1.5 },
+    });
+  });
+
+  it("serves label glyphs from the site itself", () => {
+    expect(style.glyphs).toBe("https://example.test/fonts/{fontstack}/{range}.pbf");
+  });
+
+  it("stacks the isobaths and their labels over the depth layers", () => {
+    expect(style.layers.map((l) => l.id)).toEqual([
+      "basemap",
+      "depth-colours",
+      "depth-shading",
+      "isobaths",
+      "isobath-labels",
+    ]);
   });
 });
