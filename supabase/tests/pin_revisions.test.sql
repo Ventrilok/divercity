@@ -1,5 +1,5 @@
 begin;
-select plan(27);
+select plan(28);
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -131,6 +131,15 @@ select throws_ok(
   $$delete from public.pins where name = 'pgtap renamed'$$,
   '23503', null, 'a pin with a history cannot be physically deleted'
 );
+
+-- A signed-in diver reads the history through the policy
+set local role authenticated;
+select is(
+  (select count(*) from public.pin_revisions
+   where pin_id = (select id from public.pins where name = 'pgtap renamed')),
+  3::bigint, 'a signed-in diver reads the whole history of a pin'
+);
+reset role;
 
 -- Account deletion (A still the session user) is not an edit: no new line, authors emptied
 delete from auth.users where id = '11111111-1111-1111-1111-111111111111';
