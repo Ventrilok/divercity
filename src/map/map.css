@@ -1,0 +1,28 @@
+.depth-readout {
+  position: absolute;
+  left: 8px;
+  bottom: 24px;
+  max-width: 200px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0b2545;
+  font-size: 13px;
+  line-height: 1.35;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+.depth-readout p {
+  margin: 0;
+}
+
+.tap-marker {
+  display: block;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #0b2545;
+}

@@ -1,0 +1,16 @@
+import type { Lv95 } from "./coords";
+
+export function formatDepthM(depthM: number): string {
+  return `${depthM.toFixed(1).replace(".", ",")} m`;
+}
+
+// Written by hand: browsers disagree on the Swiss thousands separator (Chromium uses a narrow space, Node an apostrophe).
+function formatMetres(valueM: number): string {
+  return Math.round(valueM)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+}
+
+export function formatLv95(point: Lv95): string {
+  return `${formatMetres(point.e)}, ${formatMetres(point.n)}`;
+}
