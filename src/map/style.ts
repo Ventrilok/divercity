@@ -36,7 +36,7 @@ export function mapStyle(view: MapViewName, origin: string): StyleSpecification 
     glyphs: `${origin}/fonts/{fontstack}/{range}.pbf`,
     sources: {
       basemap: basemapFor(view),
-      depth: depthSource(origin),
+      ...(view === "bathymetry" && { depth: depthSource(origin) }),
       isobaths: isobathSource(origin),
     },
     layers: layersFor(view),

@@ -38,3 +38,24 @@ test("offers view buttons at least 44 px tall", async ({ page }) => {
     expect(box?.height, name).toBeGreaterThanOrEqual(44);
   }
 });
+
+test("keeps every view button fully inside the screen", async ({ page }) => {
+  await page.goto("/");
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error("The viewport size is not set");
+  for (const name of ["Bathymétrie", "Photo aérienne", "Carte nationale"]) {
+    const box = await page.locator("label").filter({ hasText: name }).boundingBox();
+    expect(box?.x, name).toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 0) + (box?.width ?? 0), name).toBeLessThanOrEqual(viewport.width);
+  }
+});
+
+test("keeps the view buttons inside a 360 px wide screen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  for (const name of ["Bathymétrie", "Photo aérienne", "Carte nationale"]) {
+    const box = await page.locator("label").filter({ hasText: name }).boundingBox();
+    expect((box?.x ?? 0) + (box?.width ?? 0), name).toBeLessThanOrEqual(360);
+    expect(box?.height, name).toBeGreaterThanOrEqual(44);
+  }
+});

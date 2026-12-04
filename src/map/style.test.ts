@@ -164,6 +164,15 @@ describe("mapStyle views", () => {
     });
     expect(aerial.layers.map((l) => l.id)).toEqual(["basemap", "isobaths", "isobath-labels"]);
     expect(layerOf(aerial, "isobaths")).toMatchObject({ paint: { "line-color": "#ffffff" } });
+    expect(Object.keys(aerial.sources)).toEqual(["basemap", "isobaths"]);
+  });
+
+  it("keeps the depth source and layers in the bathymetry view only", () => {
+    const bathymetry = mapStyle("bathymetry", ORIGIN);
+    expect(Object.keys(bathymetry.sources)).toEqual(["basemap", "depth", "isobaths"]);
+    expect(bathymetry.layers.map((l) => l.id)).toEqual(
+      expect.arrayContaining(["depth-colours", "depth-shading"]),
+    );
   });
 
   it("shows the colour national map under dark isobaths in the national view", () => {
@@ -180,6 +189,8 @@ describe("mapStyle views", () => {
       source: "basemap",
     });
     expect(layerOf(national, "isobaths")).toMatchObject({ paint: { "line-color": "#0b2545" } });
+    expect(Object.keys(national.sources)).toEqual(["basemap", "isobaths"]);
+    expect(national.layers.map((l) => l.id)).toEqual(["basemap", "isobaths", "isobath-labels"]);
   });
 
   it.each(MAP_VIEWS)("credits swisstopo and keeps the labelled isobaths in the %s view", (view) => {
