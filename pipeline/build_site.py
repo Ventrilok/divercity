@@ -27,7 +27,7 @@ def parse_options(argv: list[str]) -> Options:
     parser.add_argument(
         "--bounds", type=int, nargs=4, required=True, metavar=("WEST", "SOUTH", "EAST", "NORTH"),
         help="LV95 bounds in whole metres",
-    )  # fmt: skip
+    )
     parser.add_argument("--lake-level", type=float, required=True, help="lake reference level, m")
     parser.add_argument("--out", type=Path, required=True, help="output folder")
     parsed = parser.parse_args(argv)
