@@ -78,7 +78,7 @@ def write_isobaths_pmtiles(features: list[dict], output: Path) -> None:
     subprocess.run(
         [
             "tippecanoe",
-            f"--output={output}",
+            f"--output={output.name}",
             "--force",
             "--layer=isobaths",
             f"--minimum-zoom={MIN_ZOOM}",
@@ -90,4 +90,6 @@ def write_isobaths_pmtiles(features: list[dict], output: Path) -> None:
         input=json.dumps(collection),
         text=True,
         check=True,
+        # Run in the output folder so tippecanoe's metadata holds a bare file name, not a local path.
+        cwd=output.parent,
     )
