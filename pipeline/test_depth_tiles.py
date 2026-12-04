@@ -61,8 +61,8 @@ def pixel_at(
 
 def test_depth_file_gives_back_the_depth_at_every_zoom(tmp_path: Path) -> None:
     output = tmp_path / "boudry" / "depth.pmtiles"
+    write_depth_pmtiles(sloping_bed(), GRID, LAKE_M + 5.0, output)  # different content, so a rerun must replace it
     write_depth_pmtiles(sloping_bed(), GRID, LAKE_M, output)
-    write_depth_pmtiles(sloping_bed(), GRID, LAKE_M, output)  # a rerun replaces the file
     lon_deg, lat_deg = lv95_to_wgs84(np.array([2556550.0]), np.array([1199400.0]))
 
     with output.open("r+b") as file:
