@@ -46,6 +46,8 @@ def main(argv: list[str] | None = None) -> None:
     if np.isnan(to_depth(elevation_m, options.lake_level_m)).all():
         raise SystemExit("No lake bed below the lake level within the bounds")
     lines = isobath_lines(smooth(elevation_m, SMOOTHING_SIGMA_M), options.bounds, options.lake_level_m)
+    if not lines:
+        raise SystemExit("No lake bed 1 m or more below the lake level within the bounds")
     write_isobaths_pmtiles(to_features(lines), options.out_dir / "isobaths.pmtiles")
 
 

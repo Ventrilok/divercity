@@ -35,3 +35,11 @@ def test_main_stops_when_nothing_lies_below_the_lake_level(tmp_path: Path) -> No
     with pytest.raises(SystemExit, match="below the lake level"):
         main(args(str(tmp_path), ["0", "0", "2", "2"], str(tmp_path / "out")))
     assert not (tmp_path / "out").exists()
+
+
+def test_main_stops_when_no_cell_is_one_metre_deep(tmp_path: Path) -> None:
+    write_tile(tmp_path / "tile.asc", 0, 0, [[429.0] * 8 for _ in range(8)])
+
+    with pytest.raises(SystemExit, match="1 m or more below the lake level"):
+        main(args(str(tmp_path), ["0", "0", "8", "8"], str(tmp_path / "out")))
+    assert not (tmp_path / "out").exists()
