@@ -23,7 +23,7 @@ class Options:
 
 
 def parse_options(argv: list[str]) -> Options:
-    parser = argparse.ArgumentParser(description="Build the isobath tiles of a site.")
+    parser = argparse.ArgumentParser(description="Build the isobath and depth tiles of a site.")
     parser.add_argument("--tiles", type=Path, required=True, help="folder of swissBATHY3D .asc tiles")
     parser.add_argument(
         "--bounds", type=int, nargs=4, required=True, metavar=("WEST", "SOUTH", "EAST", "NORTH"),
