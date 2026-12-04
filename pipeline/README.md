@@ -26,6 +26,9 @@ Reste à faire (étape 1 du plan, `docs/architecture.md`) : les tuiles terrain-R
 
 ## Installation
 
+Python 3.12 ou plus récent est nécessaire : le `python3` d'un macOS neuf est plus ancien et `pip install` échoue sur
+la version figée de numpy.
+
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r pipeline/requirements.txt
@@ -41,7 +44,7 @@ Depuis la racine du dépôt, pour Boudry :
   --bounds 2556400 1199300 2557600 1201300 --lake-level 429.3 --out data/boudry
 ```
 
-- `--bounds` : ouest, sud, est, nord, en mètres LV95.
+- `--bounds` : ouest, sud, est, nord, en mètres LV95 entiers.
 - `--lake-level` : niveau du lac en mètres, dans le système d'altitude des tuiles (LN02).
 - Fichier produit : `data/boudry/isobaths.pmtiles` (couche `isobaths`). Il est remplacé à chaque lancement.
 - Pour le contrôler : ouvrir le fichier sur https://pmtiles.io.
