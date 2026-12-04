@@ -33,7 +33,11 @@ export function isobathLayers(lineColor: string): LayerSpecification[] {
         "text-font": ["NotoSans-Regular"],
         "text-size": 12,
       },
-      paint: { "text-color": lineColor, "text-halo-color": LIGHT_ISOBATH, "text-halo-width": 1.5 },
+      paint: {
+        "text-color": DARK_ISOBATH,
+        "text-halo-color": LIGHT_ISOBATH,
+        "text-halo-width": 1.5,
+      },
     },
   ];
 }

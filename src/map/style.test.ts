@@ -1,5 +1,6 @@
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import { describe, expect, it } from "vitest";
+import { LIGHT_ISOBATH, isobathLayers } from "./isobath-layers";
 import { mapStyle } from "./style";
 
 function layerOf(style: StyleSpecification, id: string): LayerSpecification {
@@ -137,5 +138,15 @@ describe("mapStyle", () => {
       "isobaths",
       "isobath-labels",
     ]);
+  });
+
+  it("keeps label text dark on white isobath lines", () => {
+    const [lines, labels] = isobathLayers(LIGHT_ISOBATH);
+    expect(lines?.paint).toMatchObject({ "line-color": "#ffffff" });
+    expect(labels?.paint).toEqual({
+      "text-color": "#0b2545",
+      "text-halo-color": "#ffffff",
+      "text-halo-width": 1.5,
+    });
   });
 });
