@@ -26,6 +26,16 @@ describe("createDepthReader", () => {
     expect(await createDepthReader(async () => deepTile)({ lon: 6.8785, lat: 46.9475 })).toBeNull();
   });
 
+  it("loads a failing tile once and gives no depth", async () => {
+    const loadTile = vi.fn(async () => {
+      throw new Error("tile unavailable");
+    });
+    const read = createDepthReader(loadTile);
+    expect(await read(DEEP)).toBeNull();
+    expect(await read(DEEP)).toBeNull();
+    expect(loadTile).toHaveBeenCalledTimes(1);
+  });
+
   it("gives no depth outside the tiles of the file", async () => {
     expect(await createDepthReader(async () => null)(DEEP)).toBeNull();
   });

@@ -1,7 +1,9 @@
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import { describe, expect, it } from "vitest";
 import { LIGHT_ISOBATH, isobathLayers } from "./isobath-layers";
-import { mapStyle } from "./style";
+import { MAP_VIEWS, mapStyle } from "./style";
+
+const ORIGIN = "https://example.test";
 
 function layerOf(style: StyleSpecification, id: string): LayerSpecification {
   const layer = style.layers.find((l) => l.id === id);
@@ -10,7 +12,7 @@ function layerOf(style: StyleSpecification, id: string): LayerSpecification {
 }
 
 describe("mapStyle", () => {
-  const style = mapStyle("https://example.test");
+  const style = mapStyle("bathymetry", ORIGIN);
 
   it("shows the grey national map of swisstopo", () => {
     expect(style.sources.basemap).toEqual({
@@ -148,5 +150,56 @@ describe("mapStyle", () => {
       "text-halo-color": "#ffffff",
       "text-halo-width": 1.5,
     });
+  });
+});
+
+describe("mapStyle views", () => {
+  it("shows SWISSIMAGE under white isobaths in the aerial view", () => {
+    const aerial = mapStyle("aerial", ORIGIN);
+    expect(aerial.sources.basemap).toMatchObject({
+      tiles: [
+        "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg",
+      ],
+      maxzoom: 20,
+    });
+    expect(aerial.layers.map((l) => l.id)).toEqual(["basemap", "isobaths", "isobath-labels"]);
+    expect(layerOf(aerial, "isobaths")).toMatchObject({ paint: { "line-color": "#ffffff" } });
+    expect(Object.keys(aerial.sources)).toEqual(["basemap", "isobaths"]);
+  });
+
+  it("keeps the depth source and layers in the bathymetry view only", () => {
+    const bathymetry = mapStyle("bathymetry", ORIGIN);
+    expect(Object.keys(bathymetry.sources)).toEqual(["basemap", "depth", "isobaths"]);
+    expect(bathymetry.layers.map((l) => l.id)).toEqual(
+      expect.arrayContaining(["depth-colours", "depth-shading"]),
+    );
+  });
+
+  it("shows the colour national map under dark isobaths in the national view", () => {
+    const national = mapStyle("national", ORIGIN);
+    expect(national.sources.basemap).toMatchObject({
+      tiles: [
+        "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
+      ],
+      maxzoom: 19,
+    });
+    expect(layerOf(national, "basemap")).toEqual({
+      id: "basemap",
+      type: "raster",
+      source: "basemap",
+    });
+    expect(layerOf(national, "isobaths")).toMatchObject({ paint: { "line-color": "#0b2545" } });
+    expect(Object.keys(national.sources)).toEqual(["basemap", "isobaths"]);
+    expect(national.layers.map((l) => l.id)).toEqual(["basemap", "isobaths", "isobath-labels"]);
+  });
+
+  it.each(MAP_VIEWS)("credits swisstopo and keeps the labelled isobaths in the %s view", (view) => {
+    const style = mapStyle(view, ORIGIN);
+    expect(style.sources.basemap).toMatchObject({
+      attribution: "Source : Office fédéral de topographie swisstopo",
+    });
+    expect(style.layers.map((l) => l.id)).toEqual(
+      expect.arrayContaining(["isobaths", "isobath-labels"]),
+    );
   });
 });
