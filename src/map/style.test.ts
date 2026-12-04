@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mapStyle } from "./style";
 
 describe("mapStyle", () => {
-  const style = mapStyle("https://example.test");
+  const style = mapStyle();
 
   it("shows the grey national map of swisstopo", () => {
     expect(style.sources.basemap).toEqual({

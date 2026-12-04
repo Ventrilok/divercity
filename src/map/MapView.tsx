@@ -7,7 +7,7 @@ import { mapStyle } from "./style";
 
 export function MapView() {
   // Built once: a new object at each render would make the map recompute its style.
-  const style = useMemo(() => mapStyle(window.location.origin), []);
+  const style = useMemo(() => mapStyle(), []);
 
   return (
     <MapLibreMap
