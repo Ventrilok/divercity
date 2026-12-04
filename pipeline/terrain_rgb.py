@@ -13,6 +13,8 @@ def encode(height_m: np.ndarray) -> np.ndarray:
     return rgb.astype(np.uint8)
 
 
+# The website reads a depth pixel the same way, with the Mapbox formula
+# h = -10000 + (R * 65536 + G * 256 + B) * 0.1, which this function mirrors.
 def decode(rgb: np.ndarray) -> np.ndarray:
     channels = rgb.astype(np.int64)
     value = channels[..., 0] * 65536 + channels[..., 1] * 256 + channels[..., 2]
