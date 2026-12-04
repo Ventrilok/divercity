@@ -39,6 +39,7 @@ test("keeps the credit visible after the map moves", async ({ page }) => {
   await page.goto("/");
   await centreTile;
 
+  // Without this, tiles still loading make the baseline too low and the test could pass without the map moving.
   await page.waitForLoadState("networkidle");
 
   const viewport = page.viewportSize();
@@ -72,6 +73,8 @@ test("loads without errors", async ({ page }) => {
   await page.goto("/");
   await centreTile;
 
+  await page.waitForLoadState("networkidle");
+
   expect(problems).toEqual([]);
 });
 
@@ -85,6 +88,8 @@ test("contacts no other service than swisstopo", async ({ page }) => {
   const centreTile = waitForCentreTile(page);
   await page.goto("/");
   await centreTile;
+
+  await page.waitForLoadState("networkidle");
 
   expect([...hosts].filter((host) => !ALLOWED_HOSTS.has(host))).toEqual([]);
 });
