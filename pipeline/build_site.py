@@ -1,0 +1,53 @@
+"""Build the isobath tiles of one site from swissBATHY3D tiles."""
+
+import argparse
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+from isobaths import isobath_lines, to_features, write_isobaths_pmtiles
+from smoothing import smooth
+from swissbathy import Bounds, mosaic, read_tile, tiles_in_bounds, to_depth
+
+SMOOTHING_SIGMA_M = 1.0
+
+
+@dataclass(frozen=True)
+class Options:
+    tiles_dir: Path
+    bounds: Bounds
+    lake_level_m: float
+    out_dir: Path
+
+
+def parse_options(argv: list[str]) -> Options:
+    parser = argparse.ArgumentParser(description="Build the isobath tiles of a site.")
+    parser.add_argument("--tiles", type=Path, required=True, help="folder of swissBATHY3D .asc tiles")
+    parser.add_argument(
+        "--bounds", type=int, nargs=4, required=True, metavar=("WEST", "SOUTH", "EAST", "NORTH"),
+        help="LV95 bounds in whole metres",
+    )  # fmt: skip
+    parser.add_argument("--lake-level", type=float, required=True, help="lake reference level, m")
+    parser.add_argument("--out", type=Path, required=True, help="output folder")
+    parsed = parser.parse_args(argv)
+    west, south, east, north = parsed.bounds
+    if west >= east or south >= north:
+        parser.error("--bounds must be WEST SOUTH EAST NORTH with west < east and south < north")
+    return Options(parsed.tiles, Bounds(west, south, east, north), parsed.lake_level, parsed.out)
+
+
+def main(argv: list[str] | None = None) -> None:
+    options = parse_options(argv if argv is not None else sys.argv[1:])
+    paths = tiles_in_bounds(options.tiles_dir, options.bounds)
+    if not paths:
+        raise SystemExit(f"No swissBATHY3D tile intersects the bounds in {options.tiles_dir}")
+    elevation_m = mosaic([read_tile(path) for path in paths], options.bounds)
+    if np.isnan(to_depth(elevation_m, options.lake_level_m)).all():
+        raise SystemExit("No lake bed below the lake level within the bounds")
+    lines = isobath_lines(smooth(elevation_m, SMOOTHING_SIGMA_M), options.bounds, options.lake_level_m)
+    write_isobaths_pmtiles(to_features(lines), options.out_dir / "isobaths.pmtiles")
+
+
+if __name__ == "__main__":
+    main()

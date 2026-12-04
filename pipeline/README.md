@@ -5,13 +5,9 @@ Il tourne sur un poste de travail, à la demande. Le site ne l'appelle jamais.
 
 ## État
 
-`swissbathy.py` sait lire les tuiles, les assembler sur une emprise et convertir l'altitude en profondeur.
-La suite est l'objet de l'étape 1 du plan (`docs/architecture.md`) :
-
-1. Extraire les isobathes tous les mètres, avec les attributs `depth` et `rank` (1, 5 ou 10 m).
-2. Reprojeter de LV95 (EPSG:2056) vers WGS84.
-3. Générer les tuiles vectorielles des isobathes en PMTiles (tippecanoe).
-4. Générer les tuiles terrain-RGB de la profondeur en PMTiles.
+Le pipeline lit les tuiles, les assemble, lisse le relief (1 m) et produit `isobaths.pmtiles` : les isobathes
+tous les mètres, avec les attributs `depth` (m) et `rank` (1, 5 ou 10), en WGS84, zooms 12 à 16.
+Reste à faire (étape 1 du plan, `docs/architecture.md`) : les tuiles terrain-RGB de la profondeur.
 
 ## Données
 
@@ -35,6 +31,20 @@ python3 -m venv .venv
 .venv/bin/pip install -r pipeline/requirements.txt
 brew install tippecanoe
 ```
+
+## Utilisation
+
+Depuis la racine du dépôt, pour Boudry :
+
+```bash
+.venv/bin/python pipeline/build_site.py --tiles data/lac-neuchatel \
+  --bounds 2556400 1199300 2557600 1201300 --lake-level 429.3 --out data/boudry
+```
+
+- `--bounds` : ouest, sud, est, nord, en mètres LV95.
+- `--lake-level` : niveau du lac en mètres, dans le système d'altitude des tuiles (LN02).
+- Fichier produit : `data/boudry/isobaths.pmtiles` (couche `isobaths`). Il est remplacé à chaque lancement.
+- Pour le contrôler : ouvrir le fichier sur https://pmtiles.io.
 
 ## Tests
 

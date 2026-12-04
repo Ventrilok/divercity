@@ -1,15 +1,20 @@
 """Trace depth contour lines (isobaths) and turn them into GeoJSON features."""
 
+import json
 import math
+import subprocess
+from pathlib import Path
 
 import numpy as np
 from contourpy import LineType, contour_generator
 from coords import lv95_to_wgs84
-from swissbathy import Bounds
+from swissbathy import ATTRIBUTION, Bounds
 
 # Depth rank -> first zoom at which the line is drawn.
 MIN_ZOOM_BY_RANK = {10: 12, 5: 14, 1: 15}
 COORDINATE_DECIMALS = 7
+MIN_ZOOM = 12
+MAX_ZOOM = 16
 
 
 def rank(depth_m: int) -> int:
@@ -64,3 +69,25 @@ def to_features(lines: list[tuple[int, np.ndarray]]) -> list[dict]:
             }
         )
     return features
+
+
+def write_isobaths_pmtiles(features: list[dict], output: Path) -> None:
+    """Run tippecanoe on the features and write the vector tiles to output."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    collection = {"type": "FeatureCollection", "features": features}
+    subprocess.run(
+        [
+            "tippecanoe",
+            f"--output={output}",
+            "--force",
+            "--layer=isobaths",
+            f"--minimum-zoom={MIN_ZOOM}",
+            f"--maximum-zoom={MAX_ZOOM}",
+            "--no-feature-limit",
+            "--no-tile-size-limit",
+            f"--attribution={ATTRIBUTION}",
+        ],
+        input=json.dumps(collection),
+        text=True,
+        check=True,
+    )
