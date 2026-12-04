@@ -45,3 +45,11 @@ def test_to_features_carry_depth_rank_and_zoom_in_lon_lat_order() -> None:
     lon_deg, lat_deg = feature["geometry"]["coordinates"][0]
     assert 6.86 < lon_deg < 6.88
     assert 46.94 < lat_deg < 46.96
+
+
+def test_isobath_lines_place_a_bed_deepening_southwards_by_northing() -> None:
+    lines = isobath_lines(sloping_bed().T, BOUNDS, LAKE_M)
+
+    three_m = [points for depth, points in lines if depth == 3]
+    assert len(three_m) == 1
+    assert np.allclose(three_m[0][:, 1], BOUNDS.north - 40.0, atol=1e-6)
