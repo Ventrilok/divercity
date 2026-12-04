@@ -55,13 +55,10 @@ begin
     new.created_at := now();
     new.deleted_at := null;
   else
-    -- A null created_by only comes from the foreign key when an account is deleted.
-    new.created_by := case when new.created_by is null then null else old.created_by end;
+    new.created_by := old.created_by;
     new.created_at := old.created_at;
     if old.deleted_at is null and new.deleted_at is not null then
       new.deleted_at := now();
-    else
-      new.deleted_at := old.deleted_at;
     end if;
   end if;
   new.updated_by := (select auth.uid());
@@ -72,6 +69,8 @@ $$;
 
 revoke execute on function public.stamp_pin() from public, anon, authenticated;
 
+-- Listed columns are exactly those divers may update: deleting an account only empties the author,
+-- which is not an edit and must not be stamped as one.
 create trigger stamp_pin
-  before insert or update on public.pins
+  before insert or update of name, type, geom, depth_m, depth_source, note, deleted_at on public.pins
   for each row execute function public.stamp_pin();

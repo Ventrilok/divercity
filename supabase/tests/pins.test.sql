@@ -1,5 +1,5 @@
 begin;
-select plan(39);
+select plan(44);
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -64,11 +64,21 @@ select throws_ok(
     values ('boudry', 'pgtap forged', 'wreck', 'SRID=4326;POINT(6.87 46.95)', '2000-01-01')$$,
   '42501', null, 'a client cannot create a pin already deleted'
 );
+insert into public.pins (site_id, name, type, geom)
+values ('boudry', 'pgtap shared', 'wreck', 'SRID=4326;POINT(6.87 46.95)');
+reset role;
+
+set local role anon;
+select is(
+  (select count(*) from public.pins where name = 'pgtap wreck'),
+  1::bigint, 'a visitor sees a live pin'
+);
 reset role;
 
 -- Diver B edits it
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222", "role": "authenticated"}';
+update public.pins set note = 'edited by B' where name = 'pgtap shared';
 select lives_ok(
   $$update public.pins set name = 'pgtap renamed' where name = 'pgtap wreck'$$,
   'another diver renames the pin'
@@ -125,6 +135,19 @@ select is((select count(*) from u), 0::bigint, 'a deleted pin cannot be restored
 select throws_ok(
   $$delete from public.pins where name = 'pgtap renamed'$$, '42501', null,
   'a diver cannot physically delete a pin'
+);
+reset role;
+
+-- The owner can restore a deleted pin
+update public.pins set deleted_at = null where name = 'pgtap renamed';
+select ok(
+  (select deleted_at is null from public.pins where name = 'pgtap renamed'),
+  'the owner restores a deleted pin'
+);
+set local role anon;
+select is(
+  (select count(*) from public.pins where name = 'pgtap renamed'),
+  1::bigint, 'a visitor sees a restored pin again'
 );
 reset role;
 
@@ -199,12 +222,27 @@ select is(
   12.3, 'a depth is stored with one decimal'
 );
 
--- Account deletion keeps the pins (the claims of the last diver must not leak into the deletion)
-reset request.jwt.claims;
+-- The trigger fires on exactly the columns a diver may edit
+select set_eq(
+  $$select a.attname::text from pg_trigger t
+    join pg_attribute a on a.attrelid = t.tgrelid and a.attnum = any(t.tgattr::int2[])
+    where t.tgrelid = 'public.pins'::regclass and t.tgname = 'stamp_pin'$$,
+  $$select attname::text from pg_attribute
+    where attrelid = 'public.pins'::regclass and attnum > 0 and not attisdropped
+      and has_column_privilege('authenticated', attrelid, attnum, 'UPDATE')$$,
+  'stamp_pin fires on every column a diver may edit'
+);
+
+-- Account deletion keeps the pins and is not stamped as an edit
 delete from auth.users where id = '11111111-1111-1111-1111-111111111111';
 select ok(
   (select created_by is null from public.pins where name = 'pgtap renamed'),
   'deleting an account keeps its pins and clears the author'
+);
+select ok(
+  (select created_by is null and updated_by = '22222222-2222-2222-2222-222222222222'
+   from public.pins where name = 'pgtap shared'),
+  'deleting an account leaves the last editor of a pin untouched'
 );
 
 select * from finish();
