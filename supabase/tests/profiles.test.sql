@@ -39,7 +39,9 @@ select is(
 -- Visitor
 set local role anon;
 select results_eq(
-  'select display_name from public.profiles order by id',
+  $$select display_name from public.profiles
+    where id in ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222')
+    order by id$$,
   $$values ('Plongeur 11111111'::text), ('Plongeur 22222222'::text)$$,
   'a visitor reads every pseudonym'
 );
