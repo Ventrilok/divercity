@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import numpy as np
-
+import pytest
 from swissbathy import Bounds, mosaic, read_bounds, read_tile, tiles_in_bounds, to_depth
 
 
@@ -70,3 +70,11 @@ def test_read_bounds_ignores_the_grid_values(tmp_path: Path) -> None:
     )
 
     assert read_bounds(path) == Bounds(2556000, 1199000, 2556003, 1199001)
+
+
+def test_tiles_in_bounds_names_the_file_whose_header_cannot_be_read(tmp_path: Path) -> None:
+    write_tile(tmp_path / "good.asc", 0, 0, [[1.0, 2.0], [3.0, 4.0]])
+    (tmp_path / "empty.asc").write_text("")
+
+    with pytest.raises(ValueError, match="empty.asc"):
+        tiles_in_bounds(tmp_path, Bounds(0, 0, 2, 2))
