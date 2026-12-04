@@ -12,7 +12,7 @@ const MAP_LIBRARIES = ["maplibre-gl", "react-map-gl", "pmtiles"].map((name) => (
 }));
 
 export default tseslint.config(
-  { ignores: ["dist", "coverage", "node_modules", "pipeline", "data"] },
+  { ignores: ["dist", "coverage", "node_modules", "pipeline", "data", ".venv"] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

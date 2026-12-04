@@ -28,9 +28,16 @@ La suite est l'objet de l'étape 1 du plan (`docs/architecture.md`) :
 | Emprise LV95 | E 2 556 400 à 2 557 600, N 1 199 300 à 1 201 300 |
 | Niveau de référence du lac | 429.3 m, valeur provisoire à confirmer chez swisstopo |
 
+## Installation
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r pipeline/requirements.txt
+brew install tippecanoe
+```
+
 ## Tests
 
 ```bash
-pip install -r pipeline/requirements.txt
-pytest pipeline
+.venv/bin/pytest pipeline
 ```

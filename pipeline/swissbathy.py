@@ -5,10 +5,12 @@ Starting point for step 1 of the plan. Contours and PMTiles generation come next
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TextIO
 
 import numpy as np
 
 HEADER_LINES = 6
+ATTRIBUTION = "Source : Office fédéral de topographie swisstopo"
 
 
 @dataclass(frozen=True)
@@ -33,21 +35,42 @@ class Tile:
     elevation_m: np.ndarray
 
 
+def _read_header(file: TextIO, name: str) -> tuple[dict[str, float], Bounds]:
+    header = {}
+    for _ in range(HEADER_LINES):
+        key, value = file.readline().split()
+        header[key.lower()] = float(value)
+    if header["cellsize"] != 1:
+        raise ValueError(f"{name}: expected 1 m cells, got {header['cellsize']}")
+    west, south = int(header["xllcorner"]), int(header["yllcorner"])
+    rows, columns = int(header["nrows"]), int(header["ncols"])
+    return header, Bounds(west, south, west + columns, south + rows)
+
+
+def read_bounds(path: Path) -> Bounds:
+    """Read only the header of a tile, to know where it lies without loading its grid."""
+    with path.open() as file:
+        return _read_header(file, path.name)[1]
+
+
+def tiles_in_bounds(folder: Path, bounds: Bounds) -> list[Path]:
+    """Tiles of the folder that share some area with the bounds, judged by header, sorted by name."""
+    selected = []
+    for path in sorted(folder.glob("*.asc")):
+        tile = read_bounds(path)
+        if tile.west < bounds.east and tile.east > bounds.west and tile.south < bounds.north and tile.north > bounds.south:
+            selected.append(path)
+    return selected
+
+
 def read_tile(path: Path) -> Tile:
     """Read one tile. Tiles are not all 1000 x 1000 cells, so the header is always trusted."""
     with path.open() as file:
-        header = {}
-        for _ in range(HEADER_LINES):
-            key, value = file.readline().split()
-            header[key.lower()] = float(value)
-        if header["cellsize"] != 1:
-            raise ValueError(f"{path.name}: expected 1 m cells, got {header['cellsize']}")
+        header, bounds = _read_header(file, path.name)
         elevation_m = np.loadtxt(file, dtype=np.float32, ndmin=2)
 
     elevation_m[elevation_m == header["nodata_value"]] = np.nan
-    west, south = int(header["xllcorner"]), int(header["yllcorner"])
-    rows, columns = int(header["nrows"]), int(header["ncols"])
-    return Tile(Bounds(west, south, west + columns, south + rows), elevation_m)
+    return Tile(bounds, elevation_m)
 
 
 def mosaic(tiles: list[Tile], bounds: Bounds) -> np.ndarray:
