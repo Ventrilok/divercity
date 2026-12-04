@@ -1,0 +1,36 @@
+# Dépendances et sorties de build
+node_modules/
+dist/
+coverage/
+
+# Secrets : jamais dans le dépôt
+.env
+.env.*
+!.env.example
+
+# Données cartographiques : trop lourdes pour Git, régénérées par le pipeline
+data/
+*.asc
+*.xyz
+*.tif
+*.vrt
+*.pmtiles
+*.mbtiles
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# Claude Code : réglages personnels
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Système et éditeurs
+.DS_Store
+.idea/
+.vscode/
