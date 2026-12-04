@@ -1,0 +1,90 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const CREDIT = "Source : Office fédéral de topographie swisstopo";
+const GREY_TILE = "ch.swisstopo.pixelkarte-grau/default/current/3857";
+const CENTRE_TILE = `${GREY_TILE}/15/17009/11531.jpeg`;
+const ALLOWED_HOSTS = new Set(["localhost", "wmts.geo.admin.ch"]);
+
+function waitForCentreTile(page: Page) {
+  return page.waitForResponse(
+    (response) => response.url().includes(CENTRE_TILE) && response.status() === 200,
+  );
+}
+
+// Only z15 counts: MapLibre also loads lower-zoom parent tiles with smaller columns.
+function greyZ15Column(url: string): number | null {
+  const match = url.match(/pixelkarte-grau\/default\/current\/3857\/15\/(\d+)\/\d+\.jpeg/);
+  return match?.[1] ? Number(match[1]) : null;
+}
+
+test("opens on Boudry at zoom 14", async ({ page }) => {
+  const centreTile = waitForCentreTile(page);
+  await page.goto("/");
+  await centreTile;
+});
+
+test("shows the swisstopo credit", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText(CREDIT)).toBeVisible();
+});
+
+test("keeps the credit visible after the map moves", async ({ page }) => {
+  const columnsBeforeDrag: number[] = [];
+  page.on("request", (request) => {
+    const column = greyZ15Column(request.url());
+    if (column !== null) columnsBeforeDrag.push(column);
+  });
+
+  const centreTile = waitForCentreTile(page);
+  await page.goto("/");
+  await centreTile;
+
+  await page.waitForLoadState("networkidle");
+
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error("The viewport size is not set");
+  const centreX = viewport.width / 2;
+  const centreY = viewport.height / 2;
+  const highestColumnBefore = Math.max(...columnsBeforeDrag);
+
+  // A 300 px drag is wider than one 256 px tile column: a new column to the right must load.
+  const newColumn = page.waitForRequest((request) => {
+    const column = greyZ15Column(request.url());
+    return column !== null && column > highestColumnBefore;
+  });
+  await page.mouse.move(centreX, centreY);
+  await page.mouse.down();
+  await page.mouse.move(centreX - 300, centreY, { steps: 10 });
+  await page.mouse.up();
+  await newColumn;
+
+  await expect(page.getByText(CREDIT)).toBeVisible();
+});
+
+test("loads without errors", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(`pageerror: ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.push(`console: ${message.text()}`);
+  });
+
+  const centreTile = waitForCentreTile(page);
+  await page.goto("/");
+  await centreTile;
+
+  expect(problems).toEqual([]);
+});
+
+test("contacts no other service than swisstopo", async ({ page }) => {
+  const hosts = new Set<string>();
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.protocol === "http:" || url.protocol === "https:") hosts.add(url.hostname);
+  });
+
+  const centreTile = waitForCentreTile(page);
+  await page.goto("/");
+  await centreTile;
+
+  expect([...hosts].filter((host) => !ALLOWED_HOSTS.has(host))).toEqual([]);
+});
