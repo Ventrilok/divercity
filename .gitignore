@@ -30,6 +30,10 @@ supabase/.branches/
 .claude/settings.local.json
 CLAUDE.local.md
 
+# Claude Code : copies de travail et notes d'exécution
+.claude/worktrees/
+.superpowers/
+
 # Système et éditeurs
 .DS_Store
 .idea/
