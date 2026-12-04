@@ -5,9 +5,12 @@ Il tourne sur un poste de travail, à la demande. Le site ne l'appelle jamais.
 
 ## État
 
-Le pipeline lit les tuiles, les assemble, lisse le relief (1 m) et produit `isobaths.pmtiles` : les isobathes
-tous les mètres, avec les attributs `depth` (m) et `rank` (1, 5 ou 10), en WGS84, zooms 12 à 16.
-Reste à faire (étape 1 du plan, `docs/architecture.md`) : les tuiles terrain-RGB de la profondeur.
+Étape 1 du plan (`docs/architecture.md`) terminée. Le pipeline lit les tuiles, les assemble et produit deux
+fichiers, zooms 12 à 16 :
+
+- `isobaths.pmtiles` : les isobathes tous les mètres (relief lissé à 1 m), avec les attributs `depth` (m) et
+  `rank` (1, 5 ou 10), en WGS84.
+- `depth.pmtiles` : la profondeur brute (non lissée), interpolée entre les cellules, en tuiles PNG de 512 px.
 
 ## Données
 
@@ -46,8 +49,15 @@ Depuis la racine du dépôt, pour Boudry :
 
 - `--bounds` : ouest, sud, est, nord, en mètres LV95 entiers.
 - `--lake-level` : niveau du lac en mètres, dans le système d'altitude des tuiles (LN02).
-- Fichier produit : `data/boudry/isobaths.pmtiles` (couche `isobaths`). Il est remplacé à chaque lancement.
-- Pour le contrôler : ouvrir le fichier sur https://pmtiles.io.
+- Fichiers produits : `data/boudry/isobaths.pmtiles` (couche `isobaths`) et `data/boudry/depth.pmtiles`. Ils sont
+  remplacés à chaque lancement.
+- Pour les contrôler : ouvrir les fichiers sur https://pmtiles.io.
+
+### Lire la profondeur
+
+Chaque pixel de `depth.pmtiles` code une hauteur par rapport au niveau du lac (terrain-RGB de Mapbox) :
+`h = -10000 + (R × 65536 + G × 256 + B) × 0.1`, en mètres. Sous l'eau `h` est négatif et la profondeur vaut `-h`.
+Une hauteur de 0 signifie « pas de profondeur » : terre, hors emprise ou donnée manquante.
 
 ## Tests
 
