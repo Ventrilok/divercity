@@ -1,10 +1,11 @@
 begin;
-select plan(8);
+select plan(11);
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'a@example.test'),
-  ('22222222-2222-2222-2222-222222222222', 'b@example.test');
+  ('22222222-2222-2222-2222-222222222222', 'b@example.test'),
+  ('33333333-3333-3333-3333-333333333333', 'c@example.test');
 
 -- The trigger fires on exactly the columns a diver may edit
 select set_eq(
@@ -73,6 +74,25 @@ reset role;
 select is(
   (select name from public.pins where name like 'pgtap limit %'),
   'pgtap limit later', 'the write after the delay was applied'
+);
+
+-- One statement writing 61 rows counts every row: it is refused and leaves nothing behind
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "33333333-3333-3333-3333-333333333333", "role": "authenticated"}';
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    select 'boudry', 'pgtap bulk ' || i, 'wreck', 'SRID=4326;POINT(6.87 46.95)'
+    from generate_series(1, 61) as i$$,
+  'PT429', 'Too many pin changes, try again in a few minutes', 'one statement of 61 rows is refused'
+);
+reset role;
+select is(
+  (select count(*) from public.pins where created_by = '33333333-3333-3333-3333-333333333333'),
+  0::bigint, 'the refused statement created no pin'
+);
+select is(
+  (select count(*) from public.pin_revisions where changed_by = '33333333-3333-3333-3333-333333333333'),
+  0::bigint, 'the refused statement left no history line'
 );
 
 select * from finish();
