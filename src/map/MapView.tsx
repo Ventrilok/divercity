@@ -12,11 +12,13 @@ import { readBoudryDepth } from "./boudry-depth";
 import { DepthReadout } from "./DepthReadout";
 import { createPointerReading, type Reading } from "./pointer-reading";
 import { BOUDRY, MAX_ZOOM, MIN_ZOOM } from "./site";
-import { mapStyle } from "./style";
+import { mapStyle, type MapViewName } from "./style";
+import { ViewSwitcher } from "./ViewSwitcher";
 
 export function MapView() {
-  // Built once: a new object at each render would make the map recompute its style.
-  const style = useMemo(() => mapStyle(window.location.origin), []);
+  const [view, setView] = useState<MapViewName>("bathymetry");
+  // Rebuilt only when the view changes: a new object at each render would make the map recompute its style.
+  const style = useMemo(() => mapStyle(view, window.location.origin), [view]);
   const [reading, setReading] = useState<Reading | null>(null);
   const [readAt] = useState(() => createPointerReading(readBoudryDepth, setReading));
 
@@ -43,6 +45,7 @@ export function MapView() {
           <span className="tap-marker" />
         </Marker>
       )}
+      <ViewSwitcher view={view} onChange={setView} />
       <DepthReadout reading={reading} />
     </MapLibreMap>
   );

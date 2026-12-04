@@ -7,4 +7,10 @@ export const fr = {
     noDepth: "—",
     hint: "Survolez ou touchez la carte pour lire la profondeur.",
   },
+  views: {
+    legend: "Vue",
+    bathymetry: "Bathymétrie",
+    aerial: "Photo aérienne",
+    national: "Carte nationale",
+  },
 } as const;
