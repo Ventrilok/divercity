@@ -1,7 +1,4 @@
-"""Read swissBATHY3D tiles (ESRI ASCII grid, LV95) and turn elevations into depths.
-
-Starting point for step 1 of the plan. Contours and PMTiles generation come next.
-"""
+"""Read swissBATHY3D tiles (ESRI ASCII grid, LV95) and turn elevations into depths."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -35,13 +32,21 @@ class Tile:
     elevation_m: np.ndarray
 
 
-def _read_header(file: TextIO, name: str) -> tuple[dict[str, float], Bounds]:
+def _parse_header(file: TextIO) -> dict[str, float]:
     header = {}
     for _ in range(HEADER_LINES):
         key, value = file.readline().split()
         header[key.lower()] = float(value)
+    return header
+
+
+def _read_header(file: TextIO, path: Path) -> tuple[dict[str, float], Bounds]:
+    try:
+        header = _parse_header(file)
+    except ValueError as error:
+        raise ValueError(f"{path}: cannot read the tile header ({error})") from error
     if header["cellsize"] != 1:
-        raise ValueError(f"{name}: expected 1 m cells, got {header['cellsize']}")
+        raise ValueError(f"{path}: expected 1 m cells, got {header['cellsize']}")
     west, south = int(header["xllcorner"]), int(header["yllcorner"])
     rows, columns = int(header["nrows"]), int(header["ncols"])
     return header, Bounds(west, south, west + columns, south + rows)
@@ -50,7 +55,7 @@ def _read_header(file: TextIO, name: str) -> tuple[dict[str, float], Bounds]:
 def read_bounds(path: Path) -> Bounds:
     """Read only the header of a tile, to know where it lies without loading its grid."""
     with path.open() as file:
-        return _read_header(file, path.name)[1]
+        return _read_header(file, path)[1]
 
 
 def tiles_in_bounds(folder: Path, bounds: Bounds) -> list[Path]:
@@ -66,7 +71,7 @@ def tiles_in_bounds(folder: Path, bounds: Bounds) -> list[Path]:
 def read_tile(path: Path) -> Tile:
     """Read one tile. Tiles are not all 1000 x 1000 cells, so the header is always trusted."""
     with path.open() as file:
-        header, bounds = _read_header(file, path.name)
+        header, bounds = _read_header(file, path)
         elevation_m = np.loadtxt(file, dtype=np.float32, ndmin=2)
 
     elevation_m[elevation_m == header["nodata_value"]] = np.nan
