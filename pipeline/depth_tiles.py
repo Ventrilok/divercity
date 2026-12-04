@@ -41,13 +41,9 @@ def sample_bilinear(
     return np.where(inside, top * (1 - fy) + bottom * fy, np.nan)
 
 
-def _tile_png(
-    elevation_m: np.ndarray, bounds: Bounds, lake_level_m: float, zoom: int, x: int, y: int
-) -> bytes:
-    e_m, n_m = web_mercator_to_lv95(*pixel_centers(zoom, x, y))
-    depth_m = to_depth(sample_bilinear(elevation_m, bounds, e_m, n_m), lake_level_m)
+def _png_bytes(rgb: np.ndarray) -> bytes:
     buffer = io.BytesIO()
-    Image.fromarray(encode(-depth_m)).save(buffer, format="PNG")
+    Image.fromarray(rgb).save(buffer, format="PNG")
     return buffer.getvalue()
 
 
@@ -78,6 +74,7 @@ def write_depth_pmtiles(
         for zoom in range(MIN_ZOOM, MAX_ZOOM + 1):
             tiles = sorted(tiles_covering(lonlat_bounds, zoom), key=lambda t: zxy_to_tileid(zoom, *t))
             for x, y in tiles:
-                png = _tile_png(elevation_m, bounds, lake_level_m, zoom, x, y)
-                writer.write_tile(zxy_to_tileid(zoom, x, y), png)
+                e_m, n_m = web_mercator_to_lv95(*pixel_centers(zoom, x, y))
+                depth_m = to_depth(sample_bilinear(elevation_m, bounds, e_m, n_m), lake_level_m)
+                writer.write_tile(zxy_to_tileid(zoom, x, y), _png_bytes(encode(-depth_m)))
         writer.finalize(_header(bounds), {"attribution": ATTRIBUTION})
