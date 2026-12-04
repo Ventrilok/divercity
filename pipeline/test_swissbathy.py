@@ -2,7 +2,7 @@ from pathlib import Path
 
 import numpy as np
 
-from swissbathy import Bounds, mosaic, read_tile, to_depth
+from swissbathy import Bounds, mosaic, read_bounds, read_tile, tiles_in_bounds, to_depth
 
 
 def write_tile(path: Path, west: int, south: int, rows: list[list[float]]) -> Path:
@@ -52,3 +52,21 @@ def test_to_depth_measures_from_the_lake_level_and_drops_land() -> None:
     assert np.isnan(depth_m[0, 0])
     assert np.isnan(depth_m[0, 1])
     assert depth_m[0, 2] == np.float32(20.0)
+
+
+def test_tiles_in_bounds_keeps_tiles_that_overlap_by_their_header(tmp_path: Path) -> None:
+    inside = write_tile(tmp_path / "swissBATHY3D_CHLV95_LN02_9999_9999.asc", 100, 200, [[1, 2], [3, 4]])
+    write_tile(tmp_path / "touching.asc", 102, 200, [[1, 2], [3, 4]])
+    write_tile(tmp_path / "far.asc", 500, 500, [[1]])
+    (tmp_path / "tiles.txt").write_text("Directory listing\n")
+
+    assert tiles_in_bounds(tmp_path, Bounds(101, 201, 102, 202)) == [inside]
+
+
+def test_read_bounds_ignores_the_grid_values(tmp_path: Path) -> None:
+    path = tmp_path / "tile.asc"
+    path.write_text(
+        "ncols 3\nnrows 1\nxllcorner 2556000\nyllcorner 1199000\ncellsize 1\nnodata_value -9999\nnot a grid\n"
+    )
+
+    assert read_bounds(path) == Bounds(2556000, 1199000, 2556003, 1199001)
