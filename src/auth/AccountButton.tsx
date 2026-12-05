@@ -10,6 +10,8 @@ export function AccountButton({ linkExpired }: { linkExpired: boolean }) {
   const { account, displayName, setDisplayName } = useAccount();
   const [dialogOpen, setDialogOpen] = useState(linkExpired);
   const close = () => setDialogOpen(false);
+  // Until the pseudonym is read, or if it cannot be, the button still has a name.
+  const accountLabel = displayName ?? fr.account.title;
 
   // Signing in or out never opens a window by itself.
   const userId = account?.userId ?? null;
@@ -25,10 +27,10 @@ export function AccountButton({ linkExpired }: { linkExpired: boolean }) {
         <button
           type="button"
           className="account-button"
-          title={displayName ?? ""}
+          title={accountLabel}
           onClick={() => setDialogOpen(true)}
         >
-          {displayName ?? ""}
+          {accountLabel}
         </button>
       ) : (
         <button type="button" className="account-button" onClick={() => setDialogOpen(true)}>

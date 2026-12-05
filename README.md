@@ -24,12 +24,15 @@ npm run check   # lint, types, tests, formatage
 1. `npm install`.
 2. Placer les tuiles dans `public/tiles/boudry/` (`isobaths.pmtiles` et `depth.pmtiles`). Soit lancer le pipeline
    avec `--out public/tiles/boudry`, soit déplacer les fichiers de `data/boudry/`. Ils sont ignorés par Git.
-3. `npm run dev`, puis ouvrir l'adresse affichée.
+3. Copier `.env.example` vers `.env.local` et lancer la pile locale avec `supabase start` (voir « Base de données
+   locale »). Le site en a besoin depuis le bouton de compte : sans `.env.local`, la page reste vide.
+4. `npm run dev`, puis ouvrir l'adresse affichée.
 
 Pour le test de bout en bout, installer une fois le navigateur de Playwright avec
-`npx playwright install chromium`, puis lancer `npm run e2e`. Il construit le site, le sert sur le port 4173 et
-le teste sur téléphone, tablette et ordinateur. Sans les tuiles, il échoue et indique de lancer le pipeline.
-Il tourne en local uniquement ; il passera dans la CI à l'étape 7.
+`npx playwright install chromium`, puis lancer `npm run e2e`, pile locale lancée. Il construit le site, le sert
+sur le port 4173 et le teste sur téléphone, tablette et ordinateur. Sans les tuiles, il échoue et indique de
+lancer le pipeline ; sans la pile locale, il indique de lancer `supabase start`. Il tourne en local uniquement ;
+il passera dans la CI à l'étape 7.
 
 Le pipeline de données cartographiques est décrit dans [pipeline/README.md](pipeline/README.md).
 
