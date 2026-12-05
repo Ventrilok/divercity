@@ -45,6 +45,15 @@ export const fr = {
     title: "Épingles",
     toggle: (count: number) => `Épingles (${count})`,
   },
+  pinTypes: {
+    wreck: "Épave",
+    structure: "Structure",
+    relief: "Relief",
+    fauna_flora: "Faune et flore",
+    landmark: "Repère",
+    hazard: "Danger",
+    other: "Autre",
+  },
   // MapLibre's own texts, passed to the map as its locale.
   mapLibre: {
     "Map.Title": "Carte",
