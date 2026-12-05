@@ -1,0 +1,264 @@
+begin;
+select plan(47);
+
+-- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
+insert into auth.users (id, email) values
+  ('11111111-1111-1111-1111-111111111111', 'a@example.test'),
+  ('22222222-2222-2222-2222-222222222222', 'b@example.test');
+
+select columns_are(
+  'public', 'pins',
+  array['id', 'site_id', 'name', 'type', 'geom', 'depth_m', 'depth_source', 'note',
+        'created_by', 'updated_by', 'created_at', 'updated_at', 'deleted_at'],
+  'pins has the 13 designed columns'
+);
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.pins'::regclass),
+  'row level security is enabled on pins'
+);
+select policies_are(
+  'public', 'pins',
+  array['Visitors read live pins', 'Divers read all pins', 'Divers create pins', 'Divers edit live pins'],
+  'pins has the four expected policies'
+);
+select table_privs_are('public', 'pins', 'anon', array['SELECT'], 'visitors can only select pins');
+select table_privs_are(
+  'public', 'pins', 'authenticated', array['SELECT'], 'divers can only select pins table-wide'
+);
+
+-- Diver A creates a pin
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
+select lives_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('boudry', 'pgtap wreck', 'wreck', 'SRID=4326;POINT(6.873768 46.952388)')$$,
+  'a diver creates a pin'
+);
+select ok(
+  (select created_by = '11111111-1111-1111-1111-111111111111'
+      and updated_by = '11111111-1111-1111-1111-111111111111'
+   from public.pins where name = 'pgtap wreck'),
+  'the server records the creator as author'
+);
+select ok(
+  (select created_at = now() and updated_at = now() from public.pins where name = 'pgtap wreck'),
+  'the server sets both dates'
+);
+select ok(
+  (select deleted_at is null from public.pins where name = 'pgtap wreck'),
+  'a new pin is not deleted'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom, created_by)
+    values ('boudry', 'pgtap forged', 'wreck', 'SRID=4326;POINT(6.87 46.95)',
+            '22222222-2222-2222-2222-222222222222')$$,
+  '42501', null, 'a client cannot choose created_by'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom, created_at)
+    values ('boudry', 'pgtap forged', 'wreck', 'SRID=4326;POINT(6.87 46.95)', '2000-01-01')$$,
+  '42501', null, 'a client cannot choose created_at'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom, deleted_at)
+    values ('boudry', 'pgtap forged', 'wreck', 'SRID=4326;POINT(6.87 46.95)', '2000-01-01')$$,
+  '42501', null, 'a client cannot create a pin already deleted'
+);
+insert into public.pins (site_id, name, type, geom)
+values ('boudry', 'pgtap shared', 'wreck', 'SRID=4326;POINT(6.87 46.95)');
+reset role;
+
+set local role anon;
+select is(
+  (select count(*) from public.pins where name = 'pgtap wreck'),
+  1::bigint, 'a visitor sees a live pin'
+);
+reset role;
+
+-- Diver B edits it
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222", "role": "authenticated"}';
+update public.pins set note = 'edited by B' where name = 'pgtap shared';
+select lives_ok(
+  $$update public.pins set name = 'pgtap renamed' where name = 'pgtap wreck'$$,
+  'another diver renames the pin'
+);
+select is(
+  (select updated_by from public.pins where name = 'pgtap renamed'),
+  '22222222-2222-2222-2222-222222222222'::uuid, 'the editor is recorded as last author'
+);
+select is(
+  (select created_by from public.pins where name = 'pgtap renamed'),
+  '11111111-1111-1111-1111-111111111111'::uuid, 'the creator stays the original author'
+);
+select throws_ok(
+  $$update public.pins set site_id = 'boudry' where name = 'pgtap renamed'$$,
+  '42501', null, 'a diver cannot move a pin to another site'
+);
+reset role;
+
+-- Diver A soft-deletes it
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
+select lives_ok(
+  $$update public.pins set deleted_at = '2000-01-01' where name = 'pgtap renamed'$$,
+  'a diver soft-deletes a pin'
+);
+select ok(
+  (select deleted_at = now() from public.pins where name = 'pgtap renamed'),
+  'the deletion date is the server time, not the client value'
+);
+reset role;
+set local role anon;
+select is(
+  (select count(*) from public.pins where name = 'pgtap renamed'),
+  0::bigint, 'a visitor no longer sees a deleted pin'
+);
+reset role;
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222", "role": "authenticated"}';
+select is(
+  (select count(*) from public.pins where name = 'pgtap renamed'),
+  1::bigint, 'another diver still sees the deleted pin'
+);
+set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
+select is(
+  (select count(*) from public.pins where name = 'pgtap renamed'),
+  1::bigint, 'the deleting diver still sees the deleted pin'
+);
+
+-- A deleted pin cannot be edited or restored
+with u as (update public.pins set name = 'pgtap revived' where name = 'pgtap renamed' returning 1)
+select is((select count(*) from u), 0::bigint, 'a deleted pin cannot be renamed');
+with u as (update public.pins set deleted_at = null where name = 'pgtap renamed' returning 1)
+select is((select count(*) from u), 0::bigint, 'a deleted pin cannot be restored');
+select throws_ok(
+  $$delete from public.pins where name = 'pgtap renamed'$$, '42501', null,
+  'a diver cannot physically delete a pin'
+);
+reset role;
+
+-- The owner can restore a deleted pin
+update public.pins set deleted_at = null where name = 'pgtap renamed';
+select ok(
+  (select deleted_at is null from public.pins where name = 'pgtap renamed'),
+  'the owner restores a deleted pin'
+);
+set local role anon;
+select is(
+  (select count(*) from public.pins where name = 'pgtap renamed'),
+  1::bigint, 'a visitor sees a restored pin again'
+);
+reset role;
+
+-- Visitor
+set local role anon;
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('boudry', 'pgtap visitor', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+  '42501', null, 'a visitor cannot create a pin'
+);
+select throws_ok(
+  $$update public.pins set name = 'pgtap visitor'$$, '42501', null, 'a visitor cannot update a pin'
+);
+select throws_ok($$delete from public.pins$$, '42501', null, 'a visitor cannot delete a pin');
+reset role;
+
+-- Constraints (as postgres: they hold for every writer)
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('boudry', '', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+  '23514', null, 'an empty name is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('boudry', repeat('a', 81), 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+  '23514', null, 'an 81-character name is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('boudry', ' Épave', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+  '23514', null, 'a name with a leading space is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('boudry', E'Ép\nave', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+  '23514', null, 'a name with a line break is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('boudry', E'Ép\u200Bave', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+  '23514', null, 'a name with a zero-width space is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('boudry', E'Épave\u00A0', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+  '23514', null, 'a name ending with a no-break space is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('boudry', 'pgtap empty', 'wreck', 'SRID=4326;POINT EMPTY')$$,
+  '23514', null, 'an empty point is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom, note)
+    values ('boudry', 'pgtap note', 'wreck', 'SRID=4326;POINT(6.87 46.95)', repeat('a', 2001))$$,
+  '23514', null, 'a 2001-character note is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom, depth_m, depth_source)
+    values ('boudry', 'pgtap depth', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 0, 'measured')$$,
+  '23514', null, 'a zero depth is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom, depth_m)
+    values ('boudry', 'pgtap depth', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 12)$$,
+  '23514', null, 'a depth without source is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom, depth_source)
+    values ('boudry', 'pgtap depth', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 'model')$$,
+  '23514', null, 'a source without depth is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('boudry', 'pgtap type', 'unknown', 'SRID=4326;POINT(6.87 46.95)')$$,
+  '22P02', null, 'an unknown pin type is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('nowhere', 'pgtap site', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+  '23503', null, 'an unknown site is refused'
+);
+insert into public.pins (site_id, name, type, geom, depth_m, depth_source)
+values ('boudry', 'pgtap rounding', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 12.34, 'measured');
+select is(
+  (select depth_m from public.pins where name = 'pgtap rounding'),
+  12.3, 'a depth is stored with one decimal'
+);
+
+-- The trigger fires on exactly the columns a diver may edit
+select set_eq(
+  $$select a.attname::text from pg_trigger t
+    join pg_attribute a on a.attrelid = t.tgrelid and a.attnum = any(t.tgattr::int2[])
+    where t.tgrelid = 'public.pins'::regclass and t.tgname = 'stamp_pin'$$,
+  $$select attname::text from pg_attribute
+    where attrelid = 'public.pins'::regclass and attnum > 0 and not attisdropped
+      and has_column_privilege('authenticated', attrelid, attnum, 'UPDATE')$$,
+  'stamp_pin fires on every column a diver may edit'
+);
+
+-- Account deletion keeps the pins and is not stamped as an edit
+delete from auth.users where id = '11111111-1111-1111-1111-111111111111';
+select ok(
+  (select created_by is null from public.pins where name = 'pgtap renamed'),
+  'deleting an account keeps its pins and clears the author'
+);
+select ok(
+  (select created_by is null and updated_by = '22222222-2222-2222-2222-222222222222'
+   from public.pins where name = 'pgtap shared'),
+  'deleting an account leaves the last editor of a pin untouched'
+);
+
+select * from finish();
+rollback;
