@@ -62,3 +62,47 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.pin-field,
+.pin-sources {
+  display: block;
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+}
+
+.pin-editor input[type="text"],
+.pin-editor select,
+.pin-editor textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #5f6b7a;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.pin-editor textarea {
+  resize: vertical;
+}
+
+.pin-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.pin-source input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.pin-editor input:focus-visible,
+.pin-editor select:focus-visible,
+.pin-editor textarea:focus-visible {
+  outline: 3px solid #f5a300;
+  outline-offset: 2px;
+}

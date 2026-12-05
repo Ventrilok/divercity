@@ -6,6 +6,7 @@ import { panelActions } from "./panel-actions";
 import { INITIAL_PANEL, selectPin, shownPin, type FocusRequest } from "./panel-state";
 import { PIN_TYPES } from "./pin-types";
 import type { PinsPanelProps } from "./PinsPanel";
+import { usePinForm } from "./usePinForm";
 import { usePins } from "./usePins";
 import { useSessionUser } from "./useSessionUser";
 import { visiblePins } from "./visible-pins";
@@ -32,7 +33,8 @@ export function usePinsPanel(siteId: string): PinsBoard {
   const pins = load.status === "loaded" ? load.pins : NO_PINS;
   const shown = visiblePins(pins, types);
   const sheetPin = shownPin(state, pins);
-  const editor = state.view.kind === "editor" ? state.view.editor : null;
+  const form = usePinForm(state, setState);
+  const editor = form?.editor ?? null;
   const draft: DraftMarker | null = editor && {
     pinId: editor.pinId,
     point: editor.draft.point,
@@ -59,7 +61,7 @@ export function usePinsPanel(siteId: string): PinsBoard {
       onTypesChange: setTypes,
       open: state.open,
       sheetPin,
-      editor,
+      form,
       notice: state.notice,
       userId,
       lastPinId: state.lastPinId,
@@ -69,7 +71,6 @@ export function usePinsPanel(siteId: string): PinsBoard {
       onLastPinFocused: actions.lastPinFocused,
       addFocus: state.addFocus,
       onAdd: actions.startPlacing,
-      onCancelEditor: actions.cancelEditor,
       onRetry: reload,
     },
   };

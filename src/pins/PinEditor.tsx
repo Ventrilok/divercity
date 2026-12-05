@@ -2,17 +2,23 @@ import { useEffect, useRef } from "react";
 import { fr } from "../i18n/fr";
 import { wgs84ToLv95 } from "../lib/coords";
 import { formatLv95 } from "../lib/format";
+import { DepthFields } from "./DepthFields";
+import type { PinDraft } from "./draft";
 import type { Editor, Notice } from "./panel-state";
+import { TypeField } from "./TypeField";
 import "./pin-sheet.css";
 
-type Props = {
+export type PinEditorProps = {
   editor: Editor;
-  notice: Notice | null;
+  onChange: (draft: PinDraft) => void;
   onCancel: () => void;
 };
 
-export function PinEditor({ editor, notice, onCancel }: Props) {
+type Props = PinEditorProps & { notice: Notice | null };
+
+export function PinEditor({ editor, notice, onChange, onCancel }: Props) {
   const title = useRef<HTMLHeadingElement>(null);
+  const { draft } = editor;
 
   useEffect(() => {
     title.current?.focus();
@@ -24,9 +30,30 @@ export function PinEditor({ editor, notice, onCancel }: Props) {
       <h3 ref={title} tabIndex={-1}>
         {fr.editor.newTitle}
       </h3>
+      <label className="pin-field">
+        <span className="pin-label">{fr.editor.name}</span>
+        <input
+          type="text"
+          required
+          maxLength={80}
+          value={draft.name}
+          onChange={(event) => onChange({ ...draft, name: event.target.value })}
+        />
+      </label>
+      <TypeField value={draft.type} onChange={(type) => onChange({ ...draft, type })} />
+      <DepthFields draft={draft} onChange={onChange} />
+      <label className="pin-field">
+        <span className="pin-label">{fr.editor.note}</span>
+        <textarea
+          rows={3}
+          maxLength={2000}
+          value={draft.note}
+          onChange={(event) => onChange({ ...draft, note: event.target.value })}
+        />
+      </label>
       <p>
         <span className="pin-label">{fr.editor.position}</span>
-        {formatLv95(wgs84ToLv95(editor.draft.point))}
+        {formatLv95(wgs84ToLv95(draft.point))}
       </p>
       <button type="button" className="pin-cancel" onClick={onCancel}>
         {fr.editor.cancel}
