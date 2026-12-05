@@ -19,7 +19,8 @@ export type Editor = {
 };
 export type PanelView =
   { kind: "list" } | { kind: "sheet"; pinId: string } | { kind: "editor"; editor: Editor };
-export type Notice = "finishEditing"; // later tasks add their own
+/** What the panel tells the diver, above whichever view is open. */
+export type Notice = "finishEditing" | "removed" | "changed" | "limited" | "signed-out" | "failed";
 export type PanelState = {
   view: PanelView;
   open: boolean;
@@ -165,7 +166,7 @@ export function forgetLastPin(state: PanelState): PanelState {
 }
 
 export function showList(state: PanelState): PanelState {
-  return { ...state, view: { kind: "list" } };
+  return { ...state, view: { kind: "list" }, notice: null };
 }
 
 export function shownPin(state: PanelState, pins: readonly Pin[]): Pin | null {

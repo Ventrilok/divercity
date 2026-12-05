@@ -4,7 +4,7 @@ import { DepthFields } from "./DepthFields";
 import { ConflictNotice } from "./ConflictNotice";
 import { EditorActions } from "./EditorActions";
 import type { PinDraft } from "./draft";
-import type { Editor, Notice } from "./panel-state";
+import type { Editor } from "./panel-state";
 import { PositionField, type MoveControl } from "./PositionField";
 import { TypeField } from "./TypeField";
 import "./pin-sheet.css";
@@ -18,9 +18,7 @@ export type PinEditorProps = {
   move: MoveControl;
 };
 
-type Props = PinEditorProps & { notice: Notice | null };
-
-export function PinEditor({ editor, notice, saving, move, onChange, onSave, onCancel }: Props) {
+export function PinEditor({ editor, saving, move, onChange, onSave, onCancel }: PinEditorProps) {
   const title = useRef<HTMLHeadingElement>(null);
   const { draft, failure } = editor;
 
@@ -36,7 +34,6 @@ export function PinEditor({ editor, notice, saving, move, onChange, onSave, onCa
         onSave();
       }}
     >
-      {notice && <p role="alert">{fr.pins[notice]}</p>}
       <h3 ref={title} tabIndex={-1}>
         {editor.base ? fr.editor.editTitle : fr.editor.newTitle}
       </h3>

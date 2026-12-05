@@ -100,6 +100,13 @@
   outline-offset: 2px;
 }
 
+/* Above the list, the sheet and the form alike. */
+.pin-notice {
+  margin: 8px 0;
+  color: #b3261e;
+  font-weight: 600;
+}
+
 .pin-dot {
   display: inline-block;
   flex: none;

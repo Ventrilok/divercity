@@ -5,7 +5,6 @@ import { PinExport } from "./PinExport";
 import { PinList } from "./PinList";
 import { PinEditor, type PinEditorProps } from "./PinEditor";
 import { PinSheet } from "./PinSheet";
-import type { Notice } from "./panel-state";
 import type { PinsLoad } from "./usePins";
 
 export type PinsPanelBodyProps = {
@@ -17,7 +16,6 @@ export type PinsPanelBodyProps = {
   sheetPin: Pin | null;
   /** The form of a pin, when one is open. */
   form: PinEditorProps | null;
-  notice: Notice | null;
   lastPinId: string | null;
   onSelect: (pin: Pin) => void;
   onLastPinFocused: () => void;
@@ -35,7 +33,6 @@ export function PinsPanelBody({
   onTypesChange,
   sheetPin,
   form,
-  notice,
   lastPinId,
   onSelect,
   onLastPinFocused,
@@ -43,7 +40,7 @@ export function PinsPanelBody({
   onEdit,
   onRetry,
 }: PinsPanelBodyProps) {
-  if (form) return <PinEditor {...form} notice={notice} />;
+  if (form) return <PinEditor {...form} />;
   if (sheetPin) return <PinSheet pin={sheetPin} onBack={onBack} onEdit={onEdit} />;
   if (load.status === "loading") return <p>{fr.pins.loading}</p>;
   if (load.status === "failed") {
