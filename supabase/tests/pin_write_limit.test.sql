@@ -1,5 +1,5 @@
 begin;
-select plan(11);
+select plan(13);
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -16,6 +16,15 @@ select set_eq(
     where attrelid = 'public.pins'::regclass and attnum > 0 and not attisdropped
       and has_column_privilege('authenticated', attrelid, attnum, 'UPDATE')$$,
   'limit_pin_writes fires on every column a diver may edit'
+);
+select set_eq(
+  $$select a.attname::text from pg_trigger t
+    join pg_attribute a on a.attrelid = t.tgrelid and a.attnum = any(t.tgattr::int2[])
+    where t.tgrelid = 'public.pins'::regclass and t.tgname = 'serialize_pin_writes'$$,
+  $$select attname::text from pg_attribute
+    where attrelid = 'public.pins'::regclass and attnum > 0 and not attisdropped
+      and has_column_privilege('authenticated', attrelid, attnum, 'UPDATE')$$,
+  'serialize_pin_writes fires on every column a diver may edit'
 );
 
 -- A makes 60 writes: one creation then 59 edits
@@ -38,6 +47,11 @@ select is(
   (select count(*) from public.pin_revisions
    where changed_by = '11111111-1111-1111-1111-111111111111'),
   60::bigint, 'the 60 writes of A are in the history'
+);
+-- The lock makes the other requests of A wait for this transaction, so they count its lines.
+select ok(
+  exists (select from pg_locks where locktype = 'advisory' and pid = pg_backend_pid() and granted),
+  'after a diver writes, the transaction holds a lock until it ends'
 );
 
 set local role authenticated;

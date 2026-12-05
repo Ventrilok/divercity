@@ -23,3 +23,28 @@ revoke execute on function public.limit_pin_writes() from public, anon, authenti
 create trigger limit_pin_writes
   after insert or update of name, type, geom, depth_m, depth_source, note, deleted_at on public.pins
   for each statement execute function public.limit_pin_writes();
+
+-- Concurrent requests of one diver would each count before the others commit, so a burst over several
+-- connections would pass the limit. This lock, held until the end of the transaction, makes them run one
+-- after the other, and each count sees the lines of the requests before it. Security invoker: the lock
+-- needs no right, and postgres without session takes none.
+create function public.serialize_pin_writes() returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if (select auth.uid()) is not null then
+    perform pg_advisory_xact_lock(hashtextextended((select auth.uid())::text, 0));
+  end if;
+  return null;
+end;
+$$;
+
+revoke execute on function public.serialize_pin_writes() from public, anon, authenticated;
+
+-- Listed columns are exactly those divers may update: deleting an account is not an edit and must not
+-- wait. Before each statement, so the lock is taken before any row is written.
+create trigger serialize_pin_writes
+  before insert or update of name, type, geom, depth_m, depth_source, note, deleted_at on public.pins
+  for each statement execute function public.serialize_pin_writes();

@@ -1,5 +1,5 @@
 begin;
-select plan(7);
+select plan(8);
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -24,15 +24,23 @@ select is(
 );
 
 -- The owner works in the SQL editor: postgres, no session. The query of docs/administration.md is run
--- word for word; only the id 123 is replaced by the id of the create line of this pin.
+-- word for word inside a with clause, to check the row it returns; only the id 123 is replaced by the id
+-- of the create line of this pin.
 set local request.jwt.claims = '';
+with restored as (
 update public.pins as pin
 set name = old.name, type = old.type, geom = old.geom, depth_m = old.depth_m,
     depth_source = old.depth_source, note = old.note, deleted_at = old.deleted_at
 from public.pin_revisions as revision,
      jsonb_populate_record(null::public.pins, revision.snapshot) as old
 where revision.id = (select id from public.pin_revisions where action = 'create'
-                       and snapshot ->> 'name' = 'pgtap admin origin') and pin.id = revision.pin_id;
+                       and snapshot ->> 'name' = 'pgtap admin origin') and pin.id = revision.pin_id
+returning pin.id, pin.name, pin.deleted_at
+)
+select is(
+  (select count(*) from restored where name = 'pgtap admin origin' and deleted_at is null),
+  1::bigint, 'the restoration returns the pin, with its first name and no deletion date'
+);
 
 select is(
   (select count(*) from public.pins where name = 'pgtap admin origin'),
