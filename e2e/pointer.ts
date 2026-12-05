@@ -48,6 +48,16 @@ export function readLv95(text: string): Lv95 {
   return { e: Number(found[1].replaceAll("'", "")), n: Number(found[2].replaceAll("'", "")) };
 }
 
+// A finger held on the screen for 700 ms, sent through the Chrome protocol: Playwright has no long touch.
+export async function longPressAt(page: Page, point: Lv95): Promise<void> {
+  const { x, y } = screenPosition(point, await mapBox(page));
+  const session = await page.context().newCDPSession(page);
+  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await session.detach();
+}
+
 export async function pointAt(page: Page, point: Lv95): Promise<void> {
   const { x, y } = screenPosition(point, await mapBox(page));
   if (test.info().project.use.hasTouch) {

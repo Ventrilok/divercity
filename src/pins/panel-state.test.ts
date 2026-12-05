@@ -127,10 +127,6 @@ describe("panel state", () => {
       expect(state.open).toBe(true);
     });
 
-    it("ignores a place when nothing is being placed", () => {
-      expect(placed(INITIAL_PANEL, place)).toBe(INITIAL_PANEL);
-    });
-
     it("goes back to the list when the form of a new pin is cancelled", () => {
       const form = placed(startPlacing(INITIAL_PANEL, "new"), place);
       expect(cancelEditor(form).view).toEqual({ kind: "list" });

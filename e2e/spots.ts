@@ -33,3 +33,9 @@ export const SPOTS = {
     desktop: { e: 2_556_900, n: 1_199_900 },
   },
 } satisfies Record<string, Record<Size, Lv95>>;
+
+// Touch screens only: a long press needs a finger.
+export const LONG_PRESS_SPOTS = {
+  phone: { e: 2_557_200, n: 1_200_100 },
+  tablet: { e: 2_557_500, n: 1_200_100 },
+} satisfies Record<Exclude<Size, "desktop">, Lv95>;

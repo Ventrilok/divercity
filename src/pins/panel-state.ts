@@ -82,7 +82,10 @@ export function placed(state: PanelState, place: Place): PanelState {
     }));
     return { ...moved, placing: null, open: true, moveFocus: state.moveFocus + 1 };
   }
-  if (state.placing !== "new") return state;
+  // A long press, with no placement under way, never replaces a form in progress.
+  if (state.placing === null && state.view.kind === "editor") {
+    return { ...state, open: true, notice: "finishEditing" };
+  }
   const editor: Editor = { pinId: null, base: null, draft: newDraft(place), failure: null };
   return { ...state, view: { kind: "editor", editor }, placing: null, open: true };
 }
