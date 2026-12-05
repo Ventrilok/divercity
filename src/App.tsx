@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { AccountButton } from "./auth/AccountButton";
 import { MapView } from "./map/MapView";
+import { BOUDRY } from "./map/site";
 import { PinsPanel } from "./pins/PinsPanel";
+import { usePins } from "./pins/usePins";
 
 export function App({ linkExpired }: { linkExpired: boolean }) {
   const [open, setOpen] = useState(false);
+  const { load } = usePins(BOUDRY.id);
 
   return (
     <div className="app">
@@ -12,7 +15,11 @@ export function App({ linkExpired }: { linkExpired: boolean }) {
         <MapView />
         <AccountButton linkExpired={linkExpired} />
       </div>
-      <PinsPanel count={0} open={open} onToggle={() => setOpen(!open)} />
+      <PinsPanel
+        count={load.status === "loaded" ? load.pins.length : 0}
+        open={open}
+        onToggle={() => setOpen(!open)}
+      />
     </div>
   );
 }

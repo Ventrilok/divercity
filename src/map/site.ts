@@ -1,4 +1,5 @@
 export const BOUDRY = {
+  id: "boudry",
   tilesPath: "/tiles/boudry",
   center: { lat: 46.952388, lon: 6.873768 },
   zoom: 14,

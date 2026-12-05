@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { supabaseEnv } from "./supabase";
 import { expectBoudryTilesServed } from "./tiles";
 
 const CREDIT = "Source : Office fédéral de topographie swisstopo";
@@ -83,7 +84,9 @@ test("loads without errors", async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test("contacts no other service than swisstopo", async ({ page }) => {
+test("contacts no other service than swisstopo and the pins database", async ({ page }) => {
+  const databaseHost = new URL(supabaseEnv().url).hostname;
+  const allowedHosts = new Set([...ALLOWED_HOSTS, databaseHost]);
   const hosts = new Set<string>();
   page.on("request", (request) => {
     const url = new URL(request.url());
@@ -96,7 +99,8 @@ test("contacts no other service than swisstopo", async ({ page }) => {
 
   await page.waitForLoadState("networkidle");
 
-  expect([...hosts].filter((host) => !ALLOWED_HOSTS.has(host))).toEqual([]);
+  expect([...hosts].filter((host) => !allowedHosts.has(host))).toEqual([]);
+  expect(hosts.has(databaseHost)).toBe(true);
 });
 
 test("draws the Boudry isobaths with their labels", async ({ page }) => {
