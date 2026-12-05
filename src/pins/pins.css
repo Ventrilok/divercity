@@ -1,23 +1,35 @@
 .pins-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   flex: none;
+  height: 56px;
   overflow: hidden;
+  border-top: 1px solid #c5ced9;
   background: #fff;
   color: #0b2545;
   box-shadow: 0 0 6px rgba(0, 0, 0, 0.3);
 }
 
+.pins-panel[data-open="false"] .pins-content {
+  display: none;
+}
+
 .pins-toggle {
   flex: none;
   box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   min-width: 44px;
   min-height: 44px;
+  height: 55px;
   margin: 0;
   padding: 0 12px;
   border: 0;
-  background: #fff;
+  background: #e6eef7;
   color: #0b2545;
   font: inherit;
   font-size: 14px;
@@ -25,7 +37,22 @@
   cursor: pointer;
 }
 
-.pins-toggle:focus-visible {
+/* A chevron that points where the panel will go: up from the bottom bar, left from the right strip. */
+.pins-toggle::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid currentcolor;
+  border-left: 2px solid currentcolor;
+  transform: rotate(45deg);
+}
+
+.pins-toggle[aria-expanded="true"]::after {
+  transform: rotate(225deg);
+}
+
+.pins-toggle:focus-visible,
+.pins-retry:focus-visible {
   outline: 3px solid #f5a300;
   outline-offset: -3px;
 }
@@ -42,21 +69,44 @@
   font-size: 18px;
 }
 
-/* Phone: a bar of 56 px at the bottom, 60 % of the height when open. */
-.pins-panel {
-  height: 56px;
+.pins-retry {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #0b5cad;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
+.pin-dot {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #5f6b7a;
+}
+
+/* Phone: a bar of 56 px at the bottom, 60 % of the height when open. */
 .pins-panel[data-open="true"] {
   height: 60%;
 }
 
-.pins-panel[data-open="false"] .pins-content {
-  display: none;
-}
-
-.pins-toggle {
-  height: 56px;
+/* Below 1024 px the toggle already says "Épingles": the title stays for screen readers only. */
+@media (max-width: 1023px) {
+  .pins-content h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* Tablet: a strip of 48 px on the right, 360 px when open. */
@@ -64,6 +114,8 @@
   .pins-panel {
     width: 48px;
     height: auto;
+    border-top: 0;
+    border-left: 1px solid #c5ced9;
   }
 
   .pins-panel[data-open="true"] {
@@ -71,21 +123,28 @@
     height: auto;
   }
 
+  .pins-toggle {
+    height: auto;
+  }
+
+  .pins-toggle::after {
+    transform: rotate(-45deg);
+  }
+
+  .pins-toggle[aria-expanded="true"]::after {
+    transform: rotate(135deg);
+  }
+
   .pins-panel[data-open="false"] .pins-toggle {
     flex: 1;
     writing-mode: vertical-rl;
     padding: 12px 0;
   }
-
-  .pins-toggle {
-    height: auto;
-  }
 }
 
 /* Desktop: always shown, no toggle. */
 @media (min-width: 1024px) {
-  .pins-panel,
-  .pins-panel[data-open="false"] {
+  .pins-panel {
     width: 360px;
   }
 

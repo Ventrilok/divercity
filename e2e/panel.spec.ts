@@ -29,7 +29,7 @@ test("places the pins panel for the screen size", async ({ page }) => {
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(title).toBeVisible();
-    expect((await panel.boundingBox())?.width).toBe(360);
+    expect(await panel.boundingBox()).toMatchObject({ width: 360, height: viewport.height });
     await toggle.click();
     await expect.poll(async () => (await panel.boundingBox())?.width).toBe(48);
   } else {

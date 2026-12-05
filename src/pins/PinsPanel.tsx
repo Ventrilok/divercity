@@ -1,15 +1,14 @@
-import type { ReactNode } from "react";
 import { fr } from "../i18n/fr";
+import { PinsPanelBody, type PinsPanelBodyProps } from "./PinsPanelBody";
 import "./pins.css";
 
-type Props = {
-  count: number;
+export type PinsPanelProps = PinsPanelBodyProps & {
   open: boolean;
   onToggle: () => void;
-  children?: ReactNode;
 };
 
-export function PinsPanel({ count, open, onToggle, children }: Props) {
+export function PinsPanel({ open, onToggle, ...body }: PinsPanelProps) {
+  const count = body.load.status === "loaded" ? body.load.pins.length : 0;
   return (
     <aside className="pins-panel" aria-label={fr.pins.title} data-open={open}>
       <button
@@ -23,7 +22,7 @@ export function PinsPanel({ count, open, onToggle, children }: Props) {
       </button>
       <div id="pins-content" className="pins-content">
         <h2>{fr.pins.title}</h2>
-        {children}
+        <PinsPanelBody {...body} />
       </div>
     </aside>
   );

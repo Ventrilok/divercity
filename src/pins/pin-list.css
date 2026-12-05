@@ -1,0 +1,42 @@
+.pin-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pin-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pin-item:focus-visible {
+  outline: 3px solid #f5a300;
+  outline-offset: -3px;
+}
+
+.pin-item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pin-item-name {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.pin-item-detail {
+  font-size: 14px;
+  color: #4a5a6e;
+}
