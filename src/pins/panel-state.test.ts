@@ -5,6 +5,7 @@ import {
   INITIAL_PANEL,
   cancelEditor,
   cancelPlacing,
+  forgetLastPin,
   placed,
   selectPin,
   showList,
@@ -146,5 +147,11 @@ describe("panel state", () => {
       const form = placed(startPlacing(INITIAL_PANEL, "new"), place);
       expect(cancelEditor(selectPin(form, first)).notice).toBeNull();
     });
+  });
+
+  it("forgets the last pin once the list has focused it", () => {
+    const back = showList(selectPin(INITIAL_PANEL, first));
+    expect(forgetLastPin(back).lastPinId).toBeNull();
+    expect(forgetLastPin(back).view).toEqual({ kind: "list" });
   });
 });

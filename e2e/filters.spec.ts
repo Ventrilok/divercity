@@ -63,3 +63,29 @@ test("says when the filters hide every pin", async ({ browser, page, testPins },
     await diver.close();
   }
 });
+
+test("keeps the focus on a filter after coming back from a sheet", async ({
+  browser,
+  page,
+  testPins,
+}, testInfo) => {
+  const name = `Filtre focus ${sizeOf(testInfo)} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "b");
+  await testPins.create(diver.token, { name, type: "wreck", at: STACK });
+  try {
+    const panel = await openPanelOnSite(page);
+    await panel.getByRole("button", { name }).click();
+    await panel.getByRole("button", { name: fr.pins.backToList }).click();
+    await expect(panel.getByRole("button", { name })).toBeFocused();
+
+    for (const label of Object.values(fr.pinTypes)) {
+      await panel.getByRole("checkbox", { name: label }).uncheck();
+    }
+    const wreck = panel.getByRole("checkbox", { name: fr.pinTypes.wreck });
+    await wreck.check();
+    await expect(panel.getByRole("button", { name })).toBeVisible();
+    await expect(wreck).toBeFocused();
+  } finally {
+    await diver.close();
+  }
+});

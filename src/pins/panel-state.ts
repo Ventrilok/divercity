@@ -66,6 +66,11 @@ export function cancelEditor(state: PanelState): PanelState {
   return { ...state, view: { kind: "list" }, notice: null, addFocus: state.addFocus + 1 };
 }
 
+// The list has put the keyboard back on the pin the diver left: later remounts must not do it again.
+export function forgetLastPin(state: PanelState): PanelState {
+  return { ...state, lastPinId: null };
+}
+
 export function showList(state: PanelState): PanelState {
   return { ...state, view: { kind: "list" } };
 }

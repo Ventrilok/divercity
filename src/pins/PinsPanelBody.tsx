@@ -15,6 +15,7 @@ export type PinsPanelBodyProps = {
   sheetPin: Pin | null;
   lastPinId: string | null;
   onSelect: (pin: Pin) => void;
+  onLastPinFocused: () => void;
   onBack: () => void;
   onRetry: () => void;
 };
@@ -28,6 +29,7 @@ export function PinsPanelBody({
   sheetPin,
   lastPinId,
   onSelect,
+  onLastPinFocused,
   onBack,
   onRetry,
 }: PinsPanelBodyProps) {
@@ -50,7 +52,12 @@ export function PinsPanelBody({
       {visiblePins.length === 0 ? (
         <p>{fr.pins.noMatch}</p>
       ) : (
-        <PinList pins={visiblePins} lastPinId={lastPinId} onSelect={onSelect} />
+        <PinList
+          pins={visiblePins}
+          lastPinId={lastPinId}
+          onSelect={onSelect}
+          onLastPinFocused={onLastPinFocused}
+        />
       )}
       <PinExport pins={visiblePins} siteId={siteId} />
     </>
