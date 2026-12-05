@@ -16,8 +16,9 @@ export function watchAccount(onChange: (account: Account | null) => void): () =>
   return () => data.subscription.unsubscribe();
 }
 
+// This device only: the diver's other devices stay signed in.
 export async function signOut(): Promise<void> {
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
 }
 
 export async function sendSignInLink(

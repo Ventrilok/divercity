@@ -68,12 +68,43 @@ test("refuses a pseudonym already taken, whatever the case", async ({
 
   await signIn(page, `first-${testInfo.project.name}-${stamp}@example.test`);
   const dialog = await rename(page, taken.toUpperCase());
+  const field = dialog.getByLabel("Pseudonyme");
   await expect(dialog.getByText("Ce pseudonyme est déjà pris.")).toBeVisible();
-  await dialog.getByLabel("Pseudonyme").fill("x");
+  // The message describes the field, which is marked invalid while it shows.
+  await expect(field).toHaveAccessibleDescription(/Ce pseudonyme est déjà pris\./);
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  await field.fill("x");
   await dialog.getByRole("button", { name: "Enregistrer" }).click();
   await expect(
     dialog.getByText("Entre 2 et 30 caractères, sans espace au début ni à la fin."),
   ).toBeVisible();
+  await expect(field).toHaveAccessibleDescription(/Entre 2 et 30 caractères, sans espace/);
+});
+
+test("names the account button while the pseudonym is unknown", async ({ page }, testInfo) => {
+  await signIn(page, `unnamed-${testInfo.project.name}-${Date.now()}@example.test`);
+  const account = page.locator(".account-button");
+  const isProfileRead = (url: URL) => url.pathname.endsWith("/rest/v1/profiles");
+
+  // While the pseudonym loads.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(isProfileRead, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.reload();
+  await expect(account).toHaveText("Mon compte");
+  release();
+  await expect(account).toHaveText(/^Plongeur [0-9a-f]{8}$/);
+
+  // When it cannot be read.
+  await page.unroute(isProfileRead);
+  await page.route(isProfileRead, (route) => route.abort());
+  await page.reload();
+  await expect(account).toHaveText("Mon compte");
 });
 
 test("signs the diver out", async ({ page }, testInfo) => {

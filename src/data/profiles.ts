@@ -7,14 +7,16 @@ export async function saveDisplayName(
   userId: string,
   displayName: string,
 ): Promise<"saved" | "taken" | "invalid" | "failed"> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("profiles")
     .update({ display_name: displayName })
-    .eq("id", userId);
-  if (!error) return "saved";
-  if (error.code === UNIQUE_VIOLATION) return "taken";
-  if (error.code === CHECK_VIOLATION) return "invalid";
-  return "failed";
+    .eq("id", userId)
+    .select("id");
+  if (error?.code === UNIQUE_VIOLATION) return "taken";
+  if (error?.code === CHECK_VIOLATION) return "invalid";
+  if (error) return "failed";
+  // No row back means nothing was renamed, for instance when the session no longer matches the account.
+  return data.length === 1 ? "saved" : "failed";
 }
 
 export async function getDisplayName(userId: string): Promise<string | null> {
