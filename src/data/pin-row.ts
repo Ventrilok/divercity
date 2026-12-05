@@ -18,6 +18,16 @@ export type Pin = {
   authorName: string | null;
 };
 
+/** What a diver fills in: the fields written when a pin is created. */
+export type PinFields = {
+  name: string;
+  type: PinType;
+  point: Wgs84;
+  depthM: number | null;
+  depthSource: DepthSource | null;
+  note: string;
+};
+
 export const PIN_SELECT =
   "id, name, type, geom, depth_m, depth_source, note, updated_at, author:profiles!pins_updated_by_fkey(display_name)";
 

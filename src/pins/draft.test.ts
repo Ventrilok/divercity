@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newDraft } from "./draft";
+import { depthEdited, fieldsFromDraft, newDraft } from "./draft";
 
 const point = { lat: 46.95, lon: 6.87 };
 
@@ -9,7 +9,7 @@ describe("newDraft", () => {
       name: "",
       type: "",
       point,
-      depthText: "12.3",
+      depthText: "12,3",
       depthSource: "model",
       note: "",
     });
@@ -29,7 +29,51 @@ describe("newDraft", () => {
 
   it("keeps a depth that rounds up to a tenth", () => {
     const draft = newDraft({ point, depthM: 0.06 });
-    expect(draft.depthText).toBe("0.1");
+    expect(draft.depthText).toBe("0,1");
     expect(draft.depthSource).toBe("model");
+  });
+});
+
+describe("depthEdited", () => {
+  const draft = newDraft({ point, depthM: 12.3 });
+
+  it("marks a typed depth as measured", () => {
+    expect(depthEdited(draft, "21.4")).toEqual({
+      ...draft,
+      depthText: "21.4",
+      depthSource: "measured",
+    });
+  });
+
+  it("drops the source when the depth is cleared", () => {
+    expect(depthEdited(draft, "")).toEqual({ ...draft, depthText: "", depthSource: null });
+  });
+});
+
+describe("fieldsFromDraft", () => {
+  const filled = { ...newDraft({ point, depthM: null }), name: "Épave", type: "wreck" as const };
+
+  it("trims the name", () => {
+    expect(fieldsFromDraft({ ...filled, name: "  Épave  " })?.name).toBe("Épave");
+  });
+
+  it("reads the depth as a number rounded to a tenth", () => {
+    const fields = fieldsFromDraft({ ...filled, depthText: "12.34", depthSource: "measured" });
+    expect(fields?.depthM).toBe(12.3);
+    expect(fields?.depthSource).toBe("measured");
+  });
+
+  it("reads a comma as a decimal point", () => {
+    expect(fieldsFromDraft({ ...filled, depthText: "21,4", depthSource: "measured" })?.depthM).toBe(
+      21.4,
+    );
+  });
+
+  it("gives no depth for an empty text", () => {
+    expect(fieldsFromDraft(filled)?.depthM).toBeNull();
+  });
+
+  it("gives nothing without a type", () => {
+    expect(fieldsFromDraft({ ...filled, type: "" })).toBeNull();
   });
 });

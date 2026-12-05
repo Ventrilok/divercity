@@ -1,4 +1,4 @@
-import type { DepthSource, PinType } from "../data/pin-row";
+import type { DepthSource, PinFields, PinType } from "../data/pin-row";
 import type { Wgs84 } from "../lib/coords";
 
 /** A point chosen on the map, with the depth the model gives there. */
@@ -20,8 +20,31 @@ export function newDraft(place: Place): PinDraft {
     name: "",
     type: "",
     point: place.point,
-    depthText: hasDepth ? (tenths / 10).toFixed(1) : "",
+    depthText: hasDepth ? (tenths / 10).toFixed(1).replace(".", ",") : "",
     depthSource: hasDepth ? "model" : null,
     note: "",
+  };
+}
+
+/** Typing a depth means the diver measured it; emptying the field leaves no source. */
+export function depthEdited(draft: PinDraft, text: string): PinDraft {
+  return { ...draft, depthText: text, depthSource: text === "" ? null : "measured" };
+}
+
+/** The fields to write, or null while the draft has no type. */
+export function fieldsFromDraft(draft: PinDraft): PinFields | null {
+  if (draft.type === "") return null;
+  const depth =
+    draft.depthText === ""
+      ? Number.NaN
+      : Math.round(Number(draft.depthText.replace(",", ".")) * 10) / 10;
+  const hasDepth = Number.isFinite(depth);
+  return {
+    name: draft.name.trim(),
+    type: draft.type,
+    point: draft.point,
+    depthM: hasDepth ? depth : null,
+    depthSource: hasDepth ? draft.depthSource : null,
+    note: draft.note,
   };
 }

@@ -1,10 +1,17 @@
 import type { Pin } from "../data/pin-row";
+import type { WriteFailure } from "../data/write-result";
 import type { Wgs84 } from "../lib/coords";
 import { newDraft, type PinDraft, type Place } from "./draft";
 
 /** A request to centre the map on a point; a new key makes a repeated point count as a new request. */
 export type FocusRequest = { point: Wgs84; key: number };
-export type Editor = { pinId: string | null; base: Pin | null; draft: PinDraft };
+export type Editor = {
+  pinId: string | null;
+  base: Pin | null;
+  draft: PinDraft;
+  /** Why the last save did not go through; the draft is kept. */
+  failure: WriteFailure | null;
+};
 export type PanelView =
   { kind: "list" } | { kind: "sheet"; pinId: string } | { kind: "editor"; editor: Editor };
 export type Notice = "finishEditing"; // later tasks add their own
@@ -58,8 +65,26 @@ export function cancelPlacing(state: PanelState): PanelState {
 
 export function placed(state: PanelState, place: Place): PanelState {
   if (state.placing !== "new") return state;
-  const editor: Editor = { pinId: null, base: null, draft: newDraft(place) };
+  const editor: Editor = { pinId: null, base: null, draft: newDraft(place), failure: null };
   return { ...state, view: { kind: "editor", editor }, placing: null, open: true };
+}
+
+function withEditor(state: PanelState, change: (editor: Editor) => Editor): PanelState {
+  if (state.view.kind !== "editor") return state;
+  return { ...state, view: { kind: "editor", editor: change(state.view.editor) } };
+}
+
+export function editDraft(state: PanelState, draft: PinDraft): PanelState {
+  return withEditor(state, (editor) => ({ ...editor, draft, failure: null }));
+}
+
+export function saveFailed(state: PanelState, failure: WriteFailure): PanelState {
+  return withEditor(state, (editor) => ({ ...editor, failure }));
+}
+
+/** The form gives way to the sheet of the new pin, as if the diver had chosen it. */
+export function saved(state: PanelState, pin: Pin): PanelState {
+  return selectPin({ ...state, view: { kind: "list" } }, pin);
 }
 
 export function cancelEditor(state: PanelState): PanelState {
