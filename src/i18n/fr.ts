@@ -60,6 +60,10 @@ export const fr = {
     modified: (day: string, author: string | null) =>
       author ? `Modifiée le ${day} par ${author}` : `Modifiée le ${day}`,
   },
+  deletion: {
+    removed: "Épingle supprimée. Vous pouvez la remettre en ligne depuis « Mes suppressions ».",
+    changed: "Cette épingle a changé entre-temps. Vérifiez-la avant de recommencer.",
+  },
   placement: {
     label: "Pose d'une épingle",
     prompt: "Touchez la carte à l'endroit de l'épingle.",

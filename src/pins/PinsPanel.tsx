@@ -1,4 +1,6 @@
 import { fr } from "../i18n/fr";
+import { PanelNotice } from "./PanelNotice";
+import type { Notice } from "./panel-state";
 import { PinAdd } from "./PinAdd";
 import { PinsPanelBody, type PinsPanelBodyProps } from "./PinsPanelBody";
 import "./pins.css";
@@ -7,6 +9,7 @@ export type PinsPanelProps = PinsPanelBodyProps & {
   open: boolean;
   userId: string | null | undefined;
   addFocus: number;
+  notice: Notice | null;
   onToggle: () => void;
   onAdd: () => void;
   onAddFocused: () => void;
@@ -16,6 +19,7 @@ export function PinsPanel({
   open,
   userId,
   addFocus,
+  notice,
   onToggle,
   onAdd,
   onAddFocused,
@@ -38,6 +42,7 @@ export function PinsPanel({
         {!body.form && (
           <PinAdd userId={userId} focusKey={addFocus} onAdd={onAdd} onFocused={onAddFocused} />
         )}
+        <PanelNotice notice={notice} />
         <PinsPanelBody {...body} />
       </div>
     </aside>

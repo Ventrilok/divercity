@@ -75,6 +75,11 @@ describe("panel state", () => {
     expect(back.open).toBe(true);
   });
 
+  it("drops the notice of the sheet when going back to the list", () => {
+    const noticed = { ...selectPin(INITIAL_PANEL, first), notice: "changed" as const };
+    expect(showList(noticed).notice).toBeNull();
+  });
+
   it("toggles the panel", () => {
     expect(togglePanel(INITIAL_PANEL).open).toBe(true);
     expect(togglePanel(togglePanel(INITIAL_PANEL)).open).toBe(false);
