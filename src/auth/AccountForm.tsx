@@ -52,14 +52,14 @@ export function AccountForm({ onClose, account, displayName, onRenamed }: Accoun
         onChange={(event) => setName(event.target.value)}
       />
       <p id="account-hint">{fr.account.hint}</p>
-      <button type="submit" disabled={status === "saving"}>
-        {fr.account.save}
-      </button>
       {status !== "idle" && status !== "saving" && (
         <p id="account-message" role={status === "saved" ? "status" : "alert"}>
           {MESSAGES[status]}
         </p>
       )}
+      <button type="submit" disabled={status === "saving"}>
+        {fr.account.save}
+      </button>
       <button type="button" onClick={() => void signOut()}>
         {fr.account.signOut}
       </button>

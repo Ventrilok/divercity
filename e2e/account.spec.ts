@@ -73,6 +73,10 @@ test("refuses a pseudonym already taken, whatever the case", async ({
   // The message describes the field, which is marked invalid while it shows.
   await expect(field).toHaveAccessibleDescription(/Ce pseudonyme est déjà pris\./);
   await expect(field).toHaveAttribute("aria-invalid", "true");
+  const messageBox = await dialog.getByText("Ce pseudonyme est déjà pris.").boundingBox();
+  const saveBox = await dialog.getByRole("button", { name: "Enregistrer" }).boundingBox();
+  if (!messageBox || !saveBox) throw new Error("The message or the save button is not displayed");
+  expect(messageBox.y + messageBox.height).toBeLessThanOrEqual(saveBox.y);
   await field.fill("x");
   await dialog.getByRole("button", { name: "Enregistrer" }).click();
   await expect(
@@ -107,6 +111,23 @@ test("names the account button while the pseudonym is unknown", async ({ page },
   await page.route(isProfileRead, (route) => route.abort());
   await page.reload();
   await expect(account).toHaveText("Mon compte");
+});
+
+test("never shows « Se connecter » to a signed-in diver while the page loads", async ({
+  page,
+}, testInfo) => {
+  await signIn(page, `flash-${testInfo.project.name}-${Date.now()}@example.test`);
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      const seen = [...document.querySelectorAll("button")].some(
+        (button) => button.textContent === "Se connecter",
+      );
+      if (seen) document.documentElement.setAttribute("data-saw-sign-in", "true");
+    }).observe(document, { childList: true, subtree: true, characterData: true });
+  });
+  await page.reload();
+  await expect(page.locator(".account-button")).toHaveText(/^Plongeur [0-9a-f]{8}$/);
+  await expect(page.locator("html")).not.toHaveAttribute("data-saw-sign-in", "true");
 });
 
 test("signs the diver out", async ({ page }, testInfo) => {
