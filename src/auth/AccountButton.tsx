@@ -11,7 +11,9 @@ export function AccountButton() {
   return (
     <>
       {account ? (
-        <p className="account-button">{displayName ?? ""}</p>
+        <p className="account-button" title={displayName ?? ""}>
+          {displayName ?? ""}
+        </p>
       ) : (
         <button type="button" className="account-button" onClick={() => setDialogOpen(true)}>
           {fr.auth.signIn}
