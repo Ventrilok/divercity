@@ -1,10 +1,10 @@
-import { expect, test } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { wgs84ToLv95, lv95ToWgs84 } from "../src/lib/coords";
 import { formatDay, formatLv95 } from "../src/lib/format";
 import { openAsDiver, sizeOf } from "./divers";
+import { expect, test } from "./fixtures";
 import { openPanel } from "./panel";
-import { createPinAs, pseudonymOf, removePinAs } from "./pins-api";
+import { pseudonymOf } from "./pins-api";
 import { mapBox } from "./pointer";
 import { SPOTS, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
@@ -13,11 +13,16 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-test("opens a pin from the list and comes back", async ({ browser, page, request }, testInfo) => {
+test("opens a pin from the list and comes back", async ({
+  browser,
+  page,
+  request,
+  testPins,
+}, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Fiche ${size} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");
-  const id = await createPinAs(request, diver.token, {
+  await testPins.create(diver.token, {
     name,
     type: "wreck",
     at: STACK,
@@ -50,7 +55,6 @@ test("opens a pin from the list and comes back", async ({ browser, page, request
     await panel.getByRole("button", { name: fr.pins.backToList }).click();
     await expect(panel.getByRole("button", { name })).toBeFocused();
   } finally {
-    await removePinAs(request, diver.token, id);
     await diver.close();
   }
 });
@@ -58,12 +62,12 @@ test("opens a pin from the list and comes back", async ({ browser, page, request
 test("opens the sheet from the map and centres the map on the pin", async ({
   browser,
   page,
-  request,
+  testPins,
 }, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Centrée ${size} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");
-  const id = await createPinAs(request, diver.token, {
+  await testPins.create(diver.token, {
     name,
     type: "wreck",
     at: SPOTS.sheet[size],
@@ -87,16 +91,15 @@ test("opens the sheet from the map and centres the map on the pin", async ({
       })
       .toBeLessThanOrEqual(2);
   } finally {
-    await removePinAs(request, diver.token, id);
     await diver.close();
   }
 });
 
-test("shows a pin without depth or note", async ({ browser, page, request }, testInfo) => {
+test("shows a pin without depth or note", async ({ browser, page, testPins }, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Nue ${size} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");
-  const id = await createPinAs(request, diver.token, { name, type: "hazard", at: STACK });
+  await testPins.create(diver.token, { name, type: "hazard", at: STACK });
   try {
     await page.goto("/");
     await openPanel(page);
@@ -106,7 +109,6 @@ test("shows a pin without depth or note", async ({ browser, page, request }, tes
     await expect(panel.getByText(fr.pins.noDepth)).toBeVisible();
     await expect(panel.locator(".pin-note")).toHaveCount(0);
   } finally {
-    await removePinAs(request, diver.token, id);
     await diver.close();
   }
 });

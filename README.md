@@ -34,7 +34,9 @@ sur le port 4173 et le teste sur téléphone, tablette et ordinateur. Sans les t
 lancer le pipeline ; sans la pile locale, il indique de lancer `supabase start`. Il tourne en local uniquement ;
 il passera dans la CI à l'étape 7.
 Il connecte deux plongeurs par taille d'écran ; leurs sessions sont gardées dans `e2e/.auth/` et renouvelées
-après 15 minutes.
+après 15 minutes. Les épingles créées par les tests sont supprimées à la fin de chaque test, même après un
+délai dépassé, et chaque lancement commence par supprimer les épingles de test restantes de sa taille d'écran ;
+deux `npm run e2e` ne doivent donc jamais tourner en même temps.
 
 Le pipeline de données cartographiques est décrit dans [pipeline/README.md](pipeline/README.md).
 

@@ -2,6 +2,7 @@ import type { APIRequestContext } from "@playwright/test";
 import type { DepthSource, PinType } from "../src/data/pin-row";
 import { lv95ToWgs84, type Lv95 } from "../src/lib/coords";
 import { ewktPoint } from "../src/lib/ewkb";
+import type { Size } from "./divers";
 import { supabaseEnv } from "./supabase";
 
 export type TestPin = {
@@ -60,6 +61,27 @@ export async function removePinAs(
     { headers: headers(token), data: { deleted_at: new Date().toISOString() } },
   );
   if (!response.ok()) throw new Error(`Pin removal failed: ${response.status()}`);
+}
+
+// Soft-deletes the live test pins of one screen size left by runs that never reached their cleanup.
+// Test names end with " <size> <13-digit timestamp>".
+export async function removeStaleTestPins(
+  request: APIRequestContext,
+  token: string,
+  size: Size,
+): Promise<void> {
+  const response = await request.patch(`${supabaseEnv().url}/rest/v1/pins`, {
+    headers: headers(token),
+    params: {
+      site_id: "eq.boudry",
+      deleted_at: "is.null",
+      name: `match. ${size} [0-9]{13}$`,
+    },
+    data: { deleted_at: new Date().toISOString() },
+  });
+  if (!response.ok()) {
+    throw new Error(`Stale pin removal failed: ${response.status()} ${await response.text()}`);
+  }
 }
 
 function subOf(token: string): string {

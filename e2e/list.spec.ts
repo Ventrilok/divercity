@@ -1,8 +1,7 @@
-import { expect, test } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
+import { expect, test } from "./fixtures";
 import { openPanel } from "./panel";
-import { createPinAs, removePinAs } from "./pins-api";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -10,10 +9,10 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-test("lists a pin of the site in the panel", async ({ browser, page, request }, testInfo) => {
+test("lists a pin of the site in the panel", async ({ browser, page, testPins }, testInfo) => {
   const name = `Liste ${sizeOf(testInfo)} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");
-  const id = await createPinAs(request, diver.token, { name, type: "wreck", at: STACK });
+  await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   try {
     await page.goto("/");
     await openPanel(page);
@@ -21,7 +20,6 @@ test("lists a pin of the site in the panel", async ({ browser, page, request }, 
     await expect(item).toBeVisible();
     await expect(item).toContainText(fr.pinTypes.wreck);
   } finally {
-    await removePinAs(request, diver.token, id);
     await diver.close();
   }
 });
@@ -29,11 +27,11 @@ test("lists a pin of the site in the panel", async ({ browser, page, request }, 
 test("offers to retry when the pins cannot be loaded", async ({
   browser,
   page,
-  request,
+  testPins,
 }, testInfo) => {
   const name = `Reprise ${sizeOf(testInfo)} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");
-  const id = await createPinAs(request, diver.token, { name, type: "wreck", at: STACK });
+  await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   const pinsRequests = /\/rest\/v1\/pins\?/;
   try {
     await page.route(pinsRequests, (route) => route.abort());
@@ -50,7 +48,6 @@ test("offers to retry when the pins cannot be loaded", async ({
     await expect(panel.getByRole("button", { name })).toBeVisible();
     await expect(panel.getByText(fr.pins.loadFailed)).toHaveCount(0);
   } finally {
-    await removePinAs(request, diver.token, id);
     await diver.close();
   }
 });
