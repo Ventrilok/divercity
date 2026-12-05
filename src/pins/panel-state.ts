@@ -1,7 +1,7 @@
 import type { Pin } from "../data/pin-row";
 import type { WriteFailure } from "../data/write-result";
 import type { Wgs84 } from "../lib/coords";
-import { newDraft, type PinDraft, type Place } from "./draft";
+import { draftFromPin, newDraft, type PinDraft, type Place } from "./draft";
 
 /** A request to centre the map on a point; a new key makes a repeated point count as a new request. */
 export type FocusRequest = { point: Wgs84; key: number };
@@ -92,7 +92,15 @@ export function addFocused(state: PanelState): PanelState {
   return { ...state, addFocus: 0 };
 }
 
+export function openEditor(state: PanelState, pin: Pin): PanelState {
+  const editor: Editor = { pinId: pin.id, base: pin, draft: draftFromPin(pin), failure: null };
+  return { ...state, view: { kind: "editor", editor }, open: true, placing: null, notice: null };
+}
+
+/** A pin that already exists gets its sheet back; a new pin goes back to the list and "Add a pin". */
 export function cancelEditor(state: PanelState): PanelState {
+  const base = state.view.kind === "editor" ? state.view.editor.base : null;
+  if (base) return selectPin({ ...state, view: { kind: "list" } }, base);
   return { ...state, view: { kind: "list" }, notice: null, addFocus: state.addFocus + 1 };
 }
 

@@ -1,10 +1,13 @@
 import type { Dispatch, SetStateAction } from "react";
+import type { Pin } from "../data/pin-row";
 import type { Place } from "./draft";
 import {
   addFocused,
   cancelPlacing,
   forgetLastPin,
+  openEditor,
   placed,
+  selectPin,
   showList,
   startPlacing,
   togglePanel,
@@ -16,6 +19,8 @@ export function panelActions(setState: Dispatch<SetStateAction<PanelState>>) {
   return {
     toggle: () => setState(togglePanel),
     back: () => setState(showList),
+    select: (pin: Pin) => setState((current) => selectPin(current, pin)),
+    edit: (pin: Pin) => setState((current) => openEditor(current, pin)),
     startPlacing: () => setState((current) => startPlacing(current, "new")),
     cancelPlacing: () => setState(cancelPlacing),
     place: (place: Place) => setState((current) => placed(current, place)),

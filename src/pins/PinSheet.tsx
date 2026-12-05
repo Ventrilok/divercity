@@ -9,6 +9,8 @@ import "./pin-sheet.css";
 type Props = {
   pin: Pin;
   onBack: () => void;
+  /** `null` for a visitor, who cannot edit. */
+  onEdit: (() => void) | null;
 };
 
 function depthText(pin: Pin): string {
@@ -17,7 +19,7 @@ function depthText(pin: Pin): string {
   return pin.depthSource ? fr.pins.depth(depth, fr.depthSources[pin.depthSource]) : depth;
 }
 
-export function PinSheet({ pin, onBack }: Props) {
+export function PinSheet({ pin, onBack, onEdit }: Props) {
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -43,6 +45,11 @@ export function PinSheet({ pin, onBack }: Props) {
       </p>
       {pin.note !== "" && <p className="pin-note">{pin.note}</p>}
       <p className="pin-modified">{fr.pins.modified(formatDay(pin.updatedAt), pin.authorName)}</p>
+      {onEdit && (
+        <button type="button" className="pin-edit" onClick={onEdit}>
+          {fr.pins.edit}
+        </button>
+      )}
     </article>
   );
 }

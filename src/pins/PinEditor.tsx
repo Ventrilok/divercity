@@ -37,7 +37,7 @@ export function PinEditor({ editor, notice, saving, onChange, onSave, onCancel }
     >
       {notice && <p role="alert">{fr.pins[notice]}</p>}
       <h3 ref={title} tabIndex={-1}>
-        {fr.editor.newTitle}
+        {editor.base ? fr.editor.editTitle : fr.editor.newTitle}
       </h3>
       <label className="pin-field">
         <span className="pin-label">{fr.editor.name}</span>

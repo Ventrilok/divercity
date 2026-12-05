@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import type { Pin } from "../data/pin-row";
+import { draftFromPin } from "./draft";
+import { INITIAL_PANEL, cancelEditor, openEditor, selectPin } from "./panel-state";
+
+const pin: Pin = {
+  id: "wreck",
+  name: "Épave",
+  type: "wreck",
+  point: { lat: 46.9, lon: 6.8 },
+  depthM: 12.5,
+  depthSource: "measured",
+  note: "Bouée",
+  updatedAt: "2026-12-05T06:37:41.209274+00:00",
+  authorName: null,
+};
+
+describe("editing an existing pin", () => {
+  const sheet = selectPin(INITIAL_PANEL, pin);
+  const form = openEditor(sheet, pin);
+
+  it("opens a form filled with the pin, keeping the pin as the base of the write", () => {
+    expect(form.view).toEqual({
+      kind: "editor",
+      editor: { pinId: "wreck", base: pin, draft: draftFromPin(pin), failure: null },
+    });
+    expect(form.open).toBe(true);
+  });
+
+  it("reopens the sheet of the pin when the form is cancelled", () => {
+    const state = cancelEditor(form);
+    expect(state.view).toEqual({ kind: "sheet", pinId: "wreck" });
+    expect(state.lastPinId).toBe("wreck");
+    expect(state.notice).toBeNull();
+  });
+
+  it("does not ask for the focus of the add button when the form is cancelled", () => {
+    expect(cancelEditor(form).addFocus).toBe(sheet.addFocus);
+  });
+});

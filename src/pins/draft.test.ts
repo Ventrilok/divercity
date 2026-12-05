@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { depthEdited, fieldsFromDraft, newDraft } from "./draft";
+import type { Pin } from "../data/pin-row";
+import { depthEdited, draftFromPin, fieldsFromDraft, newDraft } from "./draft";
 
 const point = { lat: 46.95, lon: 6.87 };
 
@@ -75,5 +76,36 @@ describe("fieldsFromDraft", () => {
 
   it("gives nothing without a type", () => {
     expect(fieldsFromDraft({ ...filled, type: "" })).toBeNull();
+  });
+});
+
+describe("draftFromPin", () => {
+  const pin: Pin = {
+    id: "wreck",
+    name: "Épave",
+    type: "wreck",
+    point,
+    depthM: 12.5,
+    depthSource: "measured",
+    note: "Bouée",
+    updatedAt: "2026-12-05T06:37:41.209274+00:00",
+    authorName: null,
+  };
+
+  it("copies the pin, writing the depth with a comma", () => {
+    expect(draftFromPin(pin)).toEqual({
+      name: "Épave",
+      type: "wreck",
+      point,
+      depthText: "12,5",
+      depthSource: "measured",
+      note: "Bouée",
+    });
+  });
+
+  it("gives an empty depth text for a pin without depth", () => {
+    const draft = draftFromPin({ ...pin, depthM: null, depthSource: null });
+    expect(draft.depthText).toBe("");
+    expect(draft.depthSource).toBeNull();
   });
 });

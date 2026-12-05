@@ -22,6 +22,8 @@ export type PinsPanelBodyProps = {
   onSelect: (pin: Pin) => void;
   onLastPinFocused: () => void;
   onBack: () => void;
+  /** `null` unless a signed-in diver can edit the pin of the sheet. */
+  onEdit: (() => void) | null;
   onRetry: () => void;
 };
 
@@ -38,10 +40,11 @@ export function PinsPanelBody({
   onSelect,
   onLastPinFocused,
   onBack,
+  onEdit,
   onRetry,
 }: PinsPanelBodyProps) {
   if (form) return <PinEditor {...form} notice={notice} />;
-  if (sheetPin) return <PinSheet pin={sheetPin} onBack={onBack} />;
+  if (sheetPin) return <PinSheet pin={sheetPin} onBack={onBack} onEdit={onEdit} />;
   if (load.status === "loading") return <p>{fr.pins.loading}</p>;
   if (load.status === "failed") {
     return (

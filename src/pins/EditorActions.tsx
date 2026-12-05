@@ -7,7 +7,7 @@ type Props = {
   onCancel: () => void;
 };
 
-// A creation cannot meet a conflict; if it ever did, "try again" is still the honest answer.
+// A conflict (someone else changed the pin) shows the generic text until it has its own flow.
 const FAILURE_TEXT: Record<WriteFailure, string> = {
   conflict: fr.editor.failed,
   refused: fr.editor.refused,
