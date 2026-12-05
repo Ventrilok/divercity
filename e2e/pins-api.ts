@@ -114,7 +114,8 @@ export async function removeStaleTestPins(
   }
 }
 
-function subOf(token: string): string {
+// The id of the diver the token belongs to.
+export function userIdOf(token: string): string {
   const payload: unknown = JSON.parse(
     atob((token.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/")),
   );
@@ -128,7 +129,7 @@ function subOf(token: string): string {
 // The pseudonym of the diver the token belongs to.
 export async function pseudonymOf(request: APIRequestContext, token: string): Promise<string> {
   const response = await request.get(
-    `${supabaseEnv().url}/rest/v1/profiles?id=eq.${subOf(token)}&select=display_name`,
+    `${supabaseEnv().url}/rest/v1/profiles?id=eq.${userIdOf(token)}&select=display_name`,
     { headers: headers(token) },
   );
   if (!response.ok()) throw new Error(`Profile read failed: ${response.status()}`);
@@ -139,4 +140,37 @@ export async function pseudonymOf(request: APIRequestContext, token: string): Pr
   }
   if (typeof first.display_name !== "string") throw new Error("The diver has no profile");
   return first.display_name;
+}
+
+function fieldOf(value: unknown, key: string): unknown {
+  return typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
+}
+
+export type Revision = { action: string; note: string; changedBy: string | null };
+
+// The history of a pin, oldest first: what each version said and who wrote it.
+export async function revisionsOf(
+  request: APIRequestContext,
+  token: string,
+  pinId: string,
+): Promise<Revision[]> {
+  const response = await request.get(`${supabaseEnv().url}/rest/v1/pin_revisions`, {
+    headers: headers(token),
+    params: {
+      pin_id: `eq.${pinId}`,
+      order: "id.asc",
+      select: "action,changed_by,snapshot",
+    },
+  });
+  if (!response.ok()) throw new Error(`Revision read failed: ${response.status()}`);
+  const rows: unknown = await response.json();
+  if (!Array.isArray(rows)) throw new Error("Revision read returned no list");
+  return rows.map((row: unknown) => {
+    const action = fieldOf(row, "action");
+    const note = fieldOf(fieldOf(row, "snapshot"), "note");
+    const changedBy = fieldOf(row, "changed_by");
+    if (typeof action !== "string" || typeof note !== "string")
+      throw new Error("Unreadable revision");
+    return { action, note, changedBy: typeof changedBy === "string" ? changedBy : null };
+  });
 }
