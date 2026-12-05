@@ -11,6 +11,14 @@ function formatMetres(valueM: number): string {
     .replace(/\B(?=(\d{3})+(?!\d))/g, "'");
 }
 
+export function formatDistanceM(distanceM: number): string {
+  return `${formatMetres(distanceM)} m`;
+}
+
+export function formatBearingDeg(bearingDeg: number): string {
+  return `${Math.round(bearingDeg) % 360}°`;
+}
+
 export function formatLv95(point: Lv95): string {
   return `${formatMetres(point.e)}, ${formatMetres(point.n)}`;
 }
