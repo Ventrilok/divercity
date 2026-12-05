@@ -13,6 +13,19 @@ export const fr = {
     aerial: "Photo aérienne",
     national: "Carte nationale",
   },
+  auth: {
+    signIn: "Se connecter",
+    title: "Connexion",
+    intro: "Recevez un lien de connexion par e-mail, sans mot de passe.",
+    email: "Adresse e-mail",
+    send: "Recevoir le lien",
+    sending: "Envoi…",
+    sent: (email: string) =>
+      `Lien envoyé à ${email}. Ouvrez-le sur cet appareil pour vous connecter.`,
+    failed: "Envoi impossible. Réessayez dans un moment.",
+    captcha: "Vérification anti-robot",
+    close: "Fermer",
+  },
   // MapLibre's own texts, passed to the map as its locale.
   mapLibre: {
     "Map.Title": "Carte",

@@ -43,6 +43,13 @@ Prérequis : Docker et la CLI Supabase 3.4.0.
 3. `supabase db reset` rejoue les migrations ; à lancer après toute modification de migration.
 4. `supabase stop` arrête la pile.
 
+## Se connecter en local
+
+Pile locale lancée et `.env.local` en place : `npm run dev`, bouton « Se connecter », saisir une adresse. La
+vérification anti-robot utilise la clé de test de Cloudflare, qui réussit toujours. Le lien de connexion n'est
+pas envoyé : il arrive dans Mailpit (`http://127.0.0.1:54324`). L'ouvrir sur le même navigateur connecte le
+plongeur, et son pseudonyme remplace le bouton.
+
 ## Variables du site
 
 Copier `.env.example` vers `.env.local` (ignoré par Git) : `cp .env.example .env.local`. Le site et le test de bout
@@ -51,6 +58,8 @@ en bout lisent ce fichier.
 - `VITE_SUPABASE_URL` : adresse de l'API Supabase (en local, `http://127.0.0.1:54321`).
 - `VITE_SUPABASE_PUBLISHABLE_KEY` : clé publique de l'API, faite pour figurer dans le site (en local, celle
   affichée par `supabase status`).
+- `VITE_TURNSTILE_SITE_KEY` : clé de site du contrôle anti-robot Cloudflare Turnstile (en local, la clé de test
+  `1x00000000000000000000AA`).
 
 Le fichier d'exemple contient les valeurs de la pile locale. L'étape 7 fournit les valeurs en ligne.
 
