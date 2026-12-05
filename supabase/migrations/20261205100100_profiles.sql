@@ -9,9 +9,16 @@ create table public.profiles (
     display_name !~ '^[\u0020\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]'
     and display_name !~ '[\u0020\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]$'
   ),
-  -- Nowhere: controls, soft hyphen, invisible and direction marks, line and paragraph separators, BOM.
+  -- Nowhere: characters that render as nothing. Appended to a taken pseudonym, one would make a look-alike of it.
   constraint profiles_display_name_printable check (
-    display_name !~ '[\u0001-\u001F\u007F-\u009F\u00AD\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF]'
+    -- Controls, line and paragraph separators.
+    display_name !~ '[\u0001-\u001F\u007F-\u009F\u2028\u2029]'
+    -- Every default-ignorable code point of Unicode (DerivedCoreProperties.txt), in its order.
+    and display_name !~ '[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F]'
+    and display_name !~ '[\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF0-\uFFF8\U0001BCA0-\U0001BCA3\U0001D173-\U0001D17A]'
+    and display_name !~ '[\U000E0000-\U000E0FFF]'
+    -- Braille blank, drawn as an empty cell.
+    and display_name !~ '\u2800'
   ),
   constraint profiles_locale_format check (locale ~ '^[a-z]{2}$')
 );

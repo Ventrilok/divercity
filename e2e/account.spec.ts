@@ -76,7 +76,9 @@ test("refuses a pseudonym already taken, whatever the case", async ({
   await field.fill("x");
   await dialog.getByRole("button", { name: "Enregistrer" }).click();
   await expect(
-    dialog.getByText("Entre 2 et 30 caractères, sans espace au début ni à la fin."),
+    dialog.getByText(
+      "Entre 2 et 30 caractères, sans espace au début ni à la fin. Certains emoji ne sont pas acceptés.",
+    ),
   ).toBeVisible();
   await expect(field).toHaveAccessibleDescription(/Entre 2 et 30 caractères, sans espace/);
 });
