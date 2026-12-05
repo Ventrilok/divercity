@@ -12,6 +12,10 @@
 
 .pin-back:focus-visible,
 .pin-edit:focus-visible,
+.pin-ask:focus-visible,
+.pin-keep:focus-visible,
+.pin-remove:focus-visible,
+.pin-confirm-question:focus-visible,
 .pin-move:focus-visible,
 .pin-cancel:focus-visible,
 .pin-save:focus-visible,
@@ -52,9 +56,12 @@
   overflow-wrap: anywhere;
 }
 
+.pin-ask,
 .pin-cancel,
 .pin-edit,
+.pin-keep,
 .pin-move,
+.pin-remove,
 .pin-save {
   box-sizing: border-box;
   min-width: 44px;
@@ -78,8 +85,24 @@
   color: #fff;
 }
 
+.pin-remove {
+  border-color: #b3261e;
+  background: #b3261e;
+  color: #fff;
+}
+
+.pin-confirm-question {
+  font-weight: 600;
+}
+
+.pin-sheet .pin-actions {
+  margin-top: 12px;
+}
+
 .pin-save:disabled,
-.pin-cancel:disabled {
+.pin-cancel:disabled,
+.pin-keep:disabled,
+.pin-remove:disabled {
   opacity: 0.6;
   cursor: default;
 }

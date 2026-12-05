@@ -4,13 +4,14 @@ import { fr } from "../i18n/fr";
 import { wgs84ToLv95 } from "../lib/coords";
 import { formatDay, formatDepthM, formatLv95 } from "../lib/format";
 import { PIN_COLORS, PIN_TYPE_LABELS } from "./pin-types";
+import { SheetActions, type SheetActionsProps } from "./SheetActions";
 import "./pin-sheet.css";
 
 type Props = {
   pin: Pin;
   onBack: () => void;
-  /** `null` for a visitor, who cannot edit. */
-  onEdit: (() => void) | null;
+  /** `null` for a visitor, who can neither edit nor delete. */
+  actions: SheetActionsProps | null;
 };
 
 function depthText(pin: Pin): string {
@@ -19,7 +20,7 @@ function depthText(pin: Pin): string {
   return pin.depthSource ? fr.pins.depth(depth, fr.depthSources[pin.depthSource]) : depth;
 }
 
-export function PinSheet({ pin, onBack, onEdit }: Props) {
+export function PinSheet({ pin, onBack, actions }: Props) {
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -45,11 +46,7 @@ export function PinSheet({ pin, onBack, onEdit }: Props) {
       </p>
       {pin.note !== "" && <p className="pin-note">{pin.note}</p>}
       <p className="pin-modified">{fr.pins.modified(formatDay(pin.updatedAt), pin.authorName)}</p>
-      {onEdit && (
-        <button type="button" className="pin-edit" onClick={onEdit}>
-          {fr.pins.edit}
-        </button>
-      )}
+      {actions && <SheetActions {...actions} />}
     </article>
   );
 }
