@@ -1,8 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { AccountButton } from "./auth/AccountButton";
+import { App } from "./App";
 import { hasSignInLinkError } from "./lib/link-error";
-import { MapView } from "./map/MapView";
 import "./app.css";
 
 const container = document.getElementById("root");
@@ -18,7 +17,6 @@ if (linkExpired) {
 
 createRoot(container).render(
   <StrictMode>
-    <MapView />
-    <AccountButton linkExpired={linkExpired} />
+    <App linkExpired={linkExpired} />
   </StrictMode>,
 );

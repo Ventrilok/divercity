@@ -77,7 +77,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 599px) {
+@container map (max-width: 599px) {
   .view-switcher {
     right: 8px;
   }

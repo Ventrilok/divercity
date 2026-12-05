@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Lv95 } from "../src/lib/coords";
-import { pointAt, screenPosition } from "./pointer";
+import { mapBox, pointAt, screenPosition } from "./pointer";
 import { expectBoudryTilesServed } from "./tiles";
 
 const CENTRE_TILE = "ch.swisstopo.pixelkarte-grau/default/current/3857/15/17009/11531.jpeg";
@@ -75,9 +75,7 @@ test("marks the tapped point", async ({ page }) => {
 test("marks the clicked point until the mouse moves", async ({ page }) => {
   test.skip(!!test.info().project.use.hasTouch, "Touch is covered by the tap test above");
   await openReadyMap(page);
-  const viewport = page.viewportSize();
-  if (!viewport) throw new Error("The viewport size is not set");
-  const { x, y } = screenPosition(DEEP, viewport);
+  const { x, y } = screenPosition(DEEP, await mapBox(page));
   await page.mouse.click(x, y);
   await expect(page.locator(".maplibregl-marker")).toHaveCount(1);
   await expect(page.locator(".maplibregl-marker")).toBeVisible();
