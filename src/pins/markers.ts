@@ -1,5 +1,6 @@
-import type { Pin } from "../data/pin-row";
+import type { Pin, PinType } from "../data/pin-row";
 import type { Wgs84 } from "../lib/coords";
+import { fr } from "../i18n/fr";
 import { PIN_COLORS, PIN_TYPE_LABELS } from "./pin-types";
 
 export type MarkerSpec = {
@@ -11,13 +12,33 @@ export type MarkerSpec = {
   selected: boolean;
 };
 
-export function pinMarkers(pins: readonly Pin[], selectedId: string | null): MarkerSpec[] {
-  return pins.map((pin) => ({
-    id: pin.id,
-    point: pin.point,
-    color: PIN_COLORS[pin.type],
-    name: pin.name,
-    label: `${pin.name}, ${PIN_TYPE_LABELS[pin.type]}`,
-    selected: pin.id === selectedId,
-  }));
+/** The pin being edited, or null for a new pin; its marker follows the draft. */
+export type DraftMarker = { pinId: string | null; point: Wgs84; type: PinType | "" };
+
+export function pinMarkers(
+  pins: readonly Pin[],
+  selectedId: string | null,
+  draft: DraftMarker | null,
+): MarkerSpec[] {
+  const markers = pins.map((pin) => {
+    const edited = draft !== null && pin.id === draft.pinId;
+    return {
+      id: pin.id,
+      point: edited ? draft.point : pin.point,
+      color: PIN_COLORS[pin.type],
+      name: pin.name,
+      label: `${pin.name}, ${PIN_TYPE_LABELS[pin.type]}`,
+      selected: edited || pin.id === selectedId,
+    };
+  });
+  if (draft === null || draft.pinId !== null) return markers;
+  const newPin: MarkerSpec = {
+    id: "draft",
+    point: draft.point,
+    color: PIN_COLORS[draft.type || "other"],
+    name: fr.editor.draftMarker,
+    label: fr.editor.draftMarker,
+    selected: true,
+  };
+  return [...markers, newPin];
 }
