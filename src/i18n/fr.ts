@@ -25,6 +25,20 @@ export const fr = {
     failed: "Envoi impossible. Réessayez dans un moment.",
     captcha: "Vérification anti-robot",
     close: "Fermer",
+    linkExpired: "Ce lien de connexion a expiré ou a déjà servi. Demandez-en un nouveau.",
+  },
+  account: {
+    title: "Mon compte",
+    signedInWith: "Connecté avec",
+    displayName: "Pseudonyme",
+    hint: "Visible par tous, 2 à 30 caractères.",
+    save: "Enregistrer",
+    saved: "Pseudonyme enregistré.",
+    taken: "Ce pseudonyme est déjà pris.",
+    invalid: "Entre 2 et 30 caractères, sans espace au début ni à la fin.",
+    failed: "Enregistrement impossible. Réessayez dans un moment.",
+    signOut: "Se déconnecter",
+    close: "Fermer",
   },
   // MapLibre's own texts, passed to the map as its locale.
   mapLibre: {

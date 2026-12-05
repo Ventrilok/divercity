@@ -48,7 +48,9 @@ Prérequis : Docker et la CLI Supabase 3.4.0.
 Pile locale lancée et `.env.local` en place : `npm run dev`, bouton « Se connecter », saisir une adresse. La
 vérification anti-robot utilise la clé de test de Cloudflare, qui réussit toujours. Le lien de connexion n'est
 pas envoyé : il arrive dans Mailpit (`http://127.0.0.1:54324`). L'ouvrir sur le même navigateur connecte le
-plongeur, et son pseudonyme remplace le bouton.
+plongeur, et son pseudonyme remplace le bouton. Un clic sur le pseudonyme ouvre « Mon compte » : on y change de
+pseudonyme (2 à 30 caractères, unique sans tenir compte des majuscules) et on se déconnecte. Un lien expiré ou
+déjà utilisé ouvre la fenêtre de connexion avec une explication.
 
 ## Variables du site
 

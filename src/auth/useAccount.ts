@@ -4,7 +4,11 @@ import { watchAccount, type Account } from "../data/session";
 
 type LoadedName = { userId: string; displayName: string | null };
 
-export function useAccount(): { account: Account | null; displayName: string | null } {
+export function useAccount(): {
+  account: Account | null;
+  displayName: string | null;
+  setDisplayName: (displayName: string) => void;
+} {
   const [account, setAccount] = useState<Account | null>(null);
   const [loaded, setLoaded] = useState<LoadedName | null>(null);
 
@@ -24,5 +28,8 @@ export function useAccount(): { account: Account | null; displayName: string | n
 
   // A name loaded for a previous account is never shown for the current one.
   const displayName = loaded && loaded.userId === userId ? loaded.displayName : null;
-  return { account, displayName };
+  function setDisplayName(name: string) {
+    if (userId) setLoaded({ userId, displayName: name });
+  }
+  return { account, displayName, setDisplayName };
 }
