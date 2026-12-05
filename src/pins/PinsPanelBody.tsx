@@ -1,11 +1,15 @@
-import type { Pin } from "../data/pin-row";
+import type { Pin, PinType } from "../data/pin-row";
 import { fr } from "../i18n/fr";
+import { PinFilters } from "./PinFilters";
 import { PinList } from "./PinList";
 import { PinSheet } from "./PinSheet";
 import type { PinsLoad } from "./usePins";
 
 export type PinsPanelBodyProps = {
   load: PinsLoad;
+  visiblePins: readonly Pin[];
+  types: ReadonlySet<PinType>;
+  onTypesChange: (types: ReadonlySet<PinType>) => void;
   sheetPin: Pin | null;
   lastPinId: string | null;
   onSelect: (pin: Pin) => void;
@@ -15,6 +19,9 @@ export type PinsPanelBodyProps = {
 
 export function PinsPanelBody({
   load,
+  visiblePins,
+  types,
+  onTypesChange,
   sheetPin,
   lastPinId,
   onSelect,
@@ -34,5 +41,14 @@ export function PinsPanelBody({
     );
   }
   if (load.pins.length === 0) return <p>{fr.pins.empty}</p>;
-  return <PinList pins={load.pins} lastPinId={lastPinId} onSelect={onSelect} />;
+  return (
+    <>
+      <PinFilters types={types} onChange={onTypesChange} />
+      {visiblePins.length === 0 ? (
+        <p>{fr.pins.noMatch}</p>
+      ) : (
+        <PinList pins={visiblePins} lastPinId={lastPinId} onSelect={onSelect} />
+      )}
+    </>
+  );
 }

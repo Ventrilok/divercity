@@ -8,7 +8,6 @@ export type PinsPanelProps = PinsPanelBodyProps & {
 };
 
 export function PinsPanel({ open, onToggle, ...body }: PinsPanelProps) {
-  const count = body.load.status === "loaded" ? body.load.pins.length : 0;
   return (
     <aside className="pins-panel" aria-label={fr.pins.title} data-open={open}>
       <button
@@ -18,7 +17,7 @@ export function PinsPanel({ open, onToggle, ...body }: PinsPanelProps) {
         aria-controls="pins-content"
         onClick={onToggle}
       >
-        {fr.pins.toggle(count)}
+        {fr.pins.toggle(body.visiblePins.length)}
       </button>
       <div id="pins-content" className="pins-content">
         <h2>{fr.pins.title}</h2>

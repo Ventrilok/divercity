@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import type { Pin } from "../data/pin-row";
 import { formatDepthM } from "../lib/format";
 import { PIN_COLORS, PIN_TYPE_LABELS } from "./pin-types";
-import { sortedByName } from "./visible-pins";
 import "./pin-list.css";
 
 type Props = {
@@ -21,7 +20,7 @@ export function PinList({ pins, lastPinId, onSelect }: Props) {
 
   return (
     <ul className="pin-list">
-      {sortedByName(pins).map((pin) => (
+      {pins.map((pin) => (
         <li key={pin.id}>
           <button
             type="button"
