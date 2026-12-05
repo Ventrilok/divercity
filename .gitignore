@@ -10,6 +10,8 @@ coverage/
 
 # Données cartographiques : trop lourdes pour Git, régénérées par le pipeline
 data/
+# The data access code of the site is not map data.
+!src/data/
 *.asc
 *.xyz
 *.tif

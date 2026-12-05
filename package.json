@@ -12,7 +12,8 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run format:check"
+    "check": "npm run lint && npm run typecheck && npm run test && npm run format:check",
+    "db:types": "supabase gen types typescript --local > src/data/database.types.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -28,6 +29,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
     "maplibre-gl": "^6.21.0",
     "pmtiles": "^4.5.0",
     "react": "^19.3.1",
