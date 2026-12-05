@@ -66,7 +66,11 @@ describe("a save refused because the pin changed meanwhile", () => {
   });
 
   it("goes back to the sheet when cancelled", () => {
-    expect(cancelEditor(state).view).toEqual({ kind: "sheet", pinId: "wreck" });
+    expect(cancelEditor(state).view).toEqual({
+      kind: "sheet",
+      pinId: "wreck",
+      confirmingDelete: false,
+    });
   });
 
   it("is replaced by the failure of a later save that fails otherwise", () => {
