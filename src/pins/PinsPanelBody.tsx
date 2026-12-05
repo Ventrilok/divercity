@@ -1,25 +1,17 @@
-import type { Pin, PinType } from "../data/pin-row";
+import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
-import { PinFilters } from "./PinFilters";
-import { PinExport } from "./PinExport";
-import { PinList } from "./PinList";
+import { MyDeletions } from "./MyDeletions";
 import { PinEditor, type PinEditorProps } from "./PinEditor";
 import { PinSheet } from "./PinSheet";
+import { PinsListView, type PinsListViewProps } from "./PinsListView";
 import type { SheetActionsProps } from "./SheetActions";
 import type { PinsLoad } from "./usePins";
 
-export type PinsPanelBodyProps = {
-  siteId: string;
+export type PinsPanelBodyProps = PinsListViewProps & {
   load: PinsLoad;
-  visiblePins: readonly Pin[];
-  types: ReadonlySet<PinType>;
-  onTypesChange: (types: ReadonlySet<PinType>) => void;
   sheetPin: Pin | null;
   /** The form of a pin, when one is open. */
   form: PinEditorProps | null;
-  lastPinId: string | null;
-  onSelect: (pin: Pin) => void;
-  onLastPinFocused: () => void;
   onBack: () => void;
   /** `null` unless a signed-in diver can edit or delete the pin of the sheet. */
   sheetActions: SheetActionsProps | null;
@@ -27,19 +19,13 @@ export type PinsPanelBodyProps = {
 };
 
 export function PinsPanelBody({
-  siteId,
   load,
-  visiblePins,
-  types,
-  onTypesChange,
   sheetPin,
   form,
-  lastPinId,
-  onSelect,
-  onLastPinFocused,
   onBack,
   sheetActions,
   onRetry,
+  ...list
 }: PinsPanelBodyProps) {
   if (form) return <PinEditor {...form} />;
   if (sheetPin) return <PinSheet pin={sheetPin} onBack={onBack} actions={sheetActions} />;
@@ -54,21 +40,13 @@ export function PinsPanelBody({
       </>
     );
   }
-  if (load.pins.length === 0) return <p>{fr.pins.empty}</p>;
-  return (
-    <>
-      <PinFilters types={types} onChange={onTypesChange} />
-      {visiblePins.length === 0 ? (
-        <p>{fr.pins.noMatch}</p>
-      ) : (
-        <PinList
-          pins={visiblePins}
-          lastPinId={lastPinId}
-          onSelect={onSelect}
-          onLastPinFocused={onLastPinFocused}
-        />
-      )}
-      <PinExport pins={visiblePins} siteId={siteId} />
-    </>
-  );
+  if (load.pins.length === 0) {
+    return (
+      <>
+        <p>{fr.pins.empty}</p>
+        <MyDeletions {...list.myDeletions} />
+      </>
+    );
+  }
+  return <PinsListView {...list} />;
 }

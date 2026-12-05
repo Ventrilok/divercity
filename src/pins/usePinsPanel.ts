@@ -31,8 +31,8 @@ function draftMarker(editor: Editor | null): DraftMarker | null {
 }
 
 export function usePinsPanel(siteId: string): PinsBoard {
-  const { load, reload } = usePins(siteId);
   const userId = useSessionUser();
+  const { load, deleted, reload } = usePins(siteId, userId);
   const [state, setState] = useState(INITIAL_PANEL);
   const [types, setTypes] = useState<ReadonlySet<PinType>>(() => new Set(PIN_TYPES));
   const actions = panelActions(setState);
@@ -40,7 +40,7 @@ export function usePinsPanel(siteId: string): PinsBoard {
   const shown = visiblePins(pins, types);
   const sheetPin = shownPin(state, pins);
   const form = usePinForm(siteId, state, reload, setState);
-  const remove = usePinDeletion(sheetPin, state, reload, setState);
+  const { remove, restoring, onRestore } = usePinDeletion(sheetPin, state, reload, setState);
 
   return {
     markers: pinMarkers(shown, sheetPin?.id ?? null, draftMarker(form?.editor ?? null)),
@@ -73,6 +73,7 @@ export function usePinsPanel(siteId: string): PinsBoard {
       onAdd: actions.startPlacing,
       onAddFocused: actions.addFocused,
       onRetry: () => void reload(),
+      myDeletions: { pins: deleted, disabled: restoring, onRestore },
     },
   };
 }

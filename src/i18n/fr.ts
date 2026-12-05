@@ -65,6 +65,8 @@ export const fr = {
     confirm: "Supprimer cette épingle ?",
     remove: "Supprimer",
     keep: "Garder",
+    myDeletions: "Mes suppressions",
+    restore: "Remettre en ligne",
     removed: "Épingle supprimée. Vous pouvez la remettre en ligne depuis « Mes suppressions ».",
     changed: "Cette épingle a changé entre-temps. Vérifiez-la avant de recommencer.",
   },

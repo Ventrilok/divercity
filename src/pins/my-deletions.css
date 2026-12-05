@@ -1,0 +1,36 @@
+.my-deletions {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid #c5ced9;
+}
+
+.my-deletions h3 {
+  margin: 8px 0;
+  font-size: 16px;
+}
+
+.my-deletions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-deletions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.my-deletions-name {
+  overflow-wrap: anywhere;
+}
+
+.my-deletions .pin-restore {
+  flex: none;
+}
+
+.my-deletions .pin-restore:focus-visible {
+  outline-offset: 2px;
+}

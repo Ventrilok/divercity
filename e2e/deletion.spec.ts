@@ -51,6 +51,52 @@ test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
   }
 });
 
+test("brings a deleted pin back", async ({ browser, page, testPins }, testInfo) => {
+  const name = `Remise ${sizeOf(testInfo)} ${Date.now()}`;
+  const other = await openAsDiver(browser, testInfo, "b");
+  await testPins.create(other.token, { name, type: "wreck", at: STACK });
+  const diver = await openAsDiver(browser, testInfo, "a");
+  try {
+    const panel = diver.page.locator(".pins-panel");
+    await openSheet(diver.page, name);
+    await panel.getByRole("button", { name: fr.pins.remove }).click();
+    await panel.getByRole("button", { name: fr.deletion.remove }).click();
+
+    await expect(panel.getByRole("heading", { name: fr.deletion.myDeletions })).toBeVisible();
+    const entry = panel.locator("li").filter({ hasText: name });
+    await expect(entry).toBeVisible();
+
+    // A visitor sees neither the pin nor "Mes suppressions".
+    await page.goto("/");
+    await openPanel(page);
+    await expect(page.getByText(fr.pins.signInToEdit)).toBeVisible();
+    await expect(page.getByText(fr.pins.loading)).toHaveCount(0);
+    await expect(page.getByRole("button", { name })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: fr.deletion.myDeletions })).toHaveCount(0);
+
+    await entry.getByRole("button", { name: fr.deletion.restore }).click();
+    await expect(panel.getByRole("heading", { level: 3, name })).toBeFocused();
+    // The reread after the restore: the pin is no longer offered under "Mes suppressions".
+    await panel.getByRole("button", { name: fr.pins.backToList }).click();
+    await expect(
+      panel
+        .locator("li")
+        .filter({ hasText: name })
+        .getByRole("button", { name: fr.deletion.restore }),
+    ).toHaveCount(0);
+    await expect(
+      diver.page.locator(".map-area").getByRole("button", { name: new RegExp(name) }),
+    ).toBeVisible();
+
+    await page.reload();
+    await openPanel(page);
+    await expect(page.locator(".pins-panel").getByRole("button", { name })).toBeVisible();
+  } finally {
+    await diver.close();
+    await other.close();
+  }
+});
+
 test("keeps the pin when the diver changes their mind", async ({
   browser,
   page,
