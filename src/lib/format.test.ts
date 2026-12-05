@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDay, formatDepthM, formatLv95 } from "./format";
+import { formatDay, formatDepthM, formatLv95, zurichDay } from "./format";
 
 describe("formatDepthM", () => {
   it("writes depths to the decimetre with a decimal comma", () => {
@@ -25,5 +25,11 @@ describe("formatDay", () => {
 
   it("uses the day in Zurich, summer time", () => {
     expect(formatDay("2026-07-14T22:30:00+00:00")).toBe("15 juillet 2026");
+  });
+});
+
+describe("zurichDay", () => {
+  it("writes the Zurich day as YYYY-MM-DD in summer time", () => {
+    expect(zurichDay(new Date("2026-07-14T22:30:00Z"))).toBe("2026-07-15");
   });
 });
