@@ -1,0 +1,56 @@
+import type { Pin } from "../data/pin-row";
+import { fr } from "../i18n/fr";
+import { wgs84ToLv95 } from "../lib/coords";
+import { zurichDay } from "../lib/format";
+import { PIN_TYPE_LABELS } from "./pin-types";
+
+const BOM = "﻿";
+const HEADER = [
+  "nom",
+  "type",
+  "profondeur_m",
+  "source_profondeur",
+  "est_lv95",
+  "nord_lv95",
+  "latitude",
+  "longitude",
+  "note",
+  "modifiee_le",
+];
+
+// A spreadsheet runs a cell that starts with one of these as a formula.
+const FORMULA_START = /^[=+\-@\t\r]/;
+
+function field(text: string): string {
+  const safe = FORMULA_START.test(text) ? `'${text}` : text;
+  return /[;"\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+}
+
+function decimal(value: number, digits: number): string {
+  return value.toFixed(digits).replace(".", ",");
+}
+
+function depthFields(pin: Pin): string[] {
+  if (pin.depthM === null) return ["", ""];
+  const source = pin.depthSource === "model" ? fr.export.modelSource : fr.export.measuredSource;
+  return [decimal(pin.depthM, 1), source];
+}
+
+function pinRow(pin: Pin): string {
+  const lv95 = wgs84ToLv95(pin.point);
+  return [
+    field(pin.name),
+    PIN_TYPE_LABELS[pin.type],
+    ...depthFields(pin),
+    String(Math.round(lv95.e)),
+    String(Math.round(lv95.n)),
+    decimal(pin.point.lat, 6),
+    decimal(pin.point.lon, 6),
+    field(pin.note),
+    zurichDay(new Date(pin.updatedAt)),
+  ].join(";");
+}
+
+export function pinsCsv(pins: readonly Pin[]): string {
+  return BOM + [HEADER.join(";"), ...pins.map(pinRow)].map((line) => `${line}\r\n`).join("");
+}

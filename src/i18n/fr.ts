@@ -57,6 +57,14 @@ export const fr = {
       author ? `Modifiée le ${day} par ${author}` : `Modifiée le ${day}`,
   },
   filters: { legend: "Types" },
+  export: {
+    csv: "Exporter en CSV",
+    geoJson: "Exporter en GeoJSON",
+    modelSource: "Lue sur la carte (swissBATHY3D, swisstopo)",
+    measuredSource: "Mesurée en plongée",
+    attribution:
+      "Profondeurs « model » : Source : Office fédéral de topographie swisstopo (swissBATHY3D)",
+  },
   depthSources: {
     model: "lue sur la carte",
     measured: "mesurée en plongée",

@@ -25,3 +25,10 @@ const dayFormat = new Intl.DateTimeFormat("fr-CH", {
 export function formatDay(instant: string): string {
   return dayFormat.format(new Date(instant));
 }
+
+// The Swedish locale writes dates as YYYY-MM-DD.
+const isoDayFormat = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zurich" });
+
+export function zurichDay(instant: Date): string {
+  return isoDayFormat.format(instant);
+}
