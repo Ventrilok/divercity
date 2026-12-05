@@ -79,6 +79,12 @@ export const fr = {
     model: "Lue sur la carte",
     measured: "Mesurée en plongée",
     note: "Note",
+    save: "Enregistrer",
+    refused:
+      "Vérifiez le nom (1 à 80 caractères, sans caractère invisible) et la note (2 000 caractères au plus).",
+    limited: "Trop de modifications en peu de temps. Réessayez dans quelques minutes.",
+    signedOut: "Votre session a expiré. Reconnectez-vous, puis enregistrez à nouveau.",
+    failed: "Enregistrement impossible. Réessayez dans un moment.",
   },
   filters: { legend: "Types" },
   export: {

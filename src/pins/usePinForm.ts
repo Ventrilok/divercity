@@ -1,16 +1,48 @@
-import type { Dispatch, SetStateAction } from "react";
-import { cancelEditor, editDraft, type PanelState } from "./panel-state";
+import { useState, type Dispatch, type SetStateAction } from "react";
+import type { Pin } from "../data/pin-row";
+import { createPin } from "../data/pins-repository";
+import { fieldsFromDraft } from "./draft";
+import {
+  cancelEditor,
+  editDraft,
+  saved,
+  saveFailed,
+  showList,
+  type PanelState,
+} from "./panel-state";
 import type { PinEditorProps } from "./PinEditor";
 
-/** What the form of a new pin needs, or null when none is open. */
+/** What the form of a new pin needs, or null when none is open. `saving` lasts through the request and the reload. */
 export function usePinForm(
+  siteId: string,
   state: PanelState,
+  reload: () => Promise<Pin[] | null>,
   setState: Dispatch<SetStateAction<PanelState>>,
 ): PinEditorProps | null {
+  const [saving, setSaving] = useState(false);
   if (state.view.kind !== "editor") return null;
+  const { editor } = state.view;
+
+  async function save() {
+    const fields = fieldsFromDraft(editor.draft);
+    if (!fields) return;
+    setSaving(true);
+    const result = await createPin(siteId, fields);
+    if (result.status !== "saved") {
+      setState((current) => saveFailed(current, result.status));
+    } else {
+      const pin = (await reload())?.find((candidate) => candidate.id === result.id);
+      // A pin missing from the reload (hidden since, or unreadable) leaves the diver on the list.
+      setState((current) => (pin ? saved(current, pin) : showList(current)));
+    }
+    setSaving(false);
+  }
+
   return {
-    editor: state.view.editor,
+    editor,
+    saving,
     onChange: (draft) => setState((current) => editDraft(current, draft)),
+    onSave: () => void save(),
     onCancel: () => setState(cancelEditor),
   };
 }

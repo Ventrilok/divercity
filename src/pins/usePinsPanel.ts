@@ -33,7 +33,7 @@ export function usePinsPanel(siteId: string): PinsBoard {
   const pins = load.status === "loaded" ? load.pins : NO_PINS;
   const shown = visiblePins(pins, types);
   const sheetPin = shownPin(state, pins);
-  const form = usePinForm(state, setState);
+  const form = usePinForm(siteId, state, reload, setState);
   const editor = form?.editor ?? null;
   const draft: DraftMarker | null = editor && {
     pinId: editor.pinId,
@@ -71,7 +71,8 @@ export function usePinsPanel(siteId: string): PinsBoard {
       onLastPinFocused: actions.lastPinFocused,
       addFocus: state.addFocus,
       onAdd: actions.startPlacing,
-      onRetry: reload,
+      onAddFocused: actions.addFocused,
+      onRetry: () => void reload(),
     },
   };
 }
