@@ -41,6 +41,7 @@ export function usePinsPanel(siteId: string): PinsBoard {
       if (pin) select(pin);
     },
     panel: {
+      siteId,
       load,
       visiblePins: shown,
       types,

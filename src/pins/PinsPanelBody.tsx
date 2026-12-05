@@ -1,11 +1,13 @@
 import type { Pin, PinType } from "../data/pin-row";
 import { fr } from "../i18n/fr";
 import { PinFilters } from "./PinFilters";
+import { PinExport } from "./PinExport";
 import { PinList } from "./PinList";
 import { PinSheet } from "./PinSheet";
 import type { PinsLoad } from "./usePins";
 
 export type PinsPanelBodyProps = {
+  siteId: string;
   load: PinsLoad;
   visiblePins: readonly Pin[];
   types: ReadonlySet<PinType>;
@@ -18,6 +20,7 @@ export type PinsPanelBodyProps = {
 };
 
 export function PinsPanelBody({
+  siteId,
   load,
   visiblePins,
   types,
@@ -49,6 +52,7 @@ export function PinsPanelBody({
       ) : (
         <PinList pins={visiblePins} lastPinId={lastPinId} onSelect={onSelect} />
       )}
+      <PinExport pins={visiblePins} siteId={siteId} />
     </>
   );
 }
