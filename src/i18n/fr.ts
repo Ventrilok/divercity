@@ -51,10 +51,17 @@ export const fr = {
     retry: "Réessayer",
     backToList: "Toutes les épingles",
     noDepth: "Profondeur non renseignée",
+    add: "Ajouter une épingle",
+    signInToEdit: "Connectez-vous pour ajouter ou modifier des épingles.",
     position: "Position (LV95)",
     depth: (depth: string, source: string) => `${depth} (${source})`,
     modified: (day: string, author: string | null) =>
       author ? `Modifiée le ${day} par ${author}` : `Modifiée le ${day}`,
+  },
+  placement: {
+    label: "Pose d'une épingle",
+    prompt: "Touchez la carte à l'endroit de l'épingle.",
+    cancel: "Annuler",
   },
   editor: { draftMarker: "Nouvelle épingle" },
   filters: { legend: "Types" },

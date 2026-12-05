@@ -1,0 +1,21 @@
+import { expect, type Locator, type Page } from "@playwright/test";
+import { fr } from "../src/i18n/fr";
+import { openPanel } from "./panel";
+
+// Opens the panel, presses "Ajouter une épingle" and waits for the placement bar.
+export async function startPlacement(page: Page): Promise<Locator> {
+  await openPanel(page);
+  await page.getByRole("button", { name: fr.pins.add }).click();
+  const bar = page.getByRole("region", { name: fr.placement.label });
+  await expect(bar).toBeVisible();
+  // The panel folds and the map grows: taps are placed on the map only once it has taken its new size.
+  const area = page.locator(".map-area");
+  const canvas = page.locator(".maplibregl-canvas");
+  await expect
+    .poll(async () => {
+      const [areaBox, canvasBox] = await Promise.all([area.boundingBox(), canvas.boundingBox()]);
+      return areaBox?.width === canvasBox?.width && areaBox?.height === canvasBox?.height;
+    })
+    .toBe(true);
+  return bar;
+}
