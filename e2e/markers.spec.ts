@@ -5,6 +5,9 @@ import { mapBox, screenPosition } from "./pointer";
 import { SPOTS, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
+// Bare water south of the marker spots: no pin of any test is there.
+const BARE_N = 1_200_500;
+
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
@@ -72,10 +75,23 @@ test("selects a pin without reading the depth there", async ({
   try {
     await page.goto("/");
     const marker = page.locator(".map-area").getByRole("button", { name: `${name}, Épave` });
+    // Control: a click on bare map does show the reading marker, so the absence checked below means something.
+    const map = await mapBox(page);
+    const bare = screenPosition({ e: SPOTS.marker[size].e, n: BARE_N }, map);
+    await page.mouse.click(bare.x, bare.y);
+    const tapMarker = page.locator(".tap-marker");
+    await expect(tapMarker).toHaveCount(1);
+
     await marker.click();
     await expect(marker).toHaveAttribute("data-selected", "true");
     await expect(marker.getByText(name)).toBeVisible();
-    await expect(page.locator(".tap-marker")).toHaveCount(0);
+    // Let a reading started by the click finish: tiles loaded, then two frames for the render.
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+    // Hovering the marker shows no tap marker; a click reading there would have shown one again.
+    await expect(tapMarker).toHaveCount(0);
   } finally {
     await removePinAs(request, diver.token, id);
     await diver.close();
