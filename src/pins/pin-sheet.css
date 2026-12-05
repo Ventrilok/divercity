@@ -12,6 +12,7 @@
 
 .pin-back:focus-visible,
 .pin-edit:focus-visible,
+.pin-restore:focus-visible,
 .pin-ask:focus-visible,
 .pin-keep:focus-visible,
 .pin-remove:focus-visible,
@@ -62,6 +63,7 @@
 .pin-keep,
 .pin-move,
 .pin-remove,
+.pin-restore,
 .pin-save {
   box-sizing: border-box;
   min-width: 44px;
@@ -102,7 +104,8 @@
 .pin-save:disabled,
 .pin-cancel:disabled,
 .pin-keep:disabled,
-.pin-remove:disabled {
+.pin-remove:disabled,
+.pin-restore:disabled {
   opacity: 0.6;
   cursor: default;
 }
