@@ -34,7 +34,7 @@ export function usePinsPanel(siteId: string): PinsBoard {
   const select = (pin: Pin) => setState((current) => selectPin(current, pin));
 
   return {
-    markers: pinMarkers(shown, sheetPin?.id ?? null),
+    markers: pinMarkers(shown, sheetPin?.id ?? null, null),
     focus: state.focus,
     selectMarker: (id) => {
       const pin = pins.find((candidate) => candidate.id === id);

@@ -56,6 +56,7 @@ export const fr = {
     modified: (day: string, author: string | null) =>
       author ? `Modifiée le ${day} par ${author}` : `Modifiée le ${day}`,
   },
+  editor: { draftMarker: "Nouvelle épingle" },
   filters: { legend: "Types" },
   export: {
     csv: "Exporter en CSV",
