@@ -43,6 +43,17 @@ Prérequis : Docker et la CLI Supabase 3.4.0.
 3. `supabase db reset` rejoue les migrations ; à lancer après toute modification de migration.
 4. `supabase stop` arrête la pile.
 
+## Variables du site
+
+Copier `.env.example` vers `.env.local` (ignoré par Git) : `cp .env.example .env.local`. Le site et le test de bout
+en bout lisent ce fichier.
+
+- `VITE_SUPABASE_URL` : adresse de l'API Supabase (en local, `http://127.0.0.1:54321`).
+- `VITE_SUPABASE_PUBLISHABLE_KEY` : clé publique de l'API, faite pour figurer dans le site (en local, celle
+  affichée par `supabase status`).
+
+Le fichier d'exemple contient les valeurs de la pile locale. L'étape 7 fournit les valeurs en ligne.
+
 ## Sources des données
 
 Données bathymétriques et fonds de carte : Office fédéral de topographie swisstopo.
