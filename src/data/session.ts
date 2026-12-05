@@ -16,6 +16,10 @@ export function watchAccount(onChange: (account: Account | null) => void): () =>
   return () => data.subscription.unsubscribe();
 }
 
+export async function signOut(): Promise<void> {
+  await supabase.auth.signOut();
+}
+
 export async function sendSignInLink(
   email: string,
   captchaToken: string,

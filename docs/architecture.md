@@ -194,9 +194,17 @@ Droits d'accès (RLS), activés sur toutes les tables :
 Authentification :
 
 - Inscriptions ouvertes, connexion par lien magique envoyé par e-mail.
-- Protection contre les robots à l'inscription (CAPTCHA de Supabase Auth) et limites de débit sur les écritures.
-- Un rôle administrateur pour restaurer une épingle ou bloquer un compte.
-- La clé publique (`anon`) est dans le code du site. La sécurité repose sur les règles RLS.
+- Protection contre les robots à l'inscription (CAPTCHA de Supabase Auth).
+- Limite d'écriture : 60 modifications d'épingle par compte en 10 minutes. Elle est vérifiée à chaque requête :
+  une requête qui ferait dépasser les 60 est refusée en entier, sans qu'aucune de ses modifications soit gardée.
+- Chaque nouveau compte reçoit d'office un pseudonyme (« Plongeur » suivi de huit caractères), que le plongeur
+  peut changer dans « Mon compte ». Il est unique, sans tenir compte des majuscules.
+- Supprimer un compte vide son nom d'auteur sur les épingles et dans l'historique, sans ajouter de ligne
+  d'historique.
+- L'administrateur n'a pas de rôle dans l'application : il agit depuis le tableau de bord Supabase (requêtes SQL
+  pour restaurer une épingle, blocage d'un compte).
+- La clé publique, au nouveau format (`sb_publishable_…`, qui remplace la clé `anon`), est dans le code du site.
+  La sécurité repose sur les règles RLS.
 
 Le schéma et les règles vivent dans le dépôt, en migrations SQL appliquées avec la CLI Supabase.
 
@@ -225,7 +233,7 @@ workflows planifiés après 60 jours sans activité dans le dépôt et prévient
 | --- | --- |
 | Accès aux données | RLS sur chaque table. Test : une requête anonyme lit les épingles mais ne peut rien écrire |
 | Clés | Seule la clé publique est dans le site. La clé `service_role` reste dans les secrets GitHub |
-| Inscriptions | Ouvertes, avec CAPTCHA et limites de débit |
+| Inscriptions | Ouvertes, avec CAPTCHA ; écritures limitées à 60 par compte en 10 minutes |
 | Vandalisme et erreurs | Historique complet, suppression réversible, restauration par l'administrateur |
 | Épingles sensibles | Aucune restriction dans le MVP. Un champ `visibility` s'ajoutera au premier cas |
 | Sauvegarde | Export SQL hebdomadaire par la CLI |

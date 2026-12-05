@@ -7,7 +7,7 @@ type Status = "idle" | "sending" | "sent" | "failed";
 
 const SITE_KEY = import.meta.env["VITE_TURNSTILE_SITE_KEY"] ?? "";
 
-export function SignInForm({ onClose }: { onClose: () => void }) {
+export function SignInForm({ onClose, message }: { onClose: () => void; message: string | null }) {
   const [email, setEmail] = useState("");
   const [token, setToken] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
@@ -29,6 +29,7 @@ export function SignInForm({ onClose }: { onClose: () => void }) {
   return (
     <form onSubmit={(event) => void submit(event)}>
       <h2 id="sign-in-title">{fr.auth.title}</h2>
+      {message && <p role="alert">{message}</p>}
       <p>{fr.auth.intro}</p>
       <label htmlFor="sign-in-email">{fr.auth.email}</label>
       <input
