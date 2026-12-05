@@ -16,4 +16,9 @@ export const SPOTS = {
     tablet: { e: 2_556_800, n: 1_200_700 },
     desktop: { e: 2_557_000, n: 1_200_700 },
   },
+  label: {
+    phone: { e: 2_556_600, n: 1_201_100 },
+    tablet: { e: 2_556_800, n: 1_201_100 },
+    desktop: { e: 2_557_000, n: 1_201_100 },
+  },
 } satisfies Record<string, Record<Size, Lv95>>;

@@ -19,6 +19,8 @@ export function MapMarkers({ markers, onSelect }: MapMarkersProps) {
     <Marker
       key={id}
       anchor="center"
+      // Markers stack in the order they were added: lift the chosen one so a neighbour cannot cover its label.
+      style={{ zIndex: selected ? 1 : 0 }}
       longitude={point.lon}
       latitude={point.lat}
       onClick={(event) => {
