@@ -10,5 +10,6 @@ export function downloadFile(content: string, mimeType: string, fileName: string
   link.href = url;
   link.download = fileName;
   link.click();
-  URL.revokeObjectURL(url);
+  // Safari starts the download after the click returns: the address must outlive it.
+  setTimeout(() => URL.revokeObjectURL(url), 40_000);
 }

@@ -1,5 +1,6 @@
+// French punctuation: U+00A0 (written \u00a0) keeps ":", "?", "«" and "»" on the line of their word.
 export const fr = {
-  attribution: "Source : Office fédéral de topographie swisstopo",
+  attribution: "Source\u00a0: Office fédéral de topographie swisstopo",
   readout: {
     label: "Lecture de la profondeur",
     depth: "Profondeur",
@@ -62,12 +63,14 @@ export const fr = {
       author ? `Modifiée le ${day} par ${author}` : `Modifiée le ${day}`,
   },
   deletion: {
-    confirm: "Supprimer cette épingle ?",
+    confirm: "Supprimer cette épingle\u00a0?",
     remove: "Supprimer",
     keep: "Garder",
     myDeletions: "Mes suppressions",
     restore: "Remettre en ligne",
-    removed: "Épingle supprimée. Vous pouvez la remettre en ligne depuis « Mes suppressions ».",
+    restoreNamed: (name: string) => `Remettre en ligne ${name}`,
+    removed:
+      "Épingle supprimée. Vous pouvez la remettre en ligne depuis «\u00a0Mes suppressions\u00a0».",
     changed: "Cette épingle a changé entre-temps. Vérifiez-la avant de recommencer.",
   },
   placement: {
@@ -99,9 +102,9 @@ export const fr = {
     signedOut: "Votre session a expiré. Reconnectez-vous, puis enregistrez à nouveau.",
     failed: "Enregistrement impossible. Réessayez dans un moment.",
     changed: (fields: string) =>
-      `Quelqu'un a modifié cette épingle pendant que vous l'éditiez${fields ? ` (${fields})` : ""}. Votre saisie est gardée : « Enregistrer » remplacera sa version, « Annuler » affichera la sienne.`,
+      `Quelqu'un a modifié cette épingle pendant que vous l'éditiez${fields ? ` (${fields})` : ""}. Votre saisie est gardée\u00a0: «\u00a0Enregistrer\u00a0» remplacera sa version, «\u00a0Annuler\u00a0» affichera la sienne.`,
     deletedMeanwhile:
-      "Cette épingle a été supprimée entre-temps : votre saisie ne peut plus être enregistrée.",
+      "Cette épingle a été supprimée entre-temps\u00a0: votre saisie ne peut plus être enregistrée.",
     fieldNames: {
       name: "nom",
       type: "type",
@@ -117,7 +120,7 @@ export const fr = {
     modelSource: "Lue sur la carte (swissBATHY3D, swisstopo)",
     measuredSource: "Mesurée en plongée",
     attribution:
-      "Profondeurs « model » : Source : Office fédéral de topographie swisstopo (swissBATHY3D)",
+      "Profondeurs «\u00a0model\u00a0»\u00a0: Source\u00a0: Office fédéral de topographie swisstopo (swissBATHY3D)",
   },
   depthSources: {
     model: "lue sur la carte",

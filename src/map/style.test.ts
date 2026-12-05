@@ -1,5 +1,6 @@
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import { describe, expect, it } from "vitest";
+import { fr } from "../i18n/fr";
 import { LIGHT_ISOBATH, isobathLayers } from "./isobath-layers";
 import { MAP_VIEWS, mapStyle } from "./style";
 
@@ -22,7 +23,7 @@ describe("mapStyle", () => {
       ],
       tileSize: 256,
       maxzoom: 19,
-      attribution: "Source : Office fédéral de topographie swisstopo",
+      attribution: fr.attribution,
     });
   });
 
@@ -196,7 +197,7 @@ describe("mapStyle views", () => {
   it.each(MAP_VIEWS)("credits swisstopo and keeps the labelled isobaths in the %s view", (view) => {
     const style = mapStyle(view, ORIGIN);
     expect(style.sources.basemap).toMatchObject({
-      attribution: "Source : Office fédéral de topographie swisstopo",
+      attribution: fr.attribution,
     });
     expect(style.layers.map((l) => l.id)).toEqual(
       expect.arrayContaining(["isobaths", "isobath-labels"]),

@@ -147,3 +147,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.pin-marker:focus-visible {
+  outline: 3px solid #f5a300;
+  outline-offset: 2px;
+}

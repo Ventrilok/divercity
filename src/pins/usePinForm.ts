@@ -9,6 +9,7 @@ import {
   moveFocused,
   saved,
   saveFailed,
+  saveStarted,
   showList,
   startPlacing,
   type PanelState,
@@ -30,6 +31,7 @@ export function usePinForm(
     const fields = fieldsFromDraft(editor.draft);
     if (!fields) return;
     setSaving(true);
+    setState(saveStarted);
     const result = editor.base
       ? await updatePin(editor.base, fields)
       : await createPin(siteId, fields);

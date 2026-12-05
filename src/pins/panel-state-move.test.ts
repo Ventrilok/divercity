@@ -3,11 +3,14 @@ import type { Pin } from "../data/pin-row";
 import { draftFromPin, movedDraft } from "./draft";
 import {
   INITIAL_PANEL,
+  cancelEditor,
   cancelPlacing,
   editDraft,
   moveFocused,
   openEditor,
   placed,
+  saveFailed,
+  saveStarted,
   selectPin,
   startPlacing,
   type PanelState,
@@ -67,5 +70,24 @@ describe("moving a pin", () => {
 
   it("forgets the request once the move button has the focus", () => {
     expect(moveFocused(placed(moving, place)).moveFocus).toBe(0);
+  });
+});
+
+describe("a form cancelled during a move", () => {
+  it("ends the placement of a new pin", () => {
+    const form = placed(INITIAL_PANEL, place);
+    expect(cancelEditor(startPlacing(form, "move")).placing).toBeNull();
+  });
+});
+
+describe("a failure shown before a move or a save", () => {
+  const failed = saveFailed(openEditor(selectPin(INITIAL_PANEL, pin), pin), "failed");
+
+  it("is gone once the pin is placed again", () => {
+    expect(editorOf(placed(startPlacing(failed, "move"), place))?.failure).toBeNull();
+  });
+
+  it("is gone when a new save starts, so a repeated failure shows up afresh", () => {
+    expect(editorOf(saveStarted(failed))?.failure).toBeNull();
   });
 });
