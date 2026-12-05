@@ -26,7 +26,8 @@ Un site web statique hébergé sur Infomaniak affiche la carte bathymétrique et
 
 - Un seul site de plongée, Boudry plage, avec isobathes tous les mètres.
 - Lecture publique : la carte et les épingles se consultent sans compte.
-- Écriture de type wiki : tout plongeur inscrit peut créer, modifier, déplacer et supprimer n'importe quelle épingle.
+- Écriture de type wiki : tout plongeur inscrit peut créer, modifier, déplacer et supprimer n'importe quelle épingle,
+  et annuler ses propres suppressions.
 - Inscriptions ouvertes, connexion par lien envoyé par e-mail.
 - Historique de chaque modification, avec restauration à la main par l'administrateur.
 - Choix de la vue : bathymétrie, photo aérienne, carte nationale.
@@ -45,7 +46,7 @@ Une fonctionnalité entre si elle aide à trouver un point sous l'eau ou à fair
 | Choix de la vue : bathymétrie, photo aérienne, carte nationale | MVP |
 | Consultation sans compte | MVP |
 | Inscription et connexion par lien e-mail | MVP |
-| Épingles en mode wiki : créer, modifier, déplacer, supprimer | MVP |
+| Épingles en mode wiki : créer, modifier, déplacer, supprimer, annuler sa suppression | MVP |
 | Historique des modifications, sans écran : restauration par l'administrateur | MVP |
 | Filtres par type et export CSV, GeoJSON | MVP |
 | Lien direct vers une épingle ou une vue | MVP |
@@ -187,7 +188,8 @@ Droits d'accès (RLS), activés sur toutes les tables :
 
 - `sites` : lecture publique, écriture réservée à l'administrateur.
 - `pins` : lecture publique des épingles non supprimées. Création et modification pour tout utilisateur connecté.
-  Aucune suppression physique.
+  Aucune suppression physique. Une épingle supprimée ne revient que par le plongeur qui l'a supprimée, ou par
+  l'administrateur.
 - `pin_revisions` : lecture pour les utilisateurs connectés, écriture par le déclencheur uniquement.
 - `profiles` : pseudonyme lisible par tous, modifiable par son propriétaire. L'adresse e-mail n'est jamais exposée.
 

@@ -75,7 +75,8 @@ Projet jetable hors du dépôt, Supabase CLI 3.4.0, Docker 29.10, Postgres 17.12
 - `type` : `wreck`, `structure`, `relief`, `fauna_flora`, `landmark`, `hazard`, `other` (épave, structure,
   relief, faune ou flore, repère, danger, autre). `depth_source` : `model` ou `measured`, présent si et
   seulement si `depth_m` l'est.
-- Noms et pseudonymes sans espace au début ni à la fin, sans caractère de contrôle.
+- Noms et pseudonymes sans espace au début ni à la fin, sans caractère de contrôle ni caractère invisible : tous
+  ceux que la norme Unicode déclare ignorables, plus le blanc braille. Les emoji qui en contiennent sont refusés.
 - `created_by`, `updated_by`, `changed_by` pointent vers `profiles` et deviennent vides si le compte est
   supprimé : l'épingle reste, l'auteur disparaît. Vide veut aussi dire « administrateur ».
 - Boudry : `boudry`, « Boudry plage », « Lac de Neuchâtel », 429,30 m (provisoire), emprise LV95 du pipeline
@@ -91,13 +92,14 @@ lignes. Tous les droits par défaut de Supabase sur ces tables sont retirés pui
 | --- | --- | --- |
 | `sites` | Lit tout | Lit tout |
 | `profiles` | Lit tout | Lit tout ; modifie `display_name` et `locale` de son propre profil |
-| `pins` | Lit les épingles non supprimées | Lit tout ; crée (`site_id`, `name`, `type`, `geom`, `depth_m`, `depth_source`, `note`) ; modifie les épingles non supprimées (mêmes colonnes sans `site_id`, plus `deleted_at`) |
+| `pins` | Lit les épingles non supprimées | Lit tout ; crée (`site_id`, `name`, `type`, `geom`, `depth_m`, `depth_source`, `note`) ; modifie les épingles non supprimées (mêmes colonnes sans `site_id`, plus `deleted_at`) ; remet en ligne une épingle qu'il a lui-même supprimée |
 | `pin_revisions` | Rien | Lit tout |
 
 - Personne ne supprime une ligne par l'API ; aucune écriture dans `sites` ni `pin_revisions` par l'API.
 - Un plongeur lit aussi les épingles supprimées : sinon Postgres refuse la suppression douce, la ligne modifiée
   devant rester lisible par celui qui la modifie. Il lit déjà leur historique ; le site les filtre.
-- Une épingle supprimée n'est plus modifiable par un plongeur : seul l'administrateur la restaure.
+- Une épingle supprimée ne se modifie plus. Le plongeur qui l'a supprimée peut la remettre en ligne, sans limite
+  de temps ; les autres plongeurs ne le peuvent pas. L'administrateur peut toujours la restaurer.
 - L'adresse e-mail reste dans `auth.users`, que l'API n'expose pas.
 
 ## Déclencheurs
@@ -106,6 +108,7 @@ lignes. Tous les droits par défaut de Supabase sur ces tables sont retirés pui
    refus avec le code `PT429` (réponse HTTP 429).
 2. `stamp_pin`, avant : pose `created_by`, `created_at` à la création, `updated_by`, `updated_at` toujours, avec
    le compte de la session (vide pour l'administrateur). `deleted_at` vaut l'heure de la base à la suppression.
+   Refuse qu'un plongeur modifie une épingle qui reste supprimée : il peut seulement la remettre en ligne.
 3. `record_pin_revision`, après : écrit l'action, l'épingle complète en JSON et l'auteur dans `pin_revisions`.
 4. `create_profile`, après l'inscription dans `auth.users` : profil « Plongeur » suivi de 8 caractères de
    l'identifiant du compte.

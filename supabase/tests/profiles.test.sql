@@ -1,5 +1,5 @@
 begin;
-select plan(31);
+select plan(48);
 
 -- Diver B is inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -139,6 +139,23 @@ select throws_ok(
   $$update public.profiles set display_name = E'Ma\u00ADrin'
     where id = '22222222-2222-2222-2222-222222222222'$$,
   '23514', null, 'a pseudonym with a soft hyphen is refused'
+);
+-- Appended to a taken pseudonym, a character that renders as nothing would make a look-alike of it.
+select throws_ok(
+  format(
+    $$update public.profiles set display_name = %L where id = '22222222-2222-2222-2222-222222222222'$$,
+    'Marin' || invisible
+  ),
+  '23514', null, format('a pseudonym ending with U+%s is refused', upper(to_hex(ascii(invisible))))
+)
+from unnest(array[
+  E'͏', E'؜', E'ᅟ', E'឴', E'᠎', E'⠀', E'ㅤ', E'️', E'ﾠ', E'￰',
+  E'\U0001BCA0', E'\U0001D173', E'\U000E0001', E'\U000E0041', E'\U000E0100', E'\U000E0FFF'
+]) as invisible;
+select lives_ok(
+  $$update public.profiles set display_name = E'Marin \U0001F41F'
+    where id = '22222222-2222-2222-2222-222222222222'$$,
+  'a pseudonym with an emoji is accepted'
 );
 select lives_ok(
   $$update public.profiles set display_name = 'Zoé Lac' where id = '22222222-2222-2222-2222-222222222222'$$,

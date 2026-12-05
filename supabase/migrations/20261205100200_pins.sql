@@ -22,9 +22,16 @@ create table public.pins (
     name !~ '^[\u0020\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]'
     and name !~ '[\u0020\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]$'
   ),
-  -- Nowhere: controls, soft hyphen, invisible and direction marks, line and paragraph separators, BOM.
+  -- Nowhere: characters that render as nothing, as for pseudonyms.
   constraint pins_name_printable check (
-    name !~ '[\u0001-\u001F\u007F-\u009F\u00AD\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF]'
+    -- Controls, line and paragraph separators.
+    name !~ '[\u0001-\u001F\u007F-\u009F\u2028\u2029]'
+    -- Every default-ignorable code point of Unicode (DerivedCoreProperties.txt), in its order.
+    and name !~ '[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F]'
+    and name !~ '[\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF0-\uFFF8\U0001BCA0-\U0001BCA3\U0001D173-\U0001D17A]'
+    and name !~ '[\U000E0000-\U000E0FFF]'
+    -- Braille blank, drawn as an empty cell.
+    and name !~ '\u2800'
   ),
   -- The Point type also accepts an empty point, which has no place on the map.
   constraint pins_geom_not_empty check (not extensions.st_isempty(geom::extensions.geometry)),
@@ -53,6 +60,11 @@ create policy "Divers create pins" on public.pins
   for insert to authenticated with check (true);
 create policy "Divers edit live pins" on public.pins
   for update to authenticated using (deleted_at is null) with check (true);
+-- A deleted pin keeps its deleter as last author, since nobody else may edit it. Postgres accepts a new row that
+-- passes the check of any update policy: stamp_pin, not this check, refuses an edit that leaves the pin deleted.
+create policy "Divers restore their own deletions" on public.pins
+  for update to authenticated
+  using (deleted_at is not null and updated_by = (select auth.uid())) with check (true);
 
 create function public.stamp_pin() returns trigger
 language plpgsql
@@ -64,6 +76,10 @@ begin
     new.created_at := now();
     new.deleted_at := null;
   else
+    -- A diver may only bring a deleted pin back. The owner, who has no session, may still edit it.
+    if old.deleted_at is not null and new.deleted_at is not null and (select auth.uid()) is not null then
+      raise exception 'a deleted pin can only be restored' using errcode = '42501';
+    end if;
     new.created_by := old.created_by;
     new.created_at := old.created_at;
     if old.deleted_at is null and new.deleted_at is not null then

@@ -35,7 +35,8 @@ export const fr = {
     save: "Enregistrer",
     saved: "Pseudonyme enregistré.",
     taken: "Ce pseudonyme est déjà pris.",
-    invalid: "Entre 2 et 30 caractères, sans espace au début ni à la fin.",
+    invalid:
+      "Entre 2 et 30 caractères, sans espace au début ni à la fin. Certains emoji ne sont pas acceptés.",
     failed: "Enregistrement impossible. Réessayez dans un moment.",
     signOut: "Se déconnecter",
     close: "Fermer",

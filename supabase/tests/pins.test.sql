@@ -1,5 +1,5 @@
 begin;
-select plan(47);
+select plan(68);
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -18,8 +18,9 @@ select ok(
 );
 select policies_are(
   'public', 'pins',
-  array['Visitors read live pins', 'Divers read all pins', 'Divers create pins', 'Divers edit live pins'],
-  'pins has the four expected policies'
+  array['Visitors read live pins', 'Divers read all pins', 'Divers create pins', 'Divers edit live pins',
+        'Divers restore their own deletions'],
+  'pins has the five expected policies'
 );
 select table_privs_are('public', 'pins', 'anon', array['SELECT'], 'visitors can only select pins');
 select table_privs_are(
@@ -127,18 +128,41 @@ select is(
   1::bigint, 'the deleting diver still sees the deleted pin'
 );
 
--- A deleted pin cannot be edited or restored
+-- Only the diver who deleted a pin brings it back, and nobody edits it while it stays deleted
+set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222", "role": "authenticated"}';
 with u as (update public.pins set name = 'pgtap revived' where name = 'pgtap renamed' returning 1)
-select is((select count(*) from u), 0::bigint, 'a deleted pin cannot be renamed');
+select is((select count(*) from u), 0::bigint, 'another diver cannot rename a deleted pin');
 with u as (update public.pins set deleted_at = null where name = 'pgtap renamed' returning 1)
-select is((select count(*) from u), 0::bigint, 'a deleted pin cannot be restored');
+select is((select count(*) from u), 0::bigint, 'another diver cannot restore a deleted pin');
+set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
+select throws_ok(
+  $$update public.pins set name = 'pgtap revived' where name = 'pgtap renamed'$$, '42501', null,
+  'the deleting diver cannot rename a pin that stays deleted'
+);
 select throws_ok(
   $$delete from public.pins where name = 'pgtap renamed'$$, '42501', null,
   'a diver cannot physically delete a pin'
 );
+with u as (update public.pins set deleted_at = null where name = 'pgtap renamed' returning 1)
+select is((select count(*) from u), 1::bigint, 'the deleting diver restores the pin');
+reset role;
+set local role anon;
+select is(
+  (select count(*) from public.pins where name = 'pgtap renamed'),
+  1::bigint, 'a visitor sees a pin restored by its deleter'
+);
 reset role;
 
--- The owner can restore a deleted pin
+-- The owner can still edit and restore a deleted pin
+set local role authenticated;
+update public.pins set deleted_at = now() where name = 'pgtap renamed';
+reset role;
+set local request.jwt.claims = '';
+update public.pins set note = 'fixed by the owner' where name = 'pgtap renamed';
+select ok(
+  (select note = 'fixed by the owner' and deleted_at is not null from public.pins where name = 'pgtap renamed'),
+  'the owner edits a pin that stays deleted'
+);
 update public.pins set deleted_at = null where name = 'pgtap renamed';
 select ok(
   (select deleted_at is null from public.pins where name = 'pgtap renamed'),
@@ -194,6 +218,24 @@ select throws_ok(
   $$insert into public.pins (site_id, name, type, geom)
     values ('boudry', E'Épave\u00A0', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
   '23514', null, 'a name ending with a no-break space is refused'
+);
+-- A character that renders as nothing has no place in a name.
+select throws_ok(
+  format(
+    $$insert into public.pins (site_id, name, type, geom)
+      values ('boudry', %L, 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+    'Épave' || invisible
+  ),
+  '23514', null, format('a name ending with U+%s is refused', upper(to_hex(ascii(invisible))))
+)
+from unnest(array[
+  E'͏', E'؜', E'ᅟ', E'឴', E'᠎', E'⠀', E'ㅤ', E'️', E'ﾠ', E'￰',
+  E'\U0001BCA0', E'\U0001D173', E'\U000E0001', E'\U000E0041', E'\U000E0100', E'\U000E0FFF'
+]) as invisible;
+select lives_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('boudry', E'Épave \U0001F41F', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+  'a name with an emoji is accepted'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom)

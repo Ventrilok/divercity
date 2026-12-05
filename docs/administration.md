@@ -25,6 +25,10 @@ transaction ont la même heure : le tri par `id` les garde dans l'ordre.
 
 ## Restaurer une version
 
+Un plongeur remet lui-même en ligne une épingle qu'il a supprimée : l'historique montre alors une ligne `update`
+à son nom. La requête ci-dessous sert pour le reste : une épingle supprimée par un autre plongeur ou par un
+compte supprimé depuis, ou le retour à une version plus ancienne.
+
 Repérez dans l'historique la ligne dont la copie est celle à retrouver, puis remplacez `123` par son
 `id`. L'épingle reprend alors le contenu de cette version, y compris sa suppression éventuelle :
 
