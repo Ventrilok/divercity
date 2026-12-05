@@ -1,10 +1,11 @@
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Map as MapLibreMap,
   Marker,
   NavigationControl,
   type MapMouseEvent,
+  type MapRef,
 } from "react-map-gl/maplibre";
 import { fr } from "../i18n/fr";
 import "./map.css";
@@ -17,22 +18,32 @@ import { BOUDRY, MAX_ZOOM, MIN_ZOOM } from "./site";
 import { mapStyle, type MapViewName } from "./style";
 import { ViewSwitcher } from "./ViewSwitcher";
 
+/** A request to centre the map on a point; each new request moves the map, even to the same point. */
+type MapFocus = { point: { lat: number; lon: number }; key: number };
+
 type MapViewProps = {
   markers: readonly MapMarker[];
+  focus: MapFocus | null;
   onMarkerSelect: (id: string) => void;
 };
 
-export function MapView({ markers, onMarkerSelect }: MapViewProps) {
+export function MapView({ markers, focus, onMarkerSelect }: MapViewProps) {
+  const mapRef = useRef<MapRef>(null);
   const [view, setView] = useState<MapViewName>("bathymetry");
   // Rebuilt only when the view changes: a new object at each render would make the map recompute its style.
   const style = useMemo(() => mapStyle(view, window.location.origin), [view]);
   const [reading, setReading] = useState<Reading | null>(null);
   const [readAt] = useState(() => createPointerReading(readBoudryDepth, setReading));
 
+  useEffect(() => {
+    if (focus) mapRef.current?.easeTo({ center: [focus.point.lon, focus.point.lat] });
+  }, [focus]);
+
   const pointOf = (event: MapMouseEvent) => ({ lat: event.lngLat.lat, lon: event.lngLat.lng });
 
   return (
     <MapLibreMap
+      ref={mapRef}
       initialViewState={{
         longitude: BOUDRY.center.lon,
         latitude: BOUDRY.center.lat,

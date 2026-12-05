@@ -10,7 +10,7 @@ export function App({ linkExpired }: { linkExpired: boolean }) {
   return (
     <div className="app">
       <div className="map-area">
-        <MapView markers={board.markers} onMarkerSelect={board.selectMarker} />
+        <MapView markers={board.markers} focus={board.focus} onMarkerSelect={board.selectMarker} />
         <AccountButton linkExpired={linkExpired} />
       </div>
       <PinsPanel {...board.panel} />

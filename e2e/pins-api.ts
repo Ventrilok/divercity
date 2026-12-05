@@ -61,3 +61,30 @@ export async function removePinAs(
   );
   if (!response.ok()) throw new Error(`Pin removal failed: ${response.status()}`);
 }
+
+function subOf(token: string): string {
+  const payload: unknown = JSON.parse(
+    atob((token.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/")),
+  );
+  if (typeof payload !== "object" || payload === null || !("sub" in payload)) {
+    throw new Error("The access token has no subject");
+  }
+  if (typeof payload.sub !== "string") throw new Error("The access token has no subject");
+  return payload.sub;
+}
+
+// The pseudonym of the diver the token belongs to.
+export async function pseudonymOf(request: APIRequestContext, token: string): Promise<string> {
+  const response = await request.get(
+    `${supabaseEnv().url}/rest/v1/profiles?id=eq.${subOf(token)}&select=display_name`,
+    { headers: headers(token) },
+  );
+  if (!response.ok()) throw new Error(`Profile read failed: ${response.status()}`);
+  const rows: unknown = await response.json();
+  const first: unknown = Array.isArray(rows) ? rows[0] : null;
+  if (typeof first !== "object" || first === null || !("display_name" in first)) {
+    throw new Error("The diver has no profile");
+  }
+  if (typeof first.display_name !== "string") throw new Error("The diver has no profile");
+  return first.display_name;
+}
