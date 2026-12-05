@@ -1,0 +1,35 @@
+.pin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+}
+
+.pin-filters legend {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pin-filter {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pin-filter input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.pin-filter:has(input:focus-visible) {
+  outline: 3px solid #f5a300;
+  outline-offset: -3px;
+}

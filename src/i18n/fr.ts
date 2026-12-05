@@ -46,6 +46,7 @@ export const fr = {
     toggle: (count: number) => `Épingles (${count})`,
     loading: "Chargement des épingles…",
     empty: "Aucune épingle pour l'instant.",
+    noMatch: "Aucune épingle ne correspond aux filtres.",
     loadFailed: "Les épingles n'ont pas pu être chargées.",
     retry: "Réessayer",
     backToList: "Toutes les épingles",
@@ -55,6 +56,7 @@ export const fr = {
     modified: (day: string, author: string | null) =>
       author ? `Modifiée le ${day} par ${author}` : `Modifiée le ${day}`,
   },
+  filters: { legend: "Types" },
   depthSources: {
     model: "lue sur la carte",
     measured: "mesurée en plongée",

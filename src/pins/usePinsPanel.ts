@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Pin } from "../data/pin-row";
+import type { Pin, PinType } from "../data/pin-row";
 import { pinMarkers, type MarkerSpec } from "./markers";
 import {
   INITIAL_PANEL,
@@ -9,8 +9,10 @@ import {
   togglePanel,
   type FocusRequest,
 } from "./panel-state";
+import { PIN_TYPES } from "./pin-types";
 import type { PinsPanelProps } from "./PinsPanel";
 import { usePins } from "./usePins";
+import { visiblePins } from "./visible-pins";
 
 export type PinsBoard = {
   markers: MarkerSpec[];
@@ -24,13 +26,15 @@ const NO_PINS: readonly Pin[] = [];
 export function usePinsPanel(siteId: string): PinsBoard {
   const { load, reload } = usePins(siteId);
   const [state, setState] = useState(INITIAL_PANEL);
+  const [types, setTypes] = useState<ReadonlySet<PinType>>(() => new Set(PIN_TYPES));
   const pins = load.status === "loaded" ? load.pins : NO_PINS;
+  const shown = visiblePins(pins, types);
   const sheetPin = shownPin(state, pins);
 
   const select = (pin: Pin) => setState((current) => selectPin(current, pin));
 
   return {
-    markers: pinMarkers(pins, sheetPin?.id ?? null),
+    markers: pinMarkers(shown, sheetPin?.id ?? null),
     focus: state.focus,
     selectMarker: (id) => {
       const pin = pins.find((candidate) => candidate.id === id);
@@ -38,6 +42,9 @@ export function usePinsPanel(siteId: string): PinsBoard {
     },
     panel: {
       load,
+      visiblePins: shown,
+      types,
+      onTypesChange: setTypes,
       open: state.open,
       sheetPin,
       lastPinId: state.lastPinId,

@@ -1,0 +1,65 @@
+import type { Page } from "@playwright/test";
+import { fr } from "../src/i18n/fr";
+import { openAsDiver, sizeOf } from "./divers";
+import { expect, test } from "./fixtures";
+import { openPanel } from "./panel";
+import { STACK } from "./spots";
+import { expectSupabaseRunning } from "./supabase";
+
+test.beforeEach(async ({ request }) => {
+  await expectSupabaseRunning(request);
+});
+
+async function openPanelOnSite(page: Page) {
+  await page.goto("/");
+  await openPanel(page);
+  return page.locator(".pins-panel");
+}
+
+test("filters the map and the list by type", async ({ browser, page, testPins }, testInfo) => {
+  const stamp = `${sizeOf(testInfo)} ${Date.now()}`;
+  const wreck = `Filtre épave ${stamp}`;
+  const hazard = `Filtre danger ${stamp}`;
+  const diver = await openAsDiver(browser, testInfo, "b");
+  await testPins.create(diver.token, { name: wreck, type: "wreck", at: STACK });
+  await testPins.create(diver.token, { name: hazard, type: "hazard", at: STACK });
+  try {
+    const panel = await openPanelOnSite(page);
+    const map = page.locator(".map-area");
+    const wreckItem = panel.getByRole("button", { name: wreck });
+    const wreckMarker = map.getByRole("button", { name: `${wreck}, ${fr.pinTypes.wreck}` });
+    const hazardMarker = map.getByRole("button", { name: `${hazard}, ${fr.pinTypes.hazard}` });
+    await expect(wreckItem).toBeVisible();
+    await expect(panel.getByRole("button", { name: hazard })).toBeVisible();
+
+    await panel.getByRole("checkbox", { name: fr.pinTypes.wreck }).uncheck();
+    await expect(wreckItem).toHaveCount(0);
+    await expect(wreckMarker).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: hazard })).toBeVisible();
+    await expect(hazardMarker).toBeVisible();
+
+    await panel.getByRole("checkbox", { name: fr.pinTypes.wreck }).check();
+    await expect(wreckItem).toBeVisible();
+    await expect(wreckMarker).toBeVisible();
+  } finally {
+    await diver.close();
+  }
+});
+
+test("says when the filters hide every pin", async ({ browser, page, testPins }, testInfo) => {
+  const name = `Filtre tout ${sizeOf(testInfo)} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "b");
+  await testPins.create(diver.token, { name, type: "wreck", at: STACK });
+  try {
+    const panel = await openPanelOnSite(page);
+    await expect(panel.getByRole("button", { name })).toBeVisible();
+    for (const label of Object.values(fr.pinTypes)) {
+      await panel.getByRole("checkbox", { name: label }).uncheck();
+    }
+    await expect(panel.getByText(fr.pins.noMatch)).toBeVisible();
+    await expect(page.locator(".map-area .pin-marker")).toHaveCount(0);
+    await expect(panel.getByRole("checkbox", { name: fr.pinTypes.wreck })).toBeVisible();
+  } finally {
+    await diver.close();
+  }
+});
