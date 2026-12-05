@@ -1,0 +1,46 @@
+.pin-back {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #0b5cad;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.pin-back:focus-visible,
+.pin-sheet h3:focus-visible {
+  outline: 3px solid #f5a300;
+  outline-offset: -3px;
+}
+
+.pin-sheet h3 {
+  margin: 8px 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.pin-sheet p {
+  margin: 8px 0;
+}
+
+.pin-type .pin-dot {
+  margin-right: 8px;
+}
+
+.pin-label,
+.pin-modified {
+  font-size: 14px;
+  color: #4a5a6e;
+}
+
+.pin-label {
+  display: block;
+}
+
+.pin-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

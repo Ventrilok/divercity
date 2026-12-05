@@ -1,12 +1,20 @@
 import { useState } from "react";
 import type { Pin } from "../data/pin-row";
 import { pinMarkers, type MarkerSpec } from "./markers";
-import { INITIAL_PANEL, selectPin, shownPin, togglePanel } from "./panel-state";
+import {
+  INITIAL_PANEL,
+  selectPin,
+  showList,
+  shownPin,
+  togglePanel,
+  type FocusRequest,
+} from "./panel-state";
 import type { PinsPanelProps } from "./PinsPanel";
 import { usePins } from "./usePins";
 
 export type PinsBoard = {
   markers: MarkerSpec[];
+  focus: FocusRequest | null;
   selectMarker: (id: string) => void;
   panel: PinsPanelProps;
 };
@@ -23,6 +31,7 @@ export function usePinsPanel(siteId: string): PinsBoard {
 
   return {
     markers: pinMarkers(pins, sheetPin?.id ?? null),
+    focus: state.focus,
     selectMarker: (id) => {
       const pin = pins.find((candidate) => candidate.id === id);
       if (pin) select(pin);
@@ -30,9 +39,11 @@ export function usePinsPanel(siteId: string): PinsBoard {
     panel: {
       load,
       open: state.open,
+      sheetPin,
       lastPinId: state.lastPinId,
       onToggle: () => setState(togglePanel),
       onSelect: select,
+      onBack: () => setState(showList),
       onRetry: reload,
     },
   };
