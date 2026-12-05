@@ -55,6 +55,7 @@ export function usePinsPanel(siteId: string): PinsBoard {
       onToggle: actions.toggle,
       onSelect: select,
       onBack: actions.back,
+      onLastPinFocused: actions.lastPinFocused,
       onAdd: actions.startPlacing,
       onRetry: reload,
     },

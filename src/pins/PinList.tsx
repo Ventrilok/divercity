@@ -8,15 +8,18 @@ type Props = {
   pins: readonly Pin[];
   lastPinId: string | null;
   onSelect: (pin: Pin) => void;
+  onLastPinFocused: () => void;
 };
 
-export function PinList({ pins, lastPinId, onSelect }: Props) {
+export function PinList({ pins, lastPinId, onSelect, onLastPinFocused }: Props) {
   const lastItem = useRef<HTMLButtonElement>(null);
 
-  // Coming back from a sheet, the keyboard lands where the diver left.
+  // Coming back from a sheet, the keyboard lands where the diver left, once.
   useEffect(() => {
+    if (lastPinId === null) return;
     lastItem.current?.focus();
-  }, [lastPinId]);
+    onLastPinFocused();
+  }, [lastPinId, onLastPinFocused]);
 
   return (
     <ul className="pin-list">
