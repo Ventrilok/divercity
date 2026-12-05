@@ -3,6 +3,7 @@ import { fr } from "../i18n/fr";
 import { wgs84ToLv95 } from "../lib/coords";
 import { formatLv95 } from "../lib/format";
 import { DepthFields } from "./DepthFields";
+import { EditorActions } from "./EditorActions";
 import type { PinDraft } from "./draft";
 import type { Editor, Notice } from "./panel-state";
 import { TypeField } from "./TypeField";
@@ -10,22 +11,30 @@ import "./pin-sheet.css";
 
 export type PinEditorProps = {
   editor: Editor;
+  saving: boolean;
   onChange: (draft: PinDraft) => void;
+  onSave: () => void;
   onCancel: () => void;
 };
 
 type Props = PinEditorProps & { notice: Notice | null };
 
-export function PinEditor({ editor, notice, onChange, onCancel }: Props) {
+export function PinEditor({ editor, notice, saving, onChange, onSave, onCancel }: Props) {
   const title = useRef<HTMLHeadingElement>(null);
-  const { draft } = editor;
+  const { draft, failure } = editor;
 
   useEffect(() => {
     title.current?.focus();
   }, []);
 
   return (
-    <form className="pin-editor" onSubmit={(event) => event.preventDefault()}>
+    <form
+      className="pin-editor"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave();
+      }}
+    >
       {notice && <p role="alert">{fr.pins[notice]}</p>}
       <h3 ref={title} tabIndex={-1}>
         {fr.editor.newTitle}
@@ -55,9 +64,7 @@ export function PinEditor({ editor, notice, onChange, onCancel }: Props) {
         <span className="pin-label">{fr.editor.position}</span>
         {formatLv95(wgs84ToLv95(draft.point))}
       </p>
-      <button type="button" className="pin-cancel" onClick={onCancel}>
-        {fr.editor.cancel}
-      </button>
+      <EditorActions failure={failure} saving={saving} onCancel={onCancel} />
     </form>
   );
 }

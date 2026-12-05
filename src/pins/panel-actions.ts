@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { Place } from "./draft";
 import {
+  addFocused,
   cancelPlacing,
   forgetLastPin,
   placed,
@@ -18,6 +19,7 @@ export function panelActions(setState: Dispatch<SetStateAction<PanelState>>) {
     startPlacing: () => setState((current) => startPlacing(current, "new")),
     cancelPlacing: () => setState(cancelPlacing),
     place: (place: Place) => setState((current) => placed(current, place)),
+    addFocused: () => setState(addFocused),
     lastPinFocused: () => setState(forgetLastPin),
   };
 }

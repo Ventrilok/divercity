@@ -50,6 +50,22 @@ export async function createPinAs(
   return id;
 }
 
+// The id of the live pin with this name; a test that saved a pin through the screen uses it to remove it.
+export async function pinIdByName(
+  request: APIRequestContext,
+  token: string,
+  name: string,
+): Promise<string> {
+  const response = await request.get(`${supabaseEnv().url}/rest/v1/pins`, {
+    headers: headers(token),
+    params: { site_id: "eq.boudry", deleted_at: "is.null", name: `eq.${name}`, select: "id" },
+  });
+  if (!response.ok()) throw new Error(`Pin read failed: ${response.status()}`);
+  const id = firstId(await response.json());
+  if (!id) throw new Error(`No pin named ${name}`);
+  return id;
+}
+
 // Soft delete, filtered on deleted_at so a pin already deleted is left alone.
 export async function removePinAs(
   request: APIRequestContext,

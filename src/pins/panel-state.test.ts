@@ -3,6 +3,7 @@ import type { Pin } from "../data/pin-row";
 import { newDraft } from "./draft";
 import {
   INITIAL_PANEL,
+  addFocused,
   cancelEditor,
   cancelPlacing,
   editDraft,
@@ -188,6 +189,11 @@ describe("panel state", () => {
       expect(state.lastPinId).toBe("first");
       expect(state.notice).toBeNull();
     });
+  });
+
+  it("forgets the request to focus the add button once it was applied", () => {
+    const asked = cancelPlacing(startPlacing(INITIAL_PANEL, "new"));
+    expect(addFocused(asked).addFocus).toBe(0);
   });
 
   it("forgets the last pin once the list has focused it", () => {

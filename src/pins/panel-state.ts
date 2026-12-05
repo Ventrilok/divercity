@@ -87,6 +87,11 @@ export function saved(state: PanelState, pin: Pin): PanelState {
   return selectPin({ ...state, view: { kind: "list" } }, pin);
 }
 
+// "Add a pin" has taken the keyboard back: a later remount must not do it again.
+export function addFocused(state: PanelState): PanelState {
+  return { ...state, addFocus: 0 };
+}
+
 export function cancelEditor(state: PanelState): PanelState {
   return { ...state, view: { kind: "list" }, notice: null, addFocus: state.addFocus + 1 };
 }
