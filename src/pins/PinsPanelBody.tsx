@@ -3,7 +3,9 @@ import { fr } from "../i18n/fr";
 import { PinFilters } from "./PinFilters";
 import { PinExport } from "./PinExport";
 import { PinList } from "./PinList";
+import { PinEditor } from "./PinEditor";
 import { PinSheet } from "./PinSheet";
+import type { Editor, Notice } from "./panel-state";
 import type { PinsLoad } from "./usePins";
 
 export type PinsPanelBodyProps = {
@@ -13,10 +15,13 @@ export type PinsPanelBodyProps = {
   types: ReadonlySet<PinType>;
   onTypesChange: (types: ReadonlySet<PinType>) => void;
   sheetPin: Pin | null;
+  editor: Editor | null;
+  notice: Notice | null;
   lastPinId: string | null;
   onSelect: (pin: Pin) => void;
   onLastPinFocused: () => void;
   onBack: () => void;
+  onCancelEditor: () => void;
   onRetry: () => void;
 };
 
@@ -27,12 +32,16 @@ export function PinsPanelBody({
   types,
   onTypesChange,
   sheetPin,
+  editor,
+  notice,
   lastPinId,
   onSelect,
   onLastPinFocused,
   onBack,
+  onCancelEditor,
   onRetry,
 }: PinsPanelBodyProps) {
+  if (editor) return <PinEditor editor={editor} notice={notice} onCancel={onCancelEditor} />;
   if (sheetPin) return <PinSheet pin={sheetPin} onBack={onBack} />;
   if (load.status === "loading") return <p>{fr.pins.loading}</p>;
   if (load.status === "failed") {

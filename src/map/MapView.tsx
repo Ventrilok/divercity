@@ -16,7 +16,7 @@ import { PlacementBar } from "./PlacementBar";
 import { BOUDRY, MAX_ZOOM, MIN_ZOOM } from "./site";
 import { mapStyle, type MapViewName } from "./style";
 import { useDepthReading } from "./useDepthReading";
-import { usePlacement } from "./usePlacement";
+import { usePlacement, type MapPlace } from "./usePlacement";
 import { ViewSwitcher } from "./ViewSwitcher";
 
 /** A request to centre the map on a point; each new request moves the map, even to the same point. */
@@ -27,6 +27,8 @@ type MapViewProps = {
   focus: MapFocus | null;
   onMarkerSelect: (id: string) => void;
   placing: boolean;
+  /** `null` for a visitor, who cannot place a pin. */
+  onPlace: ((place: MapPlace) => void) | null;
   onPlacingCancel: () => void;
 };
 
@@ -41,6 +43,7 @@ export function MapView({
   focus,
   onMarkerSelect,
   placing,
+  onPlace,
   onPlacingCancel,
 }: MapViewProps) {
   const mapRef = useRef<MapRef>(null);
@@ -53,7 +56,11 @@ export function MapView({
     if (focus) mapRef.current?.easeTo({ center: [focus.point.lon, focus.point.lat] });
   }, [focus]);
 
-  usePlacement(placing, onPlacingCancel);
+  const { placeAt, placeAtCentre } = usePlacement(mapRef, {
+    placing,
+    onPlace,
+    onCancel: onPlacingCancel,
+  });
 
   const pointOf = (event: MapMouseEvent) => ({ lat: event.lngLat.lat, lon: event.lngLat.lng });
 
@@ -68,7 +75,7 @@ export function MapView({
       attributionControl={{ compact: false }}
       style={{ position: "absolute", inset: 0 }}
       onMouseMove={(event) => readAt(pointOf(event), false)}
-      onClick={(event) => readAt(pointOf(event), true)}
+      onClick={(event) => (placing ? placeAt(pointOf(event)) : readAt(pointOf(event), true))}
     >
       <NavigationControl position="bottom-right" />
       {reading?.fromTap && (
@@ -79,7 +86,7 @@ export function MapView({
       <MapMarkers markers={markers} onSelect={onMarkerSelect} />
       <ViewSwitcher view={view} onChange={setView} />
       {!placing && <DepthReadout reading={reading} />}
-      {placing && <PlacementBar onCancel={onPlacingCancel} />}
+      {placing && <PlacementBar onCentre={placeAtCentre} onCancel={onPlacingCancel} />}
     </MapLibreMap>
   );
 }

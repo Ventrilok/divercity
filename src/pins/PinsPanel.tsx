@@ -25,7 +25,8 @@ export function PinsPanel({ open, userId, addFocus, onToggle, onAdd, ...body }: 
       </button>
       <div id="pins-content" className="pins-content">
         <h2>{fr.pins.title}</h2>
-        <PinAdd userId={userId} focusKey={addFocus} onAdd={onAdd} />
+        {/* The form takes the whole panel: an "Add" button there would replace what the diver is typing. */}
+        {!body.editor && <PinAdd userId={userId} focusKey={addFocus} onAdd={onAdd} />}
         <PinsPanelBody {...body} />
       </div>
     </aside>

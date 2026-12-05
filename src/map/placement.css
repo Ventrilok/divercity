@@ -86,3 +86,8 @@
   width: 28px;
   height: 2px;
 }
+
+/* The markers let the touch through to the map, so a pin can be placed over another. */
+.map-area:has(.placement-bar) .maplibregl-marker {
+  pointer-events: none;
+}
