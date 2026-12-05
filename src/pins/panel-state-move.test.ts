@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import type { Pin } from "../data/pin-row";
+import { draftFromPin, movedDraft } from "./draft";
+import {
+  INITIAL_PANEL,
+  cancelPlacing,
+  editDraft,
+  moveFocused,
+  openEditor,
+  placed,
+  selectPin,
+  startPlacing,
+  type PanelState,
+} from "./panel-state";
+
+const pin: Pin = {
+  id: "wreck",
+  name: "Épave",
+  type: "wreck",
+  point: { lat: 46.9, lon: 6.8 },
+  depthM: 5,
+  depthSource: "model",
+  note: "Bouée",
+  updatedAt: "2026-12-05T06:37:41.209274+00:00",
+  authorName: null,
+};
+const place = { point: { lat: 46.95, lon: 6.87 }, depthM: 30.04 };
+
+function editorOf(state: PanelState) {
+  return state.view.kind === "editor" ? state.view.editor : null;
+}
+
+describe("moving a pin", () => {
+  const typed = { ...draftFromPin(pin), name: "Épave typed" };
+  const form = editDraft(openEditor(selectPin(INITIAL_PANEL, pin), pin), typed);
+  const moving = startPlacing(form, "move");
+
+  it("folds the panel and keeps the form with what was typed", () => {
+    expect(moving.placing).toBe("move");
+    expect(moving.open).toBe(false);
+    expect(moving.view).toEqual(form.view);
+  });
+
+  it("puts the form back at the new point, keeping the typed fields and the base", () => {
+    const state = placed(moving, place);
+    expect(editorOf(state)?.draft).toEqual(movedDraft(typed, place));
+    expect(editorOf(state)?.draft.name).toBe("Épave typed");
+    expect(editorOf(state)?.base).toBe(pin);
+    expect(state.placing).toBeNull();
+    expect(state.open).toBe(true);
+  });
+
+  it("asks for the focus on the move button, not on the add button, once placed", () => {
+    const state = placed(moving, place);
+    expect(state.moveFocus).toBe(form.moveFocus + 1);
+    expect(state.addFocus).toBe(form.addFocus);
+  });
+
+  it("gives the form back unchanged, with the focus on the move button, when cancelled", () => {
+    const state = cancelPlacing(moving);
+    expect(state.view).toEqual(form.view);
+    expect(state.open).toBe(true);
+    expect(state.placing).toBeNull();
+    expect(state.moveFocus).toBe(form.moveFocus + 1);
+    expect(state.addFocus).toBe(form.addFocus);
+  });
+
+  it("forgets the request once the move button has the focus", () => {
+    expect(moveFocused(placed(moving, place)).moveFocus).toBe(0);
+  });
+});

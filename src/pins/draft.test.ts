@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
-import { depthEdited, draftFromPin, fieldsFromDraft, newDraft } from "./draft";
+import { depthEdited, draftFromPin, fieldsFromDraft, movedDraft, newDraft } from "./draft";
 
 const point = { lat: 46.95, lon: 6.87 };
 
@@ -76,6 +76,30 @@ describe("fieldsFromDraft", () => {
 
   it("gives nothing without a type", () => {
     expect(fieldsFromDraft({ ...filled, type: "" })).toBeNull();
+  });
+});
+
+describe("movedDraft", () => {
+  const elsewhere = { lat: 46.96, lon: 6.88 };
+  const typed = { ...newDraft({ point, depthM: 5 }), name: "Épave", type: "wreck" as const };
+
+  it("reads the model depth again at the new point", () => {
+    const moved = movedDraft(typed, { point: elsewhere, depthM: 30.04 });
+    expect(moved).toEqual({ ...typed, point: elsewhere, depthText: "30,0", depthSource: "model" });
+  });
+
+  it("leaves no depth when the model has none at the new point", () => {
+    const moved = movedDraft(typed, { point: elsewhere, depthM: null });
+    expect(moved.depthText).toBe("");
+    expect(moved.depthSource).toBeNull();
+  });
+
+  it("keeps a measured depth and its source", () => {
+    const measured = depthEdited(typed, "12,5");
+    expect(movedDraft(measured, { point: elsewhere, depthM: 30 })).toEqual({
+      ...measured,
+      point: elsewhere,
+    });
   });
 });
 

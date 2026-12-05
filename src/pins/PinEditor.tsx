@@ -1,11 +1,10 @@
 import { useEffect, useRef } from "react";
 import { fr } from "../i18n/fr";
-import { wgs84ToLv95 } from "../lib/coords";
-import { formatLv95 } from "../lib/format";
 import { DepthFields } from "./DepthFields";
 import { EditorActions } from "./EditorActions";
 import type { PinDraft } from "./draft";
 import type { Editor, Notice } from "./panel-state";
+import { PositionField, type MoveControl } from "./PositionField";
 import { TypeField } from "./TypeField";
 import "./pin-sheet.css";
 
@@ -15,11 +14,12 @@ export type PinEditorProps = {
   onChange: (draft: PinDraft) => void;
   onSave: () => void;
   onCancel: () => void;
+  move: MoveControl;
 };
 
 type Props = PinEditorProps & { notice: Notice | null };
 
-export function PinEditor({ editor, notice, saving, onChange, onSave, onCancel }: Props) {
+export function PinEditor({ editor, notice, saving, move, onChange, onSave, onCancel }: Props) {
   const title = useRef<HTMLHeadingElement>(null);
   const { draft, failure } = editor;
 
@@ -60,10 +60,7 @@ export function PinEditor({ editor, notice, saving, onChange, onSave, onCancel }
           onChange={(event) => onChange({ ...draft, note: event.target.value })}
         />
       </label>
-      <p>
-        <span className="pin-label">{fr.editor.position}</span>
-        {formatLv95(wgs84ToLv95(draft.point))}
-      </p>
+      <PositionField point={draft.point} move={move} />
       <EditorActions failure={failure} saving={saving} onCancel={onCancel} />
     </form>
   );

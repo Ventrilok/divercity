@@ -70,6 +70,7 @@ export const fr = {
     newTitle: "Nouvelle épingle",
     editTitle: "Modifier l'épingle",
     position: "Position (LV95)",
+    move: "Déplacer",
     cancel: "Annuler",
     draftMarker: "Nouvelle épingle",
     name: "Nom",

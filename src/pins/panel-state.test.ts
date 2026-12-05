@@ -43,6 +43,7 @@ describe("panel state", () => {
       focus: null,
       lastPinId: null,
       addFocus: 0,
+      moveFocus: 0,
       placing: null,
       notice: null,
     });
@@ -55,6 +56,7 @@ describe("panel state", () => {
       focus: { point: first.point, key: 1 },
       lastPinId: "first",
       addFocus: 0,
+      moveFocus: 0,
       placing: null,
       notice: null,
     });

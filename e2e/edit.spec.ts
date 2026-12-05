@@ -1,15 +1,59 @@
+import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { formatDay } from "../src/lib/format";
+import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { openPanel } from "./panel";
 import { pseudonymOf } from "./pins-api";
-import { STACK } from "./spots";
+import { formPosition, placementBar } from "./placement";
+import { mapBox, readLv95, tapAt } from "./pointer";
+import { SPOTS, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
+
+function distanceM(a: { e: number; n: number }, b: { e: number; n: number }): number {
+  return Math.hypot(a.e - b.e, a.n - b.n);
+}
+
+// Opens the sheet of the pin from the list, then its form.
+async function openForm(page: Page, name: string): Promise<void> {
+  await page.goto("/");
+  await openPanel(page);
+  const panel = page.locator(".pins-panel");
+  await panel.getByRole("button", { name }).click();
+  await panel.getByRole("button", { name: fr.pins.edit }).click();
+}
+
+// Opening a pin centres the map on it, so the pins of the move tests start 200 m (about 60 px) from their
+// spot: it stays on screen, clear of the controls, whatever the size.
+function startOf(spot: Lv95): Lv95 {
+  return { e: spot.e, n: spot.n + 200 };
+}
+
+// Presses "Déplacer", waits for the map to be whole, and taps the spot, which the map shows around the pin.
+async function moveTo(page: Page, name: string, spot: Lv95): Promise<void> {
+  await page.getByRole("button", { name: fr.editor.move }).click();
+  await placementBar(page);
+  // The map is still moving to the pin and taking its new size until the pin sits at the centre of the map.
+  const marker = page
+    .locator(".map-area")
+    .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
+  await expect
+    .poll(async () => {
+      const [area, box] = await Promise.all([mapBox(page), marker.boundingBox()]);
+      if (!box) return Number.POSITIVE_INFINITY;
+      return Math.hypot(
+        box.x + box.width / 2 - (area.x + area.width / 2),
+        box.y + box.height / 2 - (area.y + area.height / 2),
+      );
+    })
+    .toBeLessThan(3);
+  await tapAt(page, spot, startOf(spot));
+}
 
 test("edits a pin and shows the new version", async ({ browser, request, testPins }, testInfo) => {
   const size = sizeOf(testInfo);
@@ -20,12 +64,8 @@ test("edits a pin and shows the new version", async ({ browser, request, testPin
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
-    await page.goto("/");
-    await openPanel(page);
+    await openForm(page, name);
     const panel = page.locator(".pins-panel");
-    await panel.getByRole("button", { name }).click();
-    await panel.getByRole("button", { name: fr.pins.edit }).click();
-
     await expect(panel.getByRole("heading", { level: 3, name: fr.editor.editTitle })).toBeFocused();
     await expect(page.getByLabel(fr.editor.name, { exact: true })).toHaveValue(name);
     await page.getByLabel(fr.editor.name, { exact: true }).fill(renamed);
@@ -38,6 +78,73 @@ test("edits a pin and shows the new version", async ({ browser, request, testPin
     await expect(
       panel.getByText(fr.pins.modified(formatDay(new Date().toISOString()), author)),
     ).toBeVisible();
+  } finally {
+    await diver.close();
+    await preparer.close();
+  }
+});
+
+test("moves a pin and reads its model depth again", async ({ browser, testPins }, testInfo) => {
+  const size = sizeOf(testInfo);
+  const spot = SPOTS.move[size];
+  const name = `Déplacement ${size} ${Date.now()}`;
+  const preparer = await openAsDiver(browser, testInfo, "b");
+  await testPins.create(preparer.token, {
+    name,
+    type: "wreck",
+    at: startOf(spot),
+    depthM: 5,
+    depthSource: "model",
+  });
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await openForm(page, name);
+    await moveTo(page, name, spot);
+
+    const depth = page.getByLabel(fr.editor.depth, { exact: true });
+    await expect(page.getByRole("button", { name: fr.editor.move })).toBeFocused();
+    expect(distanceM(await formPosition(page), spot)).toBeLessThanOrEqual(10);
+    await expect(depth).toHaveValue(/^\d+,\d$/);
+    await expect(depth).not.toHaveValue("5,0");
+    await expect(page.getByRole("radio", { name: fr.editor.model })).toBeChecked();
+
+    await page.getByRole("button", { name: fr.editor.save }).click();
+    const sheet = page.locator(".pin-sheet");
+    await expect(sheet.getByRole("heading", { level: 3, name })).toBeFocused();
+    expect(distanceM(readLv95((await sheet.textContent()) ?? ""), spot)).toBeLessThanOrEqual(10);
+  } finally {
+    await diver.close();
+    await preparer.close();
+  }
+});
+
+test("keeps a measured depth when moving", async ({ browser, testPins }, testInfo) => {
+  const size = sizeOf(testInfo);
+  const spot = SPOTS.move[size];
+  const name = `Mesure ${size} ${Date.now()}`;
+  const preparer = await openAsDiver(browser, testInfo, "b");
+  await testPins.create(preparer.token, {
+    name,
+    type: "wreck",
+    at: startOf(spot),
+    depthM: 12.5,
+    depthSource: "measured",
+  });
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await openForm(page, name);
+    await moveTo(page, name, spot);
+
+    await expect(page.getByRole("button", { name: fr.editor.move })).toBeFocused();
+    await expect(page.getByLabel(fr.editor.depth, { exact: true })).toHaveValue("12,5");
+    await expect(page.getByRole("radio", { name: fr.editor.measured })).toBeChecked();
+
+    await page.getByRole("button", { name: fr.editor.cancel }).click();
+    await expect(
+      page.locator(".pins-panel").getByRole("heading", { level: 3, name }),
+    ).toBeFocused();
   } finally {
     await diver.close();
     await preparer.close();

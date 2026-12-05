@@ -5,9 +5,11 @@ import { fieldsFromDraft } from "./draft";
 import {
   cancelEditor,
   editDraft,
+  moveFocused,
   saved,
   saveFailed,
   showList,
+  startPlacing,
   type PanelState,
 } from "./panel-state";
 import type { PinEditorProps } from "./PinEditor";
@@ -43,6 +45,11 @@ export function usePinForm(
   return {
     editor,
     saving,
+    move: {
+      focusKey: state.moveFocus,
+      onStart: () => setState((current) => startPlacing(current, "move")),
+      onFocused: () => setState(moveFocused),
+    },
     onChange: (draft) => setState((current) => editDraft(current, draft)),
     onSave: () => void save(),
     onCancel: () => setState(cancelEditor),
