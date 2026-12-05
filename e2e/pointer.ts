@@ -20,10 +20,11 @@ export async function mapBox(page: Page): Promise<Box> {
   return box;
 }
 
-// Where the point sits on screen at the initial view: Boudry centred in the map area.
-export function screenPosition(point: Lv95, map: Box): { x: number; y: number } {
+// Where the point sits on screen when `centreOn` is at the centre of the map area: Boudry, at the initial view.
+// Opening a pin recentres the map on it, so a test that opens a pin passes the pin's point.
+export function screenPosition(point: Lv95, map: Box, centreOn?: Lv95): { x: number; y: number } {
   const target = worldPosition(lv95ToWgs84(point));
-  const centre = worldPosition(BOUDRY.center);
+  const centre = worldPosition(centreOn ? lv95ToWgs84(centreOn) : BOUDRY.center);
   return {
     x: map.x + map.width / 2 + (target.x - centre.x),
     y: map.y + map.height / 2 + (target.y - centre.y),
@@ -31,8 +32,8 @@ export function screenPosition(point: Lv95, map: Box): { x: number; y: number } 
 }
 
 // Touches the screen on a touch project, clicks otherwise, where the point sits at the initial view.
-export async function tapAt(page: Page, point: Lv95): Promise<void> {
-  const { x, y } = screenPosition(point, await mapBox(page));
+export async function tapAt(page: Page, point: Lv95, centreOn?: Lv95): Promise<void> {
+  const { x, y } = screenPosition(point, await mapBox(page), centreOn);
   if (test.info().project.use.hasTouch) {
     await page.touchscreen.tap(x, y);
   } else {

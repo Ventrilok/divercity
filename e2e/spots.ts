@@ -26,4 +26,10 @@ export const SPOTS = {
     tablet: { e: 2_557_500, n: 1_199_900 },
     desktop: { e: 2_557_200, n: 1_199_500 },
   },
+  // In deep water, where the model gives a depth.
+  move: {
+    phone: { e: 2_557_500, n: 1_199_500 },
+    tablet: { e: 2_556_900, n: 1_199_600 },
+    desktop: { e: 2_556_900, n: 1_199_900 },
+  },
 } satisfies Record<string, Record<Size, Lv95>>;

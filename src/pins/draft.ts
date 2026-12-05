@@ -38,6 +38,14 @@ export function draftFromPin(pin: Pin): PinDraft {
   };
 }
 
+/** A model depth belongs to a point, so it is read again at the new one; a measured depth stays. */
+export function movedDraft(draft: PinDraft, place: Place): PinDraft {
+  const moved = { ...draft, point: place.point };
+  if (draft.depthSource !== "model") return moved;
+  const { depthText, depthSource } = newDraft(place);
+  return { ...moved, depthText, depthSource };
+}
+
 /** Typing a depth means the diver measured it; emptying the field leaves no source. */
 export function depthEdited(draft: PinDraft, text: string): PinDraft {
   return { ...draft, depthText: text, depthSource: text === "" ? null : "measured" };

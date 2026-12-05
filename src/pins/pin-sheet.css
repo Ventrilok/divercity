@@ -11,6 +11,8 @@
 }
 
 .pin-back:focus-visible,
+.pin-edit:focus-visible,
+.pin-move:focus-visible,
 .pin-cancel:focus-visible,
 .pin-save:focus-visible,
 .pin-sheet h3:focus-visible,
@@ -51,6 +53,8 @@
 }
 
 .pin-cancel,
+.pin-edit,
+.pin-move,
 .pin-save {
   box-sizing: border-box;
   min-width: 44px;
@@ -63,6 +67,10 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+.pin-move {
+  margin-left: 12px;
 }
 
 .pin-save {

@@ -1,7 +1,7 @@
 import type { Pin } from "../data/pin-row";
 import type { WriteFailure } from "../data/write-result";
 import type { Wgs84 } from "../lib/coords";
-import { draftFromPin, newDraft, type PinDraft, type Place } from "./draft";
+import { draftFromPin, movedDraft, newDraft, type PinDraft, type Place } from "./draft";
 
 /** A request to centre the map on a point; a new key makes a repeated point count as a new request. */
 export type FocusRequest = { point: Wgs84; key: number };
@@ -22,6 +22,8 @@ export type PanelState = {
   lastPinId: string | null;
   /** Counts the requests to focus "Add a pin": after leaving placement or a form, focus returns there. */
   addFocus: number;
+  /** Same for the "Move" button of the form, after a move is placed or cancelled. */
+  moveFocus: number;
   placing: "new" | "move" | null;
   notice: Notice | null;
 };
@@ -32,6 +34,7 @@ export const INITIAL_PANEL: PanelState = {
   focus: null,
   lastPinId: null,
   addFocus: 0,
+  moveFocus: 0,
   placing: null,
   notice: null,
 };
@@ -59,19 +62,29 @@ export function startPlacing(state: PanelState, purpose: "new" | "move"): PanelS
   return { ...state, placing: purpose, open: false, notice: null };
 }
 
+// The placement ends and the panel reopens; the keyboard goes back to the control that started it.
 export function cancelPlacing(state: PanelState): PanelState {
-  return { ...state, placing: null, open: true, addFocus: state.addFocus + 1 };
-}
-
-export function placed(state: PanelState, place: Place): PanelState {
-  if (state.placing !== "new") return state;
-  const editor: Editor = { pinId: null, base: null, draft: newDraft(place), failure: null };
-  return { ...state, view: { kind: "editor", editor }, placing: null, open: true };
+  const reopened = { ...state, placing: null, open: true };
+  if (state.placing === "move") return { ...reopened, moveFocus: state.moveFocus + 1 };
+  return { ...reopened, addFocus: state.addFocus + 1 };
 }
 
 function withEditor(state: PanelState, change: (editor: Editor) => Editor): PanelState {
   if (state.view.kind !== "editor") return state;
   return { ...state, view: { kind: "editor", editor: change(state.view.editor) } };
+}
+
+export function placed(state: PanelState, place: Place): PanelState {
+  if (state.placing === "move") {
+    const moved = withEditor(state, (editor) => ({
+      ...editor,
+      draft: movedDraft(editor.draft, place),
+    }));
+    return { ...moved, placing: null, open: true, moveFocus: state.moveFocus + 1 };
+  }
+  if (state.placing !== "new") return state;
+  const editor: Editor = { pinId: null, base: null, draft: newDraft(place), failure: null };
+  return { ...state, view: { kind: "editor", editor }, placing: null, open: true };
 }
 
 export function editDraft(state: PanelState, draft: PinDraft): PanelState {
@@ -90,6 +103,11 @@ export function saved(state: PanelState, pin: Pin): PanelState {
 // "Add a pin" has taken the keyboard back: a later remount must not do it again.
 export function addFocused(state: PanelState): PanelState {
   return { ...state, addFocus: 0 };
+}
+
+// "Move" has taken the keyboard back: a later remount must not do it again.
+export function moveFocused(state: PanelState): PanelState {
+  return { ...state, moveFocus: 0 };
 }
 
 export function openEditor(state: PanelState, pin: Pin): PanelState {

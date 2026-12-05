@@ -8,6 +8,11 @@ import { readLv95 } from "./pointer";
 export async function startPlacement(page: Page): Promise<Locator> {
   await openPanel(page);
   await page.getByRole("button", { name: fr.pins.add }).click();
+  return placementBar(page);
+}
+
+// Waits for the placement bar and for the map to have taken the size the folded panel leaves it.
+export async function placementBar(page: Page): Promise<Locator> {
   const bar = page.getByRole("region", { name: fr.placement.label });
   await expect(bar).toBeVisible();
   // The panel folds and the map grows: taps are placed on the map only once it has taken its new size.
