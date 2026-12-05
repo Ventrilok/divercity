@@ -1,5 +1,5 @@
 begin;
-select plan(44);
+select plan(47);
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -184,6 +184,21 @@ select throws_ok(
   $$insert into public.pins (site_id, name, type, geom)
     values ('boudry', E'Ép\nave', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
   '23514', null, 'a name with a line break is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('boudry', E'Ép\u200Bave', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+  '23514', null, 'a name with a zero-width space is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('boudry', E'Épave\u00A0', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+  '23514', null, 'a name ending with a no-break space is refused'
+);
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('boudry', 'pgtap empty', 'wreck', 'SRID=4326;POINT EMPTY')$$,
+  '23514', null, 'an empty point is refused'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom, note)

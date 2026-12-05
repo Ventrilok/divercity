@@ -17,8 +17,17 @@ create table public.pins (
   updated_at timestamptz not null default now(),
   deleted_at timestamptz,
   constraint pins_name_length check (char_length(name) between 1 and 80),
-  constraint pins_name_trimmed check (name = btrim(name)),
-  constraint pins_name_printable check (name !~ '[[:cntrl:]]'),
+  -- At neither end: space, no-break, Ogham, en quad to hair, narrow no-break, math and ideographic spaces.
+  constraint pins_name_trimmed check (
+    name !~ '^[\u0020\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]'
+    and name !~ '[\u0020\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]$'
+  ),
+  -- Nowhere: controls, soft hyphen, invisible and direction marks, line and paragraph separators, BOM.
+  constraint pins_name_printable check (
+    name !~ '[\u0001-\u001F\u007F-\u009F\u00AD\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF]'
+  ),
+  -- The Point type also accepts an empty point, which has no place on the map.
+  constraint pins_geom_not_empty check (not extensions.st_isempty(geom::extensions.geometry)),
   constraint pins_note_length check (char_length(note) <= 2000),
   constraint pins_depth_positive check (depth_m > 0),
   constraint pins_depth_source_with_depth check ((depth_m is null) = (depth_source is null))
