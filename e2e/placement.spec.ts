@@ -19,7 +19,7 @@ function distanceM(a: { e: number; n: number }, b: { e: number; n: number }): nu
 }
 
 test("places a new pin where the diver taps", async ({ browser }, testInfo) => {
-  const spot = SPOTS.create[sizeOf(testInfo)];
+  const spot = SPOTS.depthTap[sizeOf(testInfo)];
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   const readout = page.getByRole("region", { name: fr.readout.label });
@@ -57,7 +57,9 @@ test("places a new pin over an existing marker", async ({ browser, testPins }, t
   try {
     await testPins.create(other.token, { name, type: "wreck", at: SPOTS.create[size] });
     await page.goto("/");
-    const marker = page.locator(".map-area").getByRole("button", { name: `${name}, Épave` });
+    const marker = page
+      .locator(".map-area")
+      .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
     await expect(marker).toBeVisible();
     await startPlacement(page);
 

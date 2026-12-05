@@ -28,7 +28,7 @@ export type PanelState = {
   open: boolean;
   focus: FocusRequest | null;
   lastPinId: string | null;
-  /** Counts the requests to focus "Add a pin": after leaving placement or a form, focus returns there. */
+  /** A pending request to focus "Add a pin" (0 when none): after leaving placement or a form, focus returns there. */
   addFocus: number;
   /** Same for the "Move" button of the form, after a move is placed or cancelled. */
   moveFocus: number;
@@ -53,7 +53,10 @@ export function togglePanel(state: PanelState): PanelState {
 
 export function selectPin(state: PanelState, pin: Pin): PanelState {
   // A form in progress is never replaced by a sheet: the diver is asked to finish it first.
-  if (state.view.kind === "editor") return { ...state, notice: "finishEditing" };
+  if (state.view.kind === "editor") {
+    // Folded, the panel would hide the request; during a move it stays folded so the map stays whole.
+    return { ...state, notice: "finishEditing", open: state.open || state.placing === null };
+  }
   return {
     ...state,
     view: { kind: "sheet", pinId: pin.id, confirmingDelete: false },
@@ -87,6 +90,7 @@ export function placed(state: PanelState, place: Place): PanelState {
     const moved = withEditor(state, (editor) => ({
       ...editor,
       draft: movedDraft(editor.draft, place),
+      failure: null,
     }));
     return { ...moved, placing: null, open: true, moveFocus: state.moveFocus + 1 };
   }
@@ -101,11 +105,16 @@ export function placed(state: PanelState, place: Place): PanelState {
     failure: null,
     conflict: null,
   };
-  return { ...state, view: { kind: "editor", editor }, placing: null, open: true };
+  return { ...state, view: { kind: "editor", editor }, placing: null, open: true, notice: null };
 }
 
 export function editDraft(state: PanelState, draft: PinDraft): PanelState {
   return withEditor(state, (editor) => ({ ...editor, draft, failure: null }));
+}
+
+/** A save starts: the last failure goes, so a failure that repeats is announced afresh. The conflict stays until the outcome. */
+export function saveStarted(state: PanelState): PanelState {
+  return withEditor(state, (editor) => ({ ...editor, failure: null }));
 }
 
 export function saveFailed(state: PanelState, failure: WriteFailure): PanelState {
@@ -159,7 +168,13 @@ export function cancelEditor(state: PanelState): PanelState {
   const editor = state.view.kind === "editor" ? state.view.editor : null;
   const base = editor?.conflict?.kind === "deleted" ? null : (editor?.base ?? null);
   if (base) return selectPin({ ...state, view: { kind: "list" } }, base);
-  return { ...state, view: { kind: "list" }, notice: null, addFocus: state.addFocus + 1 };
+  return {
+    ...state,
+    view: { kind: "list" },
+    placing: null,
+    notice: null,
+    addFocus: state.addFocus + 1,
+  };
 }
 
 // The list has put the keyboard back on the pin the diver left: later remounts must not do it again.

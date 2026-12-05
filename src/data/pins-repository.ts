@@ -60,7 +60,7 @@ export function updatePin(pin: Pin, fields: PinFields): Promise<WriteResult> {
   return guardedUpdate(pin, rowOf(fields));
 }
 
-/** Takes a pin offline; it stays in the database. */
+/** Takes a pin offline; it stays in the database. The trigger stamps the real deletion time, so the client clock is never stored. */
 export function removePin(pin: Pin): Promise<WriteResult> {
   return guardedUpdate(pin, { deleted_at: new Date().toISOString() });
 }

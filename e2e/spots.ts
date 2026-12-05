@@ -26,6 +26,12 @@ export const SPOTS = {
     tablet: { e: 2_557_500, n: 1_199_900 },
     desktop: { e: 2_557_200, n: 1_199_500 },
   },
+  // In deep water, where the model gives a depth. No test saves a pin here: placement.spec.ts reads a depth, then opens a form it never saves.
+  depthTap: {
+    phone: { e: 2_557_500, n: 1_199_700 },
+    tablet: { e: 2_557_200, n: 1_199_700 },
+    desktop: { e: 2_557_800, n: 1_199_700 },
+  },
   // In deep water, where the model gives a depth.
   move: {
     phone: { e: 2_557_500, n: 1_199_500 },

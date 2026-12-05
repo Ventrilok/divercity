@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
 import { newDraft } from "./draft";
+import { removed } from "./deletion-state";
 import { INITIAL_PANEL, openEditor, placed, selectPin, startPlacing } from "./panel-state";
 
 const pin: Pin = {
@@ -42,5 +43,25 @@ describe("a long press with no placement under way", () => {
 
   it("still places a new pin as before while placing", () => {
     expect(placed(startPlacing(INITIAL_PANEL, "new"), place).view).toEqual(newForm);
+  });
+
+  it("drops an old notice when it opens the form of a new pin", () => {
+    expect(placed(removed(INITIAL_PANEL), place).notice).toBeNull();
+  });
+});
+
+describe("a tap on a marker while a form is open", () => {
+  const folded = { ...openEditor(INITIAL_PANEL, pin), open: false };
+
+  it("unfolds the panel so the request to finish the form can be read", () => {
+    const state = selectPin(folded, pin);
+    expect(state.notice).toBe("finishEditing");
+    expect(state.open).toBe(true);
+  });
+
+  it("leaves the panel folded during a move", () => {
+    const state = selectPin(startPlacing(folded, "move"), pin);
+    expect(state.notice).toBe("finishEditing");
+    expect(state.open).toBe(false);
   });
 });

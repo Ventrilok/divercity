@@ -35,7 +35,7 @@ test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
     await expect(notice).toBeVisible();
     await expect(notice).toBeInViewport();
     await expect(panel.getByRole("button", { name: fr.pins.add })).toBeFocused();
-    await expect(panel.getByRole("button", { name })).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: new RegExp(`^${name}`) })).toHaveCount(0);
     await expect(
       diver.page.locator(".map-area").getByRole("button", { name: new RegExp(name) }),
     ).toHaveCount(0);
@@ -74,7 +74,7 @@ test("brings a deleted pin back", async ({ browser, page, testPins }, testInfo) 
     await expect(page.getByRole("button", { name })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: fr.deletion.myDeletions })).toHaveCount(0);
 
-    await entry.getByRole("button", { name: fr.deletion.restore }).click();
+    await entry.getByRole("button", { name: fr.deletion.restoreNamed(name) }).click();
     await expect(panel.getByRole("heading", { level: 3, name })).toBeFocused();
     // The reread after the restore: the pin is no longer offered under "Mes suppressions".
     await panel.getByRole("button", { name: fr.pins.backToList }).click();
@@ -82,7 +82,7 @@ test("brings a deleted pin back", async ({ browser, page, testPins }, testInfo) 
       panel
         .locator("li")
         .filter({ hasText: name })
-        .getByRole("button", { name: fr.deletion.restore }),
+        .getByRole("button", { name: fr.deletion.restoreNamed(name) }),
     ).toHaveCount(0);
     await expect(
       diver.page.locator(".map-area").getByRole("button", { name: new RegExp(name) }),

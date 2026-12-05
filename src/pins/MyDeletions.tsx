@@ -19,13 +19,11 @@ export function MyDeletions({ pins, disabled, onRestore }: MyDeletionsProps) {
       <ul>
         {pins.map((pin) => (
           <li key={pin.id}>
-            <span id={`deleted-${pin.id}`} className="my-deletions-name">
-              {pin.name}
-            </span>
+            <span className="my-deletions-name">{pin.name}</span>
             <button
               type="button"
               className="pin-restore"
-              aria-describedby={`deleted-${pin.id}`}
+              aria-label={fr.deletion.restoreNamed(pin.name)}
               disabled={disabled}
               onClick={() => onRestore(pin)}
             >

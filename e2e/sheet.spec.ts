@@ -74,7 +74,9 @@ test("opens the sheet from the map and centres the map on the pin", async ({
   });
   try {
     await page.goto("/");
-    const marker = page.locator(".map-area").getByRole("button", { name: `${name}, Épave` });
+    const marker = page
+      .locator(".map-area")
+      .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
     await marker.click();
     await expect(
       page.locator(".pins-panel").getByRole("heading", { level: 3, name }),

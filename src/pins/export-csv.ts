@@ -4,7 +4,7 @@ import { wgs84ToLv95 } from "../lib/coords";
 import { zurichDay } from "../lib/format";
 import { PIN_TYPE_LABELS } from "./pin-types";
 
-const BOM = "﻿";
+const BOM = "\uFEFF";
 const HEADER = [
   "nom",
   "type",

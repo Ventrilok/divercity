@@ -67,6 +67,7 @@ export const fr = {
     keep: "Garder",
     myDeletions: "Mes suppressions",
     restore: "Remettre en ligne",
+    restoreNamed: (name: string) => `Remettre en ligne ${name}`,
     removed: "Épingle supprimée. Vous pouvez la remettre en ligne depuis « Mes suppressions ».",
     changed: "Cette épingle a changé entre-temps. Vérifiez-la avant de recommencer.",
   },
