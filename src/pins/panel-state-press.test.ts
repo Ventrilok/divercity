@@ -17,7 +17,7 @@ const pin: Pin = {
 const place = { point: { lat: 46.95, lon: 6.87 }, depthM: 12.3 };
 const newForm = {
   kind: "editor",
-  editor: { pinId: null, base: null, draft: newDraft(place), failure: null },
+  editor: { pinId: null, base: null, draft: newDraft(place), failure: null, conflict: null },
 };
 
 describe("a long press with no placement under way", () => {

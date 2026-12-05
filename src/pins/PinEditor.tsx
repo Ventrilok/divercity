@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { fr } from "../i18n/fr";
 import { DepthFields } from "./DepthFields";
+import { ConflictNotice } from "./ConflictNotice";
 import { EditorActions } from "./EditorActions";
 import type { PinDraft } from "./draft";
 import type { Editor, Notice } from "./panel-state";
@@ -39,6 +40,7 @@ export function PinEditor({ editor, notice, saving, move, onChange, onSave, onCa
       <h3 ref={title} tabIndex={-1}>
         {editor.base ? fr.editor.editTitle : fr.editor.newTitle}
       </h3>
+      <ConflictNotice editor={editor} />
       <label className="pin-field">
         <span className="pin-label">{fr.editor.name}</span>
         <input
@@ -61,7 +63,12 @@ export function PinEditor({ editor, notice, saving, move, onChange, onSave, onCa
         />
       </label>
       <PositionField point={draft.point} move={move} />
-      <EditorActions failure={failure} saving={saving} onCancel={onCancel} />
+      <EditorActions
+        failure={failure}
+        saving={saving}
+        deleted={editor.conflict?.kind === "deleted"}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

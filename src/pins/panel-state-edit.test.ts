@@ -22,7 +22,13 @@ describe("editing an existing pin", () => {
   it("opens a form filled with the pin, keeping the pin as the base of the write", () => {
     expect(form.view).toEqual({
       kind: "editor",
-      editor: { pinId: "wreck", base: pin, draft: draftFromPin(pin), failure: null },
+      editor: {
+        pinId: "wreck",
+        base: pin,
+        draft: draftFromPin(pin),
+        failure: null,
+        conflict: null,
+      },
     });
     expect(form.open).toBe(true);
   });

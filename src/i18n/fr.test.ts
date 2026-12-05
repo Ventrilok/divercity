@@ -12,3 +12,13 @@ describe("fr.pins.modified", () => {
     expect(fr.pins.modified("5 décembre 2026", null)).toBe("Modifiée le 5 décembre 2026");
   });
 });
+
+describe("fr.editor.changed", () => {
+  it("names the changed fields in parentheses", () => {
+    expect(fr.editor.changed("nom, note")).toContain("l'éditiez (nom, note). Votre saisie");
+  });
+
+  it("drops the parentheses when no field differs", () => {
+    expect(fr.editor.changed("")).toContain("l'éditiez. Votre saisie est gardée");
+  });
+});

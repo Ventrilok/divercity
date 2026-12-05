@@ -1,16 +1,21 @@
 import type { Pin } from "../data/pin-row";
 import type { WriteFailure } from "../data/write-result";
 import type { Wgs84 } from "../lib/coords";
+import { changedFields, type PinField } from "./changed-fields";
 import { draftFromPin, movedDraft, newDraft, type PinDraft, type Place } from "./draft";
 
 /** A request to centre the map on a point; a new key makes a repeated point count as a new request. */
 export type FocusRequest = { point: Wgs84; key: number };
+/** Someone else changed the pin (`fields` may be empty: only its date moved) or deleted it. */
+export type Conflict = { kind: "changed"; fields: PinField[] } | { kind: "deleted" };
 export type Editor = {
   pinId: string | null;
   base: Pin | null;
   draft: PinDraft;
   /** Why the last save did not go through; the draft is kept. */
   failure: WriteFailure | null;
+  /** Why the last save found the pin changed; it stays until the next save or cancel. */
+  conflict: Conflict | null;
 };
 export type PanelView =
   { kind: "list" } | { kind: "sheet"; pinId: string } | { kind: "editor"; editor: Editor };
@@ -86,7 +91,13 @@ export function placed(state: PanelState, place: Place): PanelState {
   if (state.placing === null && state.view.kind === "editor") {
     return { ...state, open: true, notice: "finishEditing" };
   }
-  const editor: Editor = { pinId: null, base: null, draft: newDraft(place), failure: null };
+  const editor: Editor = {
+    pinId: null,
+    base: null,
+    draft: newDraft(place),
+    failure: null,
+    conflict: null,
+  };
   return { ...state, view: { kind: "editor", editor }, placing: null, open: true };
 }
 
@@ -95,7 +106,23 @@ export function editDraft(state: PanelState, draft: PinDraft): PanelState {
 }
 
 export function saveFailed(state: PanelState, failure: WriteFailure): PanelState {
-  return withEditor(state, (editor) => ({ ...editor, failure }));
+  return withEditor(state, (editor) => ({ ...editor, failure, conflict: null }));
+}
+
+/** The pin changed or vanished under the form: the base becomes what is stored now, the draft stays. */
+export function conflicted(state: PanelState, fresh: Pin | null): PanelState {
+  return withEditor(state, (editor) => {
+    if (!fresh) return { ...editor, failure: null, conflict: { kind: "deleted" } };
+    const fields = editor.base ? changedFields(editor.base, fresh) : [];
+    return { ...editor, base: fresh, failure: null, conflict: { kind: "changed", fields } };
+  });
+}
+
+/** What the reload after a refused save says: a failed reload says nothing about the pin, so it is no deletion. */
+export function conflictReloaded(state: PanelState, pins: Pin[] | null): PanelState {
+  if (!pins) return saveFailed(state, "failed");
+  const pinId = state.view.kind === "editor" ? state.view.editor.pinId : null;
+  return conflicted(state, pins.find((pin) => pin.id === pinId) ?? null);
 }
 
 /** The form gives way to the sheet of the new pin, as if the diver had chosen it. */
@@ -114,13 +141,20 @@ export function moveFocused(state: PanelState): PanelState {
 }
 
 export function openEditor(state: PanelState, pin: Pin): PanelState {
-  const editor: Editor = { pinId: pin.id, base: pin, draft: draftFromPin(pin), failure: null };
+  const editor: Editor = {
+    pinId: pin.id,
+    base: pin,
+    draft: draftFromPin(pin),
+    failure: null,
+    conflict: null,
+  };
   return { ...state, view: { kind: "editor", editor }, open: true, placing: null, notice: null };
 }
 
-/** A pin that already exists gets its sheet back; a new pin goes back to the list and "Add a pin". */
+/** A pin that still exists gets its sheet back; a new or deleted pin goes back to the list and "Add a pin". */
 export function cancelEditor(state: PanelState): PanelState {
-  const base = state.view.kind === "editor" ? state.view.editor.base : null;
+  const editor = state.view.kind === "editor" ? state.view.editor : null;
+  const base = editor?.conflict?.kind === "deleted" ? null : (editor?.base ?? null);
   if (base) return selectPin({ ...state, view: { kind: "list" } }, base);
   return { ...state, view: { kind: "list" }, notice: null, addFocus: state.addFocus + 1 };
 }

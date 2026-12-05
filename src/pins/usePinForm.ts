@@ -4,6 +4,7 @@ import { createPin, updatePin } from "../data/pins-repository";
 import { fieldsFromDraft } from "./draft";
 import {
   cancelEditor,
+  conflictReloaded,
   editDraft,
   moveFocused,
   saved,
@@ -32,7 +33,10 @@ export function usePinForm(
     const result = editor.base
       ? await updatePin(editor.base, fields)
       : await createPin(siteId, fields);
-    if (result.status !== "saved") {
+    if (result.status === "conflict") {
+      const pins = await reload();
+      setState((current) => conflictReloaded(current, pins));
+    } else if (result.status !== "saved") {
       setState((current) => saveFailed(current, result.status));
     } else {
       const pin = (await reload())?.find((candidate) => candidate.id === result.id);
