@@ -3,9 +3,10 @@ import type { Pin, PinType } from "../data/pin-row";
 import type { Place } from "./draft";
 import { pinMarkers, type DraftMarker, type MarkerSpec } from "./markers";
 import { panelActions } from "./panel-actions";
-import { INITIAL_PANEL, shownPin, type FocusRequest } from "./panel-state";
+import { INITIAL_PANEL, shownPin, type Editor, type FocusRequest } from "./panel-state";
 import { PIN_TYPES } from "./pin-types";
 import type { PinsPanelProps } from "./PinsPanel";
+import { usePinDeletion } from "./usePinDeletion";
 import { usePinForm } from "./usePinForm";
 import { usePins } from "./usePins";
 import { useSessionUser } from "./useSessionUser";
@@ -24,6 +25,11 @@ export type PinsBoard = {
 
 const NO_PINS: readonly Pin[] = [];
 
+function draftMarker(editor: Editor | null): DraftMarker | null {
+  if (!editor) return null;
+  return { pinId: editor.pinId, point: editor.draft.point, type: editor.draft.type };
+}
+
 export function usePinsPanel(siteId: string): PinsBoard {
   const { load, reload } = usePins(siteId);
   const userId = useSessionUser();
@@ -34,15 +40,10 @@ export function usePinsPanel(siteId: string): PinsBoard {
   const shown = visiblePins(pins, types);
   const sheetPin = shownPin(state, pins);
   const form = usePinForm(siteId, state, reload, setState);
-  const editor = form?.editor ?? null;
-  const draft: DraftMarker | null = editor && {
-    pinId: editor.pinId,
-    point: editor.draft.point,
-    type: editor.draft.type,
-  };
+  const remove = usePinDeletion(sheetPin, state, reload, setState);
 
   return {
-    markers: pinMarkers(shown, sheetPin?.id ?? null, draft),
+    markers: pinMarkers(shown, sheetPin?.id ?? null, draftMarker(form?.editor ?? null)),
     focus: state.focus,
     selectMarker: (id) => {
       const pin = pins.find((candidate) => candidate.id === id);
@@ -66,7 +67,7 @@ export function usePinsPanel(siteId: string): PinsBoard {
       onToggle: actions.toggle,
       onSelect: actions.select,
       onBack: actions.back,
-      onEdit: userId && sheetPin ? () => actions.edit(sheetPin) : null,
+      sheetActions: userId && sheetPin ? { onEdit: () => actions.edit(sheetPin), remove } : null,
       onLastPinFocused: actions.lastPinFocused,
       addFocus: state.addFocus,
       onAdd: actions.startPlacing,

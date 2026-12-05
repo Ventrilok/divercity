@@ -5,6 +5,7 @@ import { PinExport } from "./PinExport";
 import { PinList } from "./PinList";
 import { PinEditor, type PinEditorProps } from "./PinEditor";
 import { PinSheet } from "./PinSheet";
+import type { SheetActionsProps } from "./SheetActions";
 import type { PinsLoad } from "./usePins";
 
 export type PinsPanelBodyProps = {
@@ -20,8 +21,8 @@ export type PinsPanelBodyProps = {
   onSelect: (pin: Pin) => void;
   onLastPinFocused: () => void;
   onBack: () => void;
-  /** `null` unless a signed-in diver can edit the pin of the sheet. */
-  onEdit: (() => void) | null;
+  /** `null` unless a signed-in diver can edit or delete the pin of the sheet. */
+  sheetActions: SheetActionsProps | null;
   onRetry: () => void;
 };
 
@@ -37,11 +38,11 @@ export function PinsPanelBody({
   onSelect,
   onLastPinFocused,
   onBack,
-  onEdit,
+  sheetActions,
   onRetry,
 }: PinsPanelBodyProps) {
   if (form) return <PinEditor {...form} />;
-  if (sheetPin) return <PinSheet pin={sheetPin} onBack={onBack} onEdit={onEdit} />;
+  if (sheetPin) return <PinSheet pin={sheetPin} onBack={onBack} actions={sheetActions} />;
   if (load.status === "loading") return <p>{fr.pins.loading}</p>;
   if (load.status === "failed") {
     return (
