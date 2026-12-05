@@ -11,6 +11,14 @@ export function AccountButton({ linkExpired }: { linkExpired: boolean }) {
   const [dialogOpen, setDialogOpen] = useState(linkExpired);
   const close = () => setDialogOpen(false);
 
+  // Signing in or out never opens a window by itself.
+  const userId = account?.userId ?? null;
+  const [seenUserId, setSeenUserId] = useState(userId);
+  if (seenUserId !== userId) {
+    setSeenUserId(userId);
+    setDialogOpen(false);
+  }
+
   return (
     <>
       {account ? (
