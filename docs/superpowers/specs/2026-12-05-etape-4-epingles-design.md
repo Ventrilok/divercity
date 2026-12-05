@@ -259,9 +259,11 @@ Ordinateur, 1024 px et plus           Tablette, 600 à 1023 px         Télépho
 - Réception : un second plongeur modifie une épingle, et la version précédente est lue dans l'historique.
 - Le test de l'étape 2 « contacts no other service than swisstopo » change : au chargement, le site contacte
   aussi l'API Supabase pour lire les épingles. Cloudflare reste exclu jusqu'à l'ouverture de la connexion.
-- Sessions : un projet Playwright préalable connecte, à chaque passage, deux plongeurs neufs par taille d'écran
-  (six e-mails) et garde leurs sessions. Chaque compte a ainsi sa propre limite de 60 écritures en 10 minutes, et
-  la limite locale de 60 e-mails par heure tient.
+- Sessions : un projet Playwright préalable par taille d'écran connecte deux plongeurs neufs et garde leurs
+  sessions, réutilisées pendant 15 minutes. Chaque compte a ainsi sa propre limite de 60 écritures en
+  10 minutes, et un passage complet coûte six e-mails au plus sur les 60 par heure de la base locale.
+- Les tests qui touchent la carte visent des points réservés, propres au test et à la taille d'écran, assez
+  écartés pour que deux tests lancés en même temps ne touchent jamais l'épingle de l'autre.
 - Aucune simulation de Supabase : les épingles des tests sont créées par l'API locale avec la session d'un
   plongeur, et chaque test supprime les siennes en fin de test.
 
@@ -274,14 +276,17 @@ Ordinateur, 1024 px et plus           Tablette, 600 à 1023 px         Télépho
 
 Branches empilées, chacune sous 400 lignes :
 
-1. 4a : finitions du compte.
-2. 4b : mise en page du panneau, requêtes de conteneur, tests de l'étape 2 recentrés.
-3. 4c : lecture des épingles et marqueurs, sessions de test, test des services contactés.
+1. 4a : finitions du compte, mise en page du panneau, requêtes de conteneur.
+2. 4b : lecture des épingles, test des services contactés.
+3. 4c : marqueurs, sessions de test.
 4. 4d : liste et fiche.
-5. 4e : filtres et export.
-6. 4f : mode pose et appui long.
-7. 4g : formulaire, création et modification, conflits.
-8. 4h : suppression, « Mes suppressions » et test de réception.
+5. 4e : filtres.
+6. 4f : export.
+7. 4g : mode pose.
+8. 4h : création.
+9. 4i : modification, déplacement, appui long.
+10. 4j : conflits.
+11. 4k : suppression, « Mes suppressions » et test de réception.
 
 ## Dépendances
 
