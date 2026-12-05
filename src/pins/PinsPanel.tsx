@@ -1,13 +1,17 @@
 import { fr } from "../i18n/fr";
+import { PinAdd } from "./PinAdd";
 import { PinsPanelBody, type PinsPanelBodyProps } from "./PinsPanelBody";
 import "./pins.css";
 
 export type PinsPanelProps = PinsPanelBodyProps & {
   open: boolean;
+  userId: string | null | undefined;
+  addFocus: number;
   onToggle: () => void;
+  onAdd: () => void;
 };
 
-export function PinsPanel({ open, onToggle, ...body }: PinsPanelProps) {
+export function PinsPanel({ open, userId, addFocus, onToggle, onAdd, ...body }: PinsPanelProps) {
   return (
     <aside className="pins-panel" aria-label={fr.pins.title} data-open={open}>
       <button
@@ -21,6 +25,7 @@ export function PinsPanel({ open, onToggle, ...body }: PinsPanelProps) {
       </button>
       <div id="pins-content" className="pins-content">
         <h2>{fr.pins.title}</h2>
+        <PinAdd userId={userId} focusKey={addFocus} onAdd={onAdd} />
         <PinsPanelBody {...body} />
       </div>
     </aside>

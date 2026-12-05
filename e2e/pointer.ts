@@ -30,6 +30,16 @@ export function screenPosition(point: Lv95, map: Box): { x: number; y: number } 
   };
 }
 
+// Touches the screen on a touch project, clicks otherwise, where the point sits at the initial view.
+export async function tapAt(page: Page, point: Lv95): Promise<void> {
+  const { x, y } = screenPosition(point, await mapBox(page));
+  if (test.info().project.use.hasTouch) {
+    await page.touchscreen.tap(x, y);
+  } else {
+    await page.mouse.click(x, y);
+  }
+}
+
 export async function pointAt(page: Page, point: Lv95): Promise<void> {
   const { x, y } = screenPosition(point, await mapBox(page));
   if (test.info().project.use.hasTouch) {
