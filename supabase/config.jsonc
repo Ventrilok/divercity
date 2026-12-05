@@ -1,0 +1,29 @@
+// Local Supabase stack. Settings not listed keep the CLI defaults.
+{
+  "project_id": "divercity",
+  "db": { "major_version": 17, "seed": { "enabled": false } },
+  "realtime": { "enabled": false },
+  "storage": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+  "auth": {
+    "site_url": "http://localhost:5173",
+    "additional_redirect_urls": ["http://localhost:5173/**", "http://localhost:4173/**"],
+    "rate_limit": { "email_sent": 60 },
+    "captcha": {
+      "enabled": true,
+      "provider": "turnstile",
+      // Cloudflare's public test secret: it accepts only the dummy token. The real secret lives in the
+      // hosted project, never in this repository.
+      "secret": "1x0000000000000000000000000000000AA",
+    },
+    "email": {
+      "template": {
+        "magic_link": {
+          "subject": "Votre lien de connexion à DiverCity",
+          "content_path": "./supabase/templates/magic-link.html",
+        },
+      },
+    },
+  },
+}

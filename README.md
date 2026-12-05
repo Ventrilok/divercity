@@ -33,6 +33,16 @@ Il tourne en local uniquement ; il passera dans la CI à l'étape 7.
 
 Le pipeline de données cartographiques est décrit dans [pipeline/README.md](pipeline/README.md).
 
+## Base de données locale
+
+Prérequis : Docker et la CLI Supabase 3.4.0.
+
+1. `supabase start` lance la pile locale depuis la racine du dépôt. Studio est sur le port 54323 ; les e-mails
+   envoyés par l'application arrivent dans Mailpit, sur le port 54324.
+2. `supabase test db` exécute les tests SQL de `supabase/tests/`.
+3. `supabase db reset` rejoue les migrations ; à lancer après toute modification de migration.
+4. `supabase stop` arrête la pile.
+
 ## Sources des données
 
 Données bathymétriques et fonds de carte : Office fédéral de topographie swisstopo.
