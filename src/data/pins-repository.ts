@@ -14,20 +14,38 @@ export async function listPins(siteId: string): Promise<Pin[] | null> {
   return data.flatMap((row) => pinFromRow(row) ?? []);
 }
 
+function rowOf(fields: PinFields) {
+  return {
+    name: fields.name,
+    type: fields.type,
+    geom: ewktPoint(fields.point),
+    depth_m: fields.depthM,
+    depth_source: fields.depthSource,
+    note: fields.note,
+  };
+}
+
 /** Writes a new pin; a network failure is a failed write, not an exception. */
 export async function createPin(siteId: string, fields: PinFields): Promise<WriteResult> {
   try {
     const { data, error, status } = await supabase
       .from("pins")
-      .insert({
-        site_id: siteId,
-        name: fields.name,
-        type: fields.type,
-        geom: ewktPoint(fields.point),
-        depth_m: fields.depthM,
-        depth_source: fields.depthSource,
-        note: fields.note,
-      })
+      .insert({ site_id: siteId, ...rowOf(fields) })
+      .select("id");
+    return writeResult({ error, status, rows: data });
+  } catch {
+    return { status: "failed" };
+  }
+}
+
+/** Rewrites a pin only if nobody changed it since the diver read it: no row written means a conflict. */
+export async function updatePin(pin: Pin, fields: PinFields): Promise<WriteResult> {
+  try {
+    const { data, error, status } = await supabase
+      .from("pins")
+      .update(rowOf(fields))
+      .eq("id", pin.id)
+      .eq("updated_at", pin.updatedAt)
       .select("id");
     return writeResult({ error, status, rows: data });
   } catch {

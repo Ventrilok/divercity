@@ -1,4 +1,4 @@
-import type { DepthSource, PinFields, PinType } from "../data/pin-row";
+import type { DepthSource, Pin, PinFields, PinType } from "../data/pin-row";
 import type { Wgs84 } from "../lib/coords";
 
 /** A point chosen on the map, with the depth the model gives there. */
@@ -23,6 +23,18 @@ export function newDraft(place: Place): PinDraft {
     depthText: hasDepth ? (tenths / 10).toFixed(1).replace(".", ",") : "",
     depthSource: hasDepth ? "model" : null,
     note: "",
+  };
+}
+
+/** The form of an existing pin starts from the pin as it is. */
+export function draftFromPin(pin: Pin): PinDraft {
+  return {
+    name: pin.name,
+    type: pin.type,
+    point: pin.point,
+    depthText: pin.depthM === null ? "" : pin.depthM.toFixed(1).replace(".", ","),
+    depthSource: pin.depthSource,
+    note: pin.note,
   };
 }
 

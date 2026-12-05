@@ -52,6 +52,7 @@ export const fr = {
     backToList: "Toutes les épingles",
     noDepth: "Profondeur non renseignée",
     add: "Ajouter une épingle",
+    edit: "Modifier",
     signInToEdit: "Connectez-vous pour ajouter ou modifier des épingles.",
     finishEditing: "Enregistrez ou annulez d'abord la saisie en cours.",
     position: "Position (LV95)",
@@ -67,6 +68,7 @@ export const fr = {
   },
   editor: {
     newTitle: "Nouvelle épingle",
+    editTitle: "Modifier l'épingle",
     position: "Position (LV95)",
     cancel: "Annuler",
     draftMarker: "Nouvelle épingle",

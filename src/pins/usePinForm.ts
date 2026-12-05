@@ -1,6 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import type { Pin } from "../data/pin-row";
-import { createPin } from "../data/pins-repository";
+import { createPin, updatePin } from "../data/pins-repository";
 import { fieldsFromDraft } from "./draft";
 import {
   cancelEditor,
@@ -12,7 +12,7 @@ import {
 } from "./panel-state";
 import type { PinEditorProps } from "./PinEditor";
 
-/** What the form of a new pin needs, or null when none is open. `saving` lasts through the request and the reload. */
+/** What the form of a pin needs, or null when none is open. `saving` lasts through the request and the reload. */
 export function usePinForm(
   siteId: string,
   state: PanelState,
@@ -27,7 +27,9 @@ export function usePinForm(
     const fields = fieldsFromDraft(editor.draft);
     if (!fields) return;
     setSaving(true);
-    const result = await createPin(siteId, fields);
+    const result = editor.base
+      ? await updatePin(editor.base, fields)
+      : await createPin(siteId, fields);
     if (result.status !== "saved") {
       setState((current) => saveFailed(current, result.status));
     } else {
