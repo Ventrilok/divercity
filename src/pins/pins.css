@@ -1,0 +1,99 @@
+.pins-panel {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  flex: none;
+  overflow: hidden;
+  background: #fff;
+  color: #0b2545;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.3);
+}
+
+.pins-toggle {
+  flex: none;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  background: #fff;
+  color: #0b2545;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pins-toggle:focus-visible {
+  outline: 3px solid #f5a300;
+  outline-offset: -3px;
+}
+
+.pins-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 16px 16px;
+}
+
+.pins-content h2 {
+  margin: 12px 0;
+  font-size: 18px;
+}
+
+/* Phone: a bar of 56 px at the bottom, 60 % of the height when open. */
+.pins-panel {
+  height: 56px;
+}
+
+.pins-panel[data-open="true"] {
+  height: 60%;
+}
+
+.pins-panel[data-open="false"] .pins-content {
+  display: none;
+}
+
+.pins-toggle {
+  height: 56px;
+}
+
+/* Tablet: a strip of 48 px on the right, 360 px when open. */
+@media (min-width: 600px) {
+  .pins-panel {
+    width: 48px;
+    height: auto;
+  }
+
+  .pins-panel[data-open="true"] {
+    width: 360px;
+    height: auto;
+  }
+
+  .pins-panel[data-open="false"] .pins-toggle {
+    flex: 1;
+    writing-mode: vertical-rl;
+    padding: 12px 0;
+  }
+
+  .pins-toggle {
+    height: auto;
+  }
+}
+
+/* Desktop: always shown, no toggle. */
+@media (min-width: 1024px) {
+  .pins-panel,
+  .pins-panel[data-open="false"] {
+    width: 360px;
+  }
+
+  .pins-toggle {
+    display: none;
+  }
+
+  .pins-panel[data-open="false"] .pins-content {
+    display: block;
+  }
+}

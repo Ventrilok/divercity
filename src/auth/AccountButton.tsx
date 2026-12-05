@@ -23,7 +23,7 @@ export function AccountButton({ linkExpired }: { linkExpired: boolean }) {
 
   return (
     <>
-      {account ? (
+      {account === undefined ? null : account ? (
         <button
           type="button"
           className="account-button"

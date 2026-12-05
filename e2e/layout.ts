@@ -1,7 +1,11 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-// The account control goes below the view switcher under this width (see auth.css).
+// The account control goes below the view switcher under this map width (see auth.css).
 export const BESIDE_SWITCHER_FROM = 728;
+
+// Window widths where the map area crosses that width: the panel takes 360 px on desktop, 48 px on tablet.
+const DESKTOP_CROSSING = BESIDE_SWITCHER_FROM + 360;
+const TABLET_CROSSING = BESIDE_SWITCHER_FROM + 48;
 
 export async function expectClearOfSwitcher(page: Page, control: Locator): Promise<void> {
   const viewport = page.viewportSize();
@@ -20,7 +24,15 @@ export async function expectClearOfSwitcher(page: Page, control: Locator): Promi
 
 export async function expectClearAtEverySize(page: Page, control: Locator): Promise<void> {
   const projectWidth = page.viewportSize()?.width ?? BESIDE_SWITCHER_FROM;
-  for (const width of [projectWidth, BESIDE_SWITCHER_FROM, BESIDE_SWITCHER_FROM - 1, 360]) {
+  const widths = [
+    projectWidth,
+    DESKTOP_CROSSING,
+    DESKTOP_CROSSING - 1,
+    TABLET_CROSSING,
+    TABLET_CROSSING - 1,
+    360,
+  ];
+  for (const width of widths) {
     await page.setViewportSize({ width, height: 800 });
     await expectClearOfSwitcher(page, control);
   }

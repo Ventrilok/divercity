@@ -41,6 +41,10 @@ export const fr = {
     signOut: "Se déconnecter",
     close: "Fermer",
   },
+  pins: {
+    title: "Épingles",
+    toggle: (count: number) => `Épingles (${count})`,
+  },
   // MapLibre's own texts, passed to the map as its locale.
   mapLibre: {
     "Map.Title": "Carte",

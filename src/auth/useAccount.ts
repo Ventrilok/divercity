@@ -4,12 +4,13 @@ import { watchAccount, type Account } from "../data/session";
 
 type LoadedName = { userId: string; displayName: string | null };
 
+// `undefined` until the stored session has been read.
 export function useAccount(): {
-  account: Account | null;
+  account: Account | null | undefined;
   displayName: string | null;
   setDisplayName: (displayName: string) => void;
 } {
-  const [account, setAccount] = useState<Account | null>(null);
+  const [account, setAccount] = useState<Account | null | undefined>(undefined);
   const [loaded, setLoaded] = useState<LoadedName | null>(null);
 
   useEffect(() => watchAccount(setAccount), []);

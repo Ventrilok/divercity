@@ -12,23 +12,26 @@ function worldPosition(point: Wgs84): { x: number; y: number } {
   };
 }
 
-// Where the point sits on screen at the initial view: Boudry centred in the viewport.
-export function screenPosition(
-  point: Lv95,
-  viewport: { width: number; height: number },
-): { x: number; y: number } {
+export type Box = { x: number; y: number; width: number; height: number };
+
+export async function mapBox(page: Page): Promise<Box> {
+  const box = await page.locator(".map-area").boundingBox();
+  if (!box) throw new Error("The map area is not displayed");
+  return box;
+}
+
+// Where the point sits on screen at the initial view: Boudry centred in the map area.
+export function screenPosition(point: Lv95, map: Box): { x: number; y: number } {
   const target = worldPosition(lv95ToWgs84(point));
   const centre = worldPosition(BOUDRY.center);
   return {
-    x: viewport.width / 2 + (target.x - centre.x),
-    y: viewport.height / 2 + (target.y - centre.y),
+    x: map.x + map.width / 2 + (target.x - centre.x),
+    y: map.y + map.height / 2 + (target.y - centre.y),
   };
 }
 
 export async function pointAt(page: Page, point: Lv95): Promise<void> {
-  const viewport = page.viewportSize();
-  if (!viewport) throw new Error("The viewport size is not set");
-  const { x, y } = screenPosition(point, viewport);
+  const { x, y } = screenPosition(point, await mapBox(page));
   if (test.info().project.use.hasTouch) {
     await page.touchscreen.tap(x, y);
   } else {

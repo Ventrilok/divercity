@@ -33,6 +33,16 @@ test("keeps the account button inside the screen, clear of the view switcher", a
   }
 });
 
+test("keeps the sign-in window 16 px from the edges of a phone screen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  const box = await page.getByRole("dialog", { name: "Connexion" }).boundingBox();
+  if (!box) throw new Error("The sign-in window is not displayed");
+  expect(box.x).toBeGreaterThanOrEqual(16);
+  expect(box.x + box.width).toBeLessThanOrEqual(344);
+});
+
 test("explains an expired link", async ({ page }) => {
   await page.goto(
     "/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired",

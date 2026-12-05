@@ -33,6 +33,7 @@ button.account-button {
 }
 
 .sign-in-dialog {
+  box-sizing: border-box;
   max-width: min(360px, calc(100vw - 32px));
   padding: 16px;
   border: 0;
@@ -82,9 +83,9 @@ button.account-button {
   cursor: default;
 }
 
-/* From 600 px up the view switcher ends at 452 px; below, it spans the screen. Beside it, the 16rem control
-   needs 452 + 8 + 256 + 8 = 724 px, rounded up to 728: under that, the control goes below the switcher. */
-@media (max-width: 727px) {
+/* From 600 px of map width the view switcher ends at 452 px; below, it spans the map. Beside it, the 16rem
+   control needs 452 + 8 + 256 + 8 = 724 px, rounded up to 728: under that, the control goes below the switcher. */
+@container map (max-width: 727px) {
   .account-button {
     top: 60px;
   }
