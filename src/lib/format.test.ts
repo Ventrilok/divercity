@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatDay, formatDepthM, formatLv95, zurichDay } from "./format";
+import {
+  formatBearingDeg,
+  formatDay,
+  formatDepthM,
+  formatDistanceM,
+  formatLv95,
+  zurichDay,
+} from "./format";
 
 describe("formatDepthM", () => {
   it("writes depths to the decimetre with a decimal comma", () => {
@@ -31,5 +38,19 @@ describe("formatDay", () => {
 describe("zurichDay", () => {
   it("writes the Zurich day as YYYY-MM-DD in summer time", () => {
     expect(zurichDay(new Date("2026-07-14T22:30:00Z"))).toBe("2026-07-15");
+  });
+});
+
+describe("formatDistanceM", () => {
+  it("writes a distance to the metre", () => {
+    expect(formatDistanceM(99.999)).toBe("100 m");
+    expect(formatDistanceM(1203.6)).toBe("1'204 m");
+  });
+});
+
+describe("formatBearingDeg", () => {
+  it("writes a bearing to the degree", () => {
+    expect(formatBearingDeg(33.19)).toBe("33°");
+    expect(formatBearingDeg(359.6)).toBe("0°");
   });
 });
