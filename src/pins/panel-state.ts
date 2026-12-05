@@ -18,7 +18,9 @@ export type Editor = {
   conflict: Conflict | null;
 };
 export type PanelView =
-  { kind: "list" } | { kind: "sheet"; pinId: string } | { kind: "editor"; editor: Editor };
+  | { kind: "list" }
+  | { kind: "sheet"; pinId: string; confirmingDelete: boolean }
+  | { kind: "editor"; editor: Editor };
 /** What the panel tells the diver, above whichever view is open. */
 export type Notice = "finishEditing" | "removed" | "changed" | "limited" | "signed-out" | "failed";
 export type PanelState = {
@@ -54,7 +56,7 @@ export function selectPin(state: PanelState, pin: Pin): PanelState {
   if (state.view.kind === "editor") return { ...state, notice: "finishEditing" };
   return {
     ...state,
-    view: { kind: "sheet", pinId: pin.id },
+    view: { kind: "sheet", pinId: pin.id, confirmingDelete: false },
     open: true,
     focus: { point: pin.point, key: (state.focus?.key ?? 0) + 1 },
     lastPinId: pin.id,

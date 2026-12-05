@@ -52,3 +52,18 @@ export async function updatePin(pin: Pin, fields: PinFields): Promise<WriteResul
     return { status: "failed" };
   }
 }
+
+/** Takes a pin offline (it stays in the database) only if nobody changed it since the diver read it. */
+export async function removePin(pin: Pin): Promise<WriteResult> {
+  try {
+    const { data, error, status } = await supabase
+      .from("pins")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", pin.id)
+      .eq("updated_at", pin.updatedAt)
+      .select("id");
+    return writeResult({ error, status, rows: data });
+  } catch {
+    return { status: "failed" };
+  }
+}

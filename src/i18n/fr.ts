@@ -53,6 +53,7 @@ export const fr = {
     noDepth: "Profondeur non renseignée",
     add: "Ajouter une épingle",
     edit: "Modifier",
+    remove: "Supprimer",
     signInToEdit: "Connectez-vous pour ajouter ou modifier des épingles.",
     finishEditing: "Enregistrez ou annulez d'abord la saisie en cours.",
     position: "Position (LV95)",
@@ -61,6 +62,9 @@ export const fr = {
       author ? `Modifiée le ${day} par ${author}` : `Modifiée le ${day}`,
   },
   deletion: {
+    confirm: "Supprimer cette épingle ?",
+    remove: "Supprimer",
+    keep: "Garder",
     removed: "Épingle supprimée. Vous pouvez la remettre en ligne depuis « Mes suppressions ».",
     changed: "Cette épingle a changé entre-temps. Vérifiez-la avant de recommencer.",
   },

@@ -35,7 +35,7 @@ describe("editing an existing pin", () => {
 
   it("reopens the sheet of the pin when the form is cancelled", () => {
     const state = cancelEditor(form);
-    expect(state.view).toEqual({ kind: "sheet", pinId: "wreck" });
+    expect(state.view).toEqual({ kind: "sheet", pinId: "wreck", confirmingDelete: false });
     expect(state.lastPinId).toBe("wreck");
     expect(state.notice).toBeNull();
   });

@@ -51,7 +51,7 @@ describe("panel state", () => {
 
   it("opens the sheet and the panel, and asks to centre on the pin", () => {
     expect(selectPin(INITIAL_PANEL, first)).toEqual({
-      view: { kind: "sheet", pinId: "first" },
+      view: { kind: "sheet", pinId: "first", confirmingDelete: false },
       open: true,
       focus: { point: first.point, key: 1 },
       lastPinId: "first",
@@ -119,7 +119,7 @@ describe("panel state", () => {
     it("ends the placement when a pin is chosen meanwhile", () => {
       const state = selectPin(startPlacing(INITIAL_PANEL, "new"), first);
       expect(state.placing).toBeNull();
-      expect(state.view).toEqual({ kind: "sheet", pinId: "first" });
+      expect(state.view).toEqual({ kind: "sheet", pinId: "first", confirmingDelete: false });
     });
 
     it("opens the form with a draft at the placed point", () => {
@@ -186,7 +186,7 @@ describe("panel state", () => {
 
     it("opens the sheet of the saved pin, centred on it", () => {
       const state = saved(form, first);
-      expect(state.view).toEqual({ kind: "sheet", pinId: "first" });
+      expect(state.view).toEqual({ kind: "sheet", pinId: "first", confirmingDelete: false });
       expect(state.open).toBe(true);
       expect(state.focus).toEqual({ point: first.point, key: 1 });
       expect(state.lastPinId).toBe("first");
