@@ -44,6 +44,20 @@ export const fr = {
   pins: {
     title: "Épingles",
     toggle: (count: number) => `Épingles (${count})`,
+    loading: "Chargement des épingles…",
+    empty: "Aucune épingle pour l'instant.",
+    loadFailed: "Les épingles n'ont pas pu être chargées.",
+    retry: "Réessayer",
+    backToList: "Toutes les épingles",
+    noDepth: "Profondeur non renseignée",
+    position: "Position (LV95)",
+    depth: (depth: string, source: string) => `${depth} (${source})`,
+    modified: (day: string, author: string | null) =>
+      author ? `Modifiée le ${day} par ${author}` : `Modifiée le ${day}`,
+  },
+  depthSources: {
+    model: "lue sur la carte",
+    measured: "mesurée en plongée",
   },
   pinTypes: {
     wreck: "Épave",

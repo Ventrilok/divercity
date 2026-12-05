@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDepthM, formatLv95 } from "./format";
+import { formatDay, formatDepthM, formatLv95 } from "./format";
 
 describe("formatDepthM", () => {
   it("writes depths to the decimetre with a decimal comma", () => {
@@ -11,5 +11,19 @@ describe("formatDepthM", () => {
 describe("formatLv95", () => {
   it("writes LV95 coordinates to the metre with Swiss grouping", () => {
     expect(formatLv95({ e: 2557400.4, n: 1199699.6 })).toBe("2'557'400, 1'199'700");
+  });
+});
+
+describe("formatDay", () => {
+  it("writes the day of an instant in full, in French", () => {
+    expect(formatDay("2026-12-05T06:37:41.209274+00:00")).toBe("5 décembre 2026");
+  });
+
+  it("uses the day in Zurich, winter time", () => {
+    expect(formatDay("2026-12-05T23:30:00+00:00")).toBe("6 décembre 2026");
+  });
+
+  it("uses the day in Zurich, summer time", () => {
+    expect(formatDay("2026-07-14T22:30:00+00:00")).toBe("15 juillet 2026");
   });
 });

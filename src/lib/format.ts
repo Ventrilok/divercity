@@ -14,3 +14,14 @@ function formatMetres(valueM: number): string {
 export function formatLv95(point: Lv95): string {
   return `${formatMetres(point.e)}, ${formatMetres(point.n)}`;
 }
+
+const dayFormat = new Intl.DateTimeFormat("fr-CH", {
+  timeZone: "Europe/Zurich",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+export function formatDay(instant: string): string {
+  return dayFormat.format(new Date(instant));
+}
