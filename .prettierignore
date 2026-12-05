@@ -2,7 +2,7 @@ dist
 coverage
 node_modules
 package-lock.json
-data
+/data
 pipeline
 docs
 CLAUDE.md
