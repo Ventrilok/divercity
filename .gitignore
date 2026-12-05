@@ -25,6 +25,9 @@ public/tiles/
 # Sorties des tests de bout en bout
 test-results/
 
+# Sessions des comptes locaux de test
+e2e/.auth/
+
 # Rapport des tests de bout en bout
 playwright-report/
 

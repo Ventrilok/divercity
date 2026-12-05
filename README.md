@@ -33,6 +33,8 @@ Pour le test de bout en bout, installer une fois le navigateur de Playwright ave
 sur le port 4173 et le teste sur téléphone, tablette et ordinateur. Sans les tuiles, il échoue et indique de
 lancer le pipeline ; sans la pile locale, il indique de lancer `supabase start`. Il tourne en local uniquement ;
 il passera dans la CI à l'étape 7.
+Il connecte deux plongeurs par taille d'écran ; leurs sessions sont gardées dans `e2e/.auth/` et renouvelées
+après 15 minutes.
 
 Le pipeline de données cartographiques est décrit dans [pipeline/README.md](pipeline/README.md).
 

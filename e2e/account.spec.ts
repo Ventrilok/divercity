@@ -1,22 +1,11 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { expectClearAtEverySize } from "./layout";
-import { signInLinkFor } from "./mailpit";
+import { signIn } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
-
-async function signIn(page: Page, email: string): Promise<void> {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Se connecter" }).click();
-  await page.getByLabel("Adresse e-mail").fill(email);
-  const send = page.getByRole("button", { name: "Recevoir le lien" });
-  await expect(send).toBeEnabled({ timeout: 20_000 });
-  await send.click();
-  await page.goto(await signInLinkFor(email));
-  await expect(page.locator(".account-button")).toHaveText(/^Plongeur [0-9a-f]{8}$/);
-}
 
 async function openAccount(page: Page) {
   await page.locator(".account-button").click();

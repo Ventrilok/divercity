@@ -1,0 +1,14 @@
+import type { Lv95 } from "../src/lib/coords";
+import type { Size } from "./divers";
+
+// Where tests put or touch pins. Tests share one database and run at the same time, so points stay 200 m
+// (about 60 px at the initial zoom) from one another and from the points of depth.spec.ts, inside the part
+// of a phone screen that no control covers. Tests that reach their pins through the list put them on STACK.
+export const STACK: Lv95 = { e: 2_557_400, n: 1_200_900 };
+export const SPOTS = {
+  marker: {
+    phone: { e: 2_556_600, n: 1_200_900 },
+    tablet: { e: 2_556_800, n: 1_200_900 },
+    desktop: { e: 2_557_000, n: 1_200_900 },
+  },
+} satisfies Record<string, Record<Size, Lv95>>;
