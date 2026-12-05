@@ -4,10 +4,12 @@ import { fr } from "../i18n/fr";
 type Props = {
   failure: WriteFailure | null;
   saving: boolean;
+  /** The pin is gone: there is nothing left to save over. */
+  deleted: boolean;
   onCancel: () => void;
 };
 
-// A conflict (someone else changed the pin) shows the generic text until it has its own flow.
+// A conflict never arrives here: the form shows it with its own message.
 const FAILURE_TEXT: Record<WriteFailure, string> = {
   conflict: fr.editor.failed,
   refused: fr.editor.refused,
@@ -17,12 +19,12 @@ const FAILURE_TEXT: Record<WriteFailure, string> = {
 };
 
 // While a save is under way both buttons are off: a cancel then would race the reload.
-export function EditorActions({ failure, saving, onCancel }: Props) {
+export function EditorActions({ failure, saving, deleted, onCancel }: Props) {
   return (
     <>
       {failure && <p role="alert">{FAILURE_TEXT[failure]}</p>}
       <div className="pin-actions">
-        <button type="submit" className="pin-save" disabled={saving}>
+        <button type="submit" className="pin-save" disabled={saving || deleted}>
           {fr.editor.save}
         </button>
         <button type="button" className="pin-cancel" disabled={saving} onClick={onCancel}>

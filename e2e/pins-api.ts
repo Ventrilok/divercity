@@ -66,6 +66,20 @@ export async function pinIdByName(
   return id;
 }
 
+// Changes a live pin as another diver would.
+export async function updatePinAs(
+  request: APIRequestContext,
+  token: string,
+  id: string,
+  patch: { name?: string; note?: string },
+): Promise<void> {
+  const response = await request.patch(
+    `${supabaseEnv().url}/rest/v1/pins?id=eq.${id}&deleted_at=is.null`,
+    { headers: headers(token), data: patch },
+  );
+  if (!response.ok()) throw new Error(`Pin update failed: ${response.status()}`);
+}
+
 // Soft delete, filtered on deleted_at so a pin already deleted is left alone.
 export async function removePinAs(
   request: APIRequestContext,

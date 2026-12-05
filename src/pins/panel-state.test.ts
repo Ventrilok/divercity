@@ -121,7 +121,7 @@ describe("panel state", () => {
       const state = placed(startPlacing(INITIAL_PANEL, "new"), place);
       expect(state.view).toEqual({
         kind: "editor",
-        editor: { pinId: null, base: null, draft: newDraft(place), failure: null },
+        editor: { pinId: null, base: null, draft: newDraft(place), failure: null, conflict: null },
       });
       expect(state.placing).toBeNull();
       expect(state.open).toBe(true);

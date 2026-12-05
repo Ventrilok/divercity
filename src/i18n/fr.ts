@@ -88,6 +88,17 @@ export const fr = {
     limited: "Trop de modifications en peu de temps. Réessayez dans quelques minutes.",
     signedOut: "Votre session a expiré. Reconnectez-vous, puis enregistrez à nouveau.",
     failed: "Enregistrement impossible. Réessayez dans un moment.",
+    changed: (fields: string) =>
+      `Quelqu'un a modifié cette épingle pendant que vous l'éditiez${fields ? ` (${fields})` : ""}. Votre saisie est gardée : « Enregistrer » remplacera sa version, « Annuler » affichera la sienne.`,
+    deletedMeanwhile:
+      "Cette épingle a été supprimée entre-temps : votre saisie ne peut plus être enregistrée.",
+    fieldNames: {
+      name: "nom",
+      type: "type",
+      position: "position",
+      depth: "profondeur",
+      note: "note",
+    },
   },
   filters: { legend: "Types" },
   export: {
