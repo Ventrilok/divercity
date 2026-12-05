@@ -5,8 +5,11 @@ import {
   INITIAL_PANEL,
   cancelEditor,
   cancelPlacing,
+  editDraft,
   forgetLastPin,
   placed,
+  saved,
+  saveFailed,
   selectPin,
   showList,
   shownPin,
@@ -115,7 +118,7 @@ describe("panel state", () => {
       const state = placed(startPlacing(INITIAL_PANEL, "new"), place);
       expect(state.view).toEqual({
         kind: "editor",
-        editor: { pinId: null, base: null, draft: newDraft(place) },
+        editor: { pinId: null, base: null, draft: newDraft(place), failure: null },
       });
       expect(state.placing).toBeNull();
       expect(state.open).toBe(true);
@@ -146,6 +149,44 @@ describe("panel state", () => {
     it("clears the notice once the form is left", () => {
       const form = placed(startPlacing(INITIAL_PANEL, "new"), place);
       expect(cancelEditor(selectPin(form, first)).notice).toBeNull();
+    });
+  });
+
+  describe("saving a new pin", () => {
+    const place = { point: { lat: 46.95, lon: 6.87 }, depthM: 12.3 };
+    const form = placed(startPlacing(INITIAL_PANEL, "new"), place);
+    const editorOf = (state: typeof form) =>
+      state.view.kind === "editor" ? state.view.editor : null;
+
+    it("starts a form with no failure", () => {
+      expect(editorOf(form)?.failure).toBeNull();
+    });
+
+    it("keeps the draft when the save fails", () => {
+      const state = saveFailed(form, "refused");
+      expect(editorOf(state)?.failure).toBe("refused");
+      expect(editorOf(state)?.draft).toEqual(editorOf(form)?.draft);
+    });
+
+    it("clears the failure when the draft is edited", () => {
+      const draft = { ...newDraft(place), name: "Épave" };
+      const state = editDraft(saveFailed(form, "refused"), draft);
+      expect(editorOf(state)?.failure).toBeNull();
+      expect(editorOf(state)?.draft).toBe(draft);
+    });
+
+    it("ignores a failure or an edit when no form is open", () => {
+      expect(saveFailed(INITIAL_PANEL, "failed")).toBe(INITIAL_PANEL);
+      expect(editDraft(INITIAL_PANEL, newDraft(place))).toBe(INITIAL_PANEL);
+    });
+
+    it("opens the sheet of the saved pin, centred on it", () => {
+      const state = saved(form, first);
+      expect(state.view).toEqual({ kind: "sheet", pinId: "first" });
+      expect(state.open).toBe(true);
+      expect(state.focus).toEqual({ point: first.point, key: 1 });
+      expect(state.lastPinId).toBe("first");
+      expect(state.notice).toBeNull();
     });
   });
 
