@@ -5,6 +5,7 @@ import {
   INITIAL_PANEL,
   cancelEditor,
   conflicted,
+  conflictReloaded,
   editDraft,
   openEditor,
   saveFailed,
@@ -92,5 +93,26 @@ describe("a save refused because the pin was deleted meanwhile", () => {
     const cancelled = cancelEditor(state);
     expect(cancelled.view).toEqual({ kind: "list" });
     expect(cancelled.addFocus).toBe(typed.addFocus + 1);
+  });
+});
+
+describe("the reload that follows a refused save", () => {
+  const other: Pin = { ...pin, id: "other", name: "Autre" };
+
+  it("reports a plain failure when the reload failed, never a deletion, and keeps the draft", () => {
+    const editor = editorOf(conflictReloaded(typed, null));
+    expect(editor.failure).toBe("failed");
+    expect(editor.conflict).toBeNull();
+    expect(editor.draft.note).toBe("Version A");
+  });
+
+  it("says the pin was deleted when the reload no longer holds it", () => {
+    expect(editorOf(conflictReloaded(typed, [other])).conflict).toEqual({ kind: "deleted" });
+  });
+
+  it("names the changed fields when the reload holds a newer version of the pin", () => {
+    const editor = editorOf(conflictReloaded(typed, [other, theirs]));
+    expect(editor.conflict).toEqual({ kind: "changed", fields: ["note"] });
+    expect(editor.base).toBe(theirs);
   });
 });

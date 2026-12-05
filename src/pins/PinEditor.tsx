@@ -22,7 +22,7 @@ type Props = PinEditorProps & { notice: Notice | null };
 
 export function PinEditor({ editor, notice, saving, move, onChange, onSave, onCancel }: Props) {
   const title = useRef<HTMLHeadingElement>(null);
-  const { draft, failure, conflict } = editor;
+  const { draft, failure } = editor;
 
   useEffect(() => {
     title.current?.focus();
@@ -40,7 +40,7 @@ export function PinEditor({ editor, notice, saving, move, onChange, onSave, onCa
       <h3 ref={title} tabIndex={-1}>
         {editor.base ? fr.editor.editTitle : fr.editor.newTitle}
       </h3>
-      {conflict && <ConflictNotice conflict={conflict} />}
+      <ConflictNotice editor={editor} />
       <label className="pin-field">
         <span className="pin-label">{fr.editor.name}</span>
         <input
@@ -66,7 +66,7 @@ export function PinEditor({ editor, notice, saving, move, onChange, onSave, onCa
       <EditorActions
         failure={failure}
         saving={saving}
-        deleted={conflict?.kind === "deleted"}
+        deleted={editor.conflict?.kind === "deleted"}
         onCancel={onCancel}
       />
     </form>

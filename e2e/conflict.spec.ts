@@ -36,9 +36,9 @@ test("warns about a change made meanwhile and keeps the input", async ({
     await updatePinAs(request, other.token, id, { note: "Version B" });
 
     await page.getByRole("button", { name: fr.editor.save }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "Quelqu'un a modifié" })).toContainText(
-      `(${fr.editor.fieldNames.note})`,
-    );
+    const notice = page.getByRole("alert").filter({ hasText: "Quelqu'un a modifié" });
+    await expect(notice).toContainText(`(${fr.editor.fieldNames.note})`);
+    await expect(notice).toBeInViewport();
     await expect(page.getByLabel(fr.editor.note)).toHaveValue("Version A");
 
     await page.getByRole("button", { name: fr.editor.save }).click();
@@ -67,6 +67,7 @@ test("keeps the input of a pin deleted meanwhile", async ({
 
     await page.getByRole("button", { name: fr.editor.save }).click();
     await expect(page.getByText(fr.editor.deletedMeanwhile)).toBeVisible();
+    await expect(page.getByText(fr.editor.deletedMeanwhile)).toBeInViewport();
     await expect(page.getByLabel(fr.editor.note)).toHaveValue("Version A");
     await expect(page.getByRole("button", { name: fr.editor.save })).toBeDisabled();
 

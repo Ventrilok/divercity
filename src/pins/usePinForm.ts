@@ -4,7 +4,7 @@ import { createPin, updatePin } from "../data/pins-repository";
 import { fieldsFromDraft } from "./draft";
 import {
   cancelEditor,
-  conflicted,
+  conflictReloaded,
   editDraft,
   moveFocused,
   saved,
@@ -34,10 +34,8 @@ export function usePinForm(
       ? await updatePin(editor.base, fields)
       : await createPin(siteId, fields);
     if (result.status === "conflict") {
-      // Whether the pin changed or vanished is only known from a fresh read; a failed read says nothing.
       const pins = await reload();
-      const fresh = pins?.find((candidate) => candidate.id === editor.pinId) ?? null;
-      setState((current) => (pins ? conflicted(current, fresh) : saveFailed(current, "failed")));
+      setState((current) => conflictReloaded(current, pins));
     } else if (result.status !== "saved") {
       setState((current) => saveFailed(current, result.status));
     } else {

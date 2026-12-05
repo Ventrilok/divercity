@@ -118,6 +118,13 @@ export function conflicted(state: PanelState, fresh: Pin | null): PanelState {
   });
 }
 
+/** What the reload after a refused save says: a failed reload says nothing about the pin, so it is no deletion. */
+export function conflictReloaded(state: PanelState, pins: Pin[] | null): PanelState {
+  if (!pins) return saveFailed(state, "failed");
+  const pinId = state.view.kind === "editor" ? state.view.editor.pinId : null;
+  return conflicted(state, pins.find((pin) => pin.id === pinId) ?? null);
+}
+
 /** The form gives way to the sheet of the new pin, as if the diver had chosen it. */
 export function saved(state: PanelState, pin: Pin): PanelState {
   return selectPin({ ...state, view: { kind: "list" } }, pin);
