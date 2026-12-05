@@ -1,0 +1,88 @@
+.account-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0b2545;
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+button.account-button {
+  cursor: pointer;
+}
+
+.account-button:focus-visible,
+.sign-in-dialog button:focus-visible,
+.sign-in-dialog input:focus-visible {
+  outline: 3px solid #f5a300;
+  outline-offset: 2px;
+}
+
+.sign-in-dialog {
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 16px;
+  border: 0;
+  border-radius: 6px;
+  color: #0b2545;
+}
+
+.sign-in-dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sign-in-dialog h2,
+.sign-in-dialog p {
+  margin: 0;
+}
+
+.sign-in-dialog input,
+.sign-in-dialog button {
+  box-sizing: border-box;
+  min-height: 44px;
+  border: 2px solid #0b2545;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.sign-in-dialog input {
+  padding: 0 12px;
+}
+
+.sign-in-dialog button {
+  background: #fff;
+  color: #0b2545;
+  cursor: pointer;
+}
+
+.sign-in-dialog button[type="submit"] {
+  background: #0b2545;
+  color: #fff;
+  font-weight: 600;
+}
+
+.sign-in-dialog button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Below the view switcher, which spans the full width on a phone. */
+@media (max-width: 599px) {
+  .account-button {
+    top: 60px;
+  }
+}

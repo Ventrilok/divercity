@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { AccountButton } from "./auth/AccountButton";
 import { MapView } from "./map/MapView";
 import "./app.css";
 
@@ -11,5 +12,6 @@ if (!container) {
 createRoot(container).render(
   <StrictMode>
     <MapView />
+    <AccountButton />
   </StrictMode>,
 );
