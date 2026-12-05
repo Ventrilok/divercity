@@ -15,6 +15,7 @@ export function App({ linkExpired }: { linkExpired: boolean }) {
           focus={board.focus}
           onMarkerSelect={board.selectMarker}
           placing={board.placing}
+          onPlace={board.place}
           onPlacingCancel={board.cancelPlacing}
         />
         <AccountButton linkExpired={linkExpired} />

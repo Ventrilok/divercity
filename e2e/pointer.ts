@@ -40,6 +40,13 @@ export async function tapAt(page: Page, point: Lv95): Promise<void> {
   }
 }
 
+// Reads a position as the panel writes it: "2'557'000, 1'200'300".
+export function readLv95(text: string): Lv95 {
+  const found = /(\d{1,3}(?:'\d{3})*), (\d{1,3}(?:'\d{3})*)/.exec(text);
+  if (!found?.[1] || !found[2]) throw new Error(`No position in: ${text}`);
+  return { e: Number(found[1].replaceAll("'", "")), n: Number(found[2].replaceAll("'", "")) };
+}
+
 export async function pointAt(page: Page, point: Lv95): Promise<void> {
   const { x, y } = screenPosition(point, await mapBox(page));
   if (test.info().project.use.hasTouch) {

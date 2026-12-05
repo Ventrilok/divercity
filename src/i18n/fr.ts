@@ -53,6 +53,7 @@ export const fr = {
     noDepth: "Profondeur non renseignée",
     add: "Ajouter une épingle",
     signInToEdit: "Connectez-vous pour ajouter ou modifier des épingles.",
+    finishEditing: "Enregistrez ou annulez d'abord la saisie en cours.",
     position: "Position (LV95)",
     depth: (depth: string, source: string) => `${depth} (${source})`,
     modified: (day: string, author: string | null) =>
@@ -61,9 +62,15 @@ export const fr = {
   placement: {
     label: "Pose d'une épingle",
     prompt: "Touchez la carte à l'endroit de l'épingle.",
+    centre: "Placer au centre",
     cancel: "Annuler",
   },
-  editor: { draftMarker: "Nouvelle épingle" },
+  editor: {
+    newTitle: "Nouvelle épingle",
+    position: "Position (LV95)",
+    cancel: "Annuler",
+    draftMarker: "Nouvelle épingle",
+  },
   filters: { legend: "Types" },
   export: {
     csv: "Exporter en CSV",

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Pin, PinType } from "../data/pin-row";
-import { pinMarkers, type MarkerSpec } from "./markers";
+import type { Place } from "./draft";
+import { pinMarkers, type DraftMarker, type MarkerSpec } from "./markers";
 import { panelActions } from "./panel-actions";
 import { INITIAL_PANEL, selectPin, shownPin, type FocusRequest } from "./panel-state";
 import { PIN_TYPES } from "./pin-types";
@@ -14,6 +15,8 @@ export type PinsBoard = {
   focus: FocusRequest | null;
   selectMarker: (id: string) => void;
   placing: boolean;
+  /** `null` unless a signed-in diver can place a pin. */
+  place: ((place: Place) => void) | null;
   cancelPlacing: () => void;
   panel: PinsPanelProps;
 };
@@ -25,21 +28,28 @@ export function usePinsPanel(siteId: string): PinsBoard {
   const userId = useSessionUser();
   const [state, setState] = useState(INITIAL_PANEL);
   const [types, setTypes] = useState<ReadonlySet<PinType>>(() => new Set(PIN_TYPES));
+  const actions = panelActions(setState);
   const pins = load.status === "loaded" ? load.pins : NO_PINS;
   const shown = visiblePins(pins, types);
   const sheetPin = shownPin(state, pins);
-  const actions = panelActions(setState);
+  const editor = state.view.kind === "editor" ? state.view.editor : null;
+  const draft: DraftMarker | null = editor && {
+    pinId: editor.pinId,
+    point: editor.draft.point,
+    type: editor.draft.type,
+  };
 
   const select = (pin: Pin) => setState((current) => selectPin(current, pin));
 
   return {
-    markers: pinMarkers(shown, sheetPin?.id ?? null, null),
+    markers: pinMarkers(shown, sheetPin?.id ?? null, draft),
     focus: state.focus,
     selectMarker: (id) => {
       const pin = pins.find((candidate) => candidate.id === id);
       if (pin) select(pin);
     },
     placing: state.placing !== null,
+    place: userId ? actions.place : null,
     cancelPlacing: actions.cancelPlacing,
     panel: {
       siteId,
@@ -49,14 +59,17 @@ export function usePinsPanel(siteId: string): PinsBoard {
       onTypesChange: setTypes,
       open: state.open,
       sheetPin,
-      lastPinId: state.lastPinId,
+      editor,
+      notice: state.notice,
       userId,
-      addFocus: state.addFocus,
+      lastPinId: state.lastPinId,
       onToggle: actions.toggle,
       onSelect: select,
       onBack: actions.back,
       onLastPinFocused: actions.lastPinFocused,
+      addFocus: state.addFocus,
       onAdd: actions.startPlacing,
+      onCancelEditor: actions.cancelEditor,
       onRetry: reload,
     },
   };
