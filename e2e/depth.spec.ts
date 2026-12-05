@@ -69,7 +69,7 @@ test("marks the tapped point", async ({ page }) => {
   test.skip(!test.info().project.use.hasTouch, "Desktop is covered by the click test below");
   await openReadyMap(page);
   await pointAt(page, DEEP);
-  await expect(page.locator(".maplibregl-marker")).toBeVisible();
+  await expect(page.locator(".tap-marker")).toBeVisible();
 });
 
 test("marks the clicked point until the mouse moves", async ({ page }) => {
@@ -77,10 +77,10 @@ test("marks the clicked point until the mouse moves", async ({ page }) => {
   await openReadyMap(page);
   const { x, y } = screenPosition(DEEP, await mapBox(page));
   await page.mouse.click(x, y);
-  await expect(page.locator(".maplibregl-marker")).toHaveCount(1);
-  await expect(page.locator(".maplibregl-marker")).toBeVisible();
+  await expect(page.locator(".tap-marker")).toHaveCount(1);
+  await expect(page.locator(".tap-marker")).toBeVisible();
   await page.mouse.move(x + 6, y + 6);
-  await expect(page.locator(".maplibregl-marker")).toHaveCount(0);
+  await expect(page.locator(".tap-marker")).toHaveCount(0);
 });
 
 test("shows no depth when the depth file is missing", async ({ page }) => {

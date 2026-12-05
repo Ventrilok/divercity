@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { openAsDiver, sizeOf } from "./divers";
-import { createPinAs, removePinAs } from "./pins-api";
+import { removePinAs } from "./pins-api";
 import { mapBox, screenPosition } from "./pointer";
 import { SPOTS, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
@@ -12,11 +12,11 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-test("shows each pin where it was placed", async ({ browser, page, request }, testInfo) => {
+test("shows each pin where it was placed", async ({ browser, page, testPins }, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Marqueur ${size} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");
-  const id = await createPinAs(request, diver.token, {
+  await testPins.create(diver.token, {
     name,
     type: "wreck",
     at: SPOTS.marker[size],
@@ -31,30 +31,25 @@ test("shows each pin where it was placed", async ({ browser, page, request }, te
     expect(Math.abs(box.x + box.width / 2 - expected.x)).toBeLessThanOrEqual(3);
     expect(Math.abs(box.y + box.height / 2 - expected.y)).toBeLessThanOrEqual(3);
   } finally {
-    await removePinAs(request, diver.token, id);
     await diver.close();
   }
 });
 
-test("hides deleted pins", async ({ browser, page, request }, testInfo) => {
+test("hides deleted pins", async ({ browser, page, request, testPins }, testInfo) => {
   const size = sizeOf(testInfo);
   const stamp = Date.now();
   const kept = `Gardée ${size} ${stamp}`;
   const gone = `Supprimée ${size} ${stamp}`;
   const diver = await openAsDiver(browser, testInfo, "b");
-  const ids: string[] = [];
   try {
-    for (const name of [kept, gone]) {
-      ids.push(await createPinAs(request, diver.token, { name, type: "wreck", at: STACK }));
-    }
-    const [, goneId] = ids;
-    if (goneId) await removePinAs(request, diver.token, goneId);
+    await testPins.create(diver.token, { name: kept, type: "wreck", at: STACK });
+    const goneId = await testPins.create(diver.token, { name: gone, type: "wreck", at: STACK });
+    await removePinAs(request, diver.token, goneId);
     await page.goto("/");
     const map = page.locator(".map-area");
     await expect(map.getByRole("button", { name: `${kept}, Épave` })).toBeVisible();
     await expect(map.getByRole("button", { name: gone })).toHaveCount(0);
   } finally {
-    for (const id of ids) await removePinAs(request, diver.token, id);
     await diver.close();
   }
 });
@@ -62,12 +57,12 @@ test("hides deleted pins", async ({ browser, page, request }, testInfo) => {
 test("selects a pin without reading the depth there", async ({
   browser,
   page,
-  request,
+  testPins,
 }, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Choisie ${size} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");
-  const id = await createPinAs(request, diver.token, {
+  await testPins.create(diver.token, {
     name,
     type: "wreck",
     at: SPOTS.marker[size],
@@ -93,7 +88,6 @@ test("selects a pin without reading the depth there", async ({
     // Hovering the marker shows no tap marker; a click reading there would have shown one again.
     await expect(tapMarker).toHaveCount(0);
   } finally {
-    await removePinAs(request, diver.token, id);
     await diver.close();
   }
 });

@@ -1,5 +1,6 @@
 import { test as setup } from "@playwright/test";
 import { diverStateFile, readDiverSession, sizeOf, type Role } from "./divers";
+import { removeStaleTestPins } from "./pins-api";
 import { signIn } from "./session";
 
 const MAX_AGE_MS = 15 * 60 * 1000;
@@ -21,3 +22,10 @@ for (const role of ["a", "b"] satisfies Role[]) {
     await context.close();
   });
 }
+
+setup("removes leftover test pins", async ({ request }, testInfo) => {
+  const size = sizeOf(testInfo);
+  const session = await readDiverSession(diverStateFile(size, "a"));
+  if (!session) throw new Error("No session for diver a: sign-in must run first");
+  await removeStaleTestPins(request, session.token, size);
+});
