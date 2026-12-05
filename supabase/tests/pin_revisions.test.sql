@@ -1,5 +1,5 @@
 begin;
-select plan(28);
+select plan(30);
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -21,6 +21,14 @@ select policies_are(
 select table_privs_are('public', 'pin_revisions', 'anon', array[]::text[], 'visitors have no right on the history');
 select table_privs_are(
   'public', 'pin_revisions', 'authenticated', array['SELECT'], 'divers can only read the history'
+);
+select ok(
+  not has_sequence_privilege('anon', 'public.pin_revisions_id_seq', 'USAGE, SELECT, UPDATE'),
+  'visitors have no right on the history numbering'
+);
+select ok(
+  not has_sequence_privilege('authenticated', 'public.pin_revisions_id_seq', 'USAGE, SELECT, UPDATE'),
+  'divers have no right on the history numbering'
 );
 
 -- The trigger fires on exactly the columns a diver may edit

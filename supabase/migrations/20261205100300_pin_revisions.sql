@@ -17,6 +17,8 @@ alter table public.pin_revisions enable row level security;
 
 revoke all on public.pin_revisions from anon, authenticated;
 grant select on public.pin_revisions to authenticated;
+-- Supabase also grants the id numbering to both roles by default; only the history trigger uses it.
+revoke all on sequence public.pin_revisions_id_seq from anon, authenticated;
 
 create policy "Divers read history" on public.pin_revisions
   for select to authenticated using (true);
