@@ -16,6 +16,7 @@ import { PlacementBar } from "./PlacementBar";
 import { BOUDRY, MAX_ZOOM, MIN_ZOOM } from "./site";
 import { mapStyle, type MapViewName } from "./style";
 import { useDepthReading } from "./useDepthReading";
+import { useLongPress } from "./useLongPress";
 import { usePlacement, type MapPlace } from "./usePlacement";
 import { ViewSwitcher } from "./ViewSwitcher";
 
@@ -62,6 +63,9 @@ export function MapView({
     onCancel: onPlacingCancel,
   });
 
+  // While placing, a tap does the placing: a long press would only duplicate it.
+  const longPress = useLongPress(placing ? null : onPlace);
+
   const pointOf = (event: MapMouseEvent) => ({ lat: event.lngLat.lat, lon: event.lngLat.lng });
 
   return (
@@ -74,6 +78,7 @@ export function MapView({
       locale={fr.mapLibre}
       attributionControl={{ compact: false }}
       style={{ position: "absolute", inset: 0 }}
+      {...longPress}
       onMouseMove={(event) => readAt(pointOf(event), false)}
       onClick={(event) => (placing ? placeAt(pointOf(event)) : readAt(pointOf(event), true))}
     >
