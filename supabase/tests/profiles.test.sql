@@ -1,5 +1,5 @@
 begin;
-select plan(23);
+select plan(31);
 
 -- Diver B is inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -54,6 +54,10 @@ reset role;
 -- Diver A
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
+select is(
+  (select display_name from public.profiles where id = '22222222-2222-2222-2222-222222222222'),
+  'Plongeur 22222222', 'a diver reads another diver''s pseudonym'
+);
 select lives_ok(
   $$update public.profiles set display_name = 'Marin' where id = '11111111-1111-1111-1111-111111111111'$$,
   'a diver renames their own profile'
@@ -105,6 +109,40 @@ select throws_ok(
 select throws_ok(
   $$update public.profiles set display_name = E'Ma\nrin' where id = '22222222-2222-2222-2222-222222222222'$$,
   '23514', null, 'a pseudonym with a line break is refused'
+);
+select throws_ok(
+  $$update public.profiles set display_name = E'Marin\u00A0'
+    where id = '22222222-2222-2222-2222-222222222222'$$,
+  '23514', null, 'a pseudonym ending with a no-break space is refused'
+);
+select throws_ok(
+  $$update public.profiles set display_name = E'\u00A0Marin'
+    where id = '22222222-2222-2222-2222-222222222222'$$,
+  '23514', null, 'a pseudonym starting with a no-break space is refused'
+);
+select throws_ok(
+  $$update public.profiles set display_name = E'Mar\u200Bin'
+    where id = '22222222-2222-2222-2222-222222222222'$$,
+  '23514', null, 'a pseudonym with a zero-width space is refused'
+);
+select throws_ok(
+  $$update public.profiles set display_name = E'Ma\u202Erin'
+    where id = '22222222-2222-2222-2222-222222222222'$$,
+  '23514', null, 'a pseudonym with a right-to-left override is refused'
+);
+select throws_ok(
+  $$update public.profiles set display_name = E'Ma\u2028rin'
+    where id = '22222222-2222-2222-2222-222222222222'$$,
+  '23514', null, 'a pseudonym with a line separator is refused'
+);
+select throws_ok(
+  $$update public.profiles set display_name = E'Ma\u00ADrin'
+    where id = '22222222-2222-2222-2222-222222222222'$$,
+  '23514', null, 'a pseudonym with a soft hyphen is refused'
+);
+select lives_ok(
+  $$update public.profiles set display_name = 'Zoé Lac' where id = '22222222-2222-2222-2222-222222222222'$$,
+  'a pseudonym with accents and an inner space is accepted'
 );
 select throws_ok(
   $$update public.profiles set locale = 'fra' where id = '22222222-2222-2222-2222-222222222222'$$,

@@ -1,5 +1,5 @@
 begin;
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email)
 values ('11111111-1111-1111-1111-111111111111', 'a@example.test');
@@ -31,6 +31,9 @@ reset role;
 -- Diver A
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
+select results_eq(
+  $$select id from public.sites where id = 'boudry'$$, $$values ('boudry')$$, 'a diver reads the Boudry site'
+);
 select throws_ok(
   $$insert into public.sites values ('x', 'X', 'X', 1, null, '/x')$$, '42501', null,
   'a diver cannot insert a site'
