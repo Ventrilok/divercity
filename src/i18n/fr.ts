@@ -1,4 +1,6 @@
 // French punctuation: U+00A0 (written \u00a0) keeps ":", "?", "«" and "»" on the line of their word.
+import { frAuth } from "./fr-auth";
+
 export const fr = {
   attribution: "Source\u00a0: Office fédéral de topographie swisstopo",
   readout: {
@@ -17,34 +19,7 @@ export const fr = {
     aerial: "Photo aérienne",
     national: "Carte nationale",
   },
-  auth: {
-    signIn: "Se connecter",
-    title: "Connexion",
-    intro: "Recevez un lien de connexion par e-mail, sans mot de passe.",
-    email: "Adresse e-mail",
-    send: "Recevoir le lien",
-    sending: "Envoi…",
-    sent: (email: string) =>
-      `Lien envoyé à ${email}. Ouvrez-le sur cet appareil pour vous connecter.`,
-    failed: "Envoi impossible. Réessayez dans un moment.",
-    captcha: "Vérification anti-robot",
-    close: "Fermer",
-    linkExpired: "Ce lien de connexion a expiré ou a déjà servi. Demandez-en un nouveau.",
-  },
-  account: {
-    title: "Mon compte",
-    signedInWith: "Connecté avec",
-    displayName: "Pseudonyme",
-    hint: "Visible par tous, 2 à 30 caractères.",
-    save: "Enregistrer",
-    saved: "Pseudonyme enregistré.",
-    taken: "Ce pseudonyme est déjà pris.",
-    invalid:
-      "Entre 2 et 30 caractères, sans espace au début ni à la fin. Certains emoji ne sont pas acceptés.",
-    failed: "Enregistrement impossible. Réessayez dans un moment.",
-    signOut: "Se déconnecter",
-    close: "Fermer",
-  },
+  ...frAuth,
   pins: {
     title: "Épingles",
     toggle: (count: number) => (count === 1 ? "1 épingle" : `${count} épingles`),

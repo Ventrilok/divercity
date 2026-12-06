@@ -9,7 +9,11 @@
   "auth": {
     "site_url": "http://localhost:5173",
     "additional_redirect_urls": ["http://localhost:5173/**", "http://localhost:4173/**"],
-    "rate_limit": { "email_sent": 60 },
+    "minimum_password_length": 8,
+    "password_requirements": "",
+    // A full e2e run signs up and signs in from one address, so these two are raised locally; online keeps
+    // Supabase's 30.
+    "rate_limit": { "email_sent": 60, "sign_in_sign_ups": 300, "token_verifications": 300 },
     "captcha": {
       "enabled": true,
       "provider": "turnstile",
@@ -18,7 +22,12 @@
       "secret": "1x0000000000000000000000000000000AA",
     },
     "email": {
+      "enable_confirmations": true,
       "template": {
+        "confirmation": {
+          "subject": "Confirmez votre adresse pour DiverCity",
+          "content_path": "./supabase/templates/confirmation.html",
+        },
         "magic_link": {
           "subject": "Votre lien de connexion à DiverCity",
           "content_path": "./supabase/templates/magic-link.html",

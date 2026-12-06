@@ -27,3 +27,9 @@ export async function getDisplayName(userId: string): Promise<string | null> {
     .maybeSingle();
   return data?.display_name ?? null;
 }
+
+// `null` when the answer cannot be read.
+export async function isDisplayNameTaken(displayName: string): Promise<boolean | null> {
+  const { data, error } = await supabase.rpc("display_name_taken", { candidate: displayName });
+  return error ? null : data;
+}
