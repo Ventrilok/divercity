@@ -26,7 +26,8 @@ export function useStartAfterRelease(onStart: ((point: Wgs84) => void) | null, e
 
   const release = () => {
     const point = pending.current;
-    if (!point) return;
+    // A second release during the frame wait (emulated mouse events after a touch) must not chain another start.
+    if (!point || scheduled.current) return;
     scheduled.current = true;
     frames.current = requestAnimationFrame(() => {
       frames.current = requestAnimationFrame(() => {
