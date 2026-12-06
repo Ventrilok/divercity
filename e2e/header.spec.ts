@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { openAsDiver } from "./divers";
-import { signIn } from "./session";
+import { newDiver, openAsDiver } from "./divers";
+import { signUp } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
@@ -45,14 +45,8 @@ test("fits a 360 px phone", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "phone", "Phone only");
   // A diver of its own: the shared divers keep their pseudonym.
   const stamp = Date.now();
-  await signIn(page, `header-${stamp}@example.test`);
-  await page.locator(".account-button").click();
-  const dialog = page.getByRole("dialog", { name: "Mon compte" });
   const name = `${"W".repeat(17)}${stamp}`;
-  await dialog.getByLabel("Pseudonyme").fill(name);
-  await dialog.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(dialog.getByText("Pseudonyme enregistré.")).toBeVisible();
-  await dialog.getByRole("button", { name: "Fermer" }).click();
+  await signUp(page, { ...newDiver("header"), displayName: name });
 
   await page.setViewportSize({ width: 360, height: 800 });
   await expect(page.locator(".account-button")).toHaveText(name);
@@ -73,17 +67,12 @@ test("signs in from the header", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Connexion" })).toBeVisible();
 });
 
-test("cuts a long pseudonym with an ellipsis from 600 px", async ({ page }) => {
+test("cuts a long pseudonym with an ellipsis from 600 px", async ({ page }, testInfo) => {
   // A diver of its own: the shared divers keep their pseudonym.
   const stamp = Date.now();
-  await signIn(page, `ellipsis-${stamp}@example.test`);
-  await page.locator(".account-button").click();
-  const dialog = page.getByRole("dialog", { name: "Mon compte" });
-  const name = `${"W".repeat(17)}${stamp}`;
-  await dialog.getByLabel("Pseudonyme").fill(name);
-  await dialog.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(dialog.getByText("Pseudonyme enregistré.")).toBeVisible();
-  await dialog.getByRole("button", { name: "Fermer" }).click();
+  // The project's initial keeps parallel projects from picking the same pseudonym.
+  const name = `${"W".repeat(16)}${testInfo.project.name.slice(0, 1)}${stamp}`;
+  await signUp(page, { ...newDiver(`ellipsis-${testInfo.project.name}`), displayName: name });
 
   for (const width of [600, 1024]) {
     await page.setViewportSize({ width, height: 800 });

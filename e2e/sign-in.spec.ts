@@ -1,28 +1,58 @@
 import { expect, test } from "@playwright/test";
 import { expectInBanner, expectInBannerAtEverySize } from "./layout";
+import { fr } from "../src/i18n/fr";
+import { newDiver, readDiver, sizeOf, TEST_PASSWORD } from "./divers";
 import { emailLinkFor } from "./mailpit";
+import { fillSignIn, fillSignUp, signIn } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-test("signs a diver in with the link received by email", async ({ page }, testInfo) => {
-  const email = `diver-${testInfo.project.name}-${Date.now()}@example.test`;
-  await page.goto("/");
-  await page.getByRole("button", { name: "Se connecter" }).click();
-  await page.getByLabel("Adresse e-mail").fill(email);
-  const send = page.getByRole("button", { name: "Recevoir le lien" });
-  await expect(send).toBeEnabled({ timeout: 20_000 });
-  await send.click();
-  await expect(
-    page.getByText(`Lien envoyé à ${email}. Ouvrez-le sur cet appareil pour vous connecter.`),
-  ).toBeVisible();
+test("signs a diver in with the address and the password", async ({ page }, testInfo) => {
+  await signIn(page, await readDiver(sizeOf(testInfo), "a"));
+  await expectInBannerAtEverySize(page, page.locator(".account-button"));
+});
 
-  await page.goto(await emailLinkFor(email));
-  const account = page.locator(".account-button");
-  await expect(account).toHaveText(/^Plongeur [0-9a-f]{8}$/);
-  await expectInBannerAtEverySize(page, account);
+test("gives the same message for an unknown address and a wrong password", async ({
+  page,
+}, testInfo) => {
+  const diver = await readDiver(sizeOf(testInfo), "a");
+  // An address that signed up but never opened its link must not stand out either.
+  const unconfirmed = newDiver(`unc-${testInfo.project.name}`);
+  await fillSignUp(page, unconfirmed);
+  const stranger = {
+    ...diver,
+    email: `nobody-${Date.now()}@example.test`,
+    password: TEST_PASSWORD,
+  };
+  const wrong = "wrong-password-123";
+  for (const attempt of [
+    { ...diver, password: wrong },
+    stranger,
+    { ...unconfirmed, password: wrong },
+  ]) {
+    await fillSignIn(page, attempt);
+    await expect(page.getByRole("alert")).toHaveText(fr.auth.wrongCredentials);
+    await expect(page.locator(".account-button")).toHaveText(fr.auth.signIn);
+  }
+});
+
+test("sends a new confirmation link to an address not yet confirmed", async ({
+  page,
+}, testInfo) => {
+  const diver = newDiver(`conf-${testInfo.project.name}`);
+  await fillSignUp(page, diver);
+  await fillSignIn(page, diver);
+  await expect(page.getByRole("alert")).toHaveText(fr.auth.notConfirmed);
+  const resend = page.getByRole("button", { name: fr.auth.resend });
+  await expect(resend).toBeEnabled({ timeout: 20_000 });
+  await resend.click();
+  await expect(page.getByRole("status")).toHaveText(fr.auth.resent(diver.email));
+
+  await page.goto(await emailLinkFor(diver.email));
+  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
 });
 
 test("keeps the sign-in button inside the header and the screen", async ({ page }) => {
@@ -48,9 +78,7 @@ test("explains an expired link", async ({ page }) => {
     "/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired",
   );
   const dialog = page.getByRole("dialog", { name: "Connexion" });
-  await expect(dialog).toContainText(
-    "Ce lien de connexion a expiré ou a déjà servi. Demandez-en un nouveau.",
-  );
+  await expect(dialog).toContainText(fr.auth.linkExpired);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
   expect(page.url()).not.toContain("#error");
 });

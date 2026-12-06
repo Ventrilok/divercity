@@ -40,19 +40,58 @@ function tokenOf(value: string): string | null {
   return typeof token === "string" ? token : null;
 }
 
-// The saved session of a diver, or null when there is no file yet.
-export async function readDiverSession(file: string): Promise<{ token: string } | null> {
+const DIVER_KEY = "e2e-diver";
+
+// Every localStorage entry of a saved browser state, or null when there is no file yet.
+async function readStorage(file: string): Promise<{ name: string; value: string }[] | null> {
   const context = await request.newContext({ storageState: file }).catch(() => null);
   if (!context) return null;
   const state = await context.storageState();
   await context.dispose();
-  for (const origin of state.origins) {
-    for (const { name, value } of origin.localStorage) {
-      const token = name.endsWith("-auth-token") ? tokenOf(value) : null;
-      if (token) return { token };
-    }
+  return state.origins.flatMap((origin) => origin.localStorage);
+}
+
+// The saved session of a diver, or null when there is no file yet.
+export async function readDiverSession(file: string): Promise<{ token: string } | null> {
+  for (const { name, value } of (await readStorage(file)) ?? []) {
+    const token = name.endsWith("-auth-token") ? tokenOf(value) : null;
+    if (token) return { token };
   }
   return null;
+}
+
+// The setup project saves the diver's credentials in the same file as its session, under a key the site ignores.
+export async function saveDiver(page: Page, diver: Diver): Promise<void> {
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [
+    DIVER_KEY,
+    JSON.stringify(diver),
+  ] as const);
+}
+
+export async function readDiver(size: Size, role: Role): Promise<Diver> {
+  const stored = (await readStorage(diverStateFile(size, role)))?.find(
+    ({ name }) => name === DIVER_KEY,
+  );
+  const diver = stored ? parseJson(stored.value) : null;
+  if (isDiver(diver)) return diver;
+  throw new Error(`No diver in ${diverStateFile(size, role)}: run the setup project`);
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+function isDiver(value: unknown): value is Diver {
+  return (
+    isRecord(value) &&
+    typeof value["email"] === "string" &&
+    typeof value["password"] === "string" &&
+    typeof value["displayName"] === "string"
+  );
 }
 
 // Same screen as the project, signed in as the prepared diver. Close it, never sign out: the session is shared.

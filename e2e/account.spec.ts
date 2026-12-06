@@ -1,7 +1,8 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { expectInBannerAtEverySize } from "./layout";
-import { signIn } from "./session";
+import { newDiver, readDiver, sizeOf } from "./divers";
+import { signIn, signUp } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
@@ -22,18 +23,9 @@ async function rename(page: Page, name: string) {
   return dialog;
 }
 
-async function secondDiver(browser: Browser, email: string, name: string): Promise<void> {
-  const context = await browser.newContext();
-  const other = await context.newPage();
-  await signIn(other, email);
-  const dialog = await rename(other, name);
-  await expect(dialog.getByText("Pseudonyme enregistré.")).toBeVisible();
-  await context.close();
-}
-
 test("changes the pseudonym and keeps it after a reload", async ({ page }, testInfo) => {
   const stamp = Date.now();
-  await signIn(page, `rename-${testInfo.project.name}-${stamp}@example.test`);
+  await signUp(page, newDiver(`rename-${testInfo.project.name}`));
   // The longest allowed pseudonym, in wide letters, to measure the worst case.
   // The project's initial keeps parallel projects from picking the same pseudonym.
   const name = `${"W".repeat(16)}${testInfo.project.name.slice(0, 1)}${stamp}`;
@@ -48,15 +40,9 @@ test("changes the pseudonym and keeps it after a reload", async ({ page }, testI
   await expectInBannerAtEverySize(page, account);
 });
 
-test("refuses a pseudonym already taken, whatever the case", async ({
-  page,
-  browser,
-}, testInfo) => {
-  const stamp = Date.now();
-  const taken = `Taken${testInfo.project.name}${stamp}`;
-  await secondDiver(browser, `second-${testInfo.project.name}-${stamp}@example.test`, taken);
-
-  await signIn(page, `first-${testInfo.project.name}-${stamp}@example.test`);
+test("refuses a pseudonym already taken, whatever the case", async ({ page }, testInfo) => {
+  const taken = (await readDiver(sizeOf(testInfo), "b")).displayName;
+  await signUp(page, newDiver(`first-${testInfo.project.name}`));
   const dialog = await rename(page, taken.toUpperCase());
   const field = dialog.getByLabel("Pseudonyme");
   await expect(dialog.getByText("Ce pseudonyme est déjà pris.")).toBeVisible();
@@ -74,7 +60,8 @@ test("refuses a pseudonym already taken, whatever the case", async ({
 });
 
 test("names the account button while the pseudonym is unknown", async ({ page }, testInfo) => {
-  await signIn(page, `unnamed-${testInfo.project.name}-${Date.now()}@example.test`);
+  const diver = await readDiver(sizeOf(testInfo), "a");
+  await signIn(page, diver);
   const account = page.locator(".account-button");
   const isProfileRead = (url: URL) => url.pathname.endsWith("/rest/v1/profiles");
 
@@ -90,7 +77,7 @@ test("names the account button while the pseudonym is unknown", async ({ page },
   await page.reload();
   await expect(account).toHaveText("Mon compte");
   release();
-  await expect(account).toHaveText(/^Plongeur [0-9a-f]{8}$/);
+  await expect(account).toHaveText(diver.displayName);
 
   // When it cannot be read.
   await page.unroute(isProfileRead);
@@ -102,7 +89,8 @@ test("names the account button while the pseudonym is unknown", async ({ page },
 test("never shows « Se connecter » to a signed-in diver while the page loads", async ({
   page,
 }, testInfo) => {
-  await signIn(page, `flash-${testInfo.project.name}-${Date.now()}@example.test`);
+  const diver = await readDiver(sizeOf(testInfo), "a");
+  await signIn(page, diver);
   await page.addInitScript(() => {
     new MutationObserver(() => {
       const seen = [...document.querySelectorAll("button")].some(
@@ -112,12 +100,12 @@ test("never shows « Se connecter » to a signed-in diver while the page loads",
     }).observe(document, { childList: true, subtree: true, characterData: true });
   });
   await page.reload();
-  await expect(page.locator(".account-button")).toHaveText(/^Plongeur [0-9a-f]{8}$/);
+  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
   await expect(page.locator("html")).not.toHaveAttribute("data-saw-sign-in", "true");
 });
 
 test("signs the diver out", async ({ page }, testInfo) => {
-  await signIn(page, `leaving-${testInfo.project.name}-${Date.now()}@example.test`);
+  await signIn(page, await readDiver(sizeOf(testInfo), "a"));
   const dialog = await openAccount(page);
   await dialog.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page.getByRole("button", { name: "Se connecter" })).toBeVisible();
