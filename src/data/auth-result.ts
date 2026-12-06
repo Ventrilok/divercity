@@ -1,9 +1,12 @@
-export type AuthFailure = "weak-password" | "limited" | "failed";
+export type AuthFailure =
+  "wrong-credentials" | "not-confirmed" | "weak-password" | "limited" | "failed";
 
 export function authFailure(error: {
   code?: string | undefined;
   status?: number | undefined;
 }): AuthFailure {
+  if (error.code === "invalid_credentials") return "wrong-credentials";
+  if (error.code === "email_not_confirmed") return "not-confirmed";
   if (error.code === "weak_password") return "weak-password";
   if (error.status === 429 || error.code?.startsWith("over_")) return "limited";
   return "failed";

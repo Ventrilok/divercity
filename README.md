@@ -33,8 +33,8 @@ Pour le test de bout en bout, installer une fois le navigateur de Playwright ave
 sur le port 4173 et le teste sur téléphone, tablette et ordinateur. Sans les tuiles, il échoue et indique de
 lancer le pipeline ; sans la pile locale, il indique de lancer `supabase start`. Il tourne en local uniquement ;
 il passera dans la CI à l'étape 7.
-Il connecte deux plongeurs par taille d'écran ; leurs sessions sont gardées dans `e2e/.auth/` et renouvelées
-après 15 minutes. Les épingles créées par les tests sont supprimées à la fin de chaque test, même après un
+Il inscrit trois plongeurs par taille d'écran (neuf par lancement) puis les connecte par mot de passe ; leurs
+sessions et leurs identifiants sont gardés dans `e2e/.auth/` et renouvelés après 15 minutes. Les épingles créées par les tests sont supprimées à la fin de chaque test, même après un
 délai dépassé, et chaque lancement commence par supprimer les épingles de test restantes de sa taille d'écran ;
 deux `npm run e2e` ne doivent donc jamais tourner en même temps.
 
@@ -52,12 +52,13 @@ Prérequis : Docker et la CLI Supabase 3.4.0.
 
 ## Se connecter en local
 
-Pile locale lancée et `.env.local` en place : `npm run dev`, bouton « Se connecter », saisir une adresse. La
-vérification anti-robot utilise la clé de test de Cloudflare, qui réussit toujours. Le lien de connexion n'est
-pas envoyé : il arrive dans Mailpit (`http://127.0.0.1:54324`). L'ouvrir sur le même navigateur connecte le
-plongeur, et son pseudonyme remplace le bouton. Un clic sur le pseudonyme ouvre « Mon compte » : on y change de
-pseudonyme (2 à 30 caractères, unique sans tenir compte des majuscules) et on se déconnecte. Un lien expiré ou
-déjà utilisé ouvre la fenêtre de connexion avec une explication.
+Pile locale lancée et `.env.local` en place : `npm run dev`, bouton « Se connecter », puis « Créer un compte » :
+pseudonyme (2 à 30 caractères, unique sans tenir compte des majuscules), adresse e-mail et mot de passe (8
+caractères au moins). La vérification anti-robot utilise la clé de test de Cloudflare, qui réussit toujours. Le lien
+de confirmation n'est pas envoyé : il arrive dans Mailpit (`http://127.0.0.1:54324`). Une fois ouvert, le plongeur
+est connecté et son pseudonyme remplace le bouton ; ensuite, adresse et mot de passe suffisent. Un clic sur le
+pseudonyme ouvre « Mon compte » : on y change de pseudonyme et on se déconnecte. Un lien expiré ou déjà utilisé
+ouvre la fenêtre de connexion avec une explication.
 
 ## Variables du site
 

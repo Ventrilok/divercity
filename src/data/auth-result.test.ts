@@ -6,6 +6,11 @@ describe("authFailure", () => {
     expect(authFailure({ code: "weak_password", status: 422 })).toBe("weak-password");
   });
 
+  it("tells wrong credentials and an unconfirmed address", () => {
+    expect(authFailure({ code: "invalid_credentials", status: 400 })).toBe("wrong-credentials");
+    expect(authFailure({ code: "email_not_confirmed", status: 400 })).toBe("not-confirmed");
+  });
+
   it("tells a rate limit", () => {
     expect(authFailure({ code: "over_request_rate_limit", status: 429 })).toBe("limited");
     expect(authFailure({ code: "over_email_send_rate_limit", status: 429 })).toBe("limited");
