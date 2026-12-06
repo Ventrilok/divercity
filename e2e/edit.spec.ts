@@ -134,7 +134,7 @@ test("edits a pin and shows the new version", async ({ browser, request, testPin
   const size = sizeOf(testInfo);
   const name = `Édition ${size} ${Date.now()}`;
   const renamed = `Édition revue ${size} ${Date.now()}`;
-  const preparer = await openAsDiver(browser, testInfo, "b");
+  const preparer = await openAsDiver(browser, testInfo, "c");
   await testPins.create(preparer.token, { name, type: "wreck", at: STACK });
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
@@ -163,7 +163,7 @@ test("moves a pin and reads its model depth again", async ({ browser, testPins }
   const size = sizeOf(testInfo);
   const spot = SPOTS.move[size];
   const name = `Déplacement ${size} ${Date.now()}`;
-  const preparer = await openAsDiver(browser, testInfo, "b");
+  const preparer = await openAsDiver(browser, testInfo, "c");
   await testPins.create(preparer.token, {
     name,
     type: "wreck",
@@ -198,7 +198,7 @@ test("keeps a measured depth when moving", async ({ browser, testPins }, testInf
   const size = sizeOf(testInfo);
   const spot = SPOTS.move[size];
   const name = `Mesure ${size} ${Date.now()}`;
-  const preparer = await openAsDiver(browser, testInfo, "b");
+  const preparer = await openAsDiver(browser, testInfo, "c");
   await testPins.create(preparer.token, {
     name,
     type: "wreck",

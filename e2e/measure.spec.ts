@@ -1,11 +1,11 @@
 import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
-import { openAsDiver } from "./divers";
+import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { expectClearAtEverySize } from "./layout";
 import { openPanel } from "./panel";
 import { mapBox, screenPositionInView, tapInView, viewAt, viewLink } from "./pointer";
-import { MEASURE } from "./spots";
+import { MEASURE, MEASURE_PINS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
 const AT = viewAt(MEASURE.centre, 17);
@@ -113,4 +113,51 @@ test("leaves no stray end when both taps hit the same point", async ({ page }) =
   await expect(page.locator(".measure-point")).toHaveCount(2);
   await tapInView(page, MEASURE.b, AT);
   await expect(page.locator(".measure-point")).toHaveCount(1);
+});
+
+test("measures along the bottom and gives the depths at both ends", async ({ page }) => {
+  const bar = await openMeasure(page);
+  await tapInView(page, MEASURE.a, AT);
+  await tapInView(page, MEASURE.b, AT);
+
+  await expect(bar).toContainText(/\d+ m le long du fond/);
+  const text = await bar.innerText();
+  const flat = Number(/(\d+) m à plat/.exec(text)?.[1]);
+  const along = Number(/(\d+) m le long du fond/.exec(text)?.[1]);
+  expect(along).toBeGreaterThanOrEqual(flat);
+  expect(along).toBeLessThanOrEqual(flat + 30);
+  expect(text).toMatch(/De \d+,\d m à \d+,\d m de profondeur/);
+});
+
+test("measures from one pin to another with the keyboard", async ({
+  browser,
+  page,
+  testPins,
+}, testInfo) => {
+  test.skip(sizeOf(testInfo) !== "desktop", "The keyboard is for computers");
+  const size = sizeOf(testInfo);
+  const stamp = Date.now();
+  const nameP = `Mesure P ${size} ${stamp}`;
+  const nameQ = `Mesure Q ${size} ${stamp}`;
+  const diver = await openAsDiver(browser, testInfo, "b");
+  try {
+    await testPins.create(diver.token, { name: nameP, type: "wreck", at: MEASURE_PINS.p });
+    await testPins.create(diver.token, { name: nameQ, type: "wreck", at: MEASURE_PINS.q });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: fr.measure.start }).click();
+    const bar = page.getByRole("region", { name: fr.measure.label });
+    const map = page.locator(".map-area");
+    for (const name of [nameP, nameQ]) {
+      const marker = map.getByRole("button", { name: new RegExp(`^${name}`) });
+      await marker.focus();
+      await page.keyboard.press("Enter");
+    }
+    await expect(bar).toContainText("300 m à plat");
+    const bearing = /Cap magnétique (\d+)°/.exec(await bar.innerText());
+    expect(Math.abs(Number(bearing?.[1]) - 86)).toBeLessThanOrEqual(1);
+    await expect(bar).toContainText(fr.measure.alongBottomUnknown);
+  } finally {
+    await diver.close();
+  }
 });

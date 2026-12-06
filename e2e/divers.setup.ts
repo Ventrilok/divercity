@@ -3,18 +3,11 @@ import { diverStateFile, readDiverSession, sizeOf, type Role } from "./divers";
 import { removeStaleTestPins } from "./pins-api";
 import { signIn } from "./session";
 
-const MAX_AGE_MS = 15 * 60 * 1000;
-
-async function isFresh(file: string): Promise<boolean> {
-  const session = await readDiverSession(file);
-  return session !== null && Date.now() - session.issuedAtMs < MAX_AGE_MS;
-}
-
-for (const role of ["a", "b"] satisfies Role[]) {
+for (const role of ["a", "b", "c"] satisfies Role[]) {
   setup(`signs in diver ${role}`, async ({ browser }, testInfo) => {
     const size = sizeOf(testInfo);
     const file = diverStateFile(size, role);
-    if (await isFresh(file)) return;
+    // A new account every run: two runs back to back must not share one account's write window.
     const context = await browser.newContext(testInfo.project.use);
     const page = await context.newPage();
     await signIn(page, `diver-${role}-${size}-${Date.now()}@example.test`);

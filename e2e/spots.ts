@@ -47,6 +47,12 @@ export const MEASURE = {
   centre: { e: 2_557_270, n: 1_201_160 },
 } satisfies Record<string, Lv95>;
 
+// Two pins 300 m apart, for a measure from pin to pin. The line between them runs along the southern edge of the data, where some points have no depth.
+export const MEASURE_PINS = {
+  p: { e: 2_556_700, n: 1_199_300 },
+  q: { e: 2_557_000, n: 1_199_300 },
+} satisfies Record<string, Lv95>;
+
 // Touch screens only: a long press needs a finger.
 export const LONG_PRESS_SPOTS = {
   phone: { e: 2_557_200, n: 1_200_100 },

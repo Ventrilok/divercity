@@ -43,7 +43,7 @@ async function prepareShownHazard(
 }
 
 test("exports the shown pins as CSV", async ({ browser, page, testPins }, testInfo) => {
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "c");
   try {
     const { panel, hazard, wreck } = await prepareShownHazard(
       page,
@@ -76,7 +76,7 @@ test("exports the shown pins as CSV", async ({ browser, page, testPins }, testIn
 });
 
 test("exports the shown pins as GeoJSON", async ({ browser, page, testPins }, testInfo) => {
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "c");
   try {
     const { panel, hazard, wreck } = await prepareShownHazard(
       page,

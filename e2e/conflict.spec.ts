@@ -27,7 +27,7 @@ test("warns about a change made meanwhile and keeps the input", async ({
   testPins,
 }, testInfo) => {
   const name = `Conflit ${sizeOf(testInfo)} ${Date.now()}`;
-  const other = await openAsDiver(browser, testInfo, "b");
+  const other = await openAsDiver(browser, testInfo, "c");
   const id = await testPins.create(other.token, { name, type: "wreck", at: STACK, note: "Départ" });
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
@@ -57,7 +57,7 @@ test("keeps the input of a pin deleted meanwhile", async ({
   testPins,
 }, testInfo) => {
   const name = `Supprimée ${sizeOf(testInfo)} ${Date.now()}`;
-  const other = await openAsDiver(browser, testInfo, "b");
+  const other = await openAsDiver(browser, testInfo, "c");
   const id = await testPins.create(other.token, { name, type: "wreck", at: STACK, note: "Départ" });
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
