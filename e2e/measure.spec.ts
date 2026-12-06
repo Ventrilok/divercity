@@ -75,7 +75,7 @@ test("starts again on a third tap", async ({ page }) => {
   await expect(bar).toContainText(fr.measure.to);
 });
 
-test("ends with « Terminer » or Escape", async ({ page }) => {
+test("ends with « Effacer la mesure » or Escape", async ({ page }) => {
   const bar = await openMeasure(page);
   const readout = page.getByRole("region", { name: fr.readout.label });
   await expect(readout).toBeHidden();

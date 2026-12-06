@@ -5,14 +5,16 @@ import type { Reading } from "./pointer-reading";
 
 export function DepthReadout({ reading }: { reading: Reading | null }) {
   return (
-    <section className="depth-readout" aria-label={fr.readout.label}>
+    <section className="map-card depth-readout" aria-label={fr.readout.label}>
       {reading ? (
         <>
           <p>
             {fr.readout.depth}{" "}
-            {reading.depthM === null ? fr.readout.noDepth : formatDepthM(reading.depthM)}
+            <span className="number depth-readout-value">
+              {reading.depthM === null ? fr.readout.noDepth : formatDepthM(reading.depthM)}
+            </span>
           </p>
-          <p>
+          <p className="number">
             {fr.readout.coordinates} {formatLv95(wgs84ToLv95(reading.point))}
           </p>
         </>
