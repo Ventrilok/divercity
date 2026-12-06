@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
 import { newDraft } from "./draft";
 import {
+  cancelPlacing,
   INITIAL_PANEL,
   openEditor,
   placed,
@@ -54,6 +55,29 @@ describe("a pressed point", () => {
 
   it("opens the form of a new pin only when the placement is confirmed", () => {
     expect(placed(startPlacingAt(INITIAL_PANEL, point), place).view).toEqual(newForm);
+  });
+});
+
+describe("cancelling a placement started by a press", () => {
+  const point = { lat: 46.95, lon: 6.87 };
+
+  it("leaves a folded list folded and keeps the focus where it is", () => {
+    const state = cancelPlacing(startPlacingAt({ ...INITIAL_PANEL, open: false }, point));
+    expect(state.placing).toBeNull();
+    expect(state.open).toBe(false);
+    expect(state.addFocus).toBe(0);
+  });
+
+  it("reopens a list that was open and gives the focus to adding a pin", () => {
+    const state = cancelPlacing(startPlacingAt({ ...INITIAL_PANEL, open: true }, point));
+    expect(state.open).toBe(true);
+    expect(state.addFocus).toBe(1);
+  });
+
+  it("still reopens the list when the button started the placement", () => {
+    const state = cancelPlacing(startPlacing({ ...INITIAL_PANEL, open: false }, "new"));
+    expect(state.open).toBe(true);
+    expect(state.addFocus).toBe(1);
   });
 });
 

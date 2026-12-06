@@ -113,6 +113,32 @@ test("places nothing when a long press is followed by a pan", async ({ browser }
   }
 });
 
+test("leaves the list folded when a pressed placement is cancelled", async ({
+  browser,
+}, testInfo) => {
+  if (sizeOf(testInfo) === "desktop") {
+    test.skip(true, "The desktop list never folds");
+    return;
+  }
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await page.goto("/");
+    await expectReadyAsDiver(page);
+    const toggle = page.locator(".pins-toggle");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await pressAt(page, LONG_PRESS_SPOTS[sizeOf(testInfo)]);
+    const card = await placementCard(page);
+    await card.getByRole("button", { name: fr.placement.cancel }).click();
+
+    await expect(placementRegion(page)).toHaveCount(0);
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator(".pin-editor")).toHaveCount(0);
+  } finally {
+    await diver.close();
+  }
+});
+
 test("does not start a pin when the map is turned with the right button", async ({
   browser,
 }, testInfo) => {

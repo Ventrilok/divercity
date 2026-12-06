@@ -78,7 +78,7 @@ test("slides the map under the pin", async ({ browser }, testInfo) => {
 });
 
 test("keeps the tip on the centre when the list folds", async ({ browser }, testInfo) => {
-  test.skip(sizeOf(testInfo) !== "phone", "Only the phone folds its list");
+  test.skip(sizeOf(testInfo) !== "phone", "The tablet folds its list too, covered elsewhere");
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {

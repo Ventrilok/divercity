@@ -26,6 +26,8 @@ export async function expectClearOfSwitcher(page: Page, control: Locator): Promi
 export async function expectClearOfMapCorners(page: Page, control: Locator): Promise<void> {
   const box = await control.boundingBox();
   if (!box) throw new Error("Missing box");
+  // Without the credit on screen the loop below would pass for nothing.
+  await expect(page.locator(".maplibregl-ctrl-attrib")).toBeVisible();
   const others = page.locator(".maplibregl-ctrl-attrib, .maplibregl-ctrl-group");
   const width = page.viewportSize()?.width;
   for (const other of await others.all()) {

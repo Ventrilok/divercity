@@ -45,6 +45,7 @@ describe("panel state", () => {
       addFocus: 0,
       moveFocus: 0,
       placing: null,
+      reopen: true,
       notice: null,
     });
   });
@@ -58,6 +59,7 @@ describe("panel state", () => {
       addFocus: 0,
       moveFocus: 0,
       placing: null,
+      reopen: true,
       notice: null,
     });
   });
