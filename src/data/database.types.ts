@@ -115,7 +115,9 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "display_name_taken":
+{ Args: { "candidate": string }; Returns: boolean
+                           }
           }
           Enums: {
             "depth_source": "model"|"measured","pin_type": "wreck"|"structure"|"relief"|"fauna_flora"|"landmark"|"hazard"|"other","revision_action": "create"|"update"|"delete"
