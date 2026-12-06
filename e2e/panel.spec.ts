@@ -5,6 +5,9 @@ import { mapBox } from "./pointer";
 
 const DESKTOP_FROM = 1024;
 const TABLET_FROM = 600;
+// The header spans the window above the map and the panel: 56 px below 600 px, 64 px from there.
+const HEADER_PHONE = 56;
+const HEADER_WIDE = 64;
 
 test("places the pins panel for the screen size", async ({ page }) => {
   await page.goto("/");
@@ -16,7 +19,11 @@ test("places the pins panel for the screen size", async ({ page }) => {
 
   if (viewport.width >= DESKTOP_FROM) {
     const box = await panel.boundingBox();
-    expect(box).toMatchObject({ x: viewport.width - 360, width: 360, height: viewport.height });
+    expect(box).toMatchObject({
+      x: viewport.width - 360,
+      width: 360,
+      height: viewport.height - HEADER_WIDE,
+    });
     await expect(toggle).toBeHidden();
     await expect(title).toBeVisible();
     expect((await mapBox(page)).width).toBe(viewport.width - 360);
@@ -29,7 +36,10 @@ test("places the pins panel for the screen size", async ({ page }) => {
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(title).toBeVisible();
-    expect(await panel.boundingBox()).toMatchObject({ width: 360, height: viewport.height });
+    expect(await panel.boundingBox()).toMatchObject({
+      width: 360,
+      height: viewport.height - HEADER_WIDE,
+    });
     await toggle.click();
     await expect.poll(async () => (await panel.boundingBox())?.width).toBe(48);
   } else {
@@ -37,9 +47,8 @@ test("places the pins panel for the screen size", async ({ page }) => {
     await toggle.click();
     await expect(title).toBeVisible();
     const open = await panel.boundingBox();
-    expect(Math.abs((open?.height ?? 0) - Math.round(0.6 * viewport.height))).toBeLessThanOrEqual(
-      1,
-    );
+    const body = viewport.height - HEADER_PHONE;
+    expect(Math.abs((open?.height ?? 0) - Math.round(0.6 * body))).toBeLessThanOrEqual(1);
     const map = await mapBox(page);
     expect(Math.abs(map.y + map.height - (open?.y ?? 0))).toBeLessThanOrEqual(1);
   }

@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-// The account control goes below the view switcher under this map width (see auth.css).
+// Map widths around which the map's own controls were once re-arranged: the checks keep probing them.
 export const BESIDE_SWITCHER_FROM = 728;
 
 // Window widths where the map area crosses that width: the panel takes 360 px on desktop, 48 px on tablet.
@@ -60,5 +60,28 @@ export async function expectClearAtEverySize(
     await page.setViewportSize({ width, height: 800 });
     await expectClearOfSwitcher(page, control);
     await alsoClearOf(page, control);
+  }
+}
+
+// The account control lives in the header: inside the banner and the screen, and big enough to press.
+export async function expectInBanner(page: Page, control: Locator): Promise<void> {
+  const viewport = page.viewportSize();
+  const box = await control.boundingBox();
+  const banner = await page.getByRole("banner").boundingBox();
+  if (!viewport || !box || !banner) throw new Error("Missing box or viewport");
+  const at = `at ${viewport.width} px`;
+  expect(box.x, at).toBeGreaterThanOrEqual(banner.x);
+  expect(box.y, at).toBeGreaterThanOrEqual(banner.y);
+  expect(box.x + box.width, at).toBeLessThanOrEqual(banner.x + banner.width);
+  expect(box.y + box.height, at).toBeLessThanOrEqual(banner.y + banner.height);
+  expect(box.x + box.width, at).toBeLessThanOrEqual(viewport.width);
+  expect(box.width, at).toBeGreaterThanOrEqual(44);
+  expect(box.height, at).toBeGreaterThanOrEqual(44);
+}
+
+export async function expectInBannerAtEverySize(page: Page, control: Locator): Promise<void> {
+  for (const width of [page.viewportSize()?.width ?? 1280, 1024, 1023, 600, 599, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expectInBanner(page, control);
   }
 }
