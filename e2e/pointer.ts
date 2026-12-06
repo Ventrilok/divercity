@@ -101,3 +101,35 @@ export async function pointAt(page: Page, point: Lv95): Promise<void> {
     await page.mouse.move(x, y);
   }
 }
+
+// Drags the map from just above its centre, where a marker over the centre can be: the markers let it through.
+// The finger or button is held still for 250 ms before it lets go, so MapLibre adds no inertia.
+export async function dragMap(page: Page, dx: number, dy: number): Promise<void> {
+  const box = await mapBox(page);
+  const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 - 20 };
+  const steps = 12;
+  const at = (step: number) => ({
+    x: from.x + (dx * step) / steps,
+    y: from.y + (dy * step) / steps,
+  });
+  if (test.info().project.use.hasTouch) {
+    const session = await page.context().newCDPSession(page);
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
+    for (let step = 1; step <= steps; step += 1) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [at(step)],
+      });
+      await page.waitForTimeout(16);
+    }
+    await page.waitForTimeout(250);
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await session.detach();
+    return;
+  }
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(at(steps).x, at(steps).y, { steps });
+  await page.waitForTimeout(250);
+  await page.mouse.up();
+}

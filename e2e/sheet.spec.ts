@@ -88,7 +88,8 @@ test("opens the sheet from the map and centres the map on the pin", async ({
         if (!box) return Number.POSITIVE_INFINITY;
         return Math.max(
           Math.abs(box.x + box.width / 2 - (map.x + map.width / 2)),
-          Math.abs(box.y + box.height / 2 - (map.y + map.height / 2)),
+          // The tip of the pin, not its middle, is the position the map centres on.
+          Math.abs(box.y + box.height - (map.y + map.height / 2)),
         );
       })
       .toBeLessThanOrEqual(2);

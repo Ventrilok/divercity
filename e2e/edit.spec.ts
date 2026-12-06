@@ -6,8 +6,14 @@ import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { openPanel } from "./panel";
 import { pseudonymOf } from "./pins-api";
-import { formPosition, placementBar, startPlacement } from "./placement";
-import { longPressAt, mapBox, readLv95, tapAt } from "./pointer";
+import {
+  cardPosition,
+  confirmPlacement,
+  formPosition,
+  placementCard,
+  startPlacement,
+} from "./placement";
+import { dragMap, longPressAt, mapBox, readLv95, screenPosition } from "./pointer";
 import { LONG_PRESS_SPOTS, SPOTS, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -34,25 +40,21 @@ function startOf(spot: Lv95): Lv95 {
   return { e: spot.e, n: spot.n + 200 };
 }
 
-// Presses "Déplacer", waits for the map to be whole, and taps the spot, which the map shows around the pin.
+// Presses "Déplacer", waits for the map to be whole and centred on the pin, slides the map until the spot
+// sits under the fixed pin, and validates.
 async function moveTo(page: Page, name: string, spot: Lv95): Promise<void> {
   await page.getByRole("button", { name: fr.editor.move }).click();
-  await placementBar(page);
-  // The map is still moving to the pin and taking its new size until the pin sits at the centre of the map.
-  const marker = page
-    .locator(".map-area")
-    .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
-  await expect
-    .poll(async () => {
-      const [area, box] = await Promise.all([mapBox(page), marker.boundingBox()]);
-      if (!box) return Number.POSITIVE_INFINITY;
-      return Math.hypot(
-        box.x + box.width / 2 - (area.x + area.width / 2),
-        box.y + box.height / 2 - (area.y + area.height / 2),
-      );
-    })
-    .toBeLessThan(3);
-  await tapAt(page, spot, startOf(spot));
+  await placementCard(page);
+  await expect(
+    page.locator(".map-area").getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` }),
+  ).toHaveCount(0);
+  // The map is still easing to the pin until the card shows the pin's position.
+  await expect.poll(async () => distanceM(await cardPosition(page), startOf(spot))).toBeLessThan(5);
+  const map = await mapBox(page);
+  const from = screenPosition(spot, map, startOf(spot));
+  await dragMap(page, map.x + map.width / 2 - from.x, map.y + map.height / 2 - from.y);
+  await expect.poll(async () => distanceM(await cardPosition(page), spot)).toBeLessThan(5);
+  await confirmPlacement(page);
 }
 
 test("places a pin with a long press", async ({ browser }, testInfo) => {
