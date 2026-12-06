@@ -27,7 +27,6 @@ export const SPOTS = {
     desktop: { e: 2_557_200, n: 1_199_500 },
   },
   // In deep water, where the model gives a depth. No test saves a pin here: placement.spec.ts reads a depth, then opens a form it never saves.
-  // Kept clear of the points other tests tap or save pins on at the same time, which made the first tap miss.
   depthTap: {
     phone: { e: 2_557_100, n: 1_200_400 },
     tablet: { e: 2_557_200, n: 1_199_700 },
@@ -40,6 +39,13 @@ export const SPOTS = {
     desktop: { e: 2_556_900, n: 1_199_900 },
   },
 } satisfies Record<string, Record<Size, Lv95>>;
+
+// Where measure.spec.ts taps, at zoom 17. No pin is ever saved here: the line and its two ends must stay clear of markers.
+export const MEASURE = {
+  a: { e: 2_557_240, n: 1_201_120 },
+  b: { e: 2_557_300, n: 1_201_200 },
+  centre: { e: 2_557_270, n: 1_201_160 },
+} satisfies Record<string, Lv95>;
 
 // Touch screens only: a long press needs a finger.
 export const LONG_PRESS_SPOTS = {

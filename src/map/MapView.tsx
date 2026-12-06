@@ -17,6 +17,7 @@ import { useDepthReading } from "./useDepthReading";
 import { useLongPress } from "./useLongPress";
 import { useMapClick } from "./useMapClick";
 import { useMapFocus, type MapFocus } from "./useMapFocus";
+import { useMeasure } from "./useMeasure";
 import { usePlacement, type MapPlace } from "./usePlacement";
 import { useReportedView } from "./useReportedView";
 
@@ -63,7 +64,8 @@ export function MapView({
 }: MapViewProps) {
   const mapRef = useRef<MapRef>(null);
   const { layer, setLayer, mapProps } = useReportedView(mapRef, initialLayer, onViewChange);
-  const { reading, readAt } = useDepthReading(placing);
+  const measure = useMeasure(placing);
+  const { reading, readAt } = useDepthReading(placing || measure.active);
 
   useMapFocus(mapRef, focus);
 
@@ -73,9 +75,9 @@ export function MapView({
     onCancel: onPlacingCancel,
   });
 
-  // While placing, a tap does the placing: a long press would only duplicate it.
-  const longPress = useLongPress(placing ? null : onPlace);
-  const onClick = useMapClick({ placing, placeAt, readAt });
+  // While placing or measuring, a tap does the work: a long press would only duplicate it.
+  const longPress = useLongPress(placing || measure.active ? null : onPlace);
+  const onClick = useMapClick({ placing, measure, placeAt, readAt });
 
   return (
     <MapLibreMap
@@ -93,6 +95,7 @@ export function MapView({
         layer={layer}
         onLayerChange={setLayer}
         placing={placing}
+        measure={measure}
         reading={reading}
         onPlaceAtCentre={placeAtCentre}
         onPlacingCancel={onPlacingCancel}
