@@ -1,11 +1,13 @@
 import { Marker } from "react-map-gl/maplibre";
-import { PlacementBar } from "./PlacementBar";
+import { PlacementCard } from "./PlacementCard";
+import { PlacementPin } from "./PlacementPin";
 import { DepthReadout } from "./DepthReadout";
 import { MeasureBar } from "./MeasureBar";
 import { MeasureLine } from "./MeasureLine";
 import { MeasureButton } from "./MeasureButton";
 import type { Reading } from "./pointer-reading";
 import type { MapViewName } from "./style";
+import type { CentreReading } from "./useCentreReading";
 import type { useMeasure } from "./useMeasure";
 import { ViewSwitcher } from "./ViewSwitcher";
 
@@ -15,6 +17,7 @@ type Props = {
   placing: boolean;
   measure: ReturnType<typeof useMeasure>;
   reading: Reading | null;
+  centreReading: CentreReading | null;
   onPlaceAtCentre: () => void;
   onPlacingCancel: () => void;
   onMeasureStart: () => void;
@@ -27,6 +30,7 @@ export function MapOverlays({
   placing,
   measure,
   reading,
+  centreReading,
   onPlaceAtCentre,
   onPlacingCancel,
   onMeasureStart,
@@ -50,7 +54,14 @@ export function MapOverlays({
           <DepthReadout reading={reading} />
         </div>
       )}
-      {placing && <PlacementBar onCentre={onPlaceAtCentre} onCancel={onPlacingCancel} />}
+      {placing && <PlacementPin />}
+      {placing && (
+        <PlacementCard
+          reading={centreReading}
+          onConfirm={onPlaceAtCentre}
+          onCancel={onPlacingCancel}
+        />
+      )}
       {measure.active && measure.points && <MeasureLine points={measure.points} />}
       {measure.active && (
         <MeasureBar
