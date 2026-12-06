@@ -13,8 +13,9 @@ import {
   placementCard,
   startPlacement,
 } from "./placement";
-import { dragMap, mapBox, pressAt, readLv95, screenPosition } from "./pointer";
+import { dragMap, longPressAt, mapBox, pressAt, readLv95, screenPosition } from "./pointer";
 import { LONG_PRESS_SPOTS, SPOTS, STACK } from "./spots";
+import { expectReadyAsDiver } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
@@ -57,21 +58,56 @@ async function moveTo(page: Page, name: string, spot: Lv95): Promise<void> {
   await confirmPlacement(page);
 }
 
+const droppedPin = (page: Page) => page.locator(".dropped-pin");
+const placementRegion = (page: Page) => page.getByRole("region", { name: fr.placement.label });
+
 test("starts a pin with a long press or a right click", async ({ browser }, testInfo) => {
   const spot = LONG_PRESS_SPOTS[sizeOf(testInfo)];
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
     await page.goto("/");
-    await pressAt(page, spot);
+    await expectReadyAsDiver(page);
+    // On a touch screen a pin is dropped under the finger once the press is understood, before it lifts.
+    await pressAt(page, spot, () => expect(droppedPin(page)).toBeVisible());
 
     await placementCard(page);
+    await expect(droppedPin(page)).toHaveCount(0);
     // The map is still easing to the pressed point until the card shows it.
     await expect
       .poll(async () => distanceM(await cardPosition(page), spot))
       .toBeLessThanOrEqual(10);
     await confirmPlacement(page);
     expect(distanceM(await formPosition(page), spot)).toBeLessThanOrEqual(10);
+  } finally {
+    await diver.close();
+  }
+});
+
+test("places nothing when a long press is followed by a pan", async ({ browser }, testInfo) => {
+  const spot = LONG_PRESS_SPOTS[sizeOf(testInfo)];
+  if (!testInfo.project.use.hasTouch) {
+    test.skip(true, "A long press needs a touch screen");
+    return;
+  }
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await page.goto("/");
+    await expectReadyAsDiver(page);
+    await longPressAt(page, spot, {
+      whileHeld: async (finger) => {
+        await expect(droppedPin(page)).toBeVisible();
+        await finger(40);
+        await expect(droppedPin(page)).toHaveCount(0);
+      },
+    });
+    await page.waitForTimeout(500);
+    await expect(placementRegion(page)).toHaveCount(0);
+
+    // The same press without the pan does start a placement: the absence above is not a missed press.
+    await longPressAt(page, spot);
+    await expect(placementRegion(page)).toBeVisible();
   } finally {
     await diver.close();
   }
@@ -88,6 +124,9 @@ test("does not start a pin when the map is turned with the right button", async 
   const { page } = diver;
   try {
     await page.goto("/");
+    await expectReadyAsDiver(page);
+    const compass = page.locator(".maplibregl-ctrl-compass .maplibregl-ctrl-icon");
+    const before = await compass.getAttribute("style");
     const map = await mapBox(page);
     const x = map.x + map.width / 2;
     const y = map.y + map.height / 2;
@@ -96,8 +135,10 @@ test("does not start a pin when the map is turned with the right button", async 
     await page.mouse.move(x + 120, y, { steps: 12 });
     await page.mouse.up({ button: "right" });
 
+    // The map did turn, so the right button was a drag and not a click.
+    await expect.poll(() => compass.getAttribute("style")).not.toBe(before);
     await page.waitForTimeout(500);
-    await expect(page.getByRole("region", { name: fr.placement.label })).toHaveCount(0);
+    await expect(placementRegion(page)).toHaveCount(0);
   } finally {
     await diver.close();
   }
@@ -107,10 +148,12 @@ test("ignores a long press or right click from a visitor", async ({ page }, test
   await page.goto("/");
   await openPanel(page);
   await expect(page.getByText(fr.pins.signInToEdit)).toBeVisible();
+  await page.waitForLoadState("networkidle");
   await pressAt(page, LONG_PRESS_SPOTS[sizeOf(testInfo)]);
 
   await page.waitForTimeout(500);
-  await expect(page.getByRole("region", { name: fr.placement.label })).toHaveCount(0);
+  await expect(placementRegion(page)).toHaveCount(0);
+  await expect(droppedPin(page)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toHaveCount(0);
 });
 
@@ -119,12 +162,13 @@ test("keeps the form when a pin is pressed while one is open", async ({ browser 
   const { page } = diver;
   try {
     await page.goto("/");
+    await expectReadyAsDiver(page);
     await startPlacement(page);
     await confirmPlacement(page);
     await pressAt(page, LONG_PRESS_SPOTS[sizeOf(testInfo)]);
 
     await expect(page.getByText(fr.pins.finishEditing)).toBeVisible();
-    await expect(page.getByRole("region", { name: fr.placement.label })).toHaveCount(0);
+    await expect(placementRegion(page)).toHaveCount(0);
     await expect(page.locator(".pin-editor")).toBeVisible();
   } finally {
     await diver.close();

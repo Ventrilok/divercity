@@ -11,18 +11,15 @@ import type { Wgs84 } from "../lib/coords";
 import type { LinkedView, MapCamera, MapLayer } from "../lib/map-link";
 import "./map.css";
 import "./setup";
+import { pressTolerance } from "./press-tolerance";
+import { DroppedPin } from "./DroppedPin";
 import { LocateControl } from "./LocateControl";
 import { MapMarkers, type MapMarker } from "./MapMarkers";
 import { MapOverlays } from "./MapOverlays";
 import { BOUDRY, MAX_ZOOM, MIN_ZOOM } from "./site";
-import { useDepthReading } from "./useDepthReading";
-import { useMapClick } from "./useMapClick";
-import { useMapFocus, type MapFocus } from "./useMapFocus";
-import { useCentreReading } from "./useCentreReading";
-import { useMarkerSelect } from "./useMarkerSelect";
-import { useMeasure } from "./useMeasure";
-import { usePlacement, type MapPlace } from "./usePlacement";
-import { usePlaceStart } from "./usePlaceStart";
+import { type MapFocus } from "./useMapFocus";
+import { useMapWiring } from "./useMapWiring";
+import { type MapPlace } from "./usePlacement";
 import { useReportedView } from "./useReportedView";
 
 type MapViewProps = {
@@ -59,28 +56,13 @@ const MAP_OPTIONS = {
 
 const pointOf = (event: MapMouseEvent) => ({ lat: event.lngLat.lat, lon: event.lngLat.lng });
 
-export function MapView({
-  markers,
-  focus,
-  onMarkerSelect,
-  placing,
-  onPlace,
-  onPlaceStart,
-  onPlacingCancel,
-  onMeasureStart,
-  initialCamera,
-  initialLayer,
-  onViewChange,
-}: MapViewProps) {
+export function MapView(props: MapViewProps) {
+  const { markers, placing, onMeasureStart, onPlacingCancel } = props;
+  const { initialCamera, initialLayer, onViewChange } = props;
   const mapRef = useRef<MapRef>(null);
   const { layer, setLayer, mapProps } = useReportedView(mapRef, initialLayer, onViewChange);
-  const measure = useMeasure(placing);
-  const { reading, readAt } = useDepthReading(placing || measure.active);
-  const centreReading = useCentreReading(mapRef, placing);
-  useMapFocus(mapRef, focus);
-  const { placeAtCentre } = usePlacement(mapRef, { placing, onPlace, onCancel: onPlacingCancel });
-  const onSelect = useMarkerSelect(markers, measure, onMarkerSelect);
-  const onClick = useMapClick({ placing, measure, readAt });
+  const { measure, reading, readAt, centreReading, placeAtCentre, press, onSelect, onClick } =
+    useMapWiring(mapRef, props);
 
   return (
     <MapLibreMap
@@ -88,14 +70,17 @@ export function MapView({
       initialViewState={initialViewState(initialCamera)}
       {...mapProps}
       {...MAP_OPTIONS}
-      {...usePlaceStart(onPlaceStart, !placing && !measure.active)}
+      clickTolerance={pressTolerance(window.matchMedia("(pointer: coarse)").matches)}
+      {...press.props}
       onMouseMove={(event) => readAt(pointOf(event), false)}
       onClick={onClick}
+      // A double-click while measuring would zoom instead of marking a point.
       doubleClickZoom={!measure.active}
     >
       <NavigationControl position="bottom-right" />
       <LocateControl />
       <MapMarkers markers={markers} onSelect={onSelect} />
+      {press.dropped && <DroppedPin point={press.dropped} />}
       <MapOverlays
         layer={layer}
         onLayerChange={setLayer}

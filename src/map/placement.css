@@ -71,3 +71,15 @@
 .map-area:has(.placement-card) .maplibregl-marker {
   pointer-events: none;
 }
+
+/* Same drop as the fixed pin; the marker puts its tip on the pressed point. */
+.dropped-pin {
+  display: block;
+  width: 26px;
+  height: 34px;
+  pointer-events: none;
+}
+
+.dropped-pin .pin-marker-shape {
+  display: block;
+}
