@@ -149,7 +149,7 @@ select is(
 );
 reset role;
 
--- Account deletion (A still the session user) is not an edit: no new line, authors emptied
+-- Account deletion (A still the session user) is not an edit: no new line, the author kept
 delete from auth.users where id = '11111111-1111-1111-1111-111111111111';
 select is(
   (select count(*) from public.pin_revisions
@@ -159,8 +159,9 @@ select is(
 select is(
   (select count(*) from public.pin_revisions
    where pin_id = (select id from public.pins where name = 'pgtap renamed')
-     and action in ('create', 'delete') and changed_by is null),
-  2::bigint, 'the deleted account no longer appears on its lines, which remain'
+     and action in ('create', 'delete') and changed_by = '11111111-1111-1111-1111-111111111111'
+     and (select display_name from public.profiles where id = changed_by) ~ '^divers-[0-9]+$'),
+  2::bigint, 'the deleted account''s lines keep its id, now named divers-N'
 );
 select is(
   (select changed_by from public.pin_revisions

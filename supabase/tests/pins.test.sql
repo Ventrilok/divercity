@@ -19,8 +19,8 @@ select ok(
 select policies_are(
   'public', 'pins',
   array['Visitors read live pins', 'Divers read all pins', 'Divers create pins', 'Divers edit live pins',
-        'Divers restore their own deletions'],
-  'pins has the five expected policies'
+        'Divers restore their own deletions', 'Deleted accounts create no pins', 'Deleted accounts edit no pins'],
+  'pins has the seven expected policies'
 );
 select table_privs_are('public', 'pins', 'anon', array['SELECT'], 'visitors can only select pins');
 select table_privs_are(
@@ -293,11 +293,11 @@ select set_eq(
 -- Account deletion keeps the pins and is not stamped as an edit
 delete from auth.users where id = '11111111-1111-1111-1111-111111111111';
 select ok(
-  (select created_by is null from public.pins where name = 'pgtap renamed'),
-  'deleting an account keeps its pins and clears the author'
+  (select created_by = '11111111-1111-1111-1111-111111111111' from public.pins where name = 'pgtap renamed'),
+  'deleting an account keeps its pins and their author'
 );
 select ok(
-  (select created_by is null and updated_by = '22222222-2222-2222-2222-222222222222'
+  (select created_by = '11111111-1111-1111-1111-111111111111' and updated_by = '22222222-2222-2222-2222-222222222222'
    from public.pins where name = 'pgtap shared'),
   'deleting an account leaves the last editor of a pin untouched'
 );

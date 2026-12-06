@@ -83,14 +83,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "display_name": string,"id": string,"locale": string
+                    "account_deleted": boolean,"display_name": string,"id": string,"locale": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "display_name": string,"id": string,"locale"?: string
+                    "account_deleted"?: boolean,"display_name": string,"id": string,"locale"?: string
                   }
                   Update: {
-                    "display_name"?: string,"id"?: string,"locale"?: string
+                    "account_deleted"?: boolean,"display_name"?: string,"id"?: string,"locale"?: string
                   }
                   Relationships: [
                     
@@ -115,7 +115,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "display_name_taken":
+            "delete_my_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"display_name_taken":
 { Args: { "candidate": string }; Returns: boolean
                            }
           }
