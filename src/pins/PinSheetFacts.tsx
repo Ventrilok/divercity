@@ -1,13 +1,8 @@
 import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
 import { wgs84ToLv95 } from "../lib/coords";
-import { formatApproxDepthM, formatDepthM, formatLv95 } from "../lib/format";
-
-/** A depth read from the map is an estimate and says so; a measured one does not. */
-export function depthText(pin: Pin): string {
-  if (pin.depthM === null) return fr.pins.noDepth;
-  return pin.depthSource === "model" ? formatApproxDepthM(pin.depthM) : formatDepthM(pin.depthM);
-}
+import { formatLv95 } from "../lib/format";
+import { depthText } from "./depth-text";
 
 /** The two boxes of the sheet: the depth with where it comes from, and the position. */
 export function PinSheetFacts({ pin }: { pin: Pin }) {

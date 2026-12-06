@@ -216,3 +216,37 @@ test("cuts a long name", async ({ browser, page, testPins }, testInfo) => {
     await diver.close();
   }
 });
+
+test("keeps the chosen pin on top of a name that crosses it", async ({
+  browser,
+  page,
+  testPins,
+}, testInfo) => {
+  const size = sizeOf(testInfo);
+  const stamp = Date.now();
+  const west = `Couchant ${size} ${stamp}`;
+  const east = `Levant ${size} ${stamp}`;
+  const at = SPOTS.crowd[size];
+  const diver = await openAsDiver(browser, testInfo, "c");
+  await testPins.create(diver.token, { name: west, type: "wreck", at });
+  await testPins.create(diver.token, { name: east, type: "wreck", at: { e: at.e + 10, n: at.n } });
+  try {
+    await page.goto(linkTo(at, 17));
+    const markerOf = (name: string) =>
+      page.locator(".map-area").getByRole("button", { name: `${name}, Épave` });
+    await expect(markerOf(west)).toBeVisible();
+    await markerOf(east).focus();
+    await page.keyboard.press("Enter");
+    await expect(markerOf(east)).toHaveAttribute("data-selected", "true");
+    const drop = await markerOf(east).locator(".pin-marker-shape").boundingBox();
+    if (!drop) throw new Error("The drop is not displayed");
+    const hitSelected = await page.evaluate(
+      ({ x, y }) =>
+        document.elementFromPoint(x, y)?.closest(".pin-marker")?.getAttribute("data-selected"),
+      { x: drop.x + drop.width / 2, y: drop.y + drop.height / 2 },
+    );
+    expect(hitSelected).toBe("true");
+  } finally {
+    await diver.close();
+  }
+});

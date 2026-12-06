@@ -37,7 +37,7 @@ export function PinsPanel({
         {fr.pins.toggle(body.visiblePins.length)}
       </button>
       <div id="pins-content" className="pins-content">
-        <h2>{fr.pins.title}</h2>
+        <h2>{fr.pins.toggle(body.visiblePins.length)}</h2>
         {/* The form takes the whole panel: an "Add" button there would replace what the diver is typing. */}
         {!body.form && (
           <PinAdd userId={userId} focusKey={addFocus} onAdd={onAdd} onFocused={onAddFocused} />

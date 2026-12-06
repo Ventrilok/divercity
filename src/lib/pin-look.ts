@@ -3,6 +3,17 @@ export type PinIcon = "anchor" | "cube" | "peak" | "fish" | "flag" | "warning" |
 /** Orange of a pin that has no type yet (placing, new). */
 export const NEW_PIN_COLOR = "#FF7A1A";
 
+export type PinOutline = { color: string; widthPx: number };
+
+/** The edge of a drop: accent and thick when chosen, except on an accent drop (new pin), where white keeps it visible. */
+export function pinOutline(dropColor: string, selected: boolean): PinOutline {
+  const onAccent = dropColor.toLowerCase() === NEW_PIN_COLOR.toLowerCase();
+  return {
+    color: selected && !onAccent ? NEW_PIN_COLOR : "#fff",
+    widthPx: selected ? 3 : 2,
+  };
+}
+
 /** One filled shape per icon, drawn in a 12 x 12 box, to be filled white with the even-odd rule. */
 export const PIN_ICON_PATHS: Record<PinIcon, string> = {
   anchor:

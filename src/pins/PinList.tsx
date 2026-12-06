@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Pin } from "../data/pin-row";
 import { PinBadge } from "./PinBadge";
 import { PIN_TYPE_LABELS } from "./pin-types";
-import { depthText } from "./PinSheetFacts";
+import { depthText } from "./depth-text";
 import "./pin-list.css";
 
 type Props = {

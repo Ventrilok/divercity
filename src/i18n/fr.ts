@@ -8,6 +8,7 @@ export const fr = {
     noDepth: "—",
     hint: "Survolez ou touchez la carte pour lire la profondeur.",
   },
+  appName: "DiverCity",
   site: { name: "Boudry plage", lake: "Lac de Neuchâtel" },
   language: { button: "FR", label: "Langue\u00a0: FR", french: "Français" },
   views: {
@@ -47,11 +48,12 @@ export const fr = {
   pins: {
     title: "Épingles",
     toggle: (count: number) => (count === 1 ? "1 épingle" : `${count} épingles`),
-    seeAll: (count: number) => `Voir les ${count} épingles`,
+    seeAll: (count: number) => (count === 1 ? "Voir l'épingle" : `Voir les ${count} épingles`),
     move: "Déplacer",
     more: "Autres actions",
     depthLabel: "Profondeur",
-    approxLegend: "≈ profondeur lue sur la carte",
+    approxSign: "≈",
+    approxLegend: "profondeur lue sur la carte",
     loading: "Chargement des épingles…",
     empty: "Aucune épingle pour l'instant.",
     noMatch: "Aucune épingle ne correspond aux filtres.",

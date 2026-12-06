@@ -41,7 +41,9 @@ export function PinsListView({
         />
       )}
       {visiblePins.some((pin) => pin.depthSource === "model" && pin.depthM !== null) && (
-        <p className="pin-legend">{fr.pins.approxLegend}</p>
+        <p className="pin-legend">
+          <span className="number">{fr.pins.approxSign}</span> {fr.pins.approxLegend}
+        </p>
       )}
       <PinExport pins={visiblePins} siteId={siteId} />
       <MyDeletions {...myDeletions} />
