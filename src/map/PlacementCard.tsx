@@ -24,7 +24,7 @@ export function PlacementCard({ reading, onConfirm, onCancel }: Props) {
   }, []);
 
   return (
-    <section className="placement-card" aria-label={fr.placement.label}>
+    <section className="map-card placement-card" aria-label={fr.placement.label}>
       <p>{fr.placement.prompt}</p>
       {reading && (
         <>
@@ -34,7 +34,7 @@ export function PlacementCard({ reading, onConfirm, onCancel }: Props) {
               ? "\u00a0"
               : `${fr.readout.depth} ${depthText(reading.depthM)}`}
           </p>
-          <p>
+          <p className="number">
             {fr.readout.coordinates} {formatLv95(wgs84ToLv95(reading.point))}
           </p>
         </>

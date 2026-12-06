@@ -110,3 +110,24 @@ test("keeps the map tools apart", async ({ browser }, testInfo) => {
     await diver.close();
   }
 });
+
+test("keeps a visible focus ring on the pressed « Mesurer » button", async ({ page }) => {
+  await page.goto(viewLink(AT));
+  const button = page.getByRole("button", { name: fr.measure.start });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(button).toBeFocused();
+  const ring = await button.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      outline: `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`,
+      offset: parseFloat(style.outlineOffset),
+      shadow: style.boxShadow,
+    };
+  });
+  expect(ring.outline).toBe("3px solid rgb(255, 122, 26)");
+  expect(ring.offset).toBeGreaterThan(0);
+  // A white gap between the orange fill and the orange ring.
+  expect(ring.shadow).toContain("rgb(255, 255, 255)");
+});

@@ -1,59 +1,25 @@
-/* Same place and look as the placement bar: the two never show together. */
 .measure-bar {
-  position: absolute;
-  top: 112px;
-  left: 8px;
-  right: 8px;
-  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.95);
-  color: var(--text);
-  font-size: 14px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  gap: 8px 20px;
 }
 
 .measure-bar div {
   flex: 1 1 100%;
 }
 
-.measure-bar p {
-  margin: 0;
-}
-
-.measure-bar button,
-.measure-button {
-  box-sizing: border-box;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--text);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-.measure-bar button:focus-visible,
-.measure-button:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-@container map (min-width: 728px) {
-  .measure-bar {
-    top: 60px;
-    right: auto;
-    max-width: 460px;
+@media (min-width: 1024px) {
+  .measure-bar div {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    gap: 4px 20px;
   }
+}
+
+.measure-bar button {
+  pointer-events: auto;
 }
 
 .measure-point {

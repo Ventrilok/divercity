@@ -1,9 +1,9 @@
-/* Same place and look as the measure bar: the message stacks above it and pushes it down while it shows. */
+/* At the top, beside the tools column. */
 .locate-message {
   position: absolute;
   top: 112px;
   left: 8px;
-  right: 8px;
+  right: 64px;
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
@@ -42,18 +42,10 @@
   outline-offset: 2px;
 }
 
-.map-area:has(.locate-message) .measure-bar {
-  top: 236px;
-}
-
 @container map (min-width: 728px) {
   .locate-message {
     top: 60px;
     right: auto;
     max-width: 460px;
-  }
-
-  .map-area:has(.locate-message) .measure-bar {
-    top: 176px;
   }
 }

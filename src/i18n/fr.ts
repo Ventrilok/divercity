@@ -89,7 +89,7 @@ export const fr = {
     from: "Touchez le point de départ.",
     to: "Touchez le point d'arrivée.",
     again: "Touchez la carte pour recommencer.",
-    finish: "Terminer",
+    finish: "Effacer la mesure",
     flat: (distance: string) => `${distance} à plat`,
     bearing: (out: string, back: string) => `Cap magnétique ${out}, retour ${back}`,
     tooClose: "Points trop proches pour un cap.",

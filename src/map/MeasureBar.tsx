@@ -24,7 +24,7 @@ function alongBottomText(bottom: BottomReading | null) {
 
 export function MeasureBar({ points, measurement, bottom, onFinish }: Props) {
   return (
-    <section className="measure-bar" aria-label={fr.measure.label}>
+    <section className="map-card measure-bar" aria-label={fr.measure.label}>
       <div aria-live="polite">
         {measurement ? (
           <>
@@ -47,7 +47,7 @@ export function MeasureBar({ points, measurement, bottom, onFinish }: Props) {
           <p>{points ? fr.measure.to : fr.measure.from}</p>
         )}
       </div>
-      <button type="button" onClick={onFinish}>
+      <button type="button" className="button-primary" onClick={onFinish}>
         {fr.measure.finish}
       </button>
     </section>

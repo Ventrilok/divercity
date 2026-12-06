@@ -1,28 +1,49 @@
-.map-corner {
+/* The bottom card: above the scale, clear of the tools column and of the swisstopo credit. */
+.map-card {
   position: absolute;
   left: 8px;
-  bottom: 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  pointer-events: none;
+  right: 64px;
+  bottom: 40px;
+  z-index: 1;
+  box-sizing: border-box;
+  max-width: 420px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.35;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.map-card p {
+  margin: 0;
 }
 
 .depth-readout {
-  max-width: 200px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--text);
-  font-size: 13px;
-  line-height: 1.35;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
   pointer-events: none;
 }
 
-.depth-readout p {
-  margin: 0;
+.depth-readout-value {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* From 1024 px the readout and the measure become a bar along the bottom of the map. */
+@media (min-width: 1024px) {
+  .depth-readout,
+  .measure-bar {
+    right: 8px;
+    max-width: none;
+  }
+
+  .depth-readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 20px;
+  }
 }
 
 .tap-marker {
@@ -103,14 +124,6 @@
     opacity: 0;
     width: 1px;
     height: 1px;
-  }
-}
-
-/* Touch targets: MapLibre draws 29 px buttons and centres their icon. */
-@media (max-width: 600px), (pointer: coarse) {
-  .maplibregl-ctrl-group button {
-    width: 44px;
-    height: 44px;
   }
 }
 
