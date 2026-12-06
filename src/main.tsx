@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { hasSignInLinkError } from "./lib/link-error";
+import { isPasswordRecoveryLink } from "./lib/recovery-link";
 import "./fonts.css";
 import "./app.css";
 
@@ -16,8 +17,11 @@ if (linkExpired) {
   window.history.replaceState(null, "", window.location.pathname + window.location.search);
 }
 
+// The fragment stays: supabase-js takes the reset session from it.
+const passwordRecovery = isPasswordRecoveryLink(window.location.hash);
+
 createRoot(container).render(
   <StrictMode>
-    <App linkExpired={linkExpired} />
+    <App linkExpired={linkExpired} passwordRecovery={passwordRecovery} />
   </StrictMode>,
 );

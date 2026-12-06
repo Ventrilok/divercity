@@ -61,6 +61,10 @@ est connecté et son pseudonyme remplace le bouton ; ensuite, adresse et mot de 
 pseudonyme ouvre « Mon compte » : on y change de pseudonyme et on se déconnecte. Un lien expiré ou déjà utilisé
 ouvre la fenêtre de connexion avec une explication.
 
+« Mot de passe oublié ? », sous le formulaire de connexion, envoie par e-mail (Mailpit en local) un lien à usage
+unique : l'ouvrir connecte le plongeur et ouvre « Nouveau mot de passe ». Un compte créé avant les mots de passe,
+par l'ancien lien de connexion (celui du propriétaire), n'a pas de mot de passe connu : il reçoit son premier ainsi.
+
 ## Variables du site
 
 Copier `.env.example` vers `.env.local` (ignoré par Git) : `cp .env.example .env.local`. Le site et le test de bout
