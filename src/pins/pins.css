@@ -92,14 +92,14 @@
   font-weight: 600;
 }
 
-.pin-dot {
-  display: inline-block;
+.pin-badge {
+  display: inline-flex;
   flex: none;
-  width: 14px;
-  height: 14px;
-  border: 2px solid #fff;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--border);
 }
 
 /* Phone: a bar of 56 px at the bottom, 60 % of the height when open. */

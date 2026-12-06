@@ -1,6 +1,7 @@
 import type { PinType } from "../data/pin-row";
 import { fr } from "../i18n/fr";
-import { PIN_COLORS, PIN_TYPE_LABELS, PIN_TYPES } from "./pin-types";
+import { PinBadge } from "./PinBadge";
+import { PIN_TYPE_LABELS, PIN_TYPES } from "./pin-types";
 import "./pin-filters.css";
 
 type Props = {
@@ -21,7 +22,7 @@ export function PinFilters({ types, onChange }: Props) {
       {PIN_TYPES.map((type) => (
         <label key={type} className="pin-filter">
           <input type="checkbox" checked={types.has(type)} onChange={() => toggle(type)} />
-          <span className="pin-dot" style={{ background: PIN_COLORS[type] }} />
+          <PinBadge type={type} />
           {PIN_TYPE_LABELS[type]}
         </label>
       ))}

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import type { Pin } from "../data/pin-row";
 import { formatDepthM } from "../lib/format";
-import { PIN_COLORS, PIN_TYPE_LABELS } from "./pin-types";
+import { PinBadge } from "./PinBadge";
+import { PIN_TYPE_LABELS } from "./pin-types";
 import "./pin-list.css";
 
 type Props = {
@@ -31,7 +32,7 @@ export function PinList({ pins, lastPinId, onSelect, onLastPinFocused }: Props) 
             ref={pin.id === lastPinId ? lastItem : undefined}
             onClick={() => onSelect(pin)}
           >
-            <span className="pin-dot" style={{ background: PIN_COLORS[pin.type] }} />
+            <PinBadge type={pin.type} />
             <span className="pin-item-text">
               <span className="pin-item-name">{pin.name}</span>
               <span className="pin-item-detail">

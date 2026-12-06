@@ -3,7 +3,8 @@ import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
 import { wgs84ToLv95 } from "../lib/coords";
 import { formatDay, formatDepthM, formatLv95 } from "../lib/format";
-import { PIN_COLORS, PIN_TYPE_LABELS } from "./pin-types";
+import { PinBadge } from "./PinBadge";
+import { PIN_TYPE_LABELS } from "./pin-types";
 import { ShareButton } from "./ShareButton";
 import { ShareStatus } from "./ShareStatus";
 import { useShare } from "./useShare";
@@ -40,7 +41,7 @@ export function PinSheet({ pin, onBack, actions }: Props) {
         {pin.name}
       </h3>
       <p className="pin-type">
-        <span className="pin-dot" style={{ background: PIN_COLORS[pin.type] }} />
+        <PinBadge type={pin.type} />
         {PIN_TYPE_LABELS[pin.type]}
       </p>
       <p>{depthText(pin)}</p>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
+import { NEW_PIN_COLOR } from "../lib/pin-look";
 import { pinMarkers } from "./markers";
 
 const wreck: Pin = {
@@ -21,7 +22,8 @@ describe("pinMarkers", () => {
       {
         id: "p1",
         point: wreck.point,
-        color: "#b5651d",
+        color: "#6B4E9B",
+        icon: "anchor",
         name: "Épave du Lac",
         label: "Épave du Lac, Épave",
         selected: false,
@@ -41,16 +43,20 @@ describe("pinMarkers", () => {
     expect(markers[1]).toEqual({
       id: "draft",
       point,
-      color: "#d32f2f",
+      color: "#C0392B",
+      icon: "warning",
       name: "Nouvelle épingle",
       label: "Nouvelle épingle",
       selected: true,
     });
   });
 
-  it("colours the marker of a new pin without a type like Autre", () => {
+  it("draws a new pin without a type as an orange plus", () => {
     const draft = { pinId: null, point: wreck.point, type: "" } as const;
-    expect(pinMarkers([], null, draft, null)[0]?.color).toBe("#0b2545");
+    expect(pinMarkers([], null, draft, null)[0]).toMatchObject({
+      color: NEW_PIN_COLOR,
+      icon: "plus",
+    });
   });
 
   it("moves the marker of an edited pin to the draft point and chooses it", () => {

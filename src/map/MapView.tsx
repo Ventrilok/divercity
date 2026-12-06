@@ -20,6 +20,7 @@ import { BOUDRY, MAX_ZOOM, MIN_ZOOM } from "./site";
 import { type MapFocus } from "./useMapFocus";
 import { useMapWiring } from "./useMapWiring";
 import { type MapPlace } from "./usePlacement";
+import { useNamesShown } from "./useNamesShown";
 import { useReportedView } from "./useReportedView";
 
 type MapViewProps = {
@@ -60,6 +61,7 @@ export function MapView(props: MapViewProps) {
   const { markers, placing, onMeasureStart, onPlacingCancel } = props;
   const { initialCamera, initialLayer, onViewChange } = props;
   const mapRef = useRef<MapRef>(null);
+  const namesShown = useNamesShown(mapRef);
   const { layer, setLayer, mapProps } = useReportedView(mapRef, initialLayer, onViewChange);
   const { measure, reading, readAt, centreReading, placeAtCentre, press, onSelect, onClick } =
     useMapWiring(mapRef, props);
@@ -79,7 +81,7 @@ export function MapView(props: MapViewProps) {
     >
       <NavigationControl position="bottom-right" />
       <LocateControl />
-      <MapMarkers markers={markers} onSelect={onSelect} />
+      <MapMarkers markers={markers} onSelect={onSelect} namesShown={namesShown} />
       {press.dropped && <DroppedPin point={press.dropped} />}
       <MapOverlays
         layer={layer}

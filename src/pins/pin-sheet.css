@@ -40,7 +40,7 @@
   margin: 8px 0;
 }
 
-.pin-type .pin-dot {
+.pin-type .pin-badge {
   margin-right: 8px;
 }
 
@@ -177,4 +177,10 @@
   border: 1px solid var(--border);
   border-radius: 10px;
   font: inherit;
+}
+
+.pin-type-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
