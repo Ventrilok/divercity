@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatBearingDeg,
+  formatApproxDepthM,
   formatDay,
   formatDepthM,
   formatDistanceM,
@@ -12,6 +13,12 @@ describe("formatDepthM", () => {
   it("writes depths to the decimetre with a decimal comma", () => {
     expect(formatDepthM(121.4)).toBe("121,4 m");
     expect(formatDepthM(3)).toBe("3,0 m");
+  });
+});
+
+describe("formatApproxDepthM", () => {
+  it("writes a depth read from the map after an approximation sign and a no-break space", () => {
+    expect(formatApproxDepthM(12.4)).toBe("≈\u00a012,4 m");
   });
 });
 
