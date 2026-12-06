@@ -1,0 +1,52 @@
+// Sign-in, sign-up and account texts. Same punctuation rule as fr.ts.
+export const frAuth = {
+  auth: {
+    signIn: "Se connecter",
+    title: "Connexion",
+    intro: "Recevez un lien de connexion par e-mail, sans mot de passe.",
+    email: "Adresse e-mail",
+    send: "Recevoir le lien",
+    sending: "Envoi…",
+    sent: (email: string) =>
+      `Lien envoyé à ${email}. Ouvrez-le sur cet appareil pour vous connecter.`,
+    failed: "Envoi impossible. Réessayez dans un moment.",
+    captcha: "Vérification anti-robot",
+    close: "Fermer",
+    limited: "Trop d'essais. Réessayez dans quelques minutes.",
+    noAccount: "Pas encore de compte\u00a0?",
+    createAccount: "Créer un compte",
+    linkExpired: "Ce lien de connexion a expiré ou a déjà servi. Demandez-en un nouveau.",
+  },
+  signUp: {
+    title: "Créer un compte",
+    displayName: "Pseudonyme",
+    displayNameHint: "Visible par tous sur les épingles, 2 à 30 caractères.",
+    email: "Adresse e-mail",
+    emailHint: "Jamais affichée sur le site.",
+    password: "Mot de passe",
+    passwordHint: "8 caractères au moins.",
+    submit: "Créer le compte",
+    submitting: "Création…",
+    sent: (email: string) =>
+      `Presque fini\u00a0: si ${email} n'a pas encore de compte, un lien de confirmation vient d'y être envoyé. Ouvrez-le pour activer votre compte.`,
+    nameRefused: "Ce pseudonyme n'a pas pu être enregistré. Choisissez-en un autre.",
+    weakPassword: "Mot de passe trop court\u00a0: 8 caractères au moins.",
+    failed: "Création impossible. Réessayez dans un moment.",
+    haveAccount: "Déjà un compte\u00a0?",
+    signIn: "Se connecter",
+  },
+  account: {
+    title: "Mon compte",
+    signedInWith: "Connecté avec",
+    displayName: "Pseudonyme",
+    hint: "Visible par tous, 2 à 30 caractères.",
+    save: "Enregistrer",
+    saved: "Pseudonyme enregistré.",
+    taken: "Ce pseudonyme est déjà pris.",
+    invalid:
+      "Entre 2 et 30 caractères, sans espace au début ni à la fin, et sans «\u00a0divers-\u00a0» au début. Certains emoji ne sont pas acceptés.",
+    failed: "Enregistrement impossible. Réessayez dans un moment.",
+    signOut: "Se déconnecter",
+    close: "Fermer",
+  },
+} as const;
