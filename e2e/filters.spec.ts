@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
@@ -14,6 +14,25 @@ async function openPanelOnSite(page: Page) {
   await page.goto("/");
   await openPanel(page);
   return page.locator(".pins-panel");
+}
+
+// Each pill's number equals the rows left when only its type is checked (other tests share the site: no fixed totals).
+async function expectCountsMatchRows(panel: Locator) {
+  const pills = panel.locator(".pin-filter");
+  const labels = Object.values(fr.pinTypes);
+  const shown: number[] = [];
+  for (const label of labels) {
+    const count = pills.filter({ hasText: label }).locator(".pin-filter-count");
+    shown.push(Number(await count.textContent()));
+  }
+  for (const [index, label] of labels.entries()) {
+    for (const other of labels) {
+      const box = panel.getByRole("checkbox", { name: other });
+      await (other === label ? box.check() : box.uncheck());
+    }
+    await expect(panel.locator(".pin-item")).toHaveCount(shown[index] ?? -1);
+  }
+  for (const label of labels) await panel.getByRole("checkbox", { name: label }).check();
 }
 
 test("filters the map and the list by type", async ({ browser, page, testPins }, testInfo) => {
@@ -41,6 +60,7 @@ test("filters the map and the list by type", async ({ browser, page, testPins },
     await panel.getByRole("checkbox", { name: fr.pinTypes.wreck }).check();
     await expect(wreckItem).toBeVisible();
     await expect(wreckMarker).toBeVisible();
+    await expectCountsMatchRows(panel);
   } finally {
     await diver.close();
   }
@@ -88,4 +108,11 @@ test("keeps the focus on a filter after coming back from a sheet", async ({
   } finally {
     await diver.close();
   }
+});
+
+test("keeps the icon of an unchecked pill", async ({ page }) => {
+  const panel = await openPanelOnSite(page);
+  const pill = panel.locator(".pin-filter").filter({ hasText: fr.pinTypes.wreck });
+  await panel.getByRole("checkbox", { name: fr.pinTypes.wreck }).uncheck();
+  await expect(pill.locator(".pin-badge")).toBeVisible();
 });

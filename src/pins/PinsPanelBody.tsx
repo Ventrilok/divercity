@@ -7,7 +7,7 @@ import { PinsListView, type PinsListViewProps } from "./PinsListView";
 import type { SheetActionsProps } from "./SheetActions";
 import type { PinsLoad } from "./usePins";
 
-export type PinsPanelBodyProps = PinsListViewProps & {
+export type PinsPanelBodyProps = Omit<PinsListViewProps, "allPins"> & {
   load: PinsLoad;
   sheetPin: Pin | null;
   /** The form of a pin, when one is open. */
@@ -57,5 +57,5 @@ export function PinsPanelBody({
       </>
     );
   }
-  return <PinsListView {...list} />;
+  return <PinsListView {...list} allPins={load.pins} />;
 }

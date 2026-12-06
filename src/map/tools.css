@@ -69,3 +69,10 @@
     display: none;
   }
 }
+
+/* An orange plus in the map's tools stack. Same weight as MapLibre's hover rule, and later. */
+.maplibregl-ctrl-group button.pin-add-tool:not(:disabled),
+.maplibregl-ctrl-group button.pin-add-tool:not(:disabled):hover {
+  background: var(--accent);
+  color: var(--text);
+}

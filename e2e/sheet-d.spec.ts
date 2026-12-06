@@ -34,7 +34,7 @@ test("marks depths read from the map", async ({ browser, page, testPins }, testI
     depthM: 18.5,
     depthSource: "measured",
   });
-  await testPins.create(token, { name: names.none, type: "wreck", at: STACK });
+  await testPins.create(token, { name: names.none, type: "landmark", at: STACK });
   try {
     await page.goto("/");
     await openPanel(page);
@@ -53,6 +53,9 @@ test("marks depths read from the map", async ({ browser, page, testPins }, testI
     await panel.getByRole("button", { name: names.none }).click();
     const sheet = panel.locator(".pin-sheet");
     await expect(sheet.getByText(fr.pins.noDepth)).toBeVisible();
+    // The type name is text, not the pin's colour: Repère's yellow on white is too pale to read.
+    const typeColor = await sheet.locator(".pin-type").evaluate((e) => getComputedStyle(e).color);
+    expect(typeColor).toBe("rgb(17, 17, 17)");
     await expect(sheet).not.toContainText("≈");
   } finally {
     await preparer.close();

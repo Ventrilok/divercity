@@ -4,7 +4,7 @@ import "./header.css";
 import { LanguageButton } from "./LanguageButton";
 import { Logo } from "./Logo";
 
-export function AppHeader({ account }: { account: ReactNode }) {
+export function AppHeader({ addButton, account }: { addButton?: ReactNode; account: ReactNode }) {
   return (
     <header className="app-header">
       <Logo />
@@ -14,6 +14,7 @@ export function AppHeader({ account }: { account: ReactNode }) {
         <span className="site-name">{fr.site.name}</span>
         <span className="site-lake">{fr.site.lake}</span>
       </div>
+      {addButton}
       <LanguageButton />
       {account}
     </header>

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useMap } from "react-map-gl/maplibre";
 
@@ -11,7 +11,8 @@ export function MapControlSlot({ children }: { children: ReactNode }) {
     return element;
   });
 
-  useEffect(() => {
+  // Before the children's effects: a button that takes the focus on mount must already be in the page.
+  useLayoutEffect(() => {
     if (!map) return;
     const control = { onAdd: () => container, onRemove: () => container.remove() };
     map.addControl(control, "top-right");

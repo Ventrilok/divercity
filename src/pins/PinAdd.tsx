@@ -1,8 +1,7 @@
 import { useEffect, useRef } from "react";
 import { fr } from "../i18n/fr";
 
-type Props = {
-  userId: string | null | undefined;
+export type PinAddProps = {
   /** Changes each time focus must come back to the button. */
   focusKey: number;
   onAdd: () => void;
@@ -10,8 +9,12 @@ type Props = {
   onFocused: () => void;
 };
 
-// Nothing while the session is unknown: a signed-in diver must not see the sign-in text flash by.
-export function PinAdd({ userId, focusKey, onAdd, onFocused }: Props) {
+type Props = PinAddProps & {
+  /** "header" is a labelled button; "tool" is a plus in the map's tools. */
+  place: "header" | "tool";
+};
+
+export function PinAdd({ place, focusKey, onAdd, onFocused }: Props) {
   const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -20,10 +23,24 @@ export function PinAdd({ userId, focusKey, onAdd, onFocused }: Props) {
     onFocused();
   }, [focusKey, onFocused]);
 
-  if (userId === undefined) return null;
-  if (userId === null) return <p>{fr.pins.signInToEdit}</p>;
+  if (place === "tool") {
+    return (
+      <button
+        type="button"
+        ref={button}
+        className="pin-add-tool"
+        aria-label={fr.pins.add}
+        title={fr.pins.add}
+        onClick={onAdd}
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" strokeWidth="2.2" />
+        </svg>
+      </button>
+    );
+  }
   return (
-    <button type="button" ref={button} className="pin-add button-primary" onClick={onAdd}>
+    <button type="button" ref={button} className="button-primary pin-add" onClick={onAdd}>
       {fr.pins.add}
     </button>
   );

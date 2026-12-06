@@ -41,10 +41,6 @@
   color: var(--text-2);
 }
 
-.pin-filter[data-checked="false"] .pin-badge {
-  display: none;
-}
-
 .pin-filter input {
   position: absolute;
   inset: 0;
@@ -58,4 +54,9 @@
 .pin-filter:has(input:focus-visible) {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+.pin-filter-count {
+  color: var(--text-2);
+  font-size: 13px;
 }

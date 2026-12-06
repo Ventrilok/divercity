@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openAsDiver } from "./divers";
 import { signIn } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -99,5 +100,24 @@ test("cuts a long pseudonym with an ellipsis from 600 px", async ({ page }) => {
       overflow: "hidden",
     });
     await expect(page.getByRole("button", { name })).toBeVisible();
+  }
+});
+
+test("draws the account as a pale disc inside a 44 px target", async ({ browser }, testInfo) => {
+  const diver = await openAsDiver(browser, testInfo, "a");
+  try {
+    await diver.page.goto("/");
+    const button = diver.page.locator(".account-button");
+    await expect(button).toHaveAttribute("data-initials", /.+/);
+    const box = await button.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    const disc = await button.evaluate((element) => {
+      const style = getComputedStyle(element, "::before");
+      return { width: style.width, height: style.height, background: style.backgroundColor };
+    });
+    expect(disc).toEqual({ width: "32px", height: "32px", background: "rgb(255, 228, 207)" });
+  } finally {
+    await diver.close();
   }
 });

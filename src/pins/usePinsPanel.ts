@@ -12,6 +12,7 @@ import {
   type PanelState,
 } from "./panel-state";
 import { PIN_TYPES } from "./pin-types";
+import type { PinAddProps } from "./PinAdd";
 import type { PinsPanelProps } from "./PinsPanel";
 import type { SheetActionsProps } from "./SheetActions";
 import { linkedPinId } from "./linked-pin";
@@ -36,6 +37,8 @@ export type PinsBoard = {
   fold: () => void;
   /** A touch on the map outside any pin: the open sheet closes. */
   deselect: () => void;
+  /** `null` unless a signed-in diver can start a placement: not while placing, not while a form is open. */
+  add: PinAddProps | null;
   panel: PinsPanelProps;
   /** The pin the address names: one still waiting for the pins, else the open sheet, else the pin being edited. */
   linkedPinId: string | null;
@@ -63,6 +66,16 @@ function sheetActionsOf(
   remove: SheetActionsProps["remove"],
 ): SheetActionsProps {
   return { onEdit: () => actions.edit(pin), onMove: () => actions.move(pin), remove };
+}
+
+function addOf(
+  userId: string | null | undefined,
+  state: PanelState,
+  formOpen: boolean,
+  actions: ReturnType<typeof panelActions>,
+): PinAddProps | null {
+  if (!userId || state.placing !== null || formOpen) return null;
+  return { focusKey: state.addFocus, onAdd: actions.startPlacing, onFocused: actions.addFocused };
 }
 
 function selectById(pins: readonly Pin[], id: string, select: (pin: Pin) => void): void {
@@ -93,6 +106,7 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
     cancelPlacing: actions.cancelPlacing,
     fold: actions.fold,
     deselect: actions.deselect,
+    add: addOf(userId, state, form !== null, actions),
     linkedPinId: linkedPinId(waitingPinId, state),
     panel: {
       siteId,
@@ -111,9 +125,6 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
       onBack: actions.back,
       sheetActions: userId && sheetPin ? sheetActionsOf(sheetPin, actions, remove) : null,
       onLastPinFocused: actions.lastPinFocused,
-      addFocus: state.addFocus,
-      onAdd: actions.startPlacing,
-      onAddFocused: actions.addFocused,
       onRetry: () => void reload(),
       myDeletions: { pins: deleted, disabled: restoring, onRestore },
     },

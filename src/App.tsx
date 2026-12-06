@@ -5,18 +5,25 @@ import { useAddressBar } from "./links/useAddressBar";
 import { readMapLink, type LinkedView } from "./lib/map-link";
 import { MapView } from "./map/MapView";
 import { BOUDRY } from "./map/site";
+import { PinAdd } from "./pins/PinAdd";
 import { PinsPanel } from "./pins/PinsPanel";
 import { usePinsPanel } from "./pins/usePinsPanel";
+import { useNarrowScreen } from "./useNarrowScreen";
 
 export function App({ linkExpired }: { linkExpired: boolean }) {
   const [link] = useState(() => readMapLink(window.location.search));
   const board = usePinsPanel(BOUDRY.id, link.pinId);
   const [view, setView] = useState<LinkedView | null>(null);
   useAddressBar(view, board.linkedPinId);
+  const narrow = useNarrowScreen();
+  const add = board.add && <PinAdd place={narrow ? "tool" : "header"} {...board.add} />;
 
   return (
     <div className="app">
-      <AppHeader account={<AccountButton linkExpired={linkExpired} />} />
+      <AppHeader
+        addButton={narrow ? null : add}
+        account={<AccountButton linkExpired={linkExpired} />}
+      />
       <div className="app-body">
         <div className="map-area">
           <MapView
@@ -27,6 +34,7 @@ export function App({ linkExpired }: { linkExpired: boolean }) {
             onPlace={board.place}
             onPlaceStart={board.placeStart}
             onPlacingCancel={board.cancelPlacing}
+            addButton={narrow ? add : null}
             onMapTap={board.deselect}
             onMeasureStart={board.fold}
             initialCamera={link.camera}

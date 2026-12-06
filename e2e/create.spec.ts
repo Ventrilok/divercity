@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test } from "./fixtures";
 import { pinIdByName, pseudonymOf } from "./pins-api";
-import { confirmPlacement, startPlacement } from "./placement";
+import { confirmPlacement, placementCard, startPlacement } from "./placement";
 import { viewAt, viewLink } from "./pointer";
 import { SPOTS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
@@ -120,6 +120,48 @@ test("refuses an invisible character and keeps the input", async ({ browser }, t
     await expect(page.getByRole("alert").filter({ hasText: fr.editor.refused })).toBeVisible();
     await expect(field).toHaveValue(name);
     await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toBeVisible();
+  } finally {
+    await diver.close();
+  }
+});
+
+test("starts the placement from the button outside the list", async ({ browser }, testInfo) => {
+  const size = sizeOf(testInfo);
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await page.goto("/");
+    // Below 600 px the button sits in the map's tools, from 600 px in the header.
+    const home = page.locator(size === "phone" ? ".maplibregl-ctrl-top-right" : ".app-header");
+    const add = home.getByRole("button", { name: fr.pins.add });
+    await expect(add).toBeVisible();
+    expect(await add.boundingBox().then((box) => box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+    await expect(
+      page.locator(".pins-panel").getByRole("button", { name: fr.pins.add }),
+    ).toHaveCount(0);
+    await add.click();
+    await placementCard(page);
+    await expect(page.getByRole("button", { name: fr.pins.add })).toHaveCount(0);
+  } finally {
+    await diver.close();
+  }
+});
+
+test("shows no add button to a visitor", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: fr.pins.add })).toHaveCount(0);
+});
+
+test("draws the depth source choices in the accent", async ({ browser }, testInfo) => {
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await page.goto("/");
+    await placePin(page, sizeOf(testInfo));
+    const radio = page.getByRole("radio", { name: fr.editor.model });
+    expect(await radio.evaluate((element) => getComputedStyle(element).accentColor)).toBe(
+      "rgb(255, 122, 26)",
+    );
   } finally {
     await diver.close();
   }

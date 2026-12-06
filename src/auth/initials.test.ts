@@ -12,4 +12,16 @@ describe("initials", () => {
     expect(initials("marc")).toBe("M");
     expect(initials("42")).toBe("4");
   });
+
+  it("shows the first character, whole, of a name without any letter", () => {
+    expect(initials("🐟🐠")).toBe("🐟");
+    expect(initials("👨‍👩‍👧 famille")).toBe("F");
+    expect(initials("~~")).toBe("~");
+  });
+
+  it("shows nothing for an empty name", () => {
+    expect(initials("")).toBe("");
+    expect(initials("  ")).toBe("");
+    expect(initials(null)).toBe("");
+  });
 });

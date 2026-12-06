@@ -1,5 +1,5 @@
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import {
   Map as MapLibreMap,
   NavigationControl,
@@ -40,6 +40,8 @@ type MapViewProps = {
   onMapTap: () => void;
   /** Called when the diver starts measuring, so the owner can clear the map of what covers it. */
   onMeasureStart: () => void;
+  /** A button for the tools stack, below the measure button; the owner decides when it shows. */
+  addButton?: ReactNode;
   /** The view a link named, or `null` for the default view of the site. */
   initialCamera: MapCamera | null;
   initialLayer: MapLayer;
@@ -95,6 +97,7 @@ export function MapView(props: MapViewProps) {
         placing={placing}
         measure={measure}
         onMeasureStart={onMeasureStart}
+        addButton={props.addButton}
         reading={reading}
         centreReading={centreReading}
         onPlaceAtCentre={placeAtCentre}
