@@ -8,6 +8,8 @@ export const fr = {
     noDepth: "—",
     hint: "Survolez ou touchez la carte pour lire la profondeur.",
   },
+  site: { name: "Boudry plage", lake: "Lac de Neuchâtel" },
+  language: { button: "FR", label: "Langue\u00a0: FR", french: "Français" },
   views: {
     legend: "Vue",
     bathymetry: "Bathymétrie",
