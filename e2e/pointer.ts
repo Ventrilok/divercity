@@ -93,6 +93,16 @@ export async function longPressAt(page: Page, point: Lv95): Promise<void> {
   await session.detach();
 }
 
+// What starts a placement: a long press on a touch screen, a right click with a mouse.
+export async function pressAt(page: Page, point: Lv95): Promise<void> {
+  if (test.info().project.use.hasTouch) {
+    await longPressAt(page, point);
+    return;
+  }
+  const { x, y } = screenPosition(point, await mapBox(page));
+  await page.mouse.click(x, y, { button: "right" });
+}
+
 export async function pointAt(page: Page, point: Lv95): Promise<void> {
   const { x, y } = screenPosition(point, await mapBox(page));
   if (test.info().project.use.hasTouch) {

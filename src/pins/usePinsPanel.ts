@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Pin, PinType } from "../data/pin-row";
+import type { Wgs84 } from "../lib/coords";
 import type { Place } from "./draft";
 import { pinMarkers, type MarkerSpec } from "./markers";
 import { panelActions } from "./panel-actions";
@@ -27,6 +28,8 @@ export type PinsBoard = {
   placing: boolean;
   /** `null` unless a signed-in diver can place a pin. */
   place: ((place: Place) => void) | null;
+  /** `null` unless a signed-in diver can place a pin: a long press or right click starts a placement at the point. */
+  placeStart: ((point: Wgs84) => void) | null;
   cancelPlacing: () => void;
   /** Folds the panel so the whole map can be touched. */
   fold: () => void;
@@ -73,6 +76,7 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
     },
     placing: state.placing !== null,
     place: userId ? actions.place : null,
+    placeStart: userId ? actions.startPlacingAt : null,
     cancelPlacing: actions.cancelPlacing,
     fold: actions.fold,
     linkedPinId: linkedPinId(waitingPinId, state),

@@ -1,4 +1,4 @@
-import type { Page, Route } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { formatDay } from "../src/lib/format";
 import type { Lv95 } from "../src/lib/coords";
@@ -13,7 +13,7 @@ import {
   placementCard,
   startPlacement,
 } from "./placement";
-import { dragMap, longPressAt, mapBox, readLv95, screenPosition } from "./pointer";
+import { dragMap, mapBox, pressAt, readLv95, screenPosition } from "./pointer";
 import { LONG_PRESS_SPOTS, SPOTS, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -57,79 +57,78 @@ async function moveTo(page: Page, name: string, spot: Lv95): Promise<void> {
   await confirmPlacement(page);
 }
 
-test("places a pin with a long press", async ({ browser }, testInfo) => {
-  const size = sizeOf(testInfo);
-  if (size === "desktop") {
-    test.skip(true, "A long press needs a touch screen");
-    return;
-  }
-  const spot = LONG_PRESS_SPOTS[size];
+test("starts a pin with a long press or a right click", async ({ browser }, testInfo) => {
+  const spot = LONG_PRESS_SPOTS[sizeOf(testInfo)];
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
     await page.goto("/");
-    await longPressAt(page, spot);
+    await pressAt(page, spot);
 
-    await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toBeVisible();
+    await placementCard(page);
+    // The map is still easing to the pressed point until the card shows it.
+    await expect
+      .poll(async () => distanceM(await cardPosition(page), spot))
+      .toBeLessThanOrEqual(10);
+    await confirmPlacement(page);
     expect(distanceM(await formPosition(page), spot)).toBeLessThanOrEqual(10);
-    await page.getByRole("button", { name: fr.editor.cancel }).click();
-    await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toHaveCount(0);
   } finally {
     await diver.close();
   }
 });
 
-test("ignores a long-press depth read that ends after a placement began", async ({
+test("does not start a pin when the map is turned with the right button", async ({
   browser,
 }, testInfo) => {
-  const size = sizeOf(testInfo);
-  if (size === "desktop") {
-    test.skip(true, "A long press needs a touch screen");
+  if (sizeOf(testInfo) !== "desktop") {
+    test.skip(true, "The right button needs a mouse");
     return;
   }
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    // Hold the depth data: the press has no visible effect until the tile comes.
-    const held: Route[] = [];
-    let released = false;
-    await page.route(/depth\.pmtiles/, (route) =>
-      released ? route.continue() : void held.push(route),
-    );
+    const map = await mapBox(page);
+    const x = map.x + map.width / 2;
+    const y = map.y + map.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down({ button: "right" });
+    await page.mouse.move(x + 120, y, { steps: 12 });
+    await page.mouse.up({ button: "right" });
 
-    await longPressAt(page, LONG_PRESS_SPOTS[size]);
-    await expect.poll(() => held.length).toBeGreaterThan(0);
-    await startPlacement(page);
-
-    released = true;
-    for (const route of held) await route.continue();
-    await page.waitForLoadState("networkidle");
-    await page.evaluate(
-      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-    );
-    await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toHaveCount(0);
-    await expect(page.getByRole("region", { name: fr.placement.label })).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(page.getByRole("region", { name: fr.placement.label })).toHaveCount(0);
   } finally {
     await diver.close();
   }
 });
 
-test("ignores a long press from a visitor", async ({ page }, testInfo) => {
-  const size = sizeOf(testInfo);
-  if (size === "desktop") {
-    test.skip(true, "A long press needs a touch screen");
-    return;
-  }
+test("ignores a long press or right click from a visitor", async ({ page }, testInfo) => {
   await page.goto("/");
   await openPanel(page);
   await expect(page.getByText(fr.pins.signInToEdit)).toBeVisible();
-  await longPressAt(page, LONG_PRESS_SPOTS[size]);
+  await pressAt(page, LONG_PRESS_SPOTS[sizeOf(testInfo)]);
 
-  // Past the 500 ms of the press and the depth read that follows it, nothing opened.
   await page.waitForTimeout(500);
+  await expect(page.getByRole("region", { name: fr.placement.label })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toHaveCount(0);
+});
+
+test("keeps the form when a pin is pressed while one is open", async ({ browser }, testInfo) => {
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await page.goto("/");
+    await startPlacement(page);
+    await confirmPlacement(page);
+    await pressAt(page, LONG_PRESS_SPOTS[sizeOf(testInfo)]);
+
+    await expect(page.getByText(fr.pins.finishEditing)).toBeVisible();
+    await expect(page.getByRole("region", { name: fr.placement.label })).toHaveCount(0);
+    await expect(page.locator(".pin-editor")).toBeVisible();
+  } finally {
+    await diver.close();
+  }
 });
 
 test("edits a pin and shows the new version", async ({ browser, request, testPins }, testInfo) => {

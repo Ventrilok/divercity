@@ -32,6 +32,8 @@ export function useCentreReading(
     return () => {
       live = false;
       map.off("move", read);
+      // The next placement must not first show this one's position and depth.
+      setReading(null);
     };
   }, [mapRef, active]);
 

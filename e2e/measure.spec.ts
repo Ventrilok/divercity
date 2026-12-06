@@ -4,7 +4,7 @@ import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { expectClearAtEverySize } from "./layout";
 import { openPanel } from "./panel";
-import { mapBox, screenPositionInView, tapInView, viewAt, viewLink } from "./pointer";
+import { longPressAt, mapBox, screenPositionInView, tapInView, viewAt, viewLink } from "./pointer";
 import { MEASURE, MEASURE_PINS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -37,6 +37,19 @@ test("measures the distance and the bearing between two taps", async ({ page }) 
   const bearing = /Cap magnétique (\d+)°, retour (\d+)°/.exec(text);
   expect(Math.abs(Number(bearing?.[1]) - 33)).toBeLessThanOrEqual(1);
   expect(Math.abs(Number(bearing?.[2]) - 213)).toBeLessThanOrEqual(1);
+});
+
+test("places nothing on a long press while measuring", async ({ page }, testInfo) => {
+  if (sizeOf(testInfo) === "desktop") {
+    test.skip(true, "A long press needs a touch screen");
+    return;
+  }
+  const bar = await openMeasure(page);
+  await longPressAt(page, MEASURE.a);
+
+  await page.waitForTimeout(500);
+  await expect(page.getByRole("region", { name: fr.placement.label })).toHaveCount(0);
+  await expect(bar).toBeVisible();
 });
 
 test("starts again on a third tap", async ({ page }) => {

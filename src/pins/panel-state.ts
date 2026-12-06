@@ -82,6 +82,13 @@ export function startPlacing(state: PanelState, purpose: "new" | "move"): PanelS
   return { ...started, focus: { point, key: (state.focus?.key ?? 0) + 1 } };
 }
 
+/** A long press or right click: the map centres on the point so the fixed pin sits on it. An open form is never replaced. */
+export function startPlacingAt(state: PanelState, point: Wgs84): PanelState {
+  if (state.view.kind === "editor") return { ...state, notice: "finishEditing", open: true };
+  const focus = { point, key: (state.focus?.key ?? 0) + 1 };
+  return { ...startPlacing(state, "new"), focus };
+}
+
 // The placement ends and the panel reopens; the keyboard goes back to the control that started it.
 export function cancelPlacing(state: PanelState): PanelState {
   const reopened = { ...state, placing: null, open: true };
@@ -102,10 +109,6 @@ export function placed(state: PanelState, place: Place): PanelState {
       failure: null,
     }));
     return { ...moved, placing: null, open: true, moveFocus: state.moveFocus + 1 };
-  }
-  // A long press, with no placement under way, never replaces a form in progress.
-  if (state.placing === null && state.view.kind === "editor") {
-    return { ...state, open: true, notice: "finishEditing" };
   }
   const editor: Editor = {
     pinId: null,
