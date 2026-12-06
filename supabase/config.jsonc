@@ -28,10 +28,6 @@
           "subject": "Confirmez votre adresse pour DiverCity",
           "content_path": "./supabase/templates/confirmation.html",
         },
-        "magic_link": {
-          "subject": "Votre lien de connexion à DiverCity",
-          "content_path": "./supabase/templates/magic-link.html",
-        },
       },
     },
   },

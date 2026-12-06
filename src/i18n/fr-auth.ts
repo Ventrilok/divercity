@@ -3,19 +3,23 @@ export const frAuth = {
   auth: {
     signIn: "Se connecter",
     title: "Connexion",
-    intro: "Recevez un lien de connexion par e-mail, sans mot de passe.",
     email: "Adresse e-mail",
-    send: "Recevoir le lien",
-    sending: "Envoi…",
-    sent: (email: string) =>
-      `Lien envoyé à ${email}. Ouvrez-le sur cet appareil pour vous connecter.`,
-    failed: "Envoi impossible. Réessayez dans un moment.",
+    password: "Mot de passe",
+    submit: "Se connecter",
+    submitting: "Connexion…",
+    wrongCredentials: "Adresse e-mail ou mot de passe incorrect.",
+    notConfirmed:
+      "Cette adresse n'est pas encore confirmée\u00a0: ouvrez le lien reçu par e-mail à l'inscription.",
+    resend: "Renvoyer l'e-mail de confirmation",
+    resent: (email: string) => `Nouveau lien envoyé à ${email}.`,
+    failed: "Connexion impossible. Réessayez dans un moment.",
     captcha: "Vérification anti-robot",
     close: "Fermer",
     limited: "Trop d'essais. Réessayez dans quelques minutes.",
     noAccount: "Pas encore de compte\u00a0?",
     createAccount: "Créer un compte",
-    linkExpired: "Ce lien de connexion a expiré ou a déjà servi. Demandez-en un nouveau.",
+    linkExpired:
+      "Ce lien a expiré ou a déjà servi. Connectez-vous pour en recevoir un nouveau, ou utilisez «\u00a0Mot de passe oublié\u00a0».",
   },
   signUp: {
     title: "Créer un compte",

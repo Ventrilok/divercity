@@ -22,15 +22,37 @@ export async function signOut(): Promise<void> {
   await supabase.auth.signOut({ scope: "local" });
 }
 
-export async function sendSignInLink(
+export async function signInWithPassword(
+  email: string,
+  password: string,
+  captchaToken: string,
+): Promise<"signed-in" | AuthFailure> {
+  try {
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+      options: { captchaToken },
+    });
+    return error ? authFailure(error) : "signed-in";
+  } catch {
+    return "failed";
+  }
+}
+
+export async function resendConfirmation(
   email: string,
   captchaToken: string,
-): Promise<"sent" | "failed"> {
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: window.location.origin + "/", captchaToken },
-  });
-  return error ? "failed" : "sent";
+): Promise<"sent" | AuthFailure> {
+  try {
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: window.location.origin + "/", captchaToken },
+    });
+    return error ? authFailure(error) : "sent";
+  } catch {
+    return "failed";
+  }
 }
 
 export type NewAccount = { displayName: string; email: string; password: string };
