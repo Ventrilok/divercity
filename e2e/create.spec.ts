@@ -4,8 +4,8 @@ import type { Page } from "@playwright/test";
 import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test } from "./fixtures";
 import { pinIdByName, pseudonymOf } from "./pins-api";
-import { startPlacement } from "./placement";
-import { tapAt } from "./pointer";
+import { confirmPlacement, startPlacement } from "./placement";
+import { viewAt, viewLink } from "./pointer";
 import { SPOTS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -13,10 +13,11 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-// Starts a placement and taps the spot of the size: the form of a new pin opens there.
+// Opens the map on the spot of the size and places a pin under the fixed pin: the form of a new pin opens there.
 async function placePin(page: Page, size: Size): Promise<void> {
+  await page.goto(viewLink(viewAt(SPOTS.create[size], 16)));
   await startPlacement(page);
-  await tapAt(page, SPOTS.create[size]);
+  await confirmPlacement(page);
 }
 
 test("creates a pin with the depth read on the map", async ({

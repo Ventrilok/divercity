@@ -22,7 +22,29 @@ export async function expectClearOfSwitcher(page: Page, control: Locator): Promi
   expect(apartX || apartY, `overlap ${at}`).toBe(true);
 }
 
-export async function expectClearAtEverySize(page: Page, control: Locator): Promise<void> {
+// The control overlaps none of the map credits ("Source : swisstopo") and none of the map's button groups.
+export async function expectClearOfMapCorners(page: Page, control: Locator): Promise<void> {
+  const box = await control.boundingBox();
+  if (!box) throw new Error("Missing box");
+  const others = page.locator(".maplibregl-ctrl-attrib, .maplibregl-ctrl-group");
+  const width = page.viewportSize()?.width;
+  for (const other of await others.all()) {
+    const found = await other.boundingBox();
+    if (!found) continue;
+    const apartX = box.x >= found.x + found.width || found.x >= box.x + box.width;
+    const apartY = box.y >= found.y + found.height || found.y >= box.y + box.height;
+    expect(
+      apartX || apartY,
+      `overlap with ${await other.getAttribute("class")} at ${width} px`,
+    ).toBe(true);
+  }
+}
+
+export async function expectClearAtEverySize(
+  page: Page,
+  control: Locator,
+  alsoClearOf: (page: Page, control: Locator) => Promise<void> = async () => undefined,
+): Promise<void> {
   const projectWidth = page.viewportSize()?.width ?? BESIDE_SWITCHER_FROM;
   const widths = [
     projectWidth,
@@ -35,5 +57,6 @@ export async function expectClearAtEverySize(page: Page, control: Locator): Prom
   for (const width of widths) {
     await page.setViewportSize({ width, height: 800 });
     await expectClearOfSwitcher(page, control);
+    await alsoClearOf(page, control);
   }
 }
