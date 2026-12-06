@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { expectInBanner, expectInBannerAtEverySize } from "./layout";
-import { signInLinkFor } from "./mailpit";
+import { emailLinkFor } from "./mailpit";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
@@ -19,7 +19,7 @@ test("signs a diver in with the link received by email", async ({ page }, testIn
     page.getByText(`Lien envoyé à ${email}. Ouvrez-le sur cet appareil pour vous connecter.`),
   ).toBeVisible();
 
-  await page.goto(await signInLinkFor(email));
+  await page.goto(await emailLinkFor(email));
   const account = page.locator(".account-button");
   await expect(account).toHaveText(/^Plongeur [0-9a-f]{8}$/);
   await expectInBannerAtEverySize(page, account);

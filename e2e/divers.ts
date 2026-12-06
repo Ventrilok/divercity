@@ -5,6 +5,21 @@ export type Size = "phone" | "tablet" | "desktop";
 // 10 minutes, and the suite writes more than that, so the spec files are split between the two.
 export type Role = "a" | "b" | "c";
 
+export const TEST_PASSWORD = "e2e-plongee-2026";
+
+export type Diver = { email: string; password: string; displayName: string };
+
+const MAX_NAME_LENGTH = 30;
+
+// A diver nobody has signed up yet: the pseudonym is unique per call, the address follows it.
+export function newDiver(tag: string): Diver {
+  const displayName = `${tag}-${Date.now()}`;
+  if ([...displayName].length > MAX_NAME_LENGTH) {
+    throw new Error(`Pseudonym too long (${MAX_NAME_LENGTH} at most): ${displayName}`);
+  }
+  return { email: `${displayName}@example.test`, password: TEST_PASSWORD, displayName };
+}
+
 export function sizeOf(testInfo: TestInfo): Size {
   const name = testInfo.project.name.replace(/^setup-/, "");
   if (name === "phone" || name === "tablet" || name === "desktop") return name;

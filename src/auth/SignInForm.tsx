@@ -7,7 +7,9 @@ type Status = "idle" | "sending" | "sent" | "failed";
 
 const SITE_KEY = import.meta.env["VITE_TURNSTILE_SITE_KEY"] ?? "";
 
-export function SignInForm({ onClose, message }: { onClose: () => void; message: string | null }) {
+type SignInFormProps = { onClose: () => void; message: string | null; onSignUp: () => void };
+
+export function SignInForm({ onClose, message, onSignUp }: SignInFormProps) {
   const [email, setEmail] = useState("");
   const [token, setToken] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
@@ -28,7 +30,7 @@ export function SignInForm({ onClose, message }: { onClose: () => void; message:
 
   return (
     <form onSubmit={(event) => void submit(event)}>
-      <h2 id="sign-in-title">{fr.auth.title}</h2>
+      <h2 id="auth-title">{fr.auth.title}</h2>
       {message && <p role="alert">{message}</p>}
       <p>{fr.auth.intro}</p>
       <label htmlFor="sign-in-email">{fr.auth.email}</label>
@@ -48,6 +50,12 @@ export function SignInForm({ onClose, message }: { onClose: () => void; message:
       </button>
       {status === "sent" && <p role="status">{fr.auth.sent(sentTo)}</p>}
       {status === "failed" && <p role="alert">{fr.auth.failed}</p>}
+      <p>
+        {fr.auth.noAccount}{" "}
+        <button type="button" className="auth-switch" onClick={onSignUp}>
+          {fr.auth.createAccount}
+        </button>
+      </p>
       <button type="button" className="button-secondary" onClick={onClose}>
         {fr.auth.close}
       </button>

@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { fr } from "../src/i18n/fr";
 import { expectInBannerAtEverySize } from "./layout";
 import { signIn } from "./session";
 import { expectSupabaseRunning } from "./supabase";
@@ -68,11 +69,7 @@ test("refuses a pseudonym already taken, whatever the case", async ({
   expect(messageBox.y + messageBox.height).toBeLessThanOrEqual(saveBox.y);
   await field.fill("x");
   await dialog.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(
-    dialog.getByText(
-      "Entre 2 et 30 caractères, sans espace au début ni à la fin. Certains emoji ne sont pas acceptés.",
-    ),
-  ).toBeVisible();
+  await expect(dialog.getByText(fr.account.invalid)).toBeVisible();
   await expect(field).toHaveAccessibleDescription(/Entre 2 et 30 caractères, sans espace/);
 });
 
