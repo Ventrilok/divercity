@@ -95,7 +95,8 @@ Tout ce qui existe garde sa fonction et prend le style D :
 - Sur téléphone, « Supprimer » passe dans le menu « … » et les boutons de zoom disparaissent, comme dans la
   maquette ; ils restent sur ordinateur.
 
-- Sur téléphone, sans épingle choisie, la liste reste accessible par une barre « N épingles » en bas.
+- Sur téléphone, sans épingle choisie, la liste reste accessible par la barre repliable d'aujourd'hui, qui
+  devient « N épingles ».
 - Les formulaires (épingle, connexion, compte), « Mes suppressions », l'export CSV et GeoJSON, les messages et
   confirmations.
 - La fiche de pose (« Annuler », « Valider ici ») et le bandeau de position refusée.
@@ -134,8 +135,8 @@ Tout ce qui existe garde sa fonction et prend le style D :
 
 ## Choix du constructeur (montrés en capture au propriétaire, corrigés ensuite)
 
-- **Largeur de bascule.** Disposition téléphone sous 900 px de large, ordinateur au-delà. La tablette en portrait
-  (820 px) prend donc la disposition téléphone, sans boutons de zoom ; en paysage, celle de l'ordinateur.
+- **Largeurs.** Celles d'aujourd'hui : téléphone sous 600 px, tablette de 600 à 1023 px (liste repliable à
+  droite, boutons de zoom gardés), ordinateur dès 1024 px.
 - **Profondeur au toucher sur téléphone.** Elle reste : toucher la carte montre la profondeur dans une petite carte
   au-dessus de la mention swisstopo, à la place de celle de la mesure. Sur ordinateur, elle va dans la barre du bas.
 - **Noms des épingles.** Écrits à côté de chaque épingle à partir du zoom 16 ; en dessous, seulement celui de
@@ -158,8 +159,6 @@ Tout ce qui existe garde sa fonction et prend le style D :
 
 ## Ajouts hors maquette (à valider par le propriétaire)
 
-- Sur téléphone sans épingle choisie, une barre « N épingles » en bas pour ouvrir la liste (la maquette ne montre
-  que l'écran avec une épingle choisie ; sans cette barre, la liste serait inaccessible).
 - Le nombre d'épingles par type dans les filtres (présent dans la maquette, absent aujourd'hui).
 - « Ajouter une épingle » dans le bandeau sur ordinateur et dans la colonne de boutons sur téléphone, en plus de
   l'appui long et du clic droit (présent dans la maquette ; aujourd'hui le bouton est dans la liste).
