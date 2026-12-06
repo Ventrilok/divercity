@@ -34,7 +34,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function tokenOf(value: string): string | null {
+export function tokenOf(value: string): string | null {
   const session: unknown = JSON.parse(value);
   const token = isRecord(session) ? session["access_token"] : null;
   return typeof token === "string" ? token : null;

@@ -110,3 +110,15 @@ export async function setNewPassword(password: string): Promise<"saved" | AuthFa
     return "failed";
   }
 }
+
+// The server drops every session of the account; the local one is cleared even if the logout call is refused.
+export async function deleteMyAccount(): Promise<"deleted" | "failed"> {
+  try {
+    const { error } = await supabase.rpc("delete_my_account");
+    if (error) return "failed";
+    await supabase.auth.signOut({ scope: "local" });
+    return "deleted";
+  } catch {
+    return "failed";
+  }
+}

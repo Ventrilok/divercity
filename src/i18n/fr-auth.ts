@@ -73,6 +73,13 @@ export const frAuth = {
       "Entre 2 et 30 caractères, sans espace au début ni à la fin, et sans «\u00a0divers-\u00a0» au début. Certains emoji ne sont pas acceptés.",
     failed: "Enregistrement impossible. Réessayez dans un moment.",
     signOut: "Se déconnecter",
+    deleteAccount: "Supprimer mon compte",
+    deleteTitle: "Supprimer votre compte\u00a0?",
+    deleteExplain:
+      "Votre adresse e-mail, votre mot de passe et votre pseudonyme sont effacés, et vos appareils sont déconnectés. Vos épingles et leur historique restent sur la carte, signés «\u00a0divers-\u00a0» suivi d'un numéro. C'est définitif.",
+    deleteConfirm: "Supprimer définitivement",
+    deleteKeep: "Garder mon compte",
+    deleteFailed: "Suppression impossible. Réessayez dans un moment.",
     close: "Fermer",
   },
 } as const;

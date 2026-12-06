@@ -69,3 +69,40 @@ Le plongeur le fait lui-même dans « Mon compte ». Depuis le tableau de bord (
 - Ses sessions sont supprimées. Son jeton d'accès, valable jusqu'à une heure, ne peut plus rien écrire.
 - Les copies de versions (la colonne `snapshot`) contiennent encore l'identifiant interne du compte. Il ne mène
   plus qu'à « divers-N » : ce n'est ni un nom ni une adresse e-mail.
+
+## Avant la mise en ligne : comptes
+
+Contrôles à faire sur le projet Supabase hébergé avant d'ouvrir les inscriptions (étape 7).
+
+**Base de données**
+
+- `supabase db push` accepte les déclencheurs sur `auth.users` et la fonction `delete_my_account`.
+- Essai en ligne : inscrire un plongeur de test, puis le supprimer depuis le site. Il faut obtenir un profil
+  « divers-N », plus aucune session, un ancien jeton refusé (403) sur les épingles, et plus de lignes dans le
+  journal d'audit du compte. Les règles RLS de `auth.audit_log_entries` peuvent rendre cette purge sans effet,
+  sans erreur : le vérifier.
+- `lower('ÉLODIE')` donne `élodie` en ligne comme en local (unicité sans tenir compte des majuscules).
+- Un profil refusé par la base à l'inscription se lit toujours « Ce pseudonyme n'a pas pu être enregistré ».
+
+**Réglages Authentification**
+
+- Confirmation de l'adresse activée.
+- Mot de passe : 8 caractères au moins, sans règle de composition.
+- « Secure password change » désactivé, ou vérifier que le lien de réinitialisation enregistre bien le mot de passe.
+- Durée de validité des liens e-mail : 3600 s. Durée du jeton d'accès (JWT) : 3600 s.
+- Connexions anonymes désactivées. Contrôle des mots de passe divulgués désactivé.
+- Délai entre deux e-mails à la même adresse : 60 s.
+- URL du site et liste des redirections autorisées : `https://divercity.me/`, avec le retour par fragment
+  (`#access_token=…`).
+- CAPTCHA exigé aussi sur `/resend`.
+- L'e-mail du lien magique reste le modèle anglais par défaut de Supabase : plus personne ne le reçoit.
+
+**Envoi des e-mails**
+
+- Brancher un SMTP avant d'ouvrir les inscriptions : sans lui, une adresse inconnue reçoit une erreur et une
+  adresse connue « envoyé », ce qui révèle quelles adresses ont un compte.
+- Le plafond horaire d'e-mails : une fois atteint, « Mot de passe oublié » répond « envoyé ».
+- Réponse en ligne à une inscription sur une adresse déjà confirmée (200 ou 422) : le site répond « envoyé » dans
+  les deux cas.
+- Les antivirus et filtres de messagerie (Outlook) peuvent ouvrir un lien à usage unique avant le plongeur : si
+  des plongeurs signalent des liens expirés, c'est la première piste.

@@ -110,3 +110,34 @@
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Below the account form, set apart by a thin rule: deleting is the one action that cannot be undone. */
+.delete-account {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-light);
+}
+
+.delete-account h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.delete-account p {
+  margin: 0;
+}
+
+.delete-account .delete-link {
+  align-self: flex-start;
+  color: var(--danger);
+}
+
+/* Only the colours: the shape and the focus ring are the shared button look. */
+.delete-account .button-danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
