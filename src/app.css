@@ -1,9 +1,55 @@
+/* Palette of the "D hybride" restyle: every other stylesheet reads these. */
+:root {
+  --text: #111111;
+  --text-2: #555555;
+  --border: #cccccc;
+  --border-light: #e6e6e6;
+  --box: #f4f4f4;
+  --accent: #ff7a1a;
+  --accent-dark: #e2660a;
+  --danger: #b03024;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
 html,
 body,
 #root {
   height: 100%;
   margin: 0;
-  font-family: system-ui, sans-serif;
+}
+
+body {
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--text);
+}
+
+.number {
+  font-family: var(--mono);
+}
+
+.button-primary,
+.button-secondary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button-secondary {
+  border-color: var(--border);
+  background: #fff;
+}
+
+.button-primary:focus-visible,
+.button-secondary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .app {
