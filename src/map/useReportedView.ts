@@ -1,6 +1,7 @@
 import { useMemo, useState, type RefObject } from "react";
 import type { MapRef, ViewStateChangeEvent } from "react-map-gl/maplibre";
 import type { LinkedView, MapLayer } from "../lib/map-link";
+import { isSilentMove } from "./silent-move";
 import { mapStyle } from "./style";
 
 /**
@@ -25,6 +26,8 @@ export function useReportedView(
   };
 
   const onMoveEnd = (event: ViewStateChangeEvent) => {
+    // The position button moves the map to where the diver is: that place must not reach the address.
+    if (isSilentMove(event)) return;
     const { latitude, longitude, zoom } = event.viewState;
     onViewChange({ lat: latitude, lon: longitude, zoom, layer });
   };

@@ -29,7 +29,8 @@ Résultat vérifiable, repris de l'architecture :
    - la distance le long du fond ;
    - le cap magnétique à l'aller et au retour ;
    - la profondeur aux deux bouts.
-4. **Ma position.** La position GPS s'affiche sur la carte, avec sa précision, et la carte peut la suivre.
+4. **Ma position.** Un appui centre la carte une fois sur le plongeur et affiche un point bleu à la position donnée
+   à ce moment. Il n'y a pas de suivi.
 5. **Finition de l'étape 4.** Le point du premier test de profondeur passe dans les données sur ordinateur, et à
    200 m des points de `depth.spec.ts` sur téléphone.
 
@@ -101,12 +102,10 @@ Résultat vérifiable, repris de l'architecture :
 
 ### Position
 
-1. **Contrôle de géolocalisation de MapLibre (retenu).** Il est déjà installé. Il gère :
-   - l'autorisation ;
-   - le point bleu et le cercle de précision ;
-   - le suivi.
-   Ses textes se traduisent comme ceux du zoom.
-2. **Code maison** autour de `watchPosition` : il fait la même chose, avec plus de code.
+1. **Bouton maison, point bleu dessiné par nous (retenu).** Le contrôle de MapLibre ne montre son point qu'en
+   mode suivi, que le propriétaire a écarté. Le bouton a la même apparence que les autres contrôles et lit la
+   position une seule fois.
+2. **Contrôle de géolocalisation de MapLibre** : il impose le suivi pour afficher le point.
 
 ### Déclinaison
 
@@ -249,14 +248,18 @@ Résultat vérifiable, repris de l'architecture :
 
 - **Contrôle.** Le bouton de position de MapLibre est dans le groupe en bas à droite, au-dessus du zoom. Ses textes
   sont en français : « Afficher ma position », « Position indisponible ».
-- **Suivi.**
-  - Premier appui : la carte va à la position et la suit.
-  - Déplacer la carte arrête le suivi, sans cacher le point bleu.
-  - Un nouvel appui reprend ou arrête le suivi, selon le fonctionnement de MapLibre.
+- **Pas de suivi.**
+  - Un appui : la carte se centre une fois sur le plongeur et un point bleu s'affiche à la position donnée à ce
+    moment. La carte ne bouge plus d'elle-même ensuite.
+  - Un nouvel appui relit la position et recentre la carte.
+  - Le déplacement fait par le bouton n'est pas écrit dans l'adresse : elle garde ce qu'elle avait, et n'est
+    réécrite qu'au prochain déplacement du plongeur, ou à tout autre déplacement (ouverture d'une épingle, lien).
 - **Refus ou échec.** Un message s'affiche en haut de la carte, avec « OK » pour le fermer : « Position
-  indisponible. Autorisez la localisation pour ce site dans les réglages du navigateur. ».
-- **Vie privée.** La position ne quitte pas le navigateur : aucune écriture, aucun envoi. Les pages légales de
-  l'étape 6 le diront.
+  indisponible. Autorisez la localisation pour ce site dans les réglages du navigateur. » Le bouton reste utilisable
+  quand le navigateur annonce déjà la permission refusée au chargement : le message ne s'affiche qu'à l'appui.
+- **Vie privée.** La position ne quitte pas le navigateur : aucune écriture, aucun envoi, et jamais dans
+  l'adresse de la page. Le site demande aussi au navigateur de ne transmettre que l'origine du site (et non
+  l'adresse complète) aux requêtes qu'il émet. Les pages légales de l'étape 6 le diront.
 
 ## Finitions de l'étape 4
 
@@ -317,7 +320,8 @@ Résultat vérifiable, repris de l'architecture :
   - « Partager » :
     - sur téléphone et tablette, le test remplace `navigator.share` par un enregistreur et vérifie le lien reçu ;
     - sur ordinateur, le test retire `navigator.share`, autorise le presse-papiers et y lit le lien ;
-  - position accordée : point bleu à la position donnée ;
+  - position accordée : la carte se centre une fois, le point bleu est près du centre, l'adresse ne change pas
+    et la carte ne bouge plus d'elle-même ; un déplacement du plongeur réécrit l'adresse ;
   - position refusée : message.
 - **Vérification à la main.** Mesurer les deux points réservés sur map.geo.admin.ch et noter le résultat dans la
   demande de fusion de la mesure.
@@ -342,7 +346,7 @@ Une demande de fusion par partie, chacune sous 400 lignes :
 
 ## Dépendances
 
-Aucune. MapLibre fournit le contrôle de position, et react-map-gl l'expose.
+Aucune. Le bouton de position est écrit dans le projet, avec les outils de MapLibre déjà installés.
 
 ## Décisions prises par Claude, à corriger si besoin
 
@@ -355,7 +359,7 @@ Aucune. MapLibre fournit le contrôle de position, et react-map-gl l'expose.
 6. Les liens passent par des paramètres après « ? », et l'adresse suit la carte.
 7. « Partager » est sur la fiche, pour tous : partage du système, sinon copie.
 8. Une épingle introuvable affiche un message dans le panneau.
-9. La position utilise le contrôle de MapLibre, avec suivi, et un message en cas de refus.
+9. La position n'est lue qu'une fois par appui, sans suivi, avec un point bleu dessiné par nous et un message en cas de refus.
 10. Les distances sont arrondies au mètre et les caps au degré.
 
 ## Laissé au développeur
