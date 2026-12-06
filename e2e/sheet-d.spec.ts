@@ -139,7 +139,9 @@ test("shows delete beside edit from 600 px", async ({ browser, testPins }, testI
   try {
     const sheet = panelOf(page).locator(".pin-sheet");
     await expect(sheet.getByRole("button", { name: fr.pins.remove })).toBeVisible();
-    await expect(sheet.getByRole("button", { name: fr.pins.more })).toBeHidden();
+    const more = sheet.locator(".pin-more");
+    await expect(more).toHaveCount(1);
+    await expect(more).toBeHidden();
     await expect(sheet.getByRole("button", { name: fr.share.button })).toBeVisible();
   } finally {
     await close();

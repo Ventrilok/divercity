@@ -17,7 +17,8 @@ test("shows the site and the language", async ({ page }) => {
 test("opens and closes the language menu", async ({ page }) => {
   await page.goto("/");
   const button = page.getByRole("button", { name: "Langue : FR" });
-  await button.focus();
+  await page.keyboard.press("Tab");
+  await expect(button).toBeFocused();
   await page.keyboard.press("Enter");
   const french = page.getByRole("button", { name: "Français" });
   await expect(french).toBeVisible();

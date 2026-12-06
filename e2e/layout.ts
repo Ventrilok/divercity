@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-// Map widths around which the map's own controls were once re-arranged: the checks keep probing them.
+// The map width where `locate.css` moves its message beside the switcher (a container query on 728 px): the checks keep probing it.
 export const BESIDE_SWITCHER_FROM = 728;
 
 // Window widths where the map area crosses that width: the panel takes 360 px on desktop, 48 px on tablet.
