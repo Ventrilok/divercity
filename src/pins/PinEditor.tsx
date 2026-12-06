@@ -7,6 +7,7 @@ import type { PinDraft } from "./draft";
 import type { Editor } from "./panel-state";
 import { PositionField, type MoveControl } from "./PositionField";
 import { TypeField } from "./TypeField";
+import "./pin-editor.css";
 import "./pin-sheet.css";
 
 export type PinEditorProps = {

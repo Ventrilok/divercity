@@ -51,7 +51,6 @@
 }
 
 .account-button:focus-visible,
-.sign-in-dialog button:focus-visible,
 .sign-in-dialog input:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
@@ -64,6 +63,7 @@
   border: 0;
   border-radius: 10px;
   color: var(--text);
+  font-size: 14px;
 }
 
 .sign-in-dialog form {
@@ -77,30 +77,14 @@
   margin: 0;
 }
 
-.sign-in-dialog input,
-.sign-in-dialog button {
+.sign-in-dialog input {
   box-sizing: border-box;
   min-height: 44px;
-  border: 1px solid var(--border);
+  padding: 0 12px;
+  border: 1px solid var(--text-2);
   border-radius: 10px;
   font: inherit;
   font-size: 14px;
-}
-
-.sign-in-dialog input {
-  padding: 0 12px;
-}
-
-.sign-in-dialog button {
-  background: #fff;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.sign-in-dialog button[type="submit"] {
-  border-color: var(--accent);
-  background: var(--accent);
-  font-weight: 600;
 }
 
 .sign-in-dialog button:disabled {

@@ -58,7 +58,7 @@
   flex: none;
 }
 
-.language-button {
+.button-secondary.language-button {
   min-width: 44px;
   padding: 0 8px;
   anchor-name: --language;

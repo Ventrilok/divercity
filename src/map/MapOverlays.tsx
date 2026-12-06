@@ -1,4 +1,4 @@
-import { Marker } from "react-map-gl/maplibre";
+import { TapMarker } from "./TapMarker";
 import { PlacementCard } from "./PlacementCard";
 import { PlacementPin } from "./PlacementPin";
 import { DepthReadout } from "./DepthReadout";
@@ -22,15 +22,6 @@ type Props = {
   onPlacingCancel: () => void;
   onMeasureStart: () => void;
 };
-
-function TapMarker({ reading }: { reading: Reading | null }) {
-  if (!reading?.fromTap) return null;
-  return (
-    <Marker longitude={reading.point.lon} latitude={reading.point.lat}>
-      <span className="tap-marker" />
-    </Marker>
-  );
-}
 
 /** The controls drawn over the map: the view switcher, the tools column and the bottom card. */
 export function MapOverlays({
