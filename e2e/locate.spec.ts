@@ -6,7 +6,7 @@ import { expect, test } from "./fixtures";
 import { mapBox, viewAt, viewLink } from "./pointer";
 import { MEASURE, SPOTS } from "./spots";
 
-type Permission = "granted" | "unset";
+type Permission = "granted" | "unset" | "denied";
 
 // Geolocation is set per browser context, so each test builds one with the size of its project.
 async function openMap(
@@ -28,6 +28,25 @@ async function openMap(
     }),
   });
   const page = await context.newPage();
+  if (permission === "denied") {
+    // What a browser reports on every visit after the diver once answered « Bloquer ».
+    await page.addInitScript(() => {
+      const refusal = {
+        code: 1,
+        message: "User denied Geolocation",
+        PERMISSION_DENIED: 1,
+        POSITION_UNAVAILABLE: 2,
+        TIMEOUT: 3,
+      } as const;
+      const denied = Object.assign(new EventTarget(), {
+        name: "geolocation",
+        state: "denied",
+        onchange: null,
+      } as const);
+      navigator.geolocation.getCurrentPosition = (_found, fail) => fail?.(refusal);
+      navigator.permissions.query = () => Promise.resolve(denied);
+    });
+  }
   await page.goto(path);
   await page.waitForLoadState("networkidle");
   return page;
@@ -77,6 +96,17 @@ test("explains when the position is refused", async ({ browser }, testInfo) => {
   const ok = alert.getByRole("button", { name: fr.locate.dismiss });
   expect((await ok.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   await ok.click();
+  await expect(alert).toBeHidden();
+  await page.context().close();
+});
+
+test("explains a refusal the browser already reported at load", async ({ browser }, testInfo) => {
+  const page = await openMap(browser, testInfo, "denied");
+  await expect(page.getByRole("alert")).toBeHidden();
+  await locateButton(page).click();
+  const alert = page.getByRole("alert");
+  await expect(alert).toContainText(fr.locate.unavailable);
+  await alert.getByRole("button", { name: fr.locate.dismiss }).click();
   await expect(alert).toBeHidden();
   await page.context().close();
 });

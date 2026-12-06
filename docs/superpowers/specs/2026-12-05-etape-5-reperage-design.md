@@ -255,7 +255,8 @@ Résultat vérifiable, repris de l'architecture :
   - Le déplacement fait par le bouton n'est pas écrit dans l'adresse : elle garde ce qu'elle avait, et n'est
     réécrite qu'au prochain déplacement du plongeur, ou à tout autre déplacement (ouverture d'une épingle, lien).
 - **Refus ou échec.** Un message s'affiche en haut de la carte, avec « OK » pour le fermer : « Position
-  indisponible. Autorisez la localisation pour ce site dans les réglages du navigateur. ».
+  indisponible. Autorisez la localisation pour ce site dans les réglages du navigateur. » Le bouton reste utilisable
+  quand le navigateur annonce déjà la permission refusée au chargement : le message ne s'affiche qu'à l'appui.
 - **Vie privée.** La position ne quitte pas le navigateur : aucune écriture, aucun envoi, et jamais dans
   l'adresse de la page. Le site demande aussi au navigateur de ne transmettre que l'origine du site (et non
   l'adresse complète) aux requêtes qu'il émet. Les pages légales de l'étape 6 le diront.
