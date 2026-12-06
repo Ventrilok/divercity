@@ -3,7 +3,7 @@ import { wgs84ToLv95, lv95ToWgs84 } from "../src/lib/coords";
 import { formatDay, formatLv95 } from "../src/lib/format";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openPanel } from "./panel";
+import { BACK_TO_LIST, openPanel } from "./panel";
 import { pseudonymOf } from "./pins-api";
 import { mapBox } from "./pointer";
 import { SPOTS, STACK } from "./spots";
@@ -41,7 +41,7 @@ test("opens a pin from the list and comes back", async ({
     const title = panel.getByRole("heading", { level: 3, name });
     await expect(title).toBeFocused();
     await expect(panel.getByText(fr.pinTypes.wreck, { exact: true })).toBeVisible();
-    await expect(panel.getByText("12,5 m (mesurée en plongée)")).toBeVisible();
+    await expect(panel.getByText("12,5 m", { exact: true })).toBeVisible();
     await expect(panel.getByText(fr.pins.position)).toBeVisible();
     await expect(panel.getByText(formatLv95(wgs84ToLv95(lv95ToWgs84(STACK))))).toBeVisible();
     const note = panel.locator(".pin-note");
@@ -52,7 +52,7 @@ test("opens a pin from the list and comes back", async ({
       panel.getByText(fr.pins.modified(formatDay(new Date().toISOString()), author)),
     ).toBeVisible();
 
-    await panel.getByRole("button", { name: fr.pins.backToList }).click();
+    await panel.getByRole("button", { name: BACK_TO_LIST }).click();
     await expect(panel.getByRole("button", { name })).toBeFocused();
   } finally {
     await diver.close();

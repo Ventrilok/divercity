@@ -179,6 +179,11 @@ export function openEditor(state: PanelState, pin: Pin): PanelState {
   return { ...state, view: { kind: "editor", editor }, open: true, placing: null, notice: null };
 }
 
+/** "Move" on the sheet: the form opens behind the placement, so cancelling it returns to the form. */
+export function moveFromSheet(state: PanelState, pin: Pin): PanelState {
+  return startPlacing(openEditor(state, pin), "move");
+}
+
 /** A pin that still exists gets its sheet back; a new or deleted pin goes back to the list and "Add a pin". */
 export function cancelEditor(state: PanelState): PanelState {
   const editor = state.view.kind === "editor" ? state.view.editor : null;

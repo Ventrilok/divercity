@@ -4,6 +4,11 @@ export function formatDepthM(depthM: number): string {
   return `${depthM.toFixed(1).replace(".", ",")} m`;
 }
 
+/** A depth read from the map, not measured: the sign says it is an estimate. */
+export function formatApproxDepthM(depthM: number): string {
+  return `≈\u00a0${formatDepthM(depthM)}`;
+}
+
 // Written by hand: browsers disagree on the Swiss thousands separator (Chromium uses a narrow space, Node an apostrophe).
 function formatMetres(valueM: number): string {
   return Math.round(valueM)

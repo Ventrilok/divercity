@@ -7,6 +7,7 @@ import {
   cancelPlacing,
   editDraft,
   moveFocused,
+  moveFromSheet,
   openEditor,
   placed,
   saveFailed,
@@ -98,5 +99,28 @@ describe("a failure shown before a move or a save", () => {
 
   it("is gone when a new save starts, so a repeated failure shows up afresh", () => {
     expect(editorOf(saveStarted(failed))?.failure).toBeNull();
+  });
+});
+
+describe("a move started from the sheet", () => {
+  const sheet = selectPin(INITIAL_PANEL, pin);
+  const moving = moveFromSheet(sheet, pin);
+
+  it("opens the form of that pin and starts the placement, with the panel folded", () => {
+    expect(moving.view.kind).toBe("editor");
+    expect(editorOf(moving)?.pinId).toBe(pin.id);
+    expect(moving.placing).toBe("move");
+    expect(moving.open).toBe(false);
+  });
+
+  it("centres the map on the pin", () => {
+    expect(moving.focus?.point).toEqual(pin.point);
+  });
+
+  it("returns to the form, not the sheet, when cancelled", () => {
+    const state = cancelPlacing(moving);
+    expect(state.view.kind).toBe("editor");
+    expect(state.placing).toBeNull();
+    expect(state.open).toBe(true);
   });
 });

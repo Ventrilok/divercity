@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openPanel } from "./panel";
+import { BACK_TO_LIST, openPanel } from "./panel";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -77,7 +77,7 @@ test("brings a deleted pin back", async ({ browser, page, testPins }, testInfo) 
     await entry.getByRole("button", { name: fr.deletion.restoreNamed(name) }).click();
     await expect(panel.getByRole("heading", { level: 3, name })).toBeFocused();
     // The reread after the restore: the pin is no longer offered under "Mes suppressions".
-    await panel.getByRole("button", { name: fr.pins.backToList }).click();
+    await panel.getByRole("button", { name: BACK_TO_LIST }).click();
     await expect(
       panel
         .locator("li")
@@ -115,7 +115,7 @@ test("keeps the pin when the diver changes their mind", async ({
     await expect(panel.getByRole("heading", { level: 3, name })).toBeVisible();
     await expect(panel.getByText(fr.deletion.confirm)).toHaveCount(0);
     await expect(panel.getByRole("button", { name: fr.pins.remove })).toBeFocused();
-    await panel.getByRole("button", { name: fr.pins.backToList }).click();
+    await panel.getByRole("button", { name: BACK_TO_LIST }).click();
     await expect(panel.getByRole("button", { name })).toBeVisible();
 
     // A visitor can open the sheet, but not delete from it.

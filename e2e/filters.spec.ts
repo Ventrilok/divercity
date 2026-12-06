@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openPanel } from "./panel";
+import { BACK_TO_LIST, openPanel } from "./panel";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -75,7 +75,7 @@ test("keeps the focus on a filter after coming back from a sheet", async ({
   try {
     const panel = await openPanelOnSite(page);
     await panel.getByRole("button", { name }).click();
-    await panel.getByRole("button", { name: fr.pins.backToList }).click();
+    await panel.getByRole("button", { name: BACK_TO_LIST }).click();
     await expect(panel.getByRole("button", { name })).toBeFocused();
 
     for (const label of Object.values(fr.pinTypes)) {
