@@ -63,6 +63,7 @@ export const fr = {
       author ? `Modifiée le ${day} par ${author}` : `Modifiée le ${day}`,
   },
   links: { missing: "Cette épingle n'existe pas ou a été supprimée." },
+  share: { button: "Partager", copied: "Lien copié.", copyThis: "Copiez ce lien\u00a0:" },
   deletion: {
     confirm: "Supprimer cette épingle\u00a0?",
     remove: "Supprimer",

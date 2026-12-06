@@ -31,6 +31,50 @@ test("says when a linked pin no longer exists", async ({ page }) => {
   await expect(page.getByRole("alert").filter({ hasText: fr.links.missing })).toBeVisible();
 });
 
+test("shares the link of a pin", async ({ browser, context, page, testPins }, testInfo) => {
+  const size = sizeOf(testInfo);
+  const name = `Partage ${size} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "b");
+  try {
+    const id = await testPins.create(diver.token, { name, type: "wreck", at: SPOTS.link[size] });
+    const link = `${String(testInfo.project.use.baseURL)}/?pin=${id}`;
+    if (size === "desktop") {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await page.addInitScript(() => {
+        Reflect.deleteProperty(Navigator.prototype, "share");
+      });
+    } else {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "share", {
+          configurable: true,
+          value: (data: unknown) => {
+            Reflect.set(window, "shared", data);
+            return Promise.resolve();
+          },
+        });
+      });
+    }
+    await page.goto(`/?pin=${id}`);
+    const button = page.getByRole("button", { name: fr.share.button });
+    await expect(button).toBeVisible();
+    expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await button.click();
+    if (size === "desktop") {
+      await expect(page.getByText(fr.share.copied)).toBeVisible();
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
+    } else {
+      await expect
+        .poll(() => page.evaluate(() => Reflect.get(window, "shared")))
+        .toEqual({
+          title: name,
+          url: link,
+        });
+    }
+  } finally {
+    await diver.close();
+  }
+});
+
 test("names the open pin in the address", async ({ browser, page, testPins }, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Adresse ${size} ${Date.now()}`;

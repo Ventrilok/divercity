@@ -4,6 +4,9 @@ import { fr } from "../i18n/fr";
 import { wgs84ToLv95 } from "../lib/coords";
 import { formatDay, formatDepthM, formatLv95 } from "../lib/format";
 import { PIN_COLORS, PIN_TYPE_LABELS } from "./pin-types";
+import { ShareButton } from "./ShareButton";
+import { ShareStatus } from "./ShareStatus";
+import { useShare } from "./useShare";
 import { SheetActions, type SheetActionsProps } from "./SheetActions";
 import "./pin-sheet.css";
 
@@ -21,6 +24,7 @@ function depthText(pin: Pin): string {
 }
 
 export function PinSheet({ pin, onBack, actions }: Props) {
+  const { share, status } = useShare(pin);
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -46,7 +50,16 @@ export function PinSheet({ pin, onBack, actions }: Props) {
       </p>
       {pin.note !== "" && <p className="pin-note">{pin.note}</p>}
       <p className="pin-modified">{fr.pins.modified(formatDay(pin.updatedAt), pin.authorName)}</p>
-      {actions && <SheetActions {...actions} />}
+      {actions ? (
+        <SheetActions {...actions}>
+          <ShareButton onShare={share} />
+        </SheetActions>
+      ) : (
+        <div className="pin-actions">
+          <ShareButton onShare={share} />
+        </div>
+      )}
+      <ShareStatus status={status} />
     </article>
   );
 }

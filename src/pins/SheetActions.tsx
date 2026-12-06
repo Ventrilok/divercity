@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { fr } from "../i18n/fr";
 import { DeleteConfirm } from "./DeleteConfirm";
 
@@ -14,7 +14,11 @@ export type RemoveControl = {
 export type SheetActionsProps = { onEdit: () => void; remove: RemoveControl };
 
 /** "Edit" and "Delete", or the question that replaces them. After "Keep", the keyboard goes back to "Delete". */
-export function SheetActions({ onEdit, remove }: SheetActionsProps) {
+export function SheetActions({
+  onEdit,
+  remove,
+  children,
+}: SheetActionsProps & { children: ReactNode }) {
   const askButton = useRef<HTMLButtonElement>(null);
   const kept = useRef(false);
   const { confirming } = remove;
@@ -39,6 +43,7 @@ export function SheetActions({ onEdit, remove }: SheetActionsProps) {
   }
   return (
     <div className="pin-actions">
+      {children}
       <button type="button" className="pin-edit" onClick={onEdit}>
         {fr.pins.edit}
       </button>
