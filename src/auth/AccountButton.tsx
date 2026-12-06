@@ -30,7 +30,7 @@ export function AccountButton({ linkExpired }: { linkExpired: boolean }) {
           className="account-button"
           title={accountLabel}
           aria-label={accountLabel}
-          data-initials={initials(accountLabel)}
+          data-initials={initials(displayName)}
           onClick={() => setDialogOpen(true)}
         >
           <span className="account-name">{accountLabel}</span>
