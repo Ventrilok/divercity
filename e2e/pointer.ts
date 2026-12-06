@@ -83,20 +83,43 @@ export function readLv95(text: string): Lv95 {
   return { e: Number(found[1].replaceAll("'", "")), n: Number(found[2].replaceAll("'", "")) };
 }
 
-// A finger held on the screen for 700 ms, sent through the Chrome protocol: Playwright has no long touch.
-export async function longPressAt(page: Page, point: Lv95): Promise<void> {
-  const { x, y } = screenPosition(point, await mapBox(page));
+// Where a point sits on screen: at the initial view, or in the view a link named.
+function screenOf(point: Lv95, map: Box, at?: MapViewAt) {
+  return at ? screenPositionInView(point, map, at) : screenPosition(point, map);
+}
+
+// A finger held on the screen, sent through the Chrome protocol: Playwright has no long touch. MapLibre calls it
+// a long press after 500 ms; `whileHeld` runs at 900 ms, before the finger lifts, and may move the finger.
+export async function longPressAt(
+  page: Page,
+  point: Lv95,
+  options: { at?: MapViewAt; whileHeld?: (finger: Finger) => Promise<void> } = {},
+): Promise<void> {
+  const { x, y } = screenOf(point, await mapBox(page), options.at);
   const session = await page.context().newCDPSession(page);
   await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-  await new Promise((resolve) => setTimeout(resolve, 700));
+  await new Promise((resolve) => setTimeout(resolve, 900));
+  await options.whileHeld?.(async (dx) => {
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: x + dx, y }],
+    });
+  });
   await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await session.detach();
 }
 
+// Moves the held finger `dx` pixels to the right.
+export type Finger = (dx: number) => Promise<void>;
+
 // What starts a placement: a long press on a touch screen, a right click with a mouse.
-export async function pressAt(page: Page, point: Lv95): Promise<void> {
+export async function pressAt(
+  page: Page,
+  point: Lv95,
+  whileHeld?: (finger: Finger) => Promise<void>,
+): Promise<void> {
   if (test.info().project.use.hasTouch) {
-    await longPressAt(page, point);
+    await longPressAt(page, point, { whileHeld });
     return;
   }
   const { x, y } = screenPosition(point, await mapBox(page));

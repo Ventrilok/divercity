@@ -6,6 +6,7 @@ import { expectClearAtEverySize } from "./layout";
 import { openPanel } from "./panel";
 import { longPressAt, mapBox, screenPositionInView, tapInView, viewAt, viewLink } from "./pointer";
 import { MEASURE, MEASURE_PINS } from "./spots";
+import { expectReadyAsDiver } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
 const AT = viewAt(MEASURE.centre, 17);
@@ -39,17 +40,30 @@ test("measures the distance and the bearing between two taps", async ({ page }) 
   expect(Math.abs(Number(bearing?.[2]) - 213)).toBeLessThanOrEqual(1);
 });
 
-test("places nothing on a long press while measuring", async ({ page }, testInfo) => {
-  if (sizeOf(testInfo) === "desktop") {
+test("places nothing on a long press while measuring", async ({ browser }, testInfo) => {
+  if (!testInfo.project.use.hasTouch) {
     test.skip(true, "A long press needs a touch screen");
     return;
   }
-  const bar = await openMeasure(page);
-  await longPressAt(page, MEASURE.a);
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    const bar = await openMeasure(page);
+    await expectReadyAsDiver(page);
+    await longPressAt(page, MEASURE.a, { at: AT });
 
-  await page.waitForTimeout(500);
-  await expect(page.getByRole("region", { name: fr.placement.label })).toHaveCount(0);
-  await expect(bar).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(page.getByRole("region", { name: fr.placement.label })).toHaveCount(0);
+    await expect(page.locator(".dropped-pin")).toHaveCount(0);
+    await expect(bar).toBeVisible();
+
+    // Not measuring any more, the same press starts a placement: the absence above is not a missed press.
+    await bar.getByRole("button", { name: fr.measure.finish }).click();
+    await longPressAt(page, MEASURE.a, { at: AT });
+    await expect(page.getByRole("region", { name: fr.placement.label })).toBeVisible();
+  } finally {
+    await diver.close();
+  }
 });
 
 test("starts again on a third tap", async ({ page }) => {
