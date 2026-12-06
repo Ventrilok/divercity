@@ -72,6 +72,12 @@ export function selectPin(state: PanelState, pin: Pin): PanelState {
   };
 }
 
+/** A touch on the map outside any pin: the sheet gives way to the list, folded. A list or a form is left alone. */
+export function deselectPin(state: PanelState): PanelState {
+  if (state.view.kind !== "sheet") return state;
+  return { ...state, view: { kind: "list" }, open: false, notice: null };
+}
+
 // The panel folds so the whole map can be touched.
 export function foldPanel(state: PanelState): PanelState {
   return { ...state, open: false };
