@@ -23,6 +23,7 @@ export function App({ linkExpired }: { linkExpired: boolean }) {
           placing={board.placing}
           onPlace={board.place}
           onPlacingCancel={board.cancelPlacing}
+          onMeasureStart={board.fold}
           initialCamera={link.camera}
           initialLayer={link.layer}
           onViewChange={setView}

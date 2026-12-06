@@ -28,7 +28,8 @@ export function PinsPanelBody({
   ...list
 }: PinsPanelBodyProps) {
   if (form) return <PinEditor {...form} />;
-  if (sheetPin) return <PinSheet pin={sheetPin} onBack={onBack} actions={sheetActions} />;
+  if (sheetPin)
+    return <PinSheet key={sheetPin.id} pin={sheetPin} onBack={onBack} actions={sheetActions} />;
   if (load.status === "loading") return <p>{fr.pins.loading}</p>;
   if (load.status === "failed") {
     return (

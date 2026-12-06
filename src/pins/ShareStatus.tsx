@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { fr } from "../i18n/fr";
-import type { ShareStatus as Status } from "./useShare";
+import type { ShareStatus as Status } from "./share-or-copy";
 
 /** Under the actions: "Lien copié.", or the link in a field to copy by hand, selected when it appears. */
 export function ShareStatus({ status }: { status: Status }) {

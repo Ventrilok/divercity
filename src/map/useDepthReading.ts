@@ -4,14 +4,14 @@ import { createPointerReading, type Reading } from "./pointer-reading";
 
 const NO_READING = () => {};
 
-/** The depth under the pointer. Paused while placing: the readout is hidden and starts again blank. */
-export function useDepthReading(placing: boolean) {
+/** The depth under the pointer. Paused while placing or measuring: the readout is hidden and starts again blank. */
+export function useDepthReading(paused: boolean) {
   const [reading, setReading] = useState<Reading | null>(null);
   const [readAt] = useState(() => createPointerReading(readBoudryDepth, setReading));
-  const [wasPlacing, setWasPlacing] = useState(placing);
-  if (placing !== wasPlacing) {
-    setWasPlacing(placing);
+  const [wasPaused, setWasPaused] = useState(paused);
+  if (paused !== wasPaused) {
+    setWasPaused(paused);
     setReading(null);
   }
-  return placing ? { reading: null, readAt: NO_READING } : { reading, readAt };
+  return paused ? { reading: null, readAt: NO_READING } : { reading, readAt };
 }

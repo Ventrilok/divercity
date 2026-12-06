@@ -161,3 +161,30 @@ test("measures from one pin to another with the keyboard", async ({
     await diver.close();
   }
 });
+
+test("folds the pins list while measuring", async ({ page }) => {
+  await page.goto(viewLink(AT));
+  await openPanel(page);
+  const panel = page.locator(".pins-panel");
+  // The desktop list has no toggle and is always shown: the fold is only visible on phone and tablet.
+  const folds = await page.locator(".pins-toggle").isVisible();
+  if (folds) await expect(panel).toHaveAttribute("data-open", "true");
+  await page.getByRole("button", { name: fr.measure.start }).click();
+  await expect(panel).toHaveAttribute("data-open", "false");
+  await expect(page.getByRole("region", { name: fr.measure.label })).toBeVisible();
+});
+
+test("does not zoom on a double-click while measuring", async ({ page }) => {
+  test.skip(!!test.info().project.use.hasTouch, "A double-click needs a mouse");
+  const zoomInAddress = () => Number(new URL(page.url()).searchParams.get("zoom"));
+  const bar = await openMeasure(page);
+  const centre = await mapBox(page);
+  const [x, y] = [centre.x + centre.width / 2, centre.y + centre.height / 3];
+  await page.mouse.dblclick(x, y);
+  await page.waitForTimeout(1200);
+  expect(zoomInAddress() || 17).toBe(17);
+
+  await bar.getByRole("button", { name: fr.measure.finish }).click();
+  await page.mouse.dblclick(x, y);
+  await expect.poll(zoomInAddress).toBeGreaterThan(17);
+});

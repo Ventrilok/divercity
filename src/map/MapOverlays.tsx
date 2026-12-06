@@ -17,6 +17,7 @@ type Props = {
   reading: Reading | null;
   onPlaceAtCentre: () => void;
   onPlacingCancel: () => void;
+  onMeasureStart: () => void;
 };
 
 /** The controls drawn over the map: the view switcher, the bottom-left corner and the bars. */
@@ -28,6 +29,7 @@ export function MapOverlays({
   reading,
   onPlaceAtCentre,
   onPlacingCancel,
+  onMeasureStart,
 }: Props) {
   return (
     <>
@@ -39,7 +41,12 @@ export function MapOverlays({
       <ViewSwitcher view={layer} onChange={onLayerChange} />
       {!placing && !measure.active && (
         <div className="map-corner">
-          <MeasureButton onStart={measure.start} />
+          <MeasureButton
+            onStart={() => {
+              measure.start();
+              onMeasureStart();
+            }}
+          />
           <DepthReadout reading={reading} />
         </div>
       )}

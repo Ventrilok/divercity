@@ -31,6 +31,8 @@ type MapViewProps = {
   /** `null` for a visitor, who cannot place a pin. */
   onPlace: ((place: MapPlace) => void) | null;
   onPlacingCancel: () => void;
+  /** Called when the diver starts measuring, so the owner can clear the map of what covers it. */
+  onMeasureStart: () => void;
   /** The view a link named, or `null` for the default view of the site. */
   initialCamera: MapCamera | null;
   initialLayer: MapLayer;
@@ -60,6 +62,7 @@ export function MapView({
   placing,
   onPlace,
   onPlacingCancel,
+  onMeasureStart,
   initialCamera,
   initialLayer,
   onViewChange,
@@ -71,11 +74,8 @@ export function MapView({
 
   useMapFocus(mapRef, focus);
 
-  const { placeAt, placeAtCentre } = usePlacement(mapRef, {
-    placing,
-    onPlace,
-    onCancel: onPlacingCancel,
-  });
+  const place = { placing, onPlace, onCancel: onPlacingCancel };
+  const { placeAt, placeAtCentre } = usePlacement(mapRef, place);
 
   // While placing or measuring, a tap does the work: a long press would only duplicate it.
   const longPress = useLongPress(placing || measure.active ? null : onPlace);
@@ -91,6 +91,8 @@ export function MapView({
       {...longPress}
       onMouseMove={(event) => readAt(pointOf(event), false)}
       onClick={onClick}
+      // A double-click while measuring would zoom instead of marking a point.
+      doubleClickZoom={!measure.active}
     >
       <NavigationControl position="bottom-right" />
       <LocateControl />
@@ -100,6 +102,7 @@ export function MapView({
         onLayerChange={setLayer}
         placing={placing}
         measure={measure}
+        onMeasureStart={onMeasureStart}
         reading={reading}
         onPlaceAtCentre={placeAtCentre}
         onPlacingCancel={onPlacingCancel}

@@ -70,6 +70,10 @@ export function selectPin(state: PanelState, pin: Pin): PanelState {
 }
 
 // The panel folds so the whole map can be touched.
+export function foldPanel(state: PanelState): PanelState {
+  return { ...state, open: false };
+}
+
 export function startPlacing(state: PanelState, purpose: "new" | "move"): PanelState {
   return { ...state, placing: purpose, open: false, notice: null };
 }
