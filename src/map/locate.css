@@ -1,4 +1,4 @@
-/* Same place and look as the bars: the message stacks above them and pushes them down while it shows. */
+/* Same place and look as the measure bar: the message stacks above it and pushes it down while it shows. */
 .locate-message {
   position: absolute;
   top: 112px;
@@ -42,7 +42,7 @@
   outline-offset: 2px;
 }
 
-.map-area:has(.locate-message) :is(.placement-bar, .measure-bar) {
+.map-area:has(.locate-message) .measure-bar {
   top: 236px;
 }
 
@@ -53,7 +53,7 @@
     max-width: 460px;
   }
 
-  .map-area:has(.locate-message) :is(.placement-bar, .measure-bar) {
+  .map-area:has(.locate-message) .measure-bar {
     top: 176px;
   }
 }

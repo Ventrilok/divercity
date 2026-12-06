@@ -34,6 +34,8 @@ export type PanelState = {
   /** Same for the "Move" button of the form, after a move is placed or cancelled. */
   moveFocus: number;
   placing: "new" | "move" | null;
+  /** Whether cancelling the placement shows the panel again: a press from a folded list must not unfold it. */
+  reopen: boolean;
   notice: Notice | null;
 };
 
@@ -45,6 +47,7 @@ export const INITIAL_PANEL: PanelState = {
   addFocus: 0,
   moveFocus: 0,
   placing: null,
+  reopen: true,
   notice: null,
 };
 
@@ -76,7 +79,7 @@ export function foldPanel(state: PanelState): PanelState {
 
 /** A move starts with the map centred on the pin's draft point, so the fixed pin sits on it; a new pin starts where the map is. */
 export function startPlacing(state: PanelState, purpose: "new" | "move"): PanelState {
-  const started = { ...state, placing: purpose, open: false, notice: null };
+  const started = { ...state, placing: purpose, open: false, reopen: true, notice: null };
   if (purpose === "new" || state.view.kind !== "editor") return started;
   const point = state.view.editor.draft.point;
   return { ...started, focus: { point, key: (state.focus?.key ?? 0) + 1 } };
@@ -86,14 +89,15 @@ export function startPlacing(state: PanelState, purpose: "new" | "move"): PanelS
 export function startPlacingAt(state: PanelState, point: Wgs84): PanelState {
   if (state.view.kind === "editor") return { ...state, notice: "finishEditing", open: true };
   const focus = { point, key: (state.focus?.key ?? 0) + 1 };
-  return { ...startPlacing(state, "new"), focus };
+  return { ...startPlacing(state, "new"), focus, reopen: state.open };
 }
 
-// The placement ends and the panel reopens; the keyboard goes back to the control that started it.
+// The placement ends and the screen is as it was; the keyboard goes back to the control that started it, if shown.
 export function cancelPlacing(state: PanelState): PanelState {
-  const reopened = { ...state, placing: null, open: true };
-  if (state.placing === "move") return { ...reopened, moveFocus: state.moveFocus + 1 };
-  return { ...reopened, addFocus: state.addFocus + 1 };
+  const ended = { ...state, placing: null, open: state.reopen };
+  if (!state.reopen) return ended;
+  if (state.placing === "move") return { ...ended, moveFocus: state.moveFocus + 1 };
+  return { ...ended, addFocus: state.addFocus + 1 };
 }
 
 function withEditor(state: PanelState, change: (editor: Editor) => Editor): PanelState {
