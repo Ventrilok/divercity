@@ -7,6 +7,7 @@ import {
   type MapRef,
 } from "react-map-gl/maplibre";
 import { fr } from "../i18n/fr";
+import type { Wgs84 } from "../lib/coords";
 import type { LinkedView, MapCamera, MapLayer } from "../lib/map-link";
 import "./map.css";
 import "./setup";
@@ -15,13 +16,13 @@ import { MapMarkers, type MapMarker } from "./MapMarkers";
 import { MapOverlays } from "./MapOverlays";
 import { BOUDRY, MAX_ZOOM, MIN_ZOOM } from "./site";
 import { useDepthReading } from "./useDepthReading";
-import { useLongPress } from "./useLongPress";
 import { useMapClick } from "./useMapClick";
 import { useMapFocus, type MapFocus } from "./useMapFocus";
 import { useCentreReading } from "./useCentreReading";
 import { useMarkerSelect } from "./useMarkerSelect";
 import { useMeasure } from "./useMeasure";
 import { usePlacement, type MapPlace } from "./usePlacement";
+import { usePlaceStart } from "./usePlaceStart";
 import { useReportedView } from "./useReportedView";
 
 type MapViewProps = {
@@ -31,6 +32,8 @@ type MapViewProps = {
   placing: boolean;
   /** `null` for a visitor, who cannot place a pin. */
   onPlace: ((place: MapPlace) => void) | null;
+  /** `null` for a visitor. A long press or right click at a point starts a placement there. */
+  onPlaceStart: ((point: Wgs84) => void) | null;
   onPlacingCancel: () => void;
   /** Called when the diver starts measuring, so the owner can clear the map of what covers it. */
   onMeasureStart: () => void;
@@ -62,6 +65,7 @@ export function MapView({
   onMarkerSelect,
   placing,
   onPlace,
+  onPlaceStart,
   onPlacingCancel,
   onMeasureStart,
   initialCamera,
@@ -73,13 +77,8 @@ export function MapView({
   const measure = useMeasure(placing);
   const { reading, readAt } = useDepthReading(placing || measure.active);
   const centreReading = useCentreReading(mapRef, placing);
-
   useMapFocus(mapRef, focus);
-
   const { placeAtCentre } = usePlacement(mapRef, { placing, onPlace, onCancel: onPlacingCancel });
-
-  // While placing or measuring, a long press would only get in the way.
-  const longPress = useLongPress(placing || measure.active ? null : onPlace);
   const onSelect = useMarkerSelect(markers, measure, onMarkerSelect);
   const onClick = useMapClick({ placing, measure, readAt });
 
@@ -89,10 +88,9 @@ export function MapView({
       initialViewState={initialViewState(initialCamera)}
       {...mapProps}
       {...MAP_OPTIONS}
-      {...longPress}
+      {...usePlaceStart(onPlaceStart, !placing && !measure.active)}
       onMouseMove={(event) => readAt(pointOf(event), false)}
       onClick={onClick}
-      // A double-click while measuring would zoom instead of marking a point.
       doubleClickZoom={!measure.active}
     >
       <NavigationControl position="bottom-right" />

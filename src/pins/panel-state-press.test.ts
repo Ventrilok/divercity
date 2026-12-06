@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
 import { newDraft } from "./draft";
-import { removed } from "./deletion-state";
-import { INITIAL_PANEL, openEditor, placed, selectPin, startPlacing } from "./panel-state";
+import {
+  INITIAL_PANEL,
+  openEditor,
+  placed,
+  selectPin,
+  startPlacing,
+  startPlacingAt,
+} from "./panel-state";
 
 const pin: Pin = {
   id: "wreck",
@@ -21,32 +27,33 @@ const newForm = {
   editor: { pinId: null, base: null, draft: newDraft(place), failure: null, conflict: null },
 };
 
-describe("a long press with no placement under way", () => {
-  it("opens the form of a new pin at the pressed point, even on a closed panel", () => {
-    const state = placed(INITIAL_PANEL, place);
-    expect(state.view).toEqual(newForm);
-    expect(state.open).toBe(true);
-    expect(state.placing).toBeNull();
+describe("a pressed point", () => {
+  const point = { lat: 46.95, lon: 6.87 };
+
+  it("starts a new pin at a pressed point and centres the map there", () => {
+    const state = startPlacingAt(INITIAL_PANEL, point);
+    expect(state.placing).toBe("new");
+    expect(state.open).toBe(false);
+    expect(state.focus).toEqual({ point, key: 1 });
   });
 
-  it("replaces the sheet of a pin with the form of a new pin", () => {
-    expect(placed(selectPin(INITIAL_PANEL, pin), place).view).toEqual(newForm);
+  it("asks for a new focus each time, even at the same point", () => {
+    const first = startPlacingAt(INITIAL_PANEL, point);
+    expect(startPlacingAt(first, point).focus?.key).toBe(2);
   });
 
-  it("keeps the form in progress and asks to finish it", () => {
+  it("refuses a pressed point while a form is open", () => {
     const form = { ...openEditor(INITIAL_PANEL, pin), open: false };
-    const state = placed(form, place);
-    expect(state.view).toEqual(form.view);
+    const state = startPlacingAt(form, point);
     expect(state.notice).toBe("finishEditing");
     expect(state.open).toBe(true);
+    expect(state.placing).toBeNull();
+    expect(state.focus).toBe(form.focus);
+    expect(state.view).toEqual(form.view);
   });
 
-  it("still places a new pin as before while placing", () => {
-    expect(placed(startPlacing(INITIAL_PANEL, "new"), place).view).toEqual(newForm);
-  });
-
-  it("drops an old notice when it opens the form of a new pin", () => {
-    expect(placed(removed(INITIAL_PANEL), place).notice).toBeNull();
+  it("opens the form of a new pin only when the placement is confirmed", () => {
+    expect(placed(startPlacingAt(INITIAL_PANEL, point), place).view).toEqual(newForm);
   });
 });
 

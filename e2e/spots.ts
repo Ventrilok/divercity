@@ -58,8 +58,9 @@ export const MEASURE_PINS = {
   q: { e: 2_557_000, n: 1_199_300 },
 } satisfies Record<string, Lv95>;
 
-// Touch screens only: a long press needs a finger.
+// Where a long press (touch) or a right click (mouse) starts a placement. No pin is saved here.
 export const LONG_PRESS_SPOTS = {
   phone: { e: 2_557_200, n: 1_200_100 },
   tablet: { e: 2_557_500, n: 1_200_100 },
-} satisfies Record<Exclude<Size, "desktop">, Lv95>;
+  desktop: { e: 2_557_500, n: 1_200_100 },
+} satisfies Record<Size, Lv95>;

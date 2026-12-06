@@ -22,6 +22,7 @@ export function App({ linkExpired }: { linkExpired: boolean }) {
           onMarkerSelect={board.selectMarker}
           placing={board.placing}
           onPlace={board.place}
+          onPlaceStart={board.placeStart}
           onPlacingCancel={board.cancelPlacing}
           onMeasureStart={board.fold}
           initialCamera={link.camera}
