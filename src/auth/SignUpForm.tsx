@@ -26,6 +26,8 @@ export function SignUpForm({ onClose, onSignIn }: { onClose: () => void; onSignI
   const [widgetRun, setWidgetRun] = useState(0);
   const { status, sentTo, submit } = useSignUp();
   const busy = status === "checking" || status === "sending";
+  // Once sent, the form waits to be reopened: pressing again would send nothing new.
+  const sendOff = !token || busy || status === "sent";
   const nameError = NAME_PROBLEMS.includes(status);
   const problem = PROBLEMS[status] ?? null;
 
@@ -48,7 +50,7 @@ export function SignUpForm({ onClose, onSignIn }: { onClose: () => void; onSignI
       <div role="group" aria-label={fr.auth.captcha}>
         <Turnstile key={widgetRun} siteKey={SITE_KEY} onToken={setToken} />
       </div>
-      <button type="submit" className="button-primary" disabled={!token || busy}>
+      <button type="submit" className="button-primary" disabled={sendOff}>
         {busy ? fr.signUp.submitting : fr.signUp.submit}
       </button>
       {status === "sent" && <p role="status">{fr.signUp.sent(sentTo)}</p>}

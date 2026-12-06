@@ -16,6 +16,10 @@ test("creates an account with its pseudonym, active once the e-mail link is open
   const diver = newDiver(`up-${testInfo.project.name}`);
   await fillSignUp(page, diver);
   await expect(page.locator(".account-button")).toHaveText(fr.auth.signIn);
+  // The new captcha widget has time to give a token; the button stays off all the same: pressing again would
+  // send nothing new and say the same.
+  await page.waitForTimeout(4_000);
+  await expect(page.getByRole("button", { name: fr.signUp.submit })).toBeDisabled();
 
   await page.goto(await emailLinkFor(diver.email));
   await expect(page.locator(".account-button")).toHaveText(diver.displayName);
