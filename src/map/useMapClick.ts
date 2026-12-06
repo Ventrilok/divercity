@@ -8,11 +8,12 @@ type Actions = {
   onMapTap: () => void;
 };
 
-/** A tap on the map tells the owner (a pin may be deselected), then measures or reads the depth; while a pin is placed it does nothing: the map is slid instead. */
+/** A tap on the map tells the owner (a pin may be deselected) unless a measure is on, then measures or reads the depth; while a pin is placed it does nothing: the map is slid instead. */
 export function useMapClick({ placing, measure, readAt, onMapTap }: Actions) {
   return (event: MapMouseEvent) => {
     if (placing) return;
-    onMapTap();
+    // Measuring keeps the open sheet: the tap only adds a point.
+    if (!measure.active) onMapTap();
     const point = { lat: event.lngLat.lat, lon: event.lngLat.lng };
     if (measure.active) measure.add(point);
     else readAt(point, true);
