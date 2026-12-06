@@ -162,11 +162,13 @@
 /* No box: a white halo keeps the name readable on the bathymetry and on the photo. */
 .pin-marker-name {
   position: absolute;
-  bottom: 8px;
-  left: calc(50% + 17px);
+  bottom: 5px;
+  left: calc(50% + 13px);
+  box-sizing: border-box;
   max-width: 160px;
   overflow: hidden;
-  color: #111;
+  padding: 3px 4px;
+  color: var(--text);
   font-size: 13px;
   font-weight: 600;
   text-align: left;

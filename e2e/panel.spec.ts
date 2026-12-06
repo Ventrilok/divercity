@@ -15,7 +15,7 @@ test("places the pins panel for the screen size", async ({ page }) => {
   if (!viewport) throw new Error("The viewport size is not set");
   const panel = page.locator(".pins-panel");
   const toggle = page.locator(".pins-toggle");
-  const title = panel.getByRole("heading", { name: fr.pins.title });
+  const title = panel.getByRole("heading", { name: /^\d+ épingles?$/ });
 
   if (viewport.width >= DESKTOP_FROM) {
     const box = await panel.boundingBox();
