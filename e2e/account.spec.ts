@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { expectClearAtEverySize } from "./layout";
+import { expectInBannerAtEverySize } from "./layout";
 import { signIn } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -44,7 +44,7 @@ test("changes the pseudonym and keeps it after a reload", async ({ page }, testI
   const account = page.locator(".account-button");
   await expect(account).toHaveText(name);
   await expect(account).toHaveAttribute("title", name);
-  await expectClearAtEverySize(page, account);
+  await expectInBannerAtEverySize(page, account);
 });
 
 test("refuses a pseudonym already taken, whatever the case", async ({

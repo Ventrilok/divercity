@@ -8,7 +8,7 @@ const CENTRE_TILE = "ch.swisstopo.pixelkarte-grau/default/current/3857/15/17009/
 const DEEP: Lv95 = { e: 2557400, n: 1199700 };
 const PLATEAU: Lv95 = { e: 2556932, n: 1200276 };
 const LAND: Lv95 = { e: 2556800, n: 1200400 };
-const NORTH: Lv95 = { e: 2557200, n: 1201400 };
+const NORTH: Lv95 = { e: 2557200, n: 1201305 };
 
 // Pointing before the map is ready would land before MapLibre listens.
 async function openReadyMap(page: Page) {

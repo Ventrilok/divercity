@@ -58,6 +58,13 @@ body {
   height: 100%;
 }
 
+.app-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .map-area {
   position: relative;
   flex: 1;
@@ -67,7 +74,7 @@ body {
 }
 
 @media (min-width: 600px) {
-  .app {
+  .app-body {
     flex-direction: row;
   }
 }

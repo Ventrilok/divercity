@@ -40,10 +40,13 @@
   top: 8px;
   left: 8px;
   display: flex;
-  gap: 4px;
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
   z-index: 1;
 }
 
@@ -54,18 +57,14 @@
   box-sizing: border-box;
   min-height: 44px;
   padding: 0 12px;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.92);
+  background: #fff;
   color: var(--text);
   font-size: 14px;
   white-space: nowrap;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
   cursor: pointer;
 }
 
 .view-switcher label:has(input:checked) {
-  border-color: var(--text);
   background: var(--text);
   color: #fff;
   font-weight: 600;
@@ -73,7 +72,7 @@
 
 .view-switcher label:has(input:focus-visible) {
   outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
 
 .visually-hidden {

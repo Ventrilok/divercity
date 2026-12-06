@@ -170,8 +170,8 @@ test("names every pin from zoom 16", async ({ browser, page, testPins }, testInf
   const stamp = Date.now();
   const nameA = `Nom A ${size} ${stamp}`;
   const nameB = `Nom B ${size} ${stamp}`;
-  // A row of its own, 200 m north of the label spots: no other test clicks or reads a pin there.
-  const a = { e: SPOTS.label[size].e, n: SPOTS.label[size].n + 200 };
+  // A row of its own, 200 m east of the label spots: no other test clicks or reads a pin there.
+  const a = { e: SPOTS.label[size].e + 200, n: SPOTS.label[size].n };
   const b = { e: a.e, n: a.n + 100 };
   const diver = await openAsDiver(browser, testInfo, "c");
   await testPins.create(diver.token, { name: nameA, type: "wreck", at: a });

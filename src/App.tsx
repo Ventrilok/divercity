@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AccountButton } from "./auth/AccountButton";
+import { AppHeader } from "./header/AppHeader";
 import { useAddressBar } from "./links/useAddressBar";
 import { readMapLink, type LinkedView } from "./lib/map-link";
 import { MapView } from "./map/MapView";
@@ -15,23 +16,25 @@ export function App({ linkExpired }: { linkExpired: boolean }) {
 
   return (
     <div className="app">
-      <div className="map-area">
-        <MapView
-          markers={board.markers}
-          focus={board.focus}
-          onMarkerSelect={board.selectMarker}
-          placing={board.placing}
-          onPlace={board.place}
-          onPlaceStart={board.placeStart}
-          onPlacingCancel={board.cancelPlacing}
-          onMeasureStart={board.fold}
-          initialCamera={link.camera}
-          initialLayer={link.layer}
-          onViewChange={setView}
-        />
-        <AccountButton linkExpired={linkExpired} />
+      <AppHeader account={<AccountButton linkExpired={linkExpired} />} />
+      <div className="app-body">
+        <div className="map-area">
+          <MapView
+            markers={board.markers}
+            focus={board.focus}
+            onMarkerSelect={board.selectMarker}
+            placing={board.placing}
+            onPlace={board.place}
+            onPlaceStart={board.placeStart}
+            onPlacingCancel={board.cancelPlacing}
+            onMeasureStart={board.fold}
+            initialCamera={link.camera}
+            initialLayer={link.layer}
+            onViewChange={setView}
+          />
+        </div>
+        <PinsPanel {...board.panel} />
       </div>
-      <PinsPanel {...board.panel} />
     </div>
   );
 }

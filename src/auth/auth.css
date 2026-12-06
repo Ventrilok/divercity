@@ -1,28 +1,53 @@
-.account-button {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 1;
+/* Signed in: a round pill with the initials, then (from 600 px) the pseudonym. The initials come from the
+   attribute so the button's text stays the pseudonym alone. */
+.account-button[data-initials] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
   box-sizing: border-box;
-  height: 44px;
+  min-width: 44px;
   max-width: 16rem;
-  overflow: hidden;
-  line-height: 40px;
-  text-overflow: ellipsis;
+  height: 44px;
   margin: 0;
-  padding: 0 12px;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.92);
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--text);
   font: inherit;
   font-size: 14px;
   white-space: nowrap;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
 }
 
-button.account-button {
-  cursor: pointer;
+.account-button[data-initials]::before {
+  content: attr(data-initials);
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (max-width: 599px) {
+  .account-button[data-initials] {
+    width: 44px;
+    overflow: hidden;
+    font-size: 0;
+  }
+}
+
+@media (min-width: 600px) {
+  .account-button[data-initials] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 .account-button:focus-visible,
@@ -81,12 +106,4 @@ button.account-button {
 .sign-in-dialog button:disabled {
   opacity: 0.5;
   cursor: default;
-}
-
-/* From 600 px of map width the view switcher ends at 452 px; below, it spans the map. Beside it, the 16rem
-   control needs 452 + 8 + 256 + 8 = 724 px, rounded up to 728: under that, the control goes below the switcher. */
-@container map (max-width: 727px) {
-  .account-button {
-    top: 60px;
-  }
 }

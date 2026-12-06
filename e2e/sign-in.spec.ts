@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectClearAtEverySize, expectClearOfSwitcher } from "./layout";
+import { expectInBanner, expectInBannerAtEverySize } from "./layout";
 import { signInLinkFor } from "./mailpit";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -22,14 +22,14 @@ test("signs a diver in with the link received by email", async ({ page }, testIn
   await page.goto(await signInLinkFor(email));
   const account = page.locator(".account-button");
   await expect(account).toHaveText(/^Plongeur [0-9a-f]{8}$/);
-  await expectClearAtEverySize(page, account);
+  await expectInBannerAtEverySize(page, account);
 });
 
-test("keeps the account button inside the screen, clear of the view switcher", async ({ page }) => {
+test("keeps the sign-in button inside the header and the screen", async ({ page }) => {
   for (const width of [null, 360]) {
     if (width) await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
-    await expectClearOfSwitcher(page, page.getByRole("button", { name: "Se connecter" }));
+    await expectInBanner(page, page.getByRole("button", { name: "Se connecter" }));
   }
 });
 

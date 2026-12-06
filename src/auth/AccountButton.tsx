@@ -2,6 +2,7 @@ import { useState } from "react";
 import { fr } from "../i18n/fr";
 import { AccountDialog } from "./AccountDialog";
 import "./auth.css";
+import { initials } from "./initials";
 import { SignInDialog } from "./SignInDialog";
 import { useAccount } from "./useAccount";
 
@@ -28,12 +29,18 @@ export function AccountButton({ linkExpired }: { linkExpired: boolean }) {
           type="button"
           className="account-button"
           title={accountLabel}
+          aria-label={accountLabel}
+          data-initials={initials(accountLabel)}
           onClick={() => setDialogOpen(true)}
         >
           {accountLabel}
         </button>
       ) : (
-        <button type="button" className="account-button" onClick={() => setDialogOpen(true)}>
+        <button
+          type="button"
+          className="account-button button-secondary"
+          onClick={() => setDialogOpen(true)}
+        >
           {fr.auth.signIn}
         </button>
       )}
