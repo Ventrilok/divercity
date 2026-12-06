@@ -1,6 +1,7 @@
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
+import { BACK_TO_LIST, SHARE_BUTTON } from "./panel";
 import { SPOTS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -55,7 +56,7 @@ test("shares the link of a pin", async ({ browser, context, page, testPins }, te
       });
     }
     await page.goto(`/?pin=${id}`);
-    const button = page.getByRole("button", { name: fr.share.button });
+    const button = page.getByRole("button", { name: SHARE_BUTTON });
     await expect(button).toBeVisible();
     expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await button.click();
@@ -84,7 +85,7 @@ test("names the open pin in the address", async ({ browser, page, testPins }, te
     await page.goto(`/?pin=${id}`);
     await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`\\?lat=.+&pin=${id}$`));
-    await page.getByRole("button", { name: fr.pins.backToList }).click();
+    await page.getByRole("button", { name: BACK_TO_LIST }).click();
     await expect(page).not.toHaveURL(/pin=/);
   } finally {
     await diver.close();
@@ -113,7 +114,7 @@ test("does not bring a pin's share status back after another pin", async ({
       Reflect.deleteProperty(Navigator.prototype, "share");
     });
     await page.goto(`/?pin=${idA}`);
-    await page.getByRole("button", { name: fr.share.button }).click();
+    await page.getByRole("button", { name: SHARE_BUTTON }).click();
     await expect(page.getByText(fr.share.copied)).toBeVisible();
 
     const marker = (name: string) =>
