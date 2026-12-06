@@ -1,6 +1,7 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { fr } from "../i18n/fr";
 import { DeleteConfirm } from "./DeleteConfirm";
+import { MoreButton } from "./MoreButton";
 
 export type RemoveControl = {
   confirming: boolean;
@@ -11,16 +12,25 @@ export type RemoveControl = {
   onRemove: () => void;
 };
 
-export type SheetActionsProps = { onEdit: () => void; remove: RemoveControl };
+export type SheetActionsProps = {
+  onEdit: () => void;
+  onMove: () => void;
+  remove: RemoveControl;
+};
 
-/** "Edit" and "Delete", or the question that replaces them. After "Keep", the keyboard goes back to "Delete". */
+/**
+ * "Edit", "Move", the share button and "Delete", or the question that replaces them. On a phone "Delete" waits
+ * behind "…". After "Keep", the keyboard goes back to "Delete".
+ */
 export function SheetActions({
   onEdit,
+  onMove,
   remove,
   children,
 }: SheetActionsProps & { children: ReactNode }) {
   const askButton = useRef<HTMLButtonElement>(null);
   const kept = useRef(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const { confirming } = remove;
 
   useEffect(() => {
@@ -42,11 +52,15 @@ export function SheetActions({
     );
   }
   return (
-    <div className="pin-actions">
-      {children}
-      <button type="button" className="pin-edit" onClick={onEdit}>
+    <div className="pin-actions" data-more={moreOpen}>
+      <button type="button" className="pin-edit button-primary" onClick={onEdit}>
         {fr.pins.edit}
       </button>
+      <button type="button" className="pin-move-pin button-secondary" onClick={onMove}>
+        {fr.pins.move}
+      </button>
+      {children}
+      <MoreButton open={moreOpen} onToggle={() => setMoreOpen(!moreOpen)} />
       <button type="button" ref={askButton} className="pin-ask" onClick={remove.onAsk}>
         {fr.pins.remove}
       </button>

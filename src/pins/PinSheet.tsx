@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
-import { wgs84ToLv95 } from "../lib/coords";
-import { formatDay, formatDepthM, formatLv95 } from "../lib/format";
+import { formatDay } from "../lib/format";
 import { PinBadge } from "./PinBadge";
-import { PIN_TYPE_LABELS } from "./pin-types";
+import { PIN_COLORS, PIN_TYPE_LABELS } from "./pin-types";
+import { PinSheetFacts } from "./PinSheetFacts";
 import { ShareButton } from "./ShareButton";
 import { ShareStatus } from "./ShareStatus";
 import { useShare } from "./useShare";
@@ -13,18 +13,14 @@ import "./pin-sheet.css";
 
 type Props = {
   pin: Pin;
+  /** How many pins the list then shows. */
+  pinCount: number;
   onBack: () => void;
-  /** `null` for a visitor, who can neither edit nor delete. */
+  /** `null` for a visitor, who can neither edit, move nor delete. */
   actions: SheetActionsProps | null;
 };
 
-function depthText(pin: Pin): string {
-  if (pin.depthM === null) return fr.pins.noDepth;
-  const depth = formatDepthM(pin.depthM);
-  return pin.depthSource ? fr.pins.depth(depth, fr.depthSources[pin.depthSource]) : depth;
-}
-
-export function PinSheet({ pin, onBack, actions }: Props) {
+export function PinSheet({ pin, pinCount, onBack, actions }: Props) {
   const { share, status } = useShare(pin);
   const title = useRef<HTMLHeadingElement>(null);
 
@@ -34,21 +30,14 @@ export function PinSheet({ pin, onBack, actions }: Props) {
 
   return (
     <article className="pin-sheet">
-      <button type="button" className="pin-back" onClick={onBack}>
-        {fr.pins.backToList}
-      </button>
-      <h3 ref={title} tabIndex={-1}>
-        {pin.name}
-      </h3>
-      <p className="pin-type">
+      <p className="pin-type" style={{ color: PIN_COLORS[pin.type] }}>
         <PinBadge type={pin.type} />
         {PIN_TYPE_LABELS[pin.type]}
       </p>
-      <p>{depthText(pin)}</p>
-      <p>
-        <span className="pin-label">{fr.pins.position}</span>
-        {formatLv95(wgs84ToLv95(pin.point))}
-      </p>
+      <h3 ref={title} tabIndex={-1}>
+        {pin.name}
+      </h3>
+      <PinSheetFacts pin={pin} />
       {pin.note !== "" && <p className="pin-note">{pin.note}</p>}
       <p className="pin-modified">{fr.pins.modified(formatDay(pin.updatedAt), pin.authorName)}</p>
       {actions ? (
@@ -61,6 +50,9 @@ export function PinSheet({ pin, onBack, actions }: Props) {
         </div>
       )}
       <ShareStatus status={status} />
+      <button type="button" className="pin-back" onClick={onBack}>
+        {fr.pins.seeAll(pinCount)}
+      </button>
     </article>
   );
 }

@@ -13,6 +13,7 @@ import {
 } from "./panel-state";
 import { PIN_TYPES } from "./pin-types";
 import type { PinsPanelProps } from "./PinsPanel";
+import type { SheetActionsProps } from "./SheetActions";
 import { linkedPinId } from "./linked-pin";
 import { useLinkedPin } from "./useLinkedPin";
 import { usePinDeletion } from "./usePinDeletion";
@@ -52,6 +53,14 @@ function markersOf(
     type: editor.draft.type,
   };
   return pinMarkers(shown, selectedId, draft, placing);
+}
+
+function sheetActionsOf(
+  pin: Pin,
+  actions: ReturnType<typeof panelActions>,
+  remove: SheetActionsProps["remove"],
+): SheetActionsProps {
+  return { onEdit: () => actions.edit(pin), onMove: () => actions.move(pin), remove };
 }
 
 export function usePinsPanel(siteId: string, requestedPinId: string | null): PinsBoard {
@@ -95,7 +104,7 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
       onToggle: actions.toggle,
       onSelect: actions.select,
       onBack: actions.back,
-      sheetActions: userId && sheetPin ? { onEdit: () => actions.edit(sheetPin), remove } : null,
+      sheetActions: userId && sheetPin ? sheetActionsOf(sheetPin, actions, remove) : null,
       onLastPinFocused: actions.lastPinFocused,
       addFocus: state.addFocus,
       onAdd: actions.startPlacing,
