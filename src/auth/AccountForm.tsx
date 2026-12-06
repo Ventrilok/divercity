@@ -57,13 +57,13 @@ export function AccountForm({ onClose, account, displayName, onRenamed }: Accoun
           {MESSAGES[status]}
         </p>
       )}
-      <button type="submit" disabled={status === "saving"}>
+      <button type="submit" className="button-primary" disabled={status === "saving"}>
         {fr.account.save}
       </button>
-      <button type="button" onClick={() => void signOut()}>
+      <button type="button" className="button-secondary" onClick={() => void signOut()}>
         {fr.account.signOut}
       </button>
-      <button type="button" onClick={onClose}>
+      <button type="button" className="button-secondary" onClick={onClose}>
         {fr.account.close}
       </button>
     </form>

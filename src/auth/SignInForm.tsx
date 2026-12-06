@@ -43,12 +43,12 @@ export function SignInForm({ onClose, message }: { onClose: () => void; message:
       <div role="group" aria-label={fr.auth.captcha}>
         <Turnstile key={widgetRun} siteKey={SITE_KEY} onToken={setToken} />
       </div>
-      <button type="submit" disabled={!token || status === "sending"}>
+      <button type="submit" className="button-primary" disabled={!token || status === "sending"}>
         {status === "sending" ? fr.auth.sending : fr.auth.send}
       </button>
       {status === "sent" && <p role="status">{fr.auth.sent(sentTo)}</p>}
       {status === "failed" && <p role="alert">{fr.auth.failed}</p>}
-      <button type="button" onClick={onClose}>
+      <button type="button" className="button-secondary" onClick={onClose}>
         {fr.auth.close}
       </button>
     </form>

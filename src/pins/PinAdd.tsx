@@ -23,7 +23,7 @@ export function PinAdd({ userId, focusKey, onAdd, onFocused }: Props) {
   if (userId === undefined) return null;
   if (userId === null) return <p>{fr.pins.signInToEdit}</p>;
   return (
-    <button type="button" ref={button} className="pin-add" onClick={onAdd}>
+    <button type="button" ref={button} className="pin-add button-primary" onClick={onAdd}>
       {fr.pins.add}
     </button>
   );

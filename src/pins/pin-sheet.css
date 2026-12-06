@@ -4,7 +4,7 @@
   padding: 0 4px;
   border: 0;
   background: none;
-  color: #0b5cad;
+  color: var(--text);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
@@ -24,7 +24,7 @@
 .pin-save:focus-visible,
 .pin-sheet h3:focus-visible,
 .pin-editor h3:focus-visible {
-  outline: 3px solid #f5a300;
+  outline: 3px solid var(--accent);
   outline-offset: -3px;
 }
 
@@ -47,7 +47,7 @@
 .pin-label,
 .pin-modified {
   font-size: 14px;
-  color: #4a5a6e;
+  color: var(--text-2);
 }
 
 .pin-label {
@@ -72,10 +72,10 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0 14px;
-  border: 2px solid #0b2545;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   background: #fff;
-  color: #0b2545;
+  color: var(--text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -86,13 +86,13 @@
 }
 
 .pin-save {
-  background: #0b2545;
-  color: #fff;
+  border-color: var(--accent);
+  background: var(--accent);
 }
 
 .pin-remove {
-  border-color: #b3261e;
-  background: #b3261e;
+  border-color: var(--danger);
+  background: var(--danger);
   color: #fff;
 }
 
@@ -128,8 +128,8 @@
   width: 100%;
   min-height: 44px;
   padding: 8px 10px;
-  border: 1px solid #5f6b7a;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   font: inherit;
 }
 
@@ -153,12 +153,12 @@
 .pin-editor input:focus-visible,
 .pin-editor select:focus-visible,
 .pin-editor textarea:focus-visible {
-  outline: 3px solid #f5a300;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
 .pin-editor [role="alert"] {
-  color: #b3261e;
+  color: var(--danger);
   font-weight: 600;
 }
 
@@ -174,7 +174,7 @@
   min-height: 44px;
   margin-top: 4px;
   padding: 8px 10px;
-  border: 1px solid #5f6b7a;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   font: inherit;
 }
