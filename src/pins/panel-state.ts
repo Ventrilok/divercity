@@ -22,7 +22,8 @@ export type PanelView =
   | { kind: "sheet"; pinId: string; confirmingDelete: boolean }
   | { kind: "editor"; editor: Editor };
 /** What the panel tells the diver, above whichever view is open. */
-export type Notice = "finishEditing" | "removed" | "changed" | "limited" | "signed-out" | "failed";
+export type Notice =
+  "finishEditing" | "removed" | "changed" | "limited" | "signed-out" | "failed" | "missing";
 export type PanelState = {
   view: PanelView;
   open: boolean;

@@ -62,6 +62,7 @@ export const fr = {
     modified: (day: string, author: string | null) =>
       author ? `Modifiée le ${day} par ${author}` : `Modifiée le ${day}`,
   },
+  links: { missing: "Cette épingle n'existe pas ou a été supprimée." },
   deletion: {
     confirm: "Supprimer cette épingle\u00a0?",
     remove: "Supprimer",
