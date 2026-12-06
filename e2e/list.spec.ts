@@ -11,7 +11,7 @@ test.beforeEach(async ({ request }) => {
 
 test("lists a pin of the site in the panel", async ({ browser, page, testPins }, testInfo) => {
   const name = `Liste ${sizeOf(testInfo)} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "c");
   await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   try {
     await page.goto("/");
@@ -30,7 +30,7 @@ test("offers to retry when the pins cannot be loaded", async ({
   testPins,
 }, testInfo) => {
   const name = `Reprise ${sizeOf(testInfo)} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "c");
   await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   const pinsRequests = /\/rest\/v1\/pins\?/;
   try {

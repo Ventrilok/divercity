@@ -19,7 +19,7 @@ async function openSheet(page: Page, name: string): Promise<void> {
 
 test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
   const name = `Suppression ${sizeOf(testInfo)} ${Date.now()}`;
-  const other = await openAsDiver(browser, testInfo, "b");
+  const other = await openAsDiver(browser, testInfo, "c");
   await testPins.create(other.token, { name, type: "wreck", at: STACK });
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
@@ -53,7 +53,7 @@ test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
 
 test("brings a deleted pin back", async ({ browser, page, testPins }, testInfo) => {
   const name = `Remise ${sizeOf(testInfo)} ${Date.now()}`;
-  const other = await openAsDiver(browser, testInfo, "b");
+  const other = await openAsDiver(browser, testInfo, "c");
   await testPins.create(other.token, { name, type: "wreck", at: STACK });
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
@@ -103,7 +103,7 @@ test("keeps the pin when the diver changes their mind", async ({
   testPins,
 }, testInfo) => {
   const name = `Conservation ${sizeOf(testInfo)} ${Date.now()}`;
-  const other = await openAsDiver(browser, testInfo, "b");
+  const other = await openAsDiver(browser, testInfo, "c");
   await testPins.create(other.token, { name, type: "wreck", at: STACK });
   const diver = await openAsDiver(browser, testInfo, "a");
   try {

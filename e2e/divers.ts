@@ -1,7 +1,9 @@
 import { request, type Browser, type Page, type TestInfo } from "@playwright/test";
 
 export type Size = "phone" | "tablet" | "desktop";
-export type Role = "a" | "b";
+// "a" does the gestures on screen. "b" and "c" create pins through the API: one account may write 60 times per
+// 10 minutes, and the suite writes more than that, so the spec files are split between the two.
+export type Role = "a" | "b" | "c";
 
 export function sizeOf(testInfo: TestInfo): Size {
   const name = testInfo.project.name.replace(/^setup-/, "");
@@ -23,19 +25,8 @@ function tokenOf(value: string): string | null {
   return typeof token === "string" ? token : null;
 }
 
-function issuedAtMs(token: string): number {
-  const payload: unknown = JSON.parse(
-    atob((token.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/")),
-  );
-  const issuedAtS = isRecord(payload) ? payload["iat"] : null;
-  if (typeof issuedAtS !== "number") throw new Error("The access token has no issue date");
-  return issuedAtS * 1000;
-}
-
 // The saved session of a diver, or null when there is no file yet.
-export async function readDiverSession(
-  file: string,
-): Promise<{ token: string; issuedAtMs: number } | null> {
+export async function readDiverSession(file: string): Promise<{ token: string } | null> {
   const context = await request.newContext({ storageState: file }).catch(() => null);
   if (!context) return null;
   const state = await context.storageState();
@@ -43,7 +34,7 @@ export async function readDiverSession(
   for (const origin of state.origins) {
     for (const { name, value } of origin.localStorage) {
       const token = name.endsWith("-auth-token") ? tokenOf(value) : null;
-      if (token) return { token, issuedAtMs: issuedAtMs(token) };
+      if (token) return { token };
     }
   }
   return null;
