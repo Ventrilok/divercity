@@ -23,7 +23,11 @@ export function readMapLink(search: string): MapLink {
   const params = new URLSearchParams(search);
   const layer = LAYERS.find((name) => name === params.get("view")) ?? "bathymetry";
   const pin = params.get("pin");
-  return { camera: cameraOf(params), layer, pinId: pin !== null && UUID.test(pin) ? pin : null };
+  return {
+    camera: cameraOf(params),
+    layer,
+    pinId: pin !== null && UUID.test(pin) ? pin.toLowerCase() : null,
+  };
 }
 
 export function mapLinkSearch(view: LinkedView, pinId: string | null): string {

@@ -90,3 +90,40 @@ test("names the open pin in the address", async ({ browser, page, testPins }, te
     await diver.close();
   }
 });
+
+test("does not bring a pin's share status back after another pin", async ({
+  browser,
+  context,
+  page,
+  testPins,
+}, testInfo) => {
+  test.skip(sizeOf(testInfo) !== "desktop", "The copy confirmation is the desktop path");
+  const stamp = Date.now();
+  const [nameA, nameB] = [`Statut A ${stamp}`, `Statut B ${stamp}`];
+  const diver = await openAsDiver(browser, testInfo, "b");
+  try {
+    const idA = await testPins.create(diver.token, {
+      name: nameA,
+      type: "wreck",
+      at: SPOTS.link.desktop,
+    });
+    await testPins.create(diver.token, { name: nameB, type: "wreck", at: SPOTS.sheet.desktop });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(Navigator.prototype, "share");
+    });
+    await page.goto(`/?pin=${idA}`);
+    await page.getByRole("button", { name: fr.share.button }).click();
+    await expect(page.getByText(fr.share.copied)).toBeVisible();
+
+    const marker = (name: string) =>
+      page.locator(".map-area").getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
+    await marker(nameB).click();
+    await expect(page.getByRole("heading", { level: 3, name: nameB })).toBeVisible();
+    await marker(nameA).click();
+    await expect(page.getByRole("heading", { level: 3, name: nameA })).toBeVisible();
+    await expect(page.getByText(fr.share.copied)).toBeHidden();
+  } finally {
+    await diver.close();
+  }
+});

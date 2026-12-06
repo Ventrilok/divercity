@@ -27,6 +27,10 @@ test("keeps a pin id and drops anything else", () => {
   expect(readMapLink("?pin=1").pinId).toBeNull();
 });
 
+test("reads an uppercase pin id as the lowercase one the database holds", () => {
+  expect(readMapLink(`?pin=${PIN.toUpperCase()}`).pinId).toBe(PIN);
+});
+
 test("writes a rounded view, with the open pin", () => {
   const view = { lat: 46.952388123, lon: 6.873768456, zoom: 15.26, layer: "national" } as const;
   expect(mapLinkSearch(view, null)).toBe("?lat=46.95239&lon=6.87377&zoom=15.3&view=national");
