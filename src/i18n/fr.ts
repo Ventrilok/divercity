@@ -77,8 +77,9 @@ export const fr = {
   },
   placement: {
     label: "Pose d'une épingle",
-    prompt: "Touchez la carte à l'endroit de l'épingle.",
+    prompt: "Faites glisser la carte pour amener la pointe au bon endroit.",
     centre: "Placer au centre",
+    confirm: "Valider ici",
     cancel: "Annuler",
   },
   measure: {

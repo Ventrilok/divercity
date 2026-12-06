@@ -12,7 +12,7 @@ type Placement = {
   onCancel: () => void;
 };
 
-/** Placement mode of the map: where a tap or the centre lands, and Escape to leave. */
+/** Placement mode of the map: where the centre lands when the diver confirms, and Escape to leave. */
 export function usePlacement(
   mapRef: RefObject<MapRef | null>,
   { placing, onPlace, onCancel }: Placement,
@@ -26,8 +26,8 @@ export function usePlacement(
     return () => window.removeEventListener("keydown", cancelOnEscape);
   }, [placing, onCancel]);
 
-  // Counts the taps and the starts or ends of placement. A depth read takes the number at its tap and is
-  // dropped if the number moved: a cancelled placement, or a later tap, must not open the form.
+  // Counts the confirmations and the starts or ends of placement. A depth read takes the number at its
+  // confirmation and is dropped if the number moved: a cancelled placement must not open the form.
   const request = useRef(0);
   useEffect(
     () => () => {
@@ -36,7 +36,10 @@ export function usePlacement(
     [placing],
   );
 
-  const placeAt = (point: Wgs84) => {
+  const placeAtCentre = () => {
+    const centre = mapRef.current?.getCenter();
+    if (!centre) return;
+    const point = { lat: centre.lat, lon: centre.lng };
     request.current += 1;
     const mine = request.current;
     void readBoudryDepth(point).then((depthM) => {
@@ -44,10 +47,5 @@ export function usePlacement(
     });
   };
 
-  const placeAtCentre = () => {
-    const centre = mapRef.current?.getCenter();
-    if (centre) placeAt({ lat: centre.lat, lon: centre.lng });
-  };
-
-  return { placeAt, placeAtCentre };
+  return { placeAtCentre };
 }
