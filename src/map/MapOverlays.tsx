@@ -2,6 +2,7 @@ import { Marker } from "react-map-gl/maplibre";
 import { PlacementBar } from "./PlacementBar";
 import { DepthReadout } from "./DepthReadout";
 import { MeasureBar } from "./MeasureBar";
+import { MeasureLine } from "./MeasureLine";
 import { MeasureButton } from "./MeasureButton";
 import type { Reading } from "./pointer-reading";
 import type { MapViewName } from "./style";
@@ -43,6 +44,7 @@ export function MapOverlays({
         </div>
       )}
       {placing && <PlacementBar onCentre={onPlaceAtCentre} onCancel={onPlacingCancel} />}
+      {measure.active && measure.points && <MeasureLine points={measure.points} />}
       {measure.active && (
         <MeasureBar
           points={measure.points}

@@ -4,7 +4,7 @@ import { openAsDiver } from "./divers";
 import { expect, test } from "./fixtures";
 import { expectClearAtEverySize } from "./layout";
 import { openPanel } from "./panel";
-import { tapInView, viewAt, viewLink } from "./pointer";
+import { mapBox, screenPositionInView, tapInView, viewAt, viewLink } from "./pointer";
 import { MEASURE } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -86,4 +86,31 @@ test("keeps the measure controls within reach", async ({ page }) => {
   const finish = bar.getByRole("button", { name: fr.measure.finish });
   expect((await finish.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   await expectClearAtEverySize(page, bar);
+});
+
+test("marks both ends on the map", async ({ page }) => {
+  await openMeasure(page);
+  await tapInView(page, MEASURE.a, AT);
+  await tapInView(page, MEASURE.b, AT);
+
+  const ends = page.locator(".measure-point");
+  await expect(ends).toHaveCount(2);
+  const map = await mapBox(page);
+  for (const [index, point] of [MEASURE.a, MEASURE.b].entries()) {
+    const box = await ends.nth(index).boundingBox();
+    const tapped = screenPositionInView(point, map, AT);
+    expect(Math.abs((box?.x ?? 0) + (box?.width ?? 0) / 2 - tapped.x)).toBeLessThanOrEqual(4);
+    expect(Math.abs((box?.y ?? 0) + (box?.height ?? 0) / 2 - tapped.y)).toBeLessThanOrEqual(4);
+  }
+});
+
+test("leaves no stray end when both taps hit the same point", async ({ page }) => {
+  await openMeasure(page);
+  await tapInView(page, MEASURE.a, AT);
+  // Two touches closer than this are read as a double tap, which zooms instead of clicking.
+  await page.waitForTimeout(500);
+  await tapInView(page, MEASURE.a, AT);
+  await expect(page.locator(".measure-point")).toHaveCount(2);
+  await tapInView(page, MEASURE.b, AT);
+  await expect(page.locator(".measure-point")).toHaveCount(1);
 });

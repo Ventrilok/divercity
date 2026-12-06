@@ -43,13 +43,22 @@ export function viewLink(at: MapViewAt, layer?: string): string {
   return `/?lat=${at.centre.lat.toFixed(5)}&lon=${at.centre.lon.toFixed(5)}&zoom=${at.zoom.toFixed(1)}${view}`;
 }
 
-// Taps a point on a map opened on `at`. Works from the rounded centre: going back to LV95 would add metres of error.
-export async function tapInView(page: Page, point: Lv95, at: MapViewAt): Promise<void> {
-  const map = await mapBox(page);
+// Where a point sits on screen on a map opened on `at`. Works from the rounded centre: going back to LV95 would add metres of error.
+export function screenPositionInView(
+  point: Lv95,
+  map: Box,
+  at: MapViewAt,
+): { x: number; y: number } {
   const target = worldPosition(lv95ToWgs84(point), at.zoom);
   const centre = worldPosition(at.centre, at.zoom);
-  const x = map.x + map.width / 2 + (target.x - centre.x);
-  const y = map.y + map.height / 2 + (target.y - centre.y);
+  return {
+    x: map.x + map.width / 2 + (target.x - centre.x),
+    y: map.y + map.height / 2 + (target.y - centre.y),
+  };
+}
+
+export async function tapInView(page: Page, point: Lv95, at: MapViewAt): Promise<void> {
+  const { x, y } = screenPositionInView(point, await mapBox(page), at);
   if (test.info().project.use.hasTouch) {
     await page.touchscreen.tap(x, y);
   } else {
