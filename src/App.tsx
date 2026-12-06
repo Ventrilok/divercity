@@ -10,7 +10,9 @@ import { PinsPanel } from "./pins/PinsPanel";
 import { usePinsPanel } from "./pins/usePinsPanel";
 import { useNarrowScreen } from "./useNarrowScreen";
 
-export function App({ linkExpired }: { linkExpired: boolean }) {
+type AppProps = { linkExpired: boolean; passwordRecovery: boolean };
+
+export function App({ linkExpired, passwordRecovery }: AppProps) {
   const [link] = useState(() => readMapLink(window.location.search));
   const board = usePinsPanel(BOUDRY.id, link.pinId);
   const [view, setView] = useState<LinkedView | null>(null);
@@ -22,7 +24,7 @@ export function App({ linkExpired }: { linkExpired: boolean }) {
     <div className="app">
       <AppHeader
         addButton={narrow ? null : add}
-        account={<AccountButton linkExpired={linkExpired} />}
+        account={<AccountButton linkExpired={linkExpired} passwordRecovery={passwordRecovery} />}
       />
       <div className="app-body">
         <div className="map-area">

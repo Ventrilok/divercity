@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { fr } from "../i18n/fr";
 import { ResendButton } from "./ResendButton";
 import { SignInFields } from "./SignInFields";
+import { SignInLinks } from "./SignInLinks";
 import { Turnstile } from "./Turnstile";
 import { useSignIn, type SignInStatus } from "./useSignIn";
 
@@ -14,9 +15,14 @@ const PROBLEMS: Partial<Record<SignInStatus, string>> = {
   failed: fr.auth.failed,
 };
 
-type SignInFormProps = { onClose: () => void; message: string | null; onSignUp: () => void };
+type SignInFormProps = {
+  onClose: () => void;
+  message: string | null;
+  onSignUp: () => void;
+  onForgot: () => void;
+};
 
-export function SignInForm({ onClose, message, onSignUp }: SignInFormProps) {
+export function SignInForm({ onClose, message, onSignUp, onForgot }: SignInFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [token, setToken] = useState<string | null>(null);
@@ -56,12 +62,7 @@ export function SignInForm({ onClose, message, onSignUp }: SignInFormProps) {
         />
       )}
       {status === "resent" && <p role="status">{fr.auth.resent(unconfirmedEmail)}</p>}
-      <p>
-        {fr.auth.noAccount}{" "}
-        <button type="button" className="auth-switch" onClick={onSignUp}>
-          {fr.auth.createAccount}
-        </button>
-      </p>
+      <SignInLinks onForgot={onForgot} onSignUp={onSignUp} />
       <button type="button" className="button-secondary" onClick={onClose}>
         {fr.auth.close}
       </button>
