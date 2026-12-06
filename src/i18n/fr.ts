@@ -89,6 +89,12 @@ export const fr = {
     flat: (distance: string) => `${distance} à plat`,
     bearing: (out: string, back: string) => `Cap magnétique ${out}, retour ${back}`,
     tooClose: "Points trop proches pour un cap.",
+    alongBottom: (distance: string) => `${distance} le long du fond`,
+    alongBottomReading: "Lecture des profondeurs…",
+    alongBottomUnknown:
+      "Longueur le long du fond inconnue\u00a0: une partie du trajet est hors des données.",
+    depths: (from: string, to: string) => `De ${from} à ${to} de profondeur`,
+    noDepth: "—",
   },
   editor: {
     newTitle: "Nouvelle épingle",

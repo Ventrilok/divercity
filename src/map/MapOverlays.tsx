@@ -49,6 +49,7 @@ export function MapOverlays({
         <MeasureBar
           points={measure.points}
           measurement={measure.measurement}
+          bottom={measure.bottom}
           onFinish={measure.finish}
         />
       )}

@@ -17,6 +17,7 @@ import { useDepthReading } from "./useDepthReading";
 import { useLongPress } from "./useLongPress";
 import { useMapClick } from "./useMapClick";
 import { useMapFocus, type MapFocus } from "./useMapFocus";
+import { useMarkerSelect } from "./useMarkerSelect";
 import { useMeasure } from "./useMeasure";
 import { usePlacement, type MapPlace } from "./usePlacement";
 import { useReportedView } from "./useReportedView";
@@ -77,6 +78,7 @@ export function MapView({
 
   // While placing or measuring, a tap does the work: a long press would only duplicate it.
   const longPress = useLongPress(placing || measure.active ? null : onPlace);
+  const onSelect = useMarkerSelect(markers, measure, onMarkerSelect);
   const onClick = useMapClick({ placing, measure, placeAt, readAt });
 
   return (
@@ -90,7 +92,7 @@ export function MapView({
       onClick={onClick}
     >
       <NavigationControl position="bottom-right" />
-      <MapMarkers markers={markers} onSelect={onMarkerSelect} />
+      <MapMarkers markers={markers} onSelect={onSelect} />
       <MapOverlays
         layer={layer}
         onLayerChange={setLayer}
