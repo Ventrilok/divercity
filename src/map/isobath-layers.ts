@@ -1,7 +1,7 @@
 import type { LayerSpecification, VectorSourceSpecification } from "maplibre-gl";
 import { tilesUrl } from "./site";
 
-export const DARK_ISOBATH = "#0b2545";
+export const DARK_ISOBATH = "#1F4E79";
 export const LIGHT_ISOBATH = "#ffffff";
 
 export function isobathSource(origin: string): VectorSourceSpecification {
