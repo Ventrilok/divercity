@@ -28,11 +28,15 @@ export async function expectClearOfMapCorners(page: Page, control: Locator): Pro
   if (!box) throw new Error("Missing box");
   // Without the credit on screen the loop below would pass for nothing.
   await expect(page.locator(".maplibregl-ctrl-attrib")).toBeVisible();
-  const others = page.locator(".maplibregl-ctrl-attrib, .maplibregl-ctrl-group");
+  const others = page.locator(
+    ".maplibregl-ctrl-attrib, .maplibregl-ctrl-group, .maplibregl-ctrl-scale, .view-switcher",
+  );
   const width = page.viewportSize()?.width;
   for (const other of await others.all()) {
     const found = await other.boundingBox();
     if (!found) continue;
+    // The control is one of the others when it is the switcher or a button group.
+    if (found.x === box.x && found.y === box.y && found.width === box.width) continue;
     const apartX = box.x >= found.x + found.width || found.x >= box.x + box.width;
     const apartY = box.y >= found.y + found.height || found.y >= box.y + box.height;
     expect(

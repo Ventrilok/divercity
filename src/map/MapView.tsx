@@ -3,6 +3,7 @@ import { useRef } from "react";
 import {
   Map as MapLibreMap,
   NavigationControl,
+  ScaleControl,
   type MapMouseEvent,
   type MapRef,
 } from "react-map-gl/maplibre";
@@ -10,6 +11,7 @@ import { fr } from "../i18n/fr";
 import type { Wgs84 } from "../lib/coords";
 import type { LinkedView, MapCamera, MapLayer } from "../lib/map-link";
 import "./map.css";
+import "./tools.css";
 import "./setup";
 import { pressTolerance } from "./press-tolerance";
 import { DroppedPin } from "./DroppedPin";
@@ -79,7 +81,8 @@ export function MapView(props: MapViewProps) {
       // A double-click while measuring would zoom instead of marking a point.
       doubleClickZoom={!measure.active}
     >
-      <NavigationControl position="bottom-right" />
+      <NavigationControl position="top-right" />
+      <ScaleControl position="bottom-left" unit="metric" />
       <LocateControl />
       <MapMarkers markers={markers} onSelect={onSelect} namesShown={namesShown} />
       {press.dropped && <DroppedPin point={press.dropped} />}

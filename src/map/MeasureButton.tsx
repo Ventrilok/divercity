@@ -1,10 +1,21 @@
 import { fr } from "../i18n/fr";
-import "./measure.css";
 
-export function MeasureButton({ onStart }: { onStart: () => void }) {
+type Props = { active: boolean; onPress: () => void };
+
+/** Orange while measuring; pressing it again ends the measure. */
+export function MeasureButton({ active, onPress }: Props) {
   return (
-    <button type="button" className="measure-button" onClick={onStart}>
-      {fr.measure.start}
+    <button
+      type="button"
+      className="measure-button"
+      aria-label={fr.measure.start}
+      title={fr.measure.start}
+      aria-pressed={active}
+      onClick={onPress}
+    >
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M3 13 13 3l4 4L7 17z M6 10l2 2M9 7l2 2M12 4l2 2" />
+      </svg>
     </button>
   );
 }

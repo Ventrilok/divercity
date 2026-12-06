@@ -64,7 +64,8 @@ test("keeps the view buttons inside a 360 px wide screen", async ({ page }) => {
   }
 });
 
-test("labels the map controls in French", async ({ page }) => {
+test("labels the map controls in French", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "phone", "The zoom buttons are hidden on a phone");
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Zoom avant" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Zoom arrière" })).toBeVisible();
@@ -73,7 +74,7 @@ test("labels the map controls in French", async ({ page }) => {
 test("offers navigation buttons at least 44 px square on touch screens", async ({ page }) => {
   test.skip(!test.info().project.use.hasTouch, "The 44 px rule applies to touch screens");
   await page.goto("/");
-  const buttons = page.locator(".maplibregl-ctrl-group button");
+  const buttons = page.locator(".maplibregl-ctrl-group button:visible");
   await expect(buttons.first()).toBeVisible();
   for (const button of await buttons.all()) {
     const box = await button.boundingBox();

@@ -54,13 +54,15 @@ test("places the pins panel for the screen size", async ({ page }) => {
   }
 });
 
-test("keeps the swisstopo source and the zoom visible beside the open panel", async ({ page }) => {
+test("keeps the swisstopo source and the map buttons visible beside the open panel", async ({
+  page,
+}) => {
   await page.goto("/");
   await openPanel(page);
   const area = await mapBox(page);
   for (const locator of [
     page.getByText(fr.attribution),
-    page.getByRole("button", { name: fr.mapLibre["NavigationControl.ZoomIn"] }),
+    page.getByRole("button", { name: fr.mapLibre["GeolocateControl.FindMyLocation"] }),
   ]) {
     await expect(locator).toBeVisible();
     const box = await locator.boundingBox();

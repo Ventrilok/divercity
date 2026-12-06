@@ -56,23 +56,25 @@ describe("mapStyle", () => {
           ["linear"],
           ["elevation"],
           -130,
-          "#0b2545",
+          "#37719A",
           -60,
-          "#13406b",
+          "#37719A",
+          -50,
+          "#4480A8",
           -40,
-          "#1b5a8c",
+          "#538FB5",
           -30,
-          "#2a73a8",
+          "#629DC0",
           -20,
-          "#3f8fc2",
+          "#74ABCB",
+          -15,
+          "#88BAD5",
           -10,
-          "#64afd6",
+          "#9DC8DE",
           -5,
-          "#8fcbe6",
-          -2,
-          "#b9e2f1",
+          "#B3D5E6",
           -0.1,
-          "#dff2f9",
+          "#C6E0EC",
           0,
           "rgba(255, 255, 255, 0)",
           1,
@@ -105,7 +107,7 @@ describe("mapStyle", () => {
       source: "isobaths",
       "source-layer": "isobaths",
       paint: {
-        "line-color": "#0b2545",
+        "line-color": "#1F4E79",
         "line-opacity": 0.8,
         "line-width": ["match", ["get", "rank"], 10, 1.6, 5, 1, 0.5],
       },
@@ -125,7 +127,7 @@ describe("mapStyle", () => {
         "text-font": ["NotoSans-Regular"],
         "text-size": 12,
       },
-      paint: { "text-color": "#0b2545", "text-halo-color": "#ffffff", "text-halo-width": 1.5 },
+      paint: { "text-color": "#1F4E79", "text-halo-color": "#ffffff", "text-halo-width": 1.5 },
     });
   });
 
@@ -147,7 +149,7 @@ describe("mapStyle", () => {
     const [lines, labels] = isobathLayers(LIGHT_ISOBATH);
     expect(lines?.paint).toMatchObject({ "line-color": "#ffffff" });
     expect(labels?.paint).toEqual({
-      "text-color": "#0b2545",
+      "text-color": "#1F4E79",
       "text-halo-color": "#ffffff",
       "text-halo-width": 1.5,
     });
@@ -189,7 +191,7 @@ describe("mapStyle views", () => {
       type: "raster",
       source: "basemap",
     });
-    expect(layerOf(national, "isobaths")).toMatchObject({ paint: { "line-color": "#0b2545" } });
+    expect(layerOf(national, "isobaths")).toMatchObject({ paint: { "line-color": "#1F4E79" } });
     expect(Object.keys(national.sources)).toEqual(["basemap", "isobaths"]);
     expect(national.layers.map((l) => l.id)).toEqual(["basemap", "isobaths", "isobath-labels"]);
   });

@@ -40,7 +40,7 @@ export function LocateControl() {
       );
     };
     const control = createLocateButton(fr.mapLibre["GeolocateControl.FindMyLocation"], locate);
-    map.addControl(control, "bottom-right");
+    map.addControl(control, "top-right");
     return () => {
       if (map.hasControl(control)) map.removeControl(control);
     };

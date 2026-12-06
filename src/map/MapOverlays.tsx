@@ -4,7 +4,7 @@ import { PlacementPin } from "./PlacementPin";
 import { DepthReadout } from "./DepthReadout";
 import { MeasureBar } from "./MeasureBar";
 import { MeasureLine } from "./MeasureLine";
-import { MeasureButton } from "./MeasureButton";
+import { MeasureTool } from "./MeasureTool";
 import type { Reading } from "./pointer-reading";
 import type { MapViewName } from "./style";
 import type { CentreReading } from "./useCentreReading";
@@ -23,7 +23,16 @@ type Props = {
   onMeasureStart: () => void;
 };
 
-/** The controls drawn over the map: the view switcher, the bottom-left corner and the bars. */
+function TapMarker({ reading }: { reading: Reading | null }) {
+  if (!reading?.fromTap) return null;
+  return (
+    <Marker longitude={reading.point.lon} latitude={reading.point.lat}>
+      <span className="tap-marker" />
+    </Marker>
+  );
+}
+
+/** The controls drawn over the map: the view switcher, the tools column and the bottom card. */
 export function MapOverlays({
   layer,
   onLayerChange,
@@ -37,23 +46,10 @@ export function MapOverlays({
 }: Props) {
   return (
     <>
-      {reading?.fromTap && (
-        <Marker longitude={reading.point.lon} latitude={reading.point.lat}>
-          <span className="tap-marker" />
-        </Marker>
-      )}
+      <TapMarker reading={reading} />
       <ViewSwitcher view={layer} onChange={onLayerChange} />
-      {!placing && !measure.active && (
-        <div className="map-corner">
-          <MeasureButton
-            onStart={() => {
-              measure.start();
-              onMeasureStart();
-            }}
-          />
-          <DepthReadout reading={reading} />
-        </div>
-      )}
+      {!placing && <MeasureTool measure={measure} onMeasureStart={onMeasureStart} />}
+      {!placing && !measure.active && <DepthReadout reading={reading} />}
       {placing && <PlacementPin />}
       {placing && (
         <PlacementCard
