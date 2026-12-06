@@ -15,19 +15,13 @@
 }
 
 .pin-back:focus-visible,
-.pin-edit:focus-visible,
-.pin-more:focus-visible,
-.pin-move-pin:focus-visible,
 .pin-restore:focus-visible,
-.pin-share:focus-visible,
 .pin-share-link:focus-visible,
 .pin-ask:focus-visible,
 .pin-keep:focus-visible,
 .pin-remove:focus-visible,
 .pin-confirm-question:focus-visible,
 .pin-move:focus-visible,
-.pin-cancel:focus-visible,
-.pin-save:focus-visible,
 .pin-sheet h3:focus-visible,
 .pin-editor h3:focus-visible {
   outline: 3px solid var(--accent);
@@ -115,12 +109,9 @@
   overflow-wrap: anywhere;
 }
 
-.pin-cancel,
 .pin-keep,
-.pin-move,
 .pin-remove,
-.pin-restore,
-.pin-save {
+.pin-restore {
   box-sizing: border-box;
   min-width: 44px;
   min-height: 44px;
@@ -132,15 +123,6 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-}
-
-.pin-move {
-  margin-left: 12px;
-}
-
-.pin-save {
-  border-color: var(--accent);
-  background: var(--accent);
 }
 
 .pin-remove {
@@ -170,7 +152,7 @@
   cursor: pointer;
 }
 
-.pin-more {
+.button-secondary.pin-more {
   min-width: 44px;
   padding: 0;
 }
@@ -205,62 +187,11 @@
   }
 }
 
-.pin-save:disabled,
-.pin-cancel:disabled,
 .pin-keep:disabled,
 .pin-remove:disabled,
 .pin-restore:disabled {
   opacity: 0.6;
   cursor: default;
-}
-
-.pin-field,
-.pin-sources {
-  display: block;
-  margin: 12px 0;
-  padding: 0;
-  border: 0;
-}
-
-.pin-editor input[type="text"],
-.pin-editor select,
-.pin-editor textarea {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  font: inherit;
-}
-
-.pin-editor textarea {
-  resize: vertical;
-}
-
-.pin-source {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-}
-
-.pin-source input {
-  width: 20px;
-  height: 20px;
-  margin: 0;
-}
-
-.pin-editor input:focus-visible,
-.pin-editor select:focus-visible,
-.pin-editor textarea:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.pin-editor [role="alert"] {
-  color: var(--danger);
-  font-weight: 600;
 }
 
 .pin-actions {
@@ -275,13 +206,7 @@
   min-height: 44px;
   margin-top: 4px;
   padding: 8px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--text-2);
   border-radius: 10px;
   font: inherit;
-}
-
-.pin-type-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
