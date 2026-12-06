@@ -182,6 +182,10 @@ test("names every pin from zoom 16", async ({ browser, page, testPins }, testInf
     const markerA = map.getByRole("button", { name: `${nameA}, Épave` });
     await markerA.click();
     await expect(markerA.getByText(nameA)).toBeVisible();
+    const nameFont = await markerA
+      .locator(".pin-marker-name")
+      .evaluate((element) => getComputedStyle(element).fontFamily);
+    expect(nameFont.startsWith('"IBM Plex Sans"')).toBe(true);
     // At the start zoom only the chosen pin carries its name.
     await expect(map.getByText(nameB)).toHaveCount(0);
 

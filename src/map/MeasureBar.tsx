@@ -3,6 +3,7 @@ import { formatBearingDeg, formatDepthM, formatDistanceM } from "../lib/format";
 import type { Measurement } from "../lib/measure";
 import type { BottomReading } from "./useMeasure";
 import type { MeasurePoints } from "./measure-points";
+import { NumberText } from "./NumberText";
 import "./measure.css";
 
 type Props = {
@@ -22,24 +23,33 @@ function alongBottomText(bottom: BottomReading | null) {
     : fr.measure.alongBottom(formatDistanceM(bottom.alongBottomM));
 }
 
+function bearingText({ magneticDeg, returnDeg }: Measurement) {
+  return magneticDeg === null || returnDeg === null
+    ? fr.measure.tooClose
+    : fr.measure.bearing(formatBearingDeg(magneticDeg), formatBearingDeg(returnDeg));
+}
+
 export function MeasureBar({ points, measurement, bottom, onFinish }: Props) {
   return (
     <section className="map-card measure-bar" aria-label={fr.measure.label}>
       <div aria-live="polite">
         {measurement ? (
           <>
-            <p>{fr.measure.flat(formatDistanceM(measurement.flatM))}</p>
-            <p>{alongBottomText(bottom)}</p>
             <p>
-              {measurement.magneticDeg === null || measurement.returnDeg === null
-                ? fr.measure.tooClose
-                : fr.measure.bearing(
-                    formatBearingDeg(measurement.magneticDeg),
-                    formatBearingDeg(measurement.returnDeg),
-                  )}
+              <NumberText text={fr.measure.flat(formatDistanceM(measurement.flatM))} />
+            </p>
+            <p>
+              <NumberText text={alongBottomText(bottom)} />
+            </p>
+            <p>
+              <NumberText text={bearingText(measurement)} />
             </p>
             {bottom?.status === "done" && (
-              <p>{fr.measure.depths(depthText(bottom.fromDepthM), depthText(bottom.toDepthM))}</p>
+              <p>
+                <NumberText
+                  text={fr.measure.depths(depthText(bottom.fromDepthM), depthText(bottom.toDepthM))}
+                />
+              </p>
             )}
             <p>{fr.measure.again}</p>
           </>

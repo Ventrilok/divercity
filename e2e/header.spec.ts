@@ -22,6 +22,11 @@ test("opens and closes the language menu", async ({ page }) => {
   const french = page.getByRole("button", { name: "Français" });
   await expect(french).toBeVisible();
   await expect(french).toHaveAttribute("aria-pressed", "true");
+  const check = await french.evaluate((element) => getComputedStyle(element, "::before").content);
+  expect(check).toBe('""');
+  expect(await french.evaluate((e) => getComputedStyle(e, "::before").borderBottomWidth)).toBe(
+    "2px",
+  );
   await page.keyboard.press("Escape");
   await expect(french).toBeHidden();
   await expect(button).toBeFocused();

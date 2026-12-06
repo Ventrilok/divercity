@@ -30,6 +30,14 @@ test("measures the distance and the bearing between two taps", async ({ page }) 
   await tapInView(page, MEASURE.b, AT);
 
   await expect(bar).toContainText(fr.measure.again);
+  for (const sentence of ["à plat", "Cap magnétique"]) {
+    const family = await bar
+      .locator("p", { hasText: sentence })
+      .locator(".number")
+      .first()
+      .evaluate((element) => getComputedStyle(element).fontFamily);
+    expect(family, sentence).toContain("IBM Plex Mono");
+  }
   const text = await bar.innerText();
   const distance = Number(/(\d+) m à plat/.exec(text)?.[1]);
   expect(distance).toBeGreaterThanOrEqual(99);

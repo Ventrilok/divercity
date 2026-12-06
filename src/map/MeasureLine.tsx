@@ -1,6 +1,7 @@
 import { Layer, Marker, Source } from "react-map-gl/maplibre";
 import type { Wgs84 } from "../lib/coords";
 import type { MeasurePoints } from "./measure-points";
+import { MEASURE_CASING_PAINT, MEASURE_LINE_PAINT } from "./measure-layers";
 import "./measure.css";
 
 const NO_POINTER = { pointerEvents: "none" } as const;
@@ -25,16 +26,8 @@ export function MeasureLine({ points }: { points: MeasurePoints }) {
     <>
       {to && (
         <Source id="measure-source" type="geojson" data={lineBetween(from, to)}>
-          <Layer
-            id="measure-casing"
-            type="line"
-            paint={{ "line-color": "#ffffff", "line-width": 6 }}
-          />
-          <Layer
-            id="measure-line"
-            type="line"
-            paint={{ "line-color": "#0b2545", "line-width": 3 }}
-          />
+          <Layer id="measure-casing" type="line" paint={MEASURE_CASING_PAINT} />
+          <Layer id="measure-line" type="line" paint={MEASURE_LINE_PAINT} />
         </Source>
       )}
       <Marker key="from" longitude={from.lon} latitude={from.lat} style={NO_POINTER}>

@@ -82,3 +82,22 @@ test("offers navigation buttons at least 44 px square on touch screens", async (
     expect(box?.height).toBeGreaterThanOrEqual(44);
   }
 });
+
+test("hides the radio dots and keeps the checked choice dark", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "phone", "The phone hid the dots already");
+  await page.goto("/");
+  const radio = page.getByRole("radio", { name: "Bathymétrie" });
+  const shape = await radio.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return { width: box.width, height: box.height, opacity: getComputedStyle(element).opacity };
+  });
+  expect(shape).toEqual({ width: 1, height: 1, opacity: "0" });
+  const fill = await page
+    .locator("label")
+    .filter({ hasText: "Bathymétrie" })
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(fill).toBe("rgb(17, 17, 17)");
+  await radio.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Photo aérienne" })).toBeChecked();
+});
