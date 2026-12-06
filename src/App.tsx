@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { AccountButton } from "./auth/AccountButton";
+import { useAddressBar } from "./links/useAddressBar";
+import { readMapLink, type LinkedView } from "./lib/map-link";
 import { MapView } from "./map/MapView";
 import { BOUDRY } from "./map/site";
 import { PinsPanel } from "./pins/PinsPanel";
@@ -6,6 +9,9 @@ import { usePinsPanel } from "./pins/usePinsPanel";
 
 export function App({ linkExpired }: { linkExpired: boolean }) {
   const board = usePinsPanel(BOUDRY.id);
+  const [link] = useState(() => readMapLink(window.location.search));
+  const [view, setView] = useState<LinkedView | null>(null);
+  useAddressBar(view, null);
 
   return (
     <div className="app">
@@ -17,6 +23,9 @@ export function App({ linkExpired }: { linkExpired: boolean }) {
           placing={board.placing}
           onPlace={board.place}
           onPlacingCancel={board.cancelPlacing}
+          initialCamera={link.camera}
+          initialLayer={link.layer}
+          onViewChange={setView}
         />
         <AccountButton linkExpired={linkExpired} />
       </div>
