@@ -79,6 +79,17 @@ export const fr = {
     centre: "Placer au centre",
     cancel: "Annuler",
   },
+  measure: {
+    start: "Mesurer",
+    label: "Mesure",
+    from: "Touchez le point de départ.",
+    to: "Touchez le point d'arrivée.",
+    again: "Touchez la carte pour recommencer.",
+    finish: "Terminer",
+    flat: (distance: string) => `${distance} à plat`,
+    bearing: (out: string, back: string) => `Cap magnétique ${out}, retour ${back}`,
+    tooClose: "Points trop proches pour un cap.",
+  },
   editor: {
     newTitle: "Nouvelle épingle",
     editTitle: "Modifier l'épingle",

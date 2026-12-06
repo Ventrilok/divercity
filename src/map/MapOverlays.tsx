@@ -1,14 +1,18 @@
 import { Marker } from "react-map-gl/maplibre";
 import { PlacementBar } from "./PlacementBar";
 import { DepthReadout } from "./DepthReadout";
+import { MeasureBar } from "./MeasureBar";
+import { MeasureButton } from "./MeasureButton";
 import type { Reading } from "./pointer-reading";
 import type { MapViewName } from "./style";
+import type { useMeasure } from "./useMeasure";
 import { ViewSwitcher } from "./ViewSwitcher";
 
 type Props = {
   layer: MapViewName;
   onLayerChange: (layer: MapViewName) => void;
   placing: boolean;
+  measure: ReturnType<typeof useMeasure>;
   reading: Reading | null;
   onPlaceAtCentre: () => void;
   onPlacingCancel: () => void;
@@ -19,6 +23,7 @@ export function MapOverlays({
   layer,
   onLayerChange,
   placing,
+  measure,
   reading,
   onPlaceAtCentre,
   onPlacingCancel,
@@ -31,12 +36,20 @@ export function MapOverlays({
         </Marker>
       )}
       <ViewSwitcher view={layer} onChange={onLayerChange} />
-      {!placing && (
+      {!placing && !measure.active && (
         <div className="map-corner">
+          <MeasureButton onStart={measure.start} />
           <DepthReadout reading={reading} />
         </div>
       )}
       {placing && <PlacementBar onCentre={onPlaceAtCentre} onCancel={onPlacingCancel} />}
+      {measure.active && (
+        <MeasureBar
+          points={measure.points}
+          measurement={measure.measurement}
+          onFinish={measure.finish}
+        />
+      )}
     </>
   );
 }
