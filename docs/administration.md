@@ -19,8 +19,8 @@ where pin_id = '00000000-0000-0000-0000-000000000000'
 order by changed_at, id;
 ```
 
-`action` vaut `create`, `update` ou `delete`. `changed_by` est l'identifiant du plongeur, vide si le
-changement vient de l'éditeur SQL ou d'un compte supprimé depuis. Les lignes écrites dans une même
+`action` vaut `create`, `update` ou `delete`. `changed_by` est l'identifiant du plongeur, vide seulement si le
+changement vient de l'éditeur SQL. Un compte supprimé garde ses lignes, sous le nom « divers-N ». Les lignes écrites dans une même
 transaction ont la même heure : le tri par `id` les garde dans l'ordre.
 
 ## Restaurer une version
@@ -59,12 +59,13 @@ ouverte reste valable jusqu'à une heure ; le blocage joue pleinement ensuite.
 
 ## Supprimer un compte à la demande du plongeur
 
-Dans le tableau de bord : Authentification, Utilisateurs, puis suppression du compte. Ce qui se passe :
+Le plongeur le fait lui-même dans « Mon compte ». Depuis le tableau de bord (Authentification, Utilisateurs,
+« Delete user »), le résultat est le même : ce n'est pas une suppression douce. Ce qui se passe :
 
-- Ses épingles restent sur la carte.
-- Leur auteur devient vide, sur les épingles comme sur ses lignes d'historique.
-- Aucune ligne n'est ajoutée à l'historique, et les attributions des autres plongeurs sont conservées.
-- Son profil (pseudonyme) disparaît avec le compte.
-- Les copies de versions (la colonne `snapshot` de chaque ligne d'historique) contiennent encore
-  l'identifiant interne du compte supprimé. Ce n'est ni un nom ni une adresse e-mail, mais c'est une
-  question ouverte à trancher à l'étape de la vie privée.
+- Ses épingles restent sur la carte, et gardent son identifiant comme auteur.
+- Son profil reste, renommé « divers-N » et marqué comme compte supprimé ; N est unique.
+- Ses lignes d'historique restent, sous ce nom.
+- Aucune ligne n'est ajoutée à l'historique.
+- Ses sessions sont supprimées. Son jeton d'accès, valable jusqu'à une heure, ne peut plus rien écrire.
+- Les copies de versions (la colonne `snapshot`) contiennent encore l'identifiant interne du compte. Il ne mène
+  plus qu'à « divers-N » : ce n'est ni un nom ni une adresse e-mail.

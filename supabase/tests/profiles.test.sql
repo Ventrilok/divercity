@@ -7,15 +7,15 @@ insert into auth.users (id, email) values
   ('22222222-2222-2222-2222-222222222222', 'b@example.test');
 
 select columns_are(
-  'public', 'profiles', array['id', 'display_name', 'locale'], 'profiles holds no email address'
+  'public', 'profiles', array['id', 'display_name', 'locale', 'account_deleted'], 'profiles holds no email address'
 );
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.profiles'::regclass),
   'row level security is enabled on profiles'
 );
 select policies_are(
-  'public', 'profiles', array['Everyone reads pseudonyms', 'Divers edit their own profile'],
-  'profiles has a read policy and an own-profile update policy'
+  'public', 'profiles', array['Everyone reads pseudonyms', 'Divers edit their own profile', 'Deleted accounts rename nothing'],
+  'profiles has a read policy, an own-profile update policy and a deleted-account restriction'
 );
 select table_privs_are('public', 'profiles', 'anon', array['SELECT'], 'visitors can only select profiles');
 select table_privs_are(
@@ -168,9 +168,9 @@ select throws_ok(
 
 -- Deletion
 delete from auth.users where id = '22222222-2222-2222-2222-222222222222';
-select is(
-  (select count(*) from public.profiles where id = '22222222-2222-2222-2222-222222222222'),
-  0::bigint, 'deleting an account deletes its profile'
+select matches(
+  (select display_name from public.profiles where id = '22222222-2222-2222-2222-222222222222'),
+  '^divers-[0-9]+$', 'deleting an account keeps its profile under a divers- name'
 );
 
 select * from finish();

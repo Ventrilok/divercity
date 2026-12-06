@@ -152,6 +152,8 @@ En français, en vouvoyant, dans `supabase/templates/`. Le modèle du lien magiq
   existant sur la version en minuscules).
 - Réservé : tout pseudonyme qui commence par « divers- », majuscules comprises. Seul un compte supprimé en porte un,
   et un compte supprimé ne porte que cela.
+  Les sosies sont refusés aussi : lettres pleine chasse (« ｄｉｖｅｒｓ- »), autres traits d'union (U+2010 à U+2015,
+  U+2212, U+FE63, U+FF0D), le nom étant comparé après normalisation Unicode NFKC.
 - Choisi à l'inscription, modifiable ensuite dans « Mon compte », avec les mêmes règles.
 - Pris dès l'inscription, avant même la confirmation de l'adresse.
 - Un compte créé sans pseudonyme (tableau de bord de Supabase, appel direct de l'API) reçoit le nom automatique
