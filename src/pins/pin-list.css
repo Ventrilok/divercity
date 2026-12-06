@@ -28,7 +28,20 @@
 .pin-item-text {
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-width: 0;
+}
+
+.pin-item-depth {
+  flex: none;
+  font-size: 14px;
+  text-align: right;
+}
+
+.pin-legend {
+  margin: 8px 0;
+  font-size: 12px;
+  color: var(--text-2);
 }
 
 .pin-item-name {

@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
@@ -17,6 +17,13 @@ async function openSheet(page: Page, name: string): Promise<void> {
   await page.locator(".pins-panel").getByRole("button", { name }).click();
 }
 
+// On a phone "Supprimer" waits behind "Autres actions".
+async function askToDelete(panel: Locator): Promise<void> {
+  const more = panel.getByRole("button", { name: fr.pins.more });
+  if (await more.isVisible()) await more.click();
+  await panel.getByRole("button", { name: fr.pins.remove }).click();
+}
+
 test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
   const name = `Suppression ${sizeOf(testInfo)} ${Date.now()}`;
   const other = await openAsDiver(browser, testInfo, "c");
@@ -25,7 +32,7 @@ test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
   try {
     const panel = diver.page.locator(".pins-panel");
     await openSheet(diver.page, name);
-    await panel.getByRole("button", { name: fr.pins.remove }).click();
+    await askToDelete(panel);
 
     await expect(panel.getByText(fr.deletion.confirm)).toBeFocused();
     await expect(panel.getByRole("button", { name: fr.pins.edit })).toHaveCount(0);
@@ -59,7 +66,7 @@ test("brings a deleted pin back", async ({ browser, page, testPins }, testInfo) 
   try {
     const panel = diver.page.locator(".pins-panel");
     await openSheet(diver.page, name);
-    await panel.getByRole("button", { name: fr.pins.remove }).click();
+    await askToDelete(panel);
     await panel.getByRole("button", { name: fr.deletion.remove }).click();
 
     await expect(panel.getByRole("heading", { name: fr.deletion.myDeletions })).toBeVisible();
@@ -109,7 +116,7 @@ test("keeps the pin when the diver changes their mind", async ({
   try {
     const panel = diver.page.locator(".pins-panel");
     await openSheet(diver.page, name);
-    await panel.getByRole("button", { name: fr.pins.remove }).click();
+    await askToDelete(panel);
     await panel.getByRole("button", { name: fr.deletion.keep }).click();
 
     await expect(panel.getByRole("heading", { level: 3, name })).toBeVisible();

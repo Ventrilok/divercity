@@ -20,7 +20,7 @@ export function PinFilters({ types, onChange }: Props) {
     <fieldset className="pin-filters">
       <legend>{fr.filters.legend}</legend>
       {PIN_TYPES.map((type) => (
-        <label key={type} className="pin-filter">
+        <label key={type} className="pin-filter" data-checked={types.has(type)}>
           <input type="checkbox" checked={types.has(type)} onChange={() => toggle(type)} />
           <PinBadge type={type} />
           {PIN_TYPE_LABELS[type]}

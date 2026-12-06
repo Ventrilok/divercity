@@ -1,17 +1,23 @@
 .pin-back {
   box-sizing: border-box;
+  display: block;
+  width: 100%;
   min-height: 44px;
+  margin-top: 16px;
   padding: 0 4px;
   border: 0;
+  border-top: 1px solid var(--border-light);
   background: none;
   color: var(--text);
   font: inherit;
-  text-decoration: underline;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .pin-back:focus-visible,
 .pin-edit:focus-visible,
+.pin-more:focus-visible,
+.pin-move-pin:focus-visible,
 .pin-restore:focus-visible,
 .pin-share:focus-visible,
 .pin-share-link:focus-visible,
@@ -44,6 +50,13 @@
   margin-right: 8px;
 }
 
+.pin-type {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .pin-label,
 .pin-modified {
   font-size: 14px;
@@ -52,6 +65,49 @@
 
 .pin-label {
   display: block;
+  font-size: 12px;
+}
+
+.pin-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.pin-fact {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--box);
+}
+
+.pin-fact-depth {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.pin-fact-none {
+  display: block;
+  font-size: 14px;
+}
+
+.pin-fact-position {
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.pin-fact-source {
+  display: block;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.pin-fact-source::first-letter {
+  text-transform: uppercase;
 }
 
 .pin-note {
@@ -59,15 +115,12 @@
   overflow-wrap: anywhere;
 }
 
-.pin-ask,
 .pin-cancel,
-.pin-edit,
 .pin-keep,
 .pin-move,
 .pin-remove,
 .pin-restore,
-.pin-save,
-.pin-share {
+.pin-save {
   box-sizing: border-box;
   min-width: 44px;
   min-height: 44px;
@@ -101,7 +154,55 @@
 }
 
 .pin-sheet .pin-actions {
+  flex-wrap: wrap;
   margin-top: 12px;
+}
+
+.pin-ask {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--danger);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pin-more {
+  min-width: 44px;
+  padding: 0;
+}
+
+.pin-share-full {
+  display: none;
+}
+
+/* A phone: "Delete" waits behind "…", on its own line once opened. */
+.pin-actions[data-more="false"] .pin-ask {
+  display: none;
+}
+
+.pin-actions[data-more="true"] .pin-ask {
+  flex-basis: 100%;
+  text-align: left;
+}
+
+@media (min-width: 600px) {
+  .pin-share-short,
+  .pin-more {
+    display: none;
+  }
+
+  .pin-share-full {
+    display: inline;
+  }
+
+  .pin-actions[data-more] .pin-ask {
+    display: block;
+    flex-basis: auto;
+  }
 }
 
 .pin-save:disabled,

@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import type { Pin } from "../data/pin-row";
-import { formatDepthM } from "../lib/format";
 import { PinBadge } from "./PinBadge";
 import { PIN_TYPE_LABELS } from "./pin-types";
+import { depthText } from "./PinSheetFacts";
 import "./pin-list.css";
 
 type Props = {
@@ -35,11 +35,9 @@ export function PinList({ pins, lastPinId, onSelect, onLastPinFocused }: Props) 
             <PinBadge type={pin.type} />
             <span className="pin-item-text">
               <span className="pin-item-name">{pin.name}</span>
-              <span className="pin-item-detail">
-                {PIN_TYPE_LABELS[pin.type]}
-                {pin.depthM !== null && ` · ${formatDepthM(pin.depthM)}`}
-              </span>
+              <span className="pin-item-detail">{PIN_TYPE_LABELS[pin.type]}</span>
             </span>
+            {pin.depthM !== null && <span className="pin-item-depth number">{depthText(pin)}</span>}
           </button>
         </li>
       ))}
