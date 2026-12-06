@@ -1,0 +1,84 @@
+import type { Page } from "@playwright/test";
+import { fr } from "../src/i18n/fr";
+import { openAsDiver, sizeOf } from "./divers";
+import { expect, test } from "./fixtures";
+import { mapBox, screenPosition } from "./pointer";
+import { expectReadyAsDiver } from "./session";
+import { SPOTS } from "./spots";
+import { expectSupabaseRunning } from "./supabase";
+
+// Bare water south of the marker spots, as in markers.spec.ts: no pin of any test is there.
+const BARE_N = 1_200_500;
+
+test.beforeEach(async ({ request }) => {
+  await expectSupabaseRunning(request);
+});
+
+// Opening a pin eases the map to it: waits until the marker sits at the map's horizontal centre, then touches bare water.
+async function touchBareWater(page: Page, spot: { e: number; n: number }): Promise<void> {
+  const map = await mapBox(page);
+  const marker = page.locator(".map-area .pin-marker[data-selected='true']");
+  await expect
+    .poll(async () => {
+      const box = await marker.boundingBox();
+      return box ? Math.abs(box.x + box.width / 2 - (map.x + map.width / 2)) : 99;
+    })
+    .toBeLessThan(3);
+  const bare = screenPosition({ e: spot.e, n: BARE_N }, map, spot);
+  await page.mouse.click(bare.x, bare.y);
+}
+
+test("deselects a pin when the map is touched elsewhere", async ({
+  browser,
+  page,
+  testPins,
+}, testInfo) => {
+  const size = sizeOf(testInfo);
+  const name = `Deselect ${size} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "c");
+  try {
+    const id = await testPins.create(diver.token, { name, type: "wreck", at: SPOTS.marker[size] });
+    await page.goto("/");
+    const marker = page.locator(".map-area").getByRole("button", { name: `${name}, Épave` });
+    await marker.click();
+    await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
+    await expect(marker).toHaveAttribute("data-selected", "true");
+    await expect(page).toHaveURL(new RegExp(`pin=${id}`));
+
+    await touchBareWater(page, SPOTS.marker[size]);
+    await expect(page.getByRole("heading", { level: 3, name })).toHaveCount(0);
+    await expect(marker).toHaveAttribute("data-selected", "false");
+    await expect(page).not.toHaveURL(/pin=/);
+    if (size !== "desktop") {
+      await expect(page.locator(".pins-toggle")).toHaveAttribute("aria-expanded", "false");
+    }
+  } finally {
+    await diver.close();
+  }
+});
+
+test("keeps the form open when the map is touched", async ({ browser, testPins }, testInfo) => {
+  const size = sizeOf(testInfo);
+  const name = `Deselect form ${size} ${Date.now()}`;
+  const author = await openAsDiver(browser, testInfo, "c");
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await testPins.create(author.token, { name, type: "wreck", at: SPOTS.marker[size] });
+    await page.goto("/");
+    await expectReadyAsDiver(page);
+    await page
+      .locator(".map-area")
+      .getByRole("button", { name: `${name}, Épave` })
+      .click();
+    await page.locator(".pins-panel").getByRole("button", { name: fr.pins.edit }).click();
+    await expect(page.locator(".pin-editor")).toBeVisible();
+
+    await touchBareWater(page, SPOTS.marker[size]);
+    await page.waitForTimeout(500);
+    await expect(page.locator(".pin-editor")).toBeVisible();
+  } finally {
+    await diver.close();
+    await author.close();
+  }
+});

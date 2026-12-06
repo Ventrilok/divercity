@@ -34,6 +34,8 @@ export type PinsBoard = {
   cancelPlacing: () => void;
   /** Folds the panel so the whole map can be touched. */
   fold: () => void;
+  /** A touch on the map outside any pin: the open sheet closes. */
+  deselect: () => void;
   panel: PinsPanelProps;
   /** The pin the address names: one still waiting for the pins, else the open sheet, else the pin being edited. */
   linkedPinId: string | null;
@@ -63,6 +65,11 @@ function sheetActionsOf(
   return { onEdit: () => actions.edit(pin), onMove: () => actions.move(pin), remove };
 }
 
+function selectById(pins: readonly Pin[], id: string, select: (pin: Pin) => void): void {
+  const pin = pins.find((candidate) => candidate.id === id);
+  if (pin) select(pin);
+}
+
 export function usePinsPanel(siteId: string, requestedPinId: string | null): PinsBoard {
   const userId = useSessionUser();
   const { load, deleted, reload } = usePins(siteId, userId);
@@ -79,15 +86,13 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
   return {
     markers: markersOf(shown, sheetPin?.id ?? null, form?.editor ?? null, state.placing),
     focus: state.focus,
-    selectMarker: (id) => {
-      const pin = pins.find((candidate) => candidate.id === id);
-      if (pin) actions.select(pin);
-    },
+    selectMarker: (id) => selectById(pins, id, actions.select),
     placing: state.placing !== null,
     place: userId ? actions.place : null,
     placeStart: userId ? actions.startPlacingAt : null,
     cancelPlacing: actions.cancelPlacing,
     fold: actions.fold,
+    deselect: actions.deselect,
     linkedPinId: linkedPinId(waitingPinId, state),
     panel: {
       siteId,

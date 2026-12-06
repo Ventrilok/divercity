@@ -35,6 +35,8 @@ type MapViewProps = {
   /** `null` for a visitor. A long press or right click at a point starts a placement there. */
   onPlaceStart: ((point: Wgs84) => void) | null;
   onPlacingCancel: () => void;
+  /** Called on a tap on the map that is not ignored (not while placing), so the owner can deselect a pin. */
+  onMapTap: () => void;
   /** Called when the diver starts measuring, so the owner can clear the map of what covers it. */
   onMeasureStart: () => void;
   /** The view a link named, or `null` for the default view of the site. */

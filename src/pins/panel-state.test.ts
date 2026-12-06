@@ -6,6 +6,7 @@ import {
   addFocused,
   cancelEditor,
   cancelPlacing,
+  deselectPin,
   editDraft,
   forgetLastPin,
   placed,
@@ -75,6 +76,23 @@ describe("panel state", () => {
     expect(back.view).toEqual({ kind: "list" });
     expect(back.lastPinId).toBe("first");
     expect(back.open).toBe(true);
+  });
+
+  it("deselects the pin of the sheet: the list, folded, and the row remembered", () => {
+    const noticed = { ...selectPin(INITIAL_PANEL, first), notice: "changed" as const };
+    const deselected = deselectPin(noticed);
+    expect(deselected.view).toEqual({ kind: "list" });
+    expect(deselected.open).toBe(false);
+    expect(deselected.notice).toBeNull();
+    expect(deselected.lastPinId).toBe("first");
+  });
+
+  it("leaves the list and the form as they are when the map is touched", () => {
+    const listed = { ...INITIAL_PANEL, open: true };
+    expect(deselectPin(listed)).toBe(listed);
+    const spot = { point: { lat: 46.95, lon: 6.87 }, depthM: 12.3 };
+    const editing = placed(startPlacing(INITIAL_PANEL, "new"), spot);
+    expect(deselectPin(editing)).toBe(editing);
   });
 
   it("drops the notice of the sheet when going back to the list", () => {

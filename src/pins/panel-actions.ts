@@ -5,6 +5,7 @@ import type { Place } from "./draft";
 import {
   addFocused,
   cancelPlacing,
+  deselectPin,
   foldPanel,
   forgetLastPin,
   moveFromSheet,
@@ -23,6 +24,7 @@ export function panelActions(setState: Dispatch<SetStateAction<PanelState>>) {
   return {
     toggle: () => setState(togglePanel),
     fold: () => setState(foldPanel),
+    deselect: () => setState(deselectPin),
     back: () => setState(showList),
     select: (pin: Pin) => setState((current) => selectPin(current, pin)),
     edit: (pin: Pin) => setState((current) => openEditor(current, pin)),
