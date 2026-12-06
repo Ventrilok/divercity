@@ -3,15 +3,20 @@ import { fr } from "../src/i18n/fr";
 import type { Diver } from "./divers";
 import { emailLinkFor } from "./mailpit";
 
-export async function signIn(page: Page, email: string): Promise<void> {
+// Opens the sign-in window, fills the address and the password, waits for the captcha and submits.
+export async function fillSignIn(page: Page, diver: Diver): Promise<void> {
   await page.goto("/");
-  await page.getByRole("button", { name: "Se connecter" }).click();
-  await page.getByLabel("Adresse e-mail").fill(email);
-  const send = page.getByRole("button", { name: "Recevoir le lien" });
+  await page.getByRole("button", { name: fr.auth.signIn }).click();
+  await page.getByLabel(fr.auth.email).fill(diver.email);
+  await page.getByLabel(fr.auth.password, { exact: true }).fill(diver.password);
+  const send = page.getByRole("dialog").getByRole("button", { name: fr.auth.submit });
   await expect(send).toBeEnabled({ timeout: 20_000 });
   await send.click();
-  await page.goto(await emailLinkFor(email));
-  await expect(page.locator(".account-button")).toHaveText(/^Plongeur [0-9a-f]{8}$/);
+}
+
+export async function signIn(page: Page, diver: Diver): Promise<void> {
+  await fillSignIn(page, diver);
+  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
 }
 
 // Opens the sign-up screen, fills it, waits for the captcha and presses « Créer le compte ».
@@ -41,7 +46,7 @@ export async function signUp(page: Page, diver: Diver): Promise<void> {
 
 // A page opened as a prepared diver is ready to be pressed once the account shows and the map has stopped loading.
 export async function expectReadyAsDiver(page: Page): Promise<void> {
-  await expect(page.locator(".account-button")).toHaveText(/^Plongeur [0-9a-f]{8}$/);
+  await expect(page.locator(".account-button")).toHaveText(/^[abc]-(phone|tablet|desktop)-\d+$/);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
   await page.waitForLoadState("networkidle");
 }

@@ -1,7 +1,7 @@
 import { test as setup } from "@playwright/test";
-import { diverStateFile, readDiverSession, sizeOf, type Role } from "./divers";
+import { diverStateFile, newDiver, saveDiver, readDiverSession, sizeOf, type Role } from "./divers";
 import { removeStaleTestPins } from "./pins-api";
-import { signIn } from "./session";
+import { signUp } from "./session";
 
 for (const role of ["a", "b", "c"] satisfies Role[]) {
   setup(`signs in diver ${role}`, async ({ browser }, testInfo) => {
@@ -10,7 +10,9 @@ for (const role of ["a", "b", "c"] satisfies Role[]) {
     // A new account every run: two runs back to back must not share one account's write window.
     const context = await browser.newContext(testInfo.project.use);
     const page = await context.newPage();
-    await signIn(page, `diver-${role}-${size}-${Date.now()}@example.test`);
+    const diver = newDiver(`${role}-${size}`);
+    await signUp(page, diver);
+    await saveDiver(page, diver);
     await context.storageState({ path: file });
     await context.close();
   });
