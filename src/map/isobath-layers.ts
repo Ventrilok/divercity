@@ -1,11 +1,15 @@
 import type { LayerSpecification, VectorSourceSpecification } from "maplibre-gl";
-import { tilesUrl } from "./site";
+import { TILES_MAX_ZOOM, tilesUrl } from "./site";
 
 export const DARK_ISOBATH = "#1F4E79";
 export const LIGHT_ISOBATH = "#ffffff";
 
 export function isobathSource(origin: string): VectorSourceSpecification {
-  return { type: "vector", url: `pmtiles://${tilesUrl(origin, "isobaths.pmtiles")}` };
+  return {
+    type: "vector",
+    url: `pmtiles://${tilesUrl(origin, "isobaths.pmtiles")}`,
+    maxzoom: TILES_MAX_ZOOM,
+  };
 }
 
 export function isobathLayers(lineColor: string): LayerSpecification[] {

@@ -1,3 +1,5 @@
+import { MAX_ZOOM } from "./zoom";
+
 export type MapLayer = "bathymetry" | "aerial" | "national";
 export type MapCamera = { lat: number; lon: number; zoom: number };
 export type LinkedView = MapCamera & { layer: MapLayer };
@@ -15,8 +17,10 @@ function numberIn(raw: string | null, min: number, max: number): number | null {
 function cameraOf(params: URLSearchParams): MapCamera | null {
   const lat = numberIn(params.get("lat"), -90, 90);
   const lon = numberIn(params.get("lon"), -180, 180);
-  const zoom = numberIn(params.get("zoom"), 0, 24);
-  return lat === null || lon === null || zoom === null ? null : { lat, lon, zoom };
+  const zoom = numberIn(params.get("zoom"), 0, Infinity);
+  return lat === null || lon === null || zoom === null
+    ? null
+    : { lat, lon, zoom: Math.min(zoom, MAX_ZOOM) };
 }
 
 export function readMapLink(search: string): MapLink {
