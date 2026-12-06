@@ -42,7 +42,9 @@
   stroke-linejoin: round;
 }
 
-.maplibregl-ctrl-group button[aria-pressed="true"] {
+/* Same weight as MapLibre's hover rule (button:not(:disabled):hover), and later: the pressed button stays orange under the mouse. */
+.maplibregl-ctrl-group button[aria-pressed="true"]:not(:disabled),
+.maplibregl-ctrl-group button[aria-pressed="true"]:not(:disabled):hover {
   background: var(--accent);
 }
 
@@ -53,6 +55,8 @@
   font-family: var(--mono);
 }
 
+/* A container query here: the column follows the width of the map, which the full-width switcher follows.
+   The media query below follows the device instead: touch screens have no zoom buttons. */
 @container map (max-width: 599px) {
   .maplibregl-ctrl-top-right {
     top: 52px;

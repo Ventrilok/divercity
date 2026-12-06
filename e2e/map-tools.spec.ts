@@ -2,9 +2,8 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver } from "./divers";
 import { expect, test } from "./fixtures";
-import { type Box } from "./pointer";
+import { tapInView, viewAt, viewLink, type Box } from "./pointer";
 import { startPlacement } from "./placement";
-import { tapInView, viewAt, viewLink } from "./pointer";
 import { MEASURE } from "./spots";
 import { expectReadyAsDiver } from "./session";
 import { expectSupabaseRunning } from "./supabase";
@@ -45,6 +44,12 @@ test("turns « Mesurer » into a toggle", async ({ page }) => {
   await expect(button).toHaveAttribute("aria-pressed", "false");
   await button.click();
   await expect(button).toHaveAttribute("aria-pressed", "true");
+  if (!test.info().project.use.hasTouch) {
+    await button.hover();
+    expect(await button.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(
+      "rgb(255, 122, 26)",
+    );
+  }
   await button.click();
   await expect(button).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByRole("region", { name: fr.measure.label })).toBeHidden();
@@ -130,4 +135,30 @@ test("keeps a visible focus ring on the pressed « Mesurer » button", async ({ 
   expect(ring.offset).toBeGreaterThan(0);
   // A white gap between the orange fill and the orange ring.
   expect(ring.shadow).toContain("rgb(255, 255, 255)");
+});
+
+test("keeps the scale clear of the credit on a narrow phone", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "Phone only");
+  // 14.12 is where the scale is widest with the default width.
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const zoom of [14, 14.12, 17]) {
+      await page.goto(viewLink({ ...viewAt(MEASURE.centre, zoom), zoom }));
+      const scale = page.locator(".maplibregl-ctrl-scale");
+      await expect(scale).toBeVisible();
+      await page.waitForTimeout(300);
+      const a = await scale.boundingBox();
+      const b = await page.locator(".maplibregl-ctrl-attrib").boundingBox();
+      if (!a || !b) throw new Error("Missing box");
+      const apart =
+        a.x + a.width <= b.x ||
+        b.x + b.width <= a.x ||
+        a.y + a.height <= b.y ||
+        b.y + b.height <= a.y;
+      expect(
+        apart,
+        `${width} px, zoom ${zoom}: scale ${JSON.stringify(a)} credit ${JSON.stringify(b)}`,
+      ).toBe(true);
+    }
+  }
 });

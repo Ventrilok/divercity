@@ -117,17 +117,23 @@
     padding: 0 4px;
     font-size: 13px;
   }
+}
 
-  /* The radio dot is dropped to save width: the filled label shows the choice, the input stays focusable. */
-  .view-switcher input {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
-  }
+/* The radio dot is dropped at every width: the filled label shows the choice, the input stays focusable. */
+.view-switcher input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/* MapLibre's stylesheet sets Helvetica on the map container, and the overlays inherit it. */
+.maplibregl-map {
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
 }
 
 .pin-marker {
+  font: inherit;
   position: relative;
   display: flex;
   align-items: flex-end;

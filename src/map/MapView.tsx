@@ -84,7 +84,7 @@ export function MapView(props: MapViewProps) {
       doubleClickZoom={!measure.active}
     >
       <NavigationControl position="top-right" />
-      <ScaleControl position="bottom-left" unit="metric" />
+      <ScaleControl position="bottom-left" unit="metric" maxWidth={70} />
       <LocateControl />
       <MapMarkers markers={markers} onSelect={onSelect} namesShown={namesShown} />
       {press.dropped && <DroppedPin point={press.dropped} />}

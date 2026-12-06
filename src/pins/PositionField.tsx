@@ -25,7 +25,7 @@ export function PositionField({ point, move: { focusKey, onStart, onFocused } }:
   return (
     <p>
       <span className="pin-label">{fr.editor.position}</span>
-      {formatLv95(wgs84ToLv95(point))}
+      <span className="number">{formatLv95(wgs84ToLv95(point))}</span>
       <button type="button" ref={button} className="pin-move" onClick={onStart}>
         {fr.editor.move}
       </button>

@@ -30,12 +30,17 @@ export function PlacementCard({ reading, onConfirm, onCancel }: Props) {
         <>
           {/* The line keeps its height while the read is under way, so the card does not jump. */}
           <p>
-            {reading.depthM === undefined
-              ? "\u00a0"
-              : `${fr.readout.depth} ${depthText(reading.depthM)}`}
+            {reading.depthM === undefined ? (
+              "\u00a0"
+            ) : (
+              <>
+                {fr.readout.depth} <span className="number">{depthText(reading.depthM)}</span>
+              </>
+            )}
           </p>
-          <p className="number">
-            {fr.readout.coordinates} {formatLv95(wgs84ToLv95(reading.point))}
+          <p>
+            {fr.readout.coordinates}{" "}
+            <span className="number">{formatLv95(wgs84ToLv95(reading.point))}</span>
           </p>
         </>
       )}

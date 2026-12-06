@@ -47,12 +47,22 @@ test("places a new pin under the centre pin", async ({ browser }, testInfo) => {
     const card = await startPlacement(page);
     await expect(card).toContainText(fr.placement.prompt);
     await expect(card).toContainText(/Profondeur \d+,\d m/);
+    for (const value of await card.locator(".number").all()) {
+      expect(await value.evaluate((e) => getComputedStyle(e).fontFamily)).toContain(
+        "IBM Plex Mono",
+      );
+    }
+    await expect(card.locator(".number")).toHaveCount(2);
     expect(distanceM(await cardPosition(page), spot)).toBeLessThanOrEqual(10);
     await expectTipOnCentre(page);
 
     await confirmPlacement(page);
     await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toBeFocused();
     expect(distanceM(await formPosition(page), spot)).toBeLessThanOrEqual(10);
+    const position = page.locator(".pin-editor .number").first();
+    expect(await position.evaluate((e) => getComputedStyle(e).fontFamily)).toContain(
+      "IBM Plex Mono",
+    );
   } finally {
     await diver.close();
   }
