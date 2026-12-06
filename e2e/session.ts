@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
-import type { Diver } from "./divers";
+import { tokenOf, type Diver } from "./divers";
 import { emailLinkFor } from "./mailpit";
 
 // Opens the sign-in window, fills the address and the password, waits for the captcha and submits.
@@ -49,4 +49,15 @@ export async function expectReadyAsDiver(page: Page): Promise<void> {
   await expect(page.locator(".account-button")).toHaveText(/^[abc]-(phone|tablet|desktop)-\d+$/);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
   await page.waitForLoadState("networkidle");
+}
+
+// The access token the page's supabase-js client keeps in localStorage.
+export async function sessionTokenOf(page: Page): Promise<string> {
+  const stored = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((name) => name.endsWith("-auth-token"));
+    return key ? localStorage.getItem(key) : null;
+  });
+  const token = stored ? tokenOf(stored) : null;
+  if (!token) throw new Error("The page holds no session token");
+  return token;
 }

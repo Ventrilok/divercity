@@ -65,6 +65,10 @@ ouvre la fenêtre de connexion avec une explication.
 unique : l'ouvrir connecte le plongeur et ouvre « Nouveau mot de passe ». Un compte créé avant les mots de passe,
 par l'ancien lien de connexion (celui du propriétaire), n'a pas de mot de passe connu : il reçoit son premier ainsi.
 
+« Mon compte » propose aussi « Supprimer mon compte », après une confirmation. L'adresse, le mot de passe et le
+pseudonyme sont effacés et tous les appareils déconnectés ; les épingles et leur historique restent sur la carte,
+signés « divers- » suivi d'un numéro. La suppression est définitive.
+
 ## Variables du site
 
 Copier `.env.example` vers `.env.local` (ignoré par Git) : `cp .env.example .env.local`. Le site et le test de bout

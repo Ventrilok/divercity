@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { DeleteAccount } from "./DeleteAccount";
 import { AccountForm, type AccountFormProps } from "./AccountForm";
 
 type AccountDialogProps = AccountFormProps & { open: boolean };
@@ -20,7 +21,12 @@ export function AccountDialog({ open, onClose, ...form }: AccountDialogProps) {
       aria-labelledby="account-title"
       onClose={onClose}
     >
-      {open && <AccountForm onClose={onClose} {...form} />}
+      {open && (
+        <>
+          <AccountForm onClose={onClose} {...form} />
+          <DeleteAccount />
+        </>
+      )}
     </dialog>
   );
 }

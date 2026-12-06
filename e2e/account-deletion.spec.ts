@@ -1,0 +1,95 @@
+import { fr } from "../src/i18n/fr";
+import { diverStateFile, newDiver, readDiver, readDiverSession, sizeOf } from "./divers";
+import { expect, test } from "./fixtures";
+import { createPinAs } from "./pins-api";
+import { fillSignIn, sessionTokenOf, signIn, signUp } from "./session";
+import { STACK } from "./spots";
+import { expectSupabaseRunning, supabaseEnv } from "./supabase";
+
+test.beforeEach(async ({ request }) => {
+  await expectSupabaseRunning(request);
+});
+
+test("keeps the account when « Garder mon compte » is pressed", async ({ page }, testInfo) => {
+  const diver = await readDiver(sizeOf(testInfo), "a");
+  await signIn(page, diver);
+  await page.locator(".account-button").click();
+  const dialog = page.getByRole("dialog", { name: fr.account.title });
+  await dialog.getByRole("button", { name: fr.account.deleteAccount }).click();
+  await expect(dialog.getByText(fr.account.deleteTitle)).toBeVisible();
+  const keep = dialog.getByRole("button", { name: fr.account.deleteKeep });
+  await expect(keep).toBeFocused();
+
+  await keep.click();
+  await expect(dialog.getByText(fr.account.deleteTitle)).toBeHidden();
+  await expect(dialog.getByRole("button", { name: fr.account.deleteAccount })).toBeFocused();
+  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
+});
+
+test("deletes the account and keeps its pins under a divers- name", async ({
+  page,
+  request,
+  testPins,
+}, testInfo) => {
+  const project = testInfo.project.name;
+  const diver = newDiver(`bye-${project}`);
+  await signUp(page, diver);
+  const token = await sessionTokenOf(page);
+  const id = await createPinAs(request, token, {
+    name: `e2e bye ${project} ${Date.now()}`,
+    type: "landmark",
+    at: STACK,
+  });
+  const cleaner = await readDiverSession(diverStateFile(sizeOf(testInfo), "b"));
+  if (!cleaner) throw new Error("No session for diver b: run the setup project");
+  testPins.track(cleaner.token, id);
+
+  await page.locator(".account-button").click();
+  const dialog = page.getByRole("dialog", { name: fr.account.title });
+  await dialog.getByRole("button", { name: fr.account.deleteAccount }).click();
+  await dialog.getByRole("button", { name: fr.account.deleteConfirm }).click();
+  await expect(page.getByRole("button", { name: fr.auth.signIn })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.goto(`/?pin=${id}`);
+  await expect(page.getByText(/par divers-\d+$/)).toBeVisible();
+
+  // The token outlives its account, but acts for nobody.
+  const { url, publishableKey } = supabaseEnv();
+  const refused = await request.post(`${url}/rest/v1/pins`, {
+    headers: { apikey: publishableKey, Authorization: `Bearer ${token}` },
+    data: { site_id: "boudry", name: "e2e leftover token", type: "landmark" },
+  });
+  expect(refused.status()).toBe(403);
+
+  await fillSignIn(page, diver);
+  await expect(page.getByRole("alert")).toHaveText(fr.auth.wrongCredentials);
+});
+
+test("keeps the window and says so when the deletion fails", async ({ page }, testInfo) => {
+  const diver = await readDiver(sizeOf(testInfo), "a");
+  await signIn(page, diver);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/rest/v1/rpc/delete_my_account", async (route) => {
+    await held;
+    await route.fulfill({ status: 500, contentType: "application/json", body: "{}" });
+  });
+  await page.locator(".account-button").click();
+  const dialog = page.getByRole("dialog", { name: fr.account.title });
+  await dialog.getByRole("button", { name: fr.account.deleteAccount }).click();
+  await dialog.getByRole("button", { name: fr.account.deleteConfirm }).click();
+  // While it runs, the safe answer is off too: the deletion cannot be both asked and given up.
+  await expect(dialog.getByRole("button", { name: fr.account.deleteKeep })).toBeDisabled();
+
+  release();
+  const message = dialog.getByText(fr.account.deleteFailed);
+  await expect(message).toBeVisible();
+  const keep = await dialog.getByRole("button", { name: fr.account.deleteKeep }).boundingBox();
+  const shown = await message.boundingBox();
+  if (!keep || !shown) throw new Error("The message or the button is not displayed");
+  expect(shown.y).toBeGreaterThanOrEqual(keep.y + keep.height);
+  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
+});
