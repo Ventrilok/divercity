@@ -1,4 +1,9 @@
-import { authFailure, isNewUserRefusal, type AuthFailure } from "./auth-result";
+import {
+  authFailure,
+  isNewUserRefusal,
+  passwordResetFailure,
+  type AuthFailure,
+} from "./auth-result";
 import { supabase } from "./supabase";
 
 export type Account = { userId: string; email: string };
@@ -76,6 +81,31 @@ export async function signUp(
     if (!error || error.code === "user_already_exists") return "sent";
     // The profile insert is the only database write of a sign-up: when it is refused, the pseudonym is the cause.
     return isNewUserRefusal(error) ? "name-refused" : authFailure(error);
+  } catch {
+    return "failed";
+  }
+}
+
+export async function askPasswordReset(
+  email: string,
+  captchaToken: string,
+): Promise<"sent" | AuthFailure> {
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + "/",
+      captchaToken,
+    });
+    return error ? passwordResetFailure(error) : "sent";
+  } catch {
+    return "failed";
+  }
+}
+
+// The diver is signed in by the reset link: the new password applies to that session's account.
+export async function setNewPassword(password: string): Promise<"saved" | AuthFailure> {
+  try {
+    const { error } = await supabase.auth.updateUser({ password });
+    return error ? authFailure(error) : "saved";
   } catch {
     return "failed";
   }

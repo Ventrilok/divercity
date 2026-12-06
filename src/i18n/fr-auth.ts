@@ -16,6 +16,7 @@ export const frAuth = {
     captcha: "Vérification anti-robot",
     close: "Fermer",
     limited: "Trop d'essais. Réessayez dans quelques minutes.",
+    forgot: "Mot de passe oublié\u00a0?",
     noAccount: "Pas encore de compte\u00a0?",
     createAccount: "Créer un compte",
     linkExpired:
@@ -38,6 +39,27 @@ export const frAuth = {
     failed: "Création impossible. Réessayez dans un moment.",
     haveAccount: "Déjà un compte\u00a0?",
     signIn: "Se connecter",
+  },
+  forgot: {
+    title: "Mot de passe oublié",
+    intro: "Recevez par e-mail un lien pour choisir un nouveau mot de passe.",
+    email: "Adresse e-mail",
+    submit: "Recevoir le lien",
+    sending: "Envoi…",
+    sent: (email: string) =>
+      `Si un compte existe pour ${email}, un lien vient d'y être envoyé. Il sert une fois et expire au bout d'une heure.`,
+    failed: "Envoi impossible. Réessayez dans un moment.",
+    back: "Retour à la connexion",
+  },
+  newPassword: {
+    title: "Nouveau mot de passe",
+    password: "Nouveau mot de passe",
+    hint: "8 caractères au moins.",
+    save: "Enregistrer",
+    saved: "Mot de passe enregistré. Vous êtes connecté.",
+    same: "Choisissez un mot de passe différent de l'ancien.",
+    failed: "Enregistrement impossible. Réessayez dans un moment.",
+    close: "Fermer",
   },
   account: {
     title: "Mon compte",

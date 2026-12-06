@@ -1,5 +1,5 @@
 export type AuthFailure =
-  "wrong-credentials" | "not-confirmed" | "weak-password" | "limited" | "failed";
+  "wrong-credentials" | "not-confirmed" | "same-password" | "weak-password" | "limited" | "failed";
 
 export function authFailure(error: {
   code?: string | undefined;
@@ -7,6 +7,7 @@ export function authFailure(error: {
 }): AuthFailure {
   if (error.code === "invalid_credentials") return "wrong-credentials";
   if (error.code === "email_not_confirmed") return "not-confirmed";
+  if (error.code === "same_password") return "same-password";
   if (error.code === "weak_password") return "weak-password";
   if (error.status === 429 || error.code?.startsWith("over_")) return "limited";
   return "failed";
@@ -28,4 +29,13 @@ export function isNewUserRefusal(error: {
     error.code?.startsWith(INTEGRITY_VIOLATION_CLASS) === true ||
     error.message === "Database error saving new user"
   );
+}
+
+// The per-address mail limit only hits an address that was sent a link seconds ago, so « sent » is still true:
+// showing it keeps a known address indistinguishable from an unknown one.
+export function passwordResetFailure(error: {
+  code?: string | undefined;
+  status?: number | undefined;
+}): "sent" | AuthFailure {
+  return error.code === "over_email_send_rate_limit" ? "sent" : authFailure(error);
 }

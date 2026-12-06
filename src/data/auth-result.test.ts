@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authFailure, isNewUserRefusal } from "./auth-result";
+import { authFailure, isNewUserRefusal, passwordResetFailure } from "./auth-result";
 
 describe("authFailure", () => {
   it("tells a too weak password", () => {
@@ -9,6 +9,10 @@ describe("authFailure", () => {
   it("tells wrong credentials and an unconfirmed address", () => {
     expect(authFailure({ code: "invalid_credentials", status: 400 })).toBe("wrong-credentials");
     expect(authFailure({ code: "email_not_confirmed", status: 400 })).toBe("not-confirmed");
+  });
+
+  it("tells a new password equal to the old one", () => {
+    expect(authFailure({ code: "same_password", status: 422 })).toBe("same-password");
   });
 
   it("tells a rate limit", () => {
@@ -46,5 +50,20 @@ describe("isNewUserRefusal", () => {
       false,
     );
     expect(isNewUserRefusal({})).toBe(false);
+  });
+});
+
+describe("passwordResetFailure", () => {
+  it("answers « sent » when the address was just sent a link", () => {
+    expect(passwordResetFailure({ code: "over_email_send_rate_limit", status: 429 })).toBe("sent");
+  });
+
+  it("keeps « limited » for the limits that are not about one address", () => {
+    expect(passwordResetFailure({ code: "over_request_rate_limit", status: 429 })).toBe("limited");
+    expect(passwordResetFailure({ status: 429 })).toBe("limited");
+  });
+
+  it("maps other errors like any sign-in error", () => {
+    expect(passwordResetFailure({ code: "captcha_failed", status: 400 })).toBe("failed");
   });
 });
