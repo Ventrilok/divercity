@@ -1,0 +1,52 @@
+/* The tools column: zoom and compass, position, measure. It starts below the full-width view switcher. */
+.maplibregl-ctrl-group button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+
+.maplibregl-ctrl-group {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.maplibregl-ctrl-group button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+.measure-button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.maplibregl-ctrl-group button[aria-pressed="true"] {
+  background: var(--accent);
+}
+
+.maplibregl-ctrl-scale {
+  border-color: var(--text-2);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--text);
+  font-family: var(--mono);
+}
+
+@container map (max-width: 599px) {
+  .maplibregl-ctrl-top-right {
+    top: 52px;
+  }
+}
+
+@media (max-width: 599px) {
+  .maplibregl-ctrl-group .maplibregl-ctrl-zoom-in,
+  .maplibregl-ctrl-group .maplibregl-ctrl-zoom-out {
+    display: none;
+  }
+}
