@@ -65,3 +65,33 @@ test("signs in from the header", async ({ page }) => {
   await page.getByRole("banner").getByRole("button", { name: "Se connecter" }).click();
   await expect(page.getByRole("dialog", { name: "Connexion" })).toBeVisible();
 });
+
+test("cuts a long pseudonym with an ellipsis from 600 px", async ({ page }) => {
+  // A diver of its own: the shared divers keep their pseudonym.
+  const stamp = Date.now();
+  await signIn(page, `ellipsis-${stamp}@example.test`);
+  await page.locator(".account-button").click();
+  const dialog = page.getByRole("dialog", { name: "Mon compte" });
+  const name = `${"W".repeat(17)}${stamp}`;
+  await dialog.getByLabel("Pseudonyme").fill(name);
+  await dialog.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(dialog.getByText("Pseudonyme enregistré.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Fermer" }).click();
+
+  for (const width of [600, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    const shown = page.locator(".account-name");
+    await expect(shown).toHaveText(name);
+    const cut = await shown.evaluate((element) => ({
+      overflows: element.scrollWidth > element.clientWidth,
+      textOverflow: getComputedStyle(element).textOverflow,
+      overflow: getComputedStyle(element).overflowX,
+    }));
+    expect(cut, `at ${width} px`).toEqual({
+      overflows: true,
+      textOverflow: "ellipsis",
+      overflow: "hidden",
+    });
+    await expect(page.getByRole("button", { name })).toBeVisible();
+  }
+});

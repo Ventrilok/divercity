@@ -43,11 +43,11 @@
   }
 }
 
-@media (min-width: 600px) {
-  .account-button[data-initials] {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+/* The ellipsis needs a block of its own: it does not apply to loose text inside a flex container. */
+.account-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .account-button:focus-visible,

@@ -33,7 +33,7 @@ export function AccountButton({ linkExpired }: { linkExpired: boolean }) {
           data-initials={initials(accountLabel)}
           onClick={() => setDialogOpen(true)}
         >
-          {accountLabel}
+          <span className="account-name">{accountLabel}</span>
         </button>
       ) : (
         <button
