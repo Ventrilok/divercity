@@ -40,10 +40,10 @@ export function PlacementCard({ reading, onConfirm, onCancel }: Props) {
         </>
       )}
       <div className="placement-actions">
-        <button type="button" onClick={onCancel}>
+        <button type="button" className="button-secondary" onClick={onCancel}>
           {fr.placement.cancel}
         </button>
-        <button type="button" ref={confirm} onClick={onConfirm}>
+        <button type="button" className="button-primary" ref={confirm} onClick={onConfirm}>
           {fr.placement.confirm}
         </button>
       </div>

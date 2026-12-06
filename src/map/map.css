@@ -12,9 +12,9 @@
 .depth-readout {
   max-width: 200px;
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.92);
-  color: #0b2545;
+  color: var(--text);
   font-size: 13px;
   line-height: 1.35;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
@@ -32,7 +32,7 @@
   box-sizing: border-box;
   border: 2px solid #fff;
   border-radius: 50%;
-  background: #0b2545;
+  background: var(--text);
 }
 
 .view-switcher {
@@ -55,9 +55,9 @@
   min-height: 44px;
   padding: 0 12px;
   border: 2px solid transparent;
-  border-radius: 6px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.92);
-  color: #0b2545;
+  color: var(--text);
   font-size: 14px;
   white-space: nowrap;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
@@ -65,14 +65,14 @@
 }
 
 .view-switcher label:has(input:checked) {
-  border-color: #0b2545;
-  background: #0b2545;
+  border-color: var(--text);
+  background: var(--text);
   color: #fff;
   font-weight: 600;
 }
 
 .view-switcher label:has(input:focus-visible) {
-  outline: 3px solid #f5a300;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -148,15 +148,15 @@
   max-width: 160px;
   padding: 2px 6px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.92);
-  color: #0b2545;
+  color: var(--text);
   font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .pin-marker:focus-visible {
-  outline: 3px solid #f5a300;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }

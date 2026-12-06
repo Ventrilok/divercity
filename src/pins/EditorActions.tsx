@@ -24,10 +24,15 @@ export function EditorActions({ failure, saving, deleted, onCancel }: Props) {
     <>
       {failure && <p role="alert">{FAILURE_TEXT[failure]}</p>}
       <div className="pin-actions">
-        <button type="submit" className="pin-save" disabled={saving || deleted}>
+        <button type="submit" className="pin-save button-primary" disabled={saving || deleted}>
           {fr.editor.save}
         </button>
-        <button type="button" className="pin-cancel" disabled={saving} onClick={onCancel}>
+        <button
+          type="button"
+          className="pin-cancel button-secondary"
+          disabled={saving}
+          onClick={onCancel}
+        >
           {fr.editor.cancel}
         </button>
       </div>

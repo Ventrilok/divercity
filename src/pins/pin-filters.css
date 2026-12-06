@@ -30,6 +30,6 @@
 }
 
 .pin-filter:has(input:focus-visible) {
-  outline: 3px solid #f5a300;
+  outline: 3px solid var(--accent);
   outline-offset: -3px;
 }

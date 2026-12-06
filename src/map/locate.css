@@ -11,9 +11,9 @@
   gap: 8px;
   box-sizing: border-box;
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.95);
-  color: #0b2545;
+  color: var(--text);
   font-size: 14px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
 }
@@ -28,17 +28,17 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0 14px;
-  border: 2px solid #0b2545;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   background: #fff;
-  color: #0b2545;
+  color: var(--text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .locate-message button:focus-visible {
-  outline: 3px solid #f5a300;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
