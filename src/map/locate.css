@@ -1,0 +1,59 @@
+/* Same place and look as the bars: the message stacks above them and pushes them down while it shows. */
+.locate-message {
+  position: absolute;
+  top: 112px;
+  left: 8px;
+  right: 8px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #0b2545;
+  font-size: 14px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.locate-message p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.locate-message button {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid #0b2545;
+  border-radius: 6px;
+  background: #fff;
+  color: #0b2545;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.locate-message button:focus-visible {
+  outline: 3px solid #f5a300;
+  outline-offset: 2px;
+}
+
+.map-area:has(.locate-message) :is(.placement-bar, .measure-bar) {
+  top: 236px;
+}
+
+@container map (min-width: 728px) {
+  .locate-message {
+    top: 60px;
+    right: auto;
+    max-width: 460px;
+  }
+
+  .map-area:has(.locate-message) :is(.placement-bar, .measure-bar) {
+    top: 176px;
+  }
+}

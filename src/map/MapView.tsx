@@ -10,6 +10,7 @@ import { fr } from "../i18n/fr";
 import type { LinkedView, MapCamera, MapLayer } from "../lib/map-link";
 import "./map.css";
 import "./setup";
+import { LocateControl } from "./LocateControl";
 import { MapMarkers, type MapMarker } from "./MapMarkers";
 import { MapOverlays } from "./MapOverlays";
 import { BOUDRY, MAX_ZOOM, MIN_ZOOM } from "./site";
@@ -92,6 +93,7 @@ export function MapView({
       onClick={onClick}
     >
       <NavigationControl position="bottom-right" />
+      <LocateControl />
       <MapMarkers markers={markers} onSelect={onSelect} />
       <MapOverlays
         layer={layer}
