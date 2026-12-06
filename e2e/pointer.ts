@@ -2,13 +2,12 @@ import { test, type Page } from "@playwright/test";
 import { lv95ToWgs84, type Lv95, type Wgs84 } from "../src/lib/coords";
 import { BOUDRY } from "../src/map/site";
 
-const WORLD_SIZE_PX = 512 * 2 ** BOUDRY.zoom;
-
-function worldPosition(point: Wgs84): { x: number; y: number } {
+function worldPosition(point: Wgs84, zoom: number): { x: number; y: number } {
+  const worldSizePx = 512 * 2 ** zoom;
   const latRad = (point.lat * Math.PI) / 180;
   return {
-    x: ((point.lon + 180) / 360) * WORLD_SIZE_PX,
-    y: (0.5 - Math.log(Math.tan(Math.PI / 4 + latRad / 2)) / (2 * Math.PI)) * WORLD_SIZE_PX,
+    x: ((point.lon + 180) / 360) * worldSizePx,
+    y: (0.5 - Math.log(Math.tan(Math.PI / 4 + latRad / 2)) / (2 * Math.PI)) * worldSizePx,
   };
 }
 
@@ -23,12 +22,39 @@ export async function mapBox(page: Page): Promise<Box> {
 // Where the point sits on screen when `centreOn` is at the centre of the map area: Boudry, at the initial view.
 // Opening a pin recentres the map on it, so a test that opens a pin passes the pin's point.
 export function screenPosition(point: Lv95, map: Box, centreOn?: Lv95): { x: number; y: number } {
-  const target = worldPosition(lv95ToWgs84(point));
-  const centre = worldPosition(centreOn ? lv95ToWgs84(centreOn) : BOUDRY.center);
+  const target = worldPosition(lv95ToWgs84(point), BOUDRY.zoom);
+  const centre = worldPosition(centreOn ? lv95ToWgs84(centreOn) : BOUDRY.center, BOUDRY.zoom);
   return {
     x: map.x + map.width / 2 + (target.x - centre.x),
     y: map.y + map.height / 2 + (target.y - centre.y),
   };
+}
+
+// A view a link names: the centre is rounded to 5 decimals, as a link writes it.
+export type MapViewAt = { centre: Wgs84; zoom: number };
+
+export function viewAt(centre: Lv95, zoom: number): MapViewAt {
+  const { lat, lon } = lv95ToWgs84(centre);
+  return { centre: { lat: Number(lat.toFixed(5)), lon: Number(lon.toFixed(5)) }, zoom };
+}
+
+export function viewLink(at: MapViewAt, layer?: string): string {
+  const view = layer ? `&view=${layer}` : "";
+  return `/?lat=${at.centre.lat.toFixed(5)}&lon=${at.centre.lon.toFixed(5)}&zoom=${at.zoom.toFixed(1)}${view}`;
+}
+
+// Taps a point on a map opened on `at`. Works from the rounded centre: going back to LV95 would add metres of error.
+export async function tapInView(page: Page, point: Lv95, at: MapViewAt): Promise<void> {
+  const map = await mapBox(page);
+  const target = worldPosition(lv95ToWgs84(point), at.zoom);
+  const centre = worldPosition(at.centre, at.zoom);
+  const x = map.x + map.width / 2 + (target.x - centre.x);
+  const y = map.y + map.height / 2 + (target.y - centre.y);
+  if (test.info().project.use.hasTouch) {
+    await page.touchscreen.tap(x, y);
+  } else {
+    await page.mouse.click(x, y);
+  }
 }
 
 // Touches the screen on a touch project, clicks otherwise, where the point sits at the initial view.

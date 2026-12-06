@@ -1,5 +1,5 @@
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import {
   Map as MapLibreMap,
   Marker,
@@ -8,16 +8,17 @@ import {
   type MapRef,
 } from "react-map-gl/maplibre";
 import { fr } from "../i18n/fr";
+import type { LinkedView, MapCamera, MapLayer } from "../lib/map-link";
 import "./map.css";
 import "./setup";
 import { DepthReadout } from "./DepthReadout";
 import { MapMarkers, type MapMarker } from "./MapMarkers";
 import { PlacementBar } from "./PlacementBar";
 import { BOUDRY, MAX_ZOOM, MIN_ZOOM } from "./site";
-import { mapStyle, type MapViewName } from "./style";
 import { useDepthReading } from "./useDepthReading";
 import { useLongPress } from "./useLongPress";
 import { usePlacement, type MapPlace } from "./usePlacement";
+import { useReportedView } from "./useReportedView";
 import { ViewSwitcher } from "./ViewSwitcher";
 
 /** A request to centre the map on a point; each new request moves the map, even to the same point. */
@@ -31,13 +32,19 @@ type MapViewProps = {
   /** `null` for a visitor, who cannot place a pin. */
   onPlace: ((place: MapPlace) => void) | null;
   onPlacingCancel: () => void;
+  /** The view a link named, or `null` for the default view of the site. */
+  initialCamera: MapCamera | null;
+  initialLayer: MapLayer;
+  /** Called after each move and each basemap change. */
+  onViewChange: (view: LinkedView) => void;
 };
 
-const INITIAL_VIEW = {
-  longitude: BOUDRY.center.lon,
-  latitude: BOUDRY.center.lat,
-  zoom: BOUDRY.zoom,
-};
+function initialViewState(camera: MapCamera | null) {
+  const { lat, lon, zoom } = camera ?? { ...BOUDRY.center, zoom: BOUDRY.zoom };
+  return { longitude: lon, latitude: lat, zoom };
+}
+
+const pointOf = (event: MapMouseEvent) => ({ lat: event.lngLat.lat, lon: event.lngLat.lng });
 
 export function MapView({
   markers,
@@ -46,11 +53,12 @@ export function MapView({
   placing,
   onPlace,
   onPlacingCancel,
+  initialCamera,
+  initialLayer,
+  onViewChange,
 }: MapViewProps) {
   const mapRef = useRef<MapRef>(null);
-  const [view, setView] = useState<MapViewName>("bathymetry");
-  // Rebuilt only when the view changes: a new object at each render would make the map recompute its style.
-  const style = useMemo(() => mapStyle(view, window.location.origin), [view]);
+  const { layer, setLayer, mapProps } = useReportedView(mapRef, initialLayer, onViewChange);
   const { reading, readAt } = useDepthReading(placing);
 
   useEffect(() => {
@@ -66,15 +74,13 @@ export function MapView({
   // While placing, a tap does the placing: a long press would only duplicate it.
   const longPress = useLongPress(placing ? null : onPlace);
 
-  const pointOf = (event: MapMouseEvent) => ({ lat: event.lngLat.lat, lon: event.lngLat.lng });
-
   return (
     <MapLibreMap
       ref={mapRef}
-      initialViewState={INITIAL_VIEW}
+      initialViewState={initialViewState(initialCamera)}
+      {...mapProps}
       minZoom={MIN_ZOOM}
       maxZoom={MAX_ZOOM}
-      mapStyle={style}
       locale={fr.mapLibre}
       attributionControl={{ compact: false }}
       style={{ position: "absolute", inset: 0 }}
@@ -89,7 +95,7 @@ export function MapView({
         </Marker>
       )}
       <MapMarkers markers={markers} onSelect={onMarkerSelect} />
-      <ViewSwitcher view={view} onChange={setView} />
+      <ViewSwitcher view={layer} onChange={setLayer} />
       {!placing && <DepthReadout reading={reading} />}
       {placing && <PlacementBar onCentre={placeAtCentre} onCancel={onPlacingCancel} />}
     </MapLibreMap>
