@@ -42,6 +42,7 @@ describe("mapStyle", () => {
       url: "pmtiles://https://example.test/tiles/boudry/depth.pmtiles",
       encoding: "mapbox",
       tileSize: 512,
+      maxzoom: 16,
     });
   });
 
@@ -96,6 +97,7 @@ describe("mapStyle", () => {
   it("draws isobaths from the isobath file", () => {
     expect(style.sources.isobaths).toEqual({
       type: "vector",
+      maxzoom: 16,
       url: "pmtiles://https://example.test/tiles/boudry/isobaths.pmtiles",
     });
   });
@@ -168,6 +170,12 @@ describe("mapStyle views", () => {
     expect(aerial.layers.map((l) => l.id)).toEqual(["basemap", "isobaths", "isobath-labels"]);
     expect(layerOf(aerial, "isobaths")).toMatchObject({ paint: { "line-color": "#ffffff" } });
     expect(Object.keys(aerial.sources)).toEqual(["basemap", "isobaths"]);
+  });
+
+  it("declares the last zoom the depth and isobath tiles really have", () => {
+    const sources = mapStyle("bathymetry", ORIGIN).sources;
+    expect(sources.depth).toMatchObject({ maxzoom: 16 });
+    expect(sources.isobaths).toMatchObject({ maxzoom: 16 });
   });
 
   it("keeps the depth source and layers in the bathymetry view only", () => {

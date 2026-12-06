@@ -18,6 +18,11 @@ test.each([
   "?lat=&lon=6.87&zoom=15",
 ])("ignores the camera of %s", (search) => expect(readMapLink(search).camera).toBeNull());
 
+test("keeps a zoom of 20 and clamps a higher one to 20", () => {
+  expect(readMapLink("?lat=46.95&lon=6.87&zoom=20").camera?.zoom).toBe(20);
+  expect(readMapLink("?lat=46.95&lon=6.87&zoom=21").camera?.zoom).toBe(20);
+});
+
 test("falls back to the bathymetry for an unknown view", () => {
   expect(readMapLink("?view=sonar").layer).toBe("bathymetry");
 });

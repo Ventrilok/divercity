@@ -6,7 +6,9 @@ export const BOUDRY = {
 } as const;
 
 export const MIN_ZOOM = 10;
-export const MAX_ZOOM = 18;
+
+/** The last zoom level the depth and isobath PMTiles hold (pipeline MAX_ZOOM); closer in, MapLibre enlarges it. */
+export const TILES_MAX_ZOOM = 16;
 
 export function tilesUrl(origin: string, file: "isobaths.pmtiles" | "depth.pmtiles"): string {
   return `${origin}${BOUDRY.tilesPath}/${file}`;

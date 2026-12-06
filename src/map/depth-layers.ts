@@ -1,5 +1,5 @@
 import type { LayerSpecification, RasterDEMSourceSpecification } from "maplibre-gl";
-import { tilesUrl } from "./site";
+import { TILES_MAX_ZOOM, tilesUrl } from "./site";
 
 export function depthSource(origin: string): RasterDEMSourceSpecification {
   return {
@@ -7,6 +7,7 @@ export function depthSource(origin: string): RasterDEMSourceSpecification {
     url: `pmtiles://${tilesUrl(origin, "depth.pmtiles")}`,
     encoding: "mapbox",
     tileSize: 512,
+    maxzoom: TILES_MAX_ZOOM,
   };
 }
 
