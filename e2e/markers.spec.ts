@@ -1,3 +1,4 @@
+import { lv95ToWgs84, type Lv95 } from "../src/lib/coords";
 import { expect, test } from "./fixtures";
 import { openAsDiver, sizeOf } from "./divers";
 import { removePinAs } from "./pins-api";
@@ -136,6 +137,78 @@ test("selects a pin without reading the depth there", async ({
     );
     // Hovering the marker shows no tap marker; a click reading there would have shown one again.
     await expect(tapMarker).toHaveCount(0);
+  } finally {
+    await diver.close();
+  }
+});
+
+// A link that opens the map centred on a point, at the given zoom.
+function linkTo(at: Lv95, zoom: number): string {
+  const { lat, lon } = lv95ToWgs84(at);
+  return `/?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&zoom=${zoom}&view=bathymetry`;
+}
+
+test("draws each pin with its type icon", async ({ browser, page, testPins }, testInfo) => {
+  const size = sizeOf(testInfo);
+  const name = `Icône ${size} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "c");
+  await testPins.create(diver.token, { name, type: "hazard", at: SPOTS.marker[size] });
+  try {
+    await page.goto("/");
+    const marker = page.locator(".map-area").getByRole("button", { name: `${name}, Danger` });
+    await expect(marker).toBeVisible();
+    // The drop in the colour of the type, and the white icon on it.
+    await expect(marker.locator('svg path[fill="#C0392B"]')).toHaveCount(1);
+    await expect(marker.locator('svg path[fill="#fff"]')).toHaveCount(1);
+  } finally {
+    await diver.close();
+  }
+});
+
+test("names every pin from zoom 16", async ({ browser, page, testPins }, testInfo) => {
+  const size = sizeOf(testInfo);
+  const stamp = Date.now();
+  const nameA = `Nom A ${size} ${stamp}`;
+  const nameB = `Nom B ${size} ${stamp}`;
+  // A row of its own, 200 m north of the label spots: no other test clicks or reads a pin there.
+  const a = { e: SPOTS.label[size].e, n: SPOTS.label[size].n + 200 };
+  const b = { e: a.e, n: a.n + 100 };
+  const diver = await openAsDiver(browser, testInfo, "c");
+  await testPins.create(diver.token, { name: nameA, type: "wreck", at: a });
+  await testPins.create(diver.token, { name: nameB, type: "wreck", at: b });
+  try {
+    await page.goto("/");
+    const map = page.locator(".map-area");
+    const markerA = map.getByRole("button", { name: `${nameA}, Épave` });
+    await markerA.click();
+    await expect(markerA.getByText(nameA)).toBeVisible();
+    // At the start zoom only the chosen pin carries its name.
+    await expect(map.getByText(nameB)).toHaveCount(0);
+
+    await page.goto(linkTo({ e: a.e, n: a.n + 50 }, 16.5));
+    await expect(map.getByText(nameA)).toBeVisible();
+    await expect(map.getByText(nameB)).toBeVisible();
+  } finally {
+    await diver.close();
+  }
+});
+
+test("cuts a long name", async ({ browser, page, testPins }, testInfo) => {
+  const size = sizeOf(testInfo);
+  const name = `${size} ${Date.now()} ${"nom très long ".repeat(5)}`.slice(0, 60).trim();
+  const diver = await openAsDiver(browser, testInfo, "c");
+  await testPins.create(diver.token, { name, type: "wreck", at: SPOTS.label[size] });
+  try {
+    await page.goto(linkTo(SPOTS.label[size], 17));
+    const marker = page.locator(".map-area").getByRole("button", { name: `${name}, Épave` });
+    await expect(marker).toBeVisible();
+    const nameBox = await marker.locator(".pin-marker-name").boundingBox();
+    if (!nameBox) throw new Error("The name is not displayed");
+    expect(nameBox.width).toBeLessThanOrEqual(160);
+    // The name sits beside the drop: a click on the drop still chooses the pin.
+    await expect(marker).toHaveAttribute("data-selected", "false");
+    await marker.locator(".pin-marker-shape").click();
+    await expect(marker).toHaveAttribute("data-selected", "true");
   } finally {
     await diver.close();
   }

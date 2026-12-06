@@ -1,5 +1,6 @@
 import type { PinType } from "../data/pin-row";
 import { fr } from "../i18n/fr";
+import type { PinIcon } from "../lib/pin-look";
 
 /** In display order. */
 export const PIN_TYPES: readonly PinType[] = [
@@ -13,13 +14,23 @@ export const PIN_TYPES: readonly PinType[] = [
 ];
 
 export const PIN_COLORS: Record<PinType, string> = {
-  wreck: "#b5651d",
-  structure: "#5f6b7a",
-  relief: "#8d6e63",
-  fauna_flora: "#2e7d32",
-  landmark: "#7b1fa2",
-  hazard: "#d32f2f",
-  other: "#0b2545",
+  wreck: "#6B4E9B",
+  structure: "#1F2937",
+  relief: "#8B5E34",
+  fauna_flora: "#2E7D4F",
+  landmark: "#C9A227",
+  hazard: "#C0392B",
+  other: "#9CA3AF",
+};
+
+export const PIN_ICONS: Record<PinType, PinIcon> = {
+  wreck: "anchor",
+  structure: "cube",
+  relief: "peak",
+  fauna_flora: "fish",
+  landmark: "flag",
+  hazard: "warning",
+  other: "dot",
 };
 
 export const PIN_TYPE_LABELS: Record<PinType, string> = fr.pinTypes;

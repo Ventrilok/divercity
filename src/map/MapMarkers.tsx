@@ -1,10 +1,12 @@
 import { Marker } from "react-map-gl/maplibre";
+import type { PinIcon } from "../lib/pin-look";
 import { PinShape } from "./PinShape";
 
 export type MapMarker = {
   id: string;
   point: { lat: number; lon: number };
   color: string;
+  icon: PinIcon;
   name: string;
   label: string;
   selected: boolean;
@@ -13,10 +15,11 @@ export type MapMarker = {
 type MapMarkersProps = {
   markers: readonly MapMarker[];
   onSelect: (id: string) => void;
+  namesShown: boolean;
 };
 
-export function MapMarkers({ markers, onSelect }: MapMarkersProps) {
-  return markers.map(({ id, point, color, name, label, selected }) => (
+export function MapMarkers({ markers, onSelect, namesShown }: MapMarkersProps) {
+  return markers.map(({ id, point, color, icon, name, label, selected }) => (
     <Marker
       key={id}
       anchor="bottom"
@@ -31,8 +34,8 @@ export function MapMarkers({ markers, onSelect }: MapMarkersProps) {
       }}
     >
       <button type="button" className="pin-marker" aria-label={label} data-selected={selected}>
-        <PinShape color={color} />
-        {selected && <span className="pin-marker-name">{name}</span>}
+        <PinShape color={color} icon={icon} selected={selected} />
+        {(selected || namesShown) && <span className="pin-marker-name">{name}</span>}
       </button>
     </Marker>
   ));

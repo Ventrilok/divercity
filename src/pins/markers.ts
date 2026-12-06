@@ -1,12 +1,14 @@
 import type { Pin, PinType } from "../data/pin-row";
 import type { Wgs84 } from "../lib/coords";
 import { fr } from "../i18n/fr";
-import { PIN_COLORS, PIN_TYPE_LABELS } from "./pin-types";
+import { NEW_PIN_COLOR, type PinIcon } from "../lib/pin-look";
+import { PIN_COLORS, PIN_ICONS, PIN_TYPE_LABELS } from "./pin-types";
 
 export type MarkerSpec = {
   id: string;
   point: Wgs84;
   color: string;
+  icon: PinIcon;
   name: string;
   label: string;
   selected: boolean;
@@ -32,6 +34,7 @@ export function pinMarkers(
       id: pin.id,
       point: edited ? draft.point : pin.point,
       color: PIN_COLORS[pin.type],
+      icon: PIN_ICONS[pin.type],
       name: pin.name,
       label: `${pin.name}, ${PIN_TYPE_LABELS[pin.type]}`,
       selected: edited || pin.id === selectedId,
@@ -41,7 +44,8 @@ export function pinMarkers(
   const newPin: MarkerSpec = {
     id: "draft",
     point: draft.point,
-    color: PIN_COLORS[draft.type || "other"],
+    color: draft.type === "" ? NEW_PIN_COLOR : PIN_COLORS[draft.type],
+    icon: draft.type === "" ? "plus" : PIN_ICONS[draft.type],
     name: fr.editor.draftMarker,
     label: fr.editor.draftMarker,
     selected: true,
