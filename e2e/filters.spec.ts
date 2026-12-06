@@ -109,3 +109,10 @@ test("keeps the focus on a filter after coming back from a sheet", async ({
     await diver.close();
   }
 });
+
+test("keeps the icon of an unchecked pill", async ({ page }) => {
+  const panel = await openPanelOnSite(page);
+  const pill = panel.locator(".pin-filter").filter({ hasText: fr.pinTypes.wreck });
+  await panel.getByRole("checkbox", { name: fr.pinTypes.wreck }).uncheck();
+  await expect(pill.locator(".pin-badge")).toBeVisible();
+});

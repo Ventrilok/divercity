@@ -3,7 +3,7 @@ import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
 import { formatDay } from "../lib/format";
 import { PinBadge } from "./PinBadge";
-import { PIN_COLORS, PIN_TYPE_LABELS } from "./pin-types";
+import { PIN_TYPE_LABELS } from "./pin-types";
 import { PinSheetFacts } from "./PinSheetFacts";
 import { ShareButton } from "./ShareButton";
 import { ShareStatus } from "./ShareStatus";
@@ -30,7 +30,7 @@ export function PinSheet({ pin, pinCount, onBack, actions }: Props) {
 
   return (
     <article className="pin-sheet">
-      <p className="pin-type" style={{ color: PIN_COLORS[pin.type] }}>
+      <p className="pin-type">
         <PinBadge type={pin.type} />
         {PIN_TYPE_LABELS[pin.type]}
       </p>

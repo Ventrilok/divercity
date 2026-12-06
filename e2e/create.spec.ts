@@ -151,3 +151,18 @@ test("shows no add button to a visitor", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: fr.pins.add })).toHaveCount(0);
 });
+
+test("draws the depth source choices in the accent", async ({ browser }, testInfo) => {
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await page.goto("/");
+    await placePin(page, sizeOf(testInfo));
+    const radio = page.getByRole("radio", { name: fr.editor.model });
+    expect(await radio.evaluate((element) => getComputedStyle(element).accentColor)).toBe(
+      "rgb(255, 122, 26)",
+    );
+  } finally {
+    await diver.close();
+  }
+});

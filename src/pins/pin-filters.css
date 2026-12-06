@@ -41,10 +41,6 @@
   color: var(--text-2);
 }
 
-.pin-filter[data-checked="false"] .pin-badge {
-  display: none;
-}
-
 .pin-filter input {
   position: absolute;
   inset: 0;

@@ -19,6 +19,7 @@ body,
 }
 
 body {
+  accent-color: var(--accent);
   font-family: "IBM Plex Sans", system-ui, sans-serif;
   color: var(--text);
 }
