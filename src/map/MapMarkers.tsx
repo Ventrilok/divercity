@@ -1,4 +1,5 @@
 import { Marker } from "react-map-gl/maplibre";
+import { PinShape } from "./PinShape";
 
 export type MapMarker = {
   id: string;
@@ -30,15 +31,7 @@ export function MapMarkers({ markers, onSelect }: MapMarkersProps) {
       }}
     >
       <button type="button" className="pin-marker" aria-label={label} data-selected={selected}>
-        <svg className="pin-marker-shape" viewBox="0 0 26 34" aria-hidden="true">
-          <path
-            d="M13 33C13 33 2 20 2 13A11 11 0 0 1 24 13C24 20 13 33 13 33Z"
-            fill={color}
-            stroke="#fff"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <PinShape color={color} />
         {selected && <span className="pin-marker-name">{name}</span>}
       </button>
     </Marker>

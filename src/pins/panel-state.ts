@@ -74,8 +74,12 @@ export function foldPanel(state: PanelState): PanelState {
   return { ...state, open: false };
 }
 
+/** A move starts with the map centred on the pin's draft point, so the fixed pin sits on it; a new pin starts where the map is. */
 export function startPlacing(state: PanelState, purpose: "new" | "move"): PanelState {
-  return { ...state, placing: purpose, open: false, notice: null };
+  const started = { ...state, placing: purpose, open: false, notice: null };
+  if (purpose === "new" || state.view.kind !== "editor") return started;
+  const point = state.view.editor.draft.point;
+  return { ...started, focus: { point, key: (state.focus?.key ?? 0) + 1 } };
 }
 
 // The placement ends and the panel reopens; the keyboard goes back to the control that started it.

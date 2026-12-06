@@ -44,6 +44,15 @@ describe("moving a pin", () => {
     expect(moving.view).toEqual(form.view);
   });
 
+  it("centres the map on the draft when a move starts", () => {
+    expect(moving.focus?.point).toEqual(typed.point);
+    expect(moving.focus?.key).toBeGreaterThan(form.focus?.key ?? 0);
+  });
+
+  it("leaves the map still when a new pin starts", () => {
+    expect(startPlacing(form, "new").focus).toBe(form.focus);
+  });
+
   it("puts the form back at the new point, keeping the typed fields and the base", () => {
     const state = placed(moving, place);
     expect(editorOf(state)?.draft).toEqual(movedDraft(typed, place));

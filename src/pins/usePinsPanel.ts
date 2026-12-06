@@ -1,9 +1,15 @@
 import { useState } from "react";
 import type { Pin, PinType } from "../data/pin-row";
 import type { Place } from "./draft";
-import { pinMarkers, type DraftMarker, type MarkerSpec } from "./markers";
+import { pinMarkers, type MarkerSpec } from "./markers";
 import { panelActions } from "./panel-actions";
-import { INITIAL_PANEL, shownPin, type Editor, type FocusRequest } from "./panel-state";
+import {
+  INITIAL_PANEL,
+  shownPin,
+  type Editor,
+  type FocusRequest,
+  type PanelState,
+} from "./panel-state";
 import { PIN_TYPES } from "./pin-types";
 import type { PinsPanelProps } from "./PinsPanel";
 import { linkedPinId } from "./linked-pin";
@@ -31,9 +37,18 @@ export type PinsBoard = {
 
 const NO_PINS: readonly Pin[] = [];
 
-function draftMarker(editor: Editor | null): DraftMarker | null {
-  if (!editor) return null;
-  return { pinId: editor.pinId, point: editor.draft.point, type: editor.draft.type };
+function markersOf(
+  shown: readonly Pin[],
+  selectedId: string | null,
+  editor: Editor | null,
+  placing: PanelState["placing"],
+): MarkerSpec[] {
+  const draft = editor && {
+    pinId: editor.pinId,
+    point: editor.draft.point,
+    type: editor.draft.type,
+  };
+  return pinMarkers(shown, selectedId, draft, placing);
 }
 
 export function usePinsPanel(siteId: string, requestedPinId: string | null): PinsBoard {
@@ -50,7 +65,7 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
   const { remove, restoring, onRestore } = usePinDeletion(sheetPin, state, reload, setState);
 
   return {
-    markers: pinMarkers(shown, sheetPin?.id ?? null, draftMarker(form?.editor ?? null)),
+    markers: markersOf(shown, sheetPin?.id ?? null, form?.editor ?? null, state.placing),
     focus: state.focus,
     selectMarker: (id) => {
       const pin = pins.find((candidate) => candidate.id === id);
