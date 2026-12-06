@@ -160,5 +160,12 @@ export const fr = {
     "NavigationControl.ZoomIn": "Zoom avant",
     "NavigationControl.ZoomOut": "Zoom arrière",
     "NavigationControl.ResetBearing": "Glisser pour tourner la carte, cliquer pour revenir au nord",
+    "GeolocateControl.FindMyLocation": "Afficher ma position",
+    "GeolocateControl.LocationNotAvailable": "Position indisponible",
+  },
+  locate: {
+    unavailable:
+      "Position indisponible. Autorisez la localisation pour ce site dans les réglages du navigateur.",
+    dismiss: "OK",
   },
 } as const;
