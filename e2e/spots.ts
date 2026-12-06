@@ -1,9 +1,9 @@
 import type { Lv95 } from "../src/lib/coords";
 import type { Size } from "./divers";
 
-// Where tests put or touch pins. Tests share one database and run at the same time, so points stay 200 m
-// (about 60 px at the initial zoom) from one another and from the points of depth.spec.ts, inside the part
-// of a phone screen that no control covers. Tests that reach their pins through the list put them on STACK.
+// Where tests put or touch pins. Tests share one database and run at the same time, and a marker is a 44 px
+// target (about 70 m across, 140 m north of its tip), so points stay 200 m (about 60 px at the initial zoom)
+// from one another, inside the part of a phone screen that no control covers. e2e/spots.spec.ts checks it. Tests that reach their pins through the list put them on STACK.
 export const STACK: Lv95 = { e: 2_557_400, n: 1_200_900 };
 export const SPOTS = {
   marker: {
@@ -28,7 +28,7 @@ export const SPOTS = {
   },
   link: {
     phone: { e: 2_556_600, n: 1_200_300 },
-    tablet: { e: 2_556_800, n: 1_200_300 },
+    tablet: { e: 2_556_750, n: 1_199_750 },
     desktop: { e: 2_556_800, n: 1_200_100 },
   },
   // In deep water, where the model gives a depth. No test saves a pin here: placement.spec.ts reads a depth, then opens a form it never saves.
@@ -37,6 +37,18 @@ export const SPOTS = {
     tablet: { e: 2_557_200, n: 1_199_700 },
     desktop: { e: 2_557_300, n: 1_200_400 },
   },
+  // « names every pin »: a pin here and another 100 m north of it, which only has to be 150 m from the rest.
+  names: {
+    phone: { e: 2_557_200, n: 1_200_850 },
+    tablet: { e: 2_557_600, n: 1_200_300 },
+    desktop: { e: 2_556_350, n: 1_200_300 },
+  },
+  // deselect.spec.ts: a pin here, and a touch on bare water 400 m south of it.
+  deselect: {
+    phone: { e: 2_557_250, n: 1_200_650 },
+    tablet: { e: 2_556_650, n: 1_199_950 },
+    desktop: { e: 2_556_500, n: 1_200_100 },
+  },
   // In deep water, where the model gives a depth.
   move: {
     phone: { e: 2_557_500, n: 1_199_500 },
@@ -44,6 +56,17 @@ export const SPOTS = {
     desktop: { e: 2_556_900, n: 1_199_900 },
   },
 } satisfies Record<string, Record<Size, Lv95>>;
+
+// The second pin of « does not bring a pin's share status back », desktop only.
+export const STATUS_B: Lv95 = { e: 2_557_450, n: 1_200_550 };
+
+// Where depth.spec.ts points. Known readings: DEEP 121,4 m, PLATEAU 3,2 m, LAND and NORTH none. No pin is saved here.
+export const DEPTH_POINTS = {
+  deep: { e: 2_557_400, n: 1_199_700 },
+  plateau: { e: 2_556_932, n: 1_200_276 },
+  land: { e: 2_556_800, n: 1_200_400 },
+  north: { e: 2_557_200, n: 1_201_305 },
+} satisfies Record<string, Lv95>;
 
 // Where measure.spec.ts taps, at zoom 17. No pin is ever saved here: the line and its two ends must stay clear of markers.
 export const MEASURE = {

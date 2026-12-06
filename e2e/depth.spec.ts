@@ -1,14 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { Lv95 } from "../src/lib/coords";
 import { mapBox, pointAt, screenPosition } from "./pointer";
+import { DEPTH_POINTS } from "./spots";
 import { expectBoudryTilesServed } from "./tiles";
 
+const { deep: DEEP, plateau: PLATEAU, land: LAND, north: NORTH } = DEPTH_POINTS;
 const CENTRE_TILE = "ch.swisstopo.pixelkarte-grau/default/current/3857/15/17009/11531.jpeg";
-
-const DEEP: Lv95 = { e: 2557400, n: 1199700 };
-const PLATEAU: Lv95 = { e: 2556932, n: 1200276 };
-const LAND: Lv95 = { e: 2556800, n: 1200400 };
-const NORTH: Lv95 = { e: 2557200, n: 1201305 };
 
 // Pointing before the map is ready would land before MapLibre listens.
 async function openReadyMap(page: Page) {

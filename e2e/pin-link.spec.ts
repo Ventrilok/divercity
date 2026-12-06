@@ -2,7 +2,7 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { BACK_TO_LIST, SHARE_BUTTON } from "./panel";
-import { SPOTS } from "./spots";
+import { SPOTS, STATUS_B } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
 const NO_SUCH_PIN = "00000000-0000-4000-8000-000000000000";
@@ -108,7 +108,7 @@ test("does not bring a pin's share status back after another pin", async ({
       type: "wreck",
       at: SPOTS.link.desktop,
     });
-    await testPins.create(diver.token, { name: nameB, type: "wreck", at: SPOTS.sheet.desktop });
+    await testPins.create(diver.token, { name: nameB, type: "wreck", at: STATUS_B });
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.addInitScript(() => {
       Reflect.deleteProperty(Navigator.prototype, "share");
