@@ -1,7 +1,15 @@
-.depth-readout {
+.map-corner {
   position: absolute;
   left: 8px;
   bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.depth-readout {
   max-width: 200px;
   padding: 6px 10px;
   border-radius: 6px;

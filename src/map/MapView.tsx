@@ -1,8 +1,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import {
   Map as MapLibreMap,
-  Marker,
   NavigationControl,
   type MapMouseEvent,
   type MapRef,
@@ -11,18 +10,15 @@ import { fr } from "../i18n/fr";
 import type { LinkedView, MapCamera, MapLayer } from "../lib/map-link";
 import "./map.css";
 import "./setup";
-import { DepthReadout } from "./DepthReadout";
 import { MapMarkers, type MapMarker } from "./MapMarkers";
-import { PlacementBar } from "./PlacementBar";
+import { MapOverlays } from "./MapOverlays";
 import { BOUDRY, MAX_ZOOM, MIN_ZOOM } from "./site";
 import { useDepthReading } from "./useDepthReading";
 import { useLongPress } from "./useLongPress";
+import { useMapClick } from "./useMapClick";
+import { useMapFocus, type MapFocus } from "./useMapFocus";
 import { usePlacement, type MapPlace } from "./usePlacement";
 import { useReportedView } from "./useReportedView";
-import { ViewSwitcher } from "./ViewSwitcher";
-
-/** A request to centre the map on a point; each new request moves the map, even to the same point. */
-type MapFocus = { point: { lat: number; lon: number }; key: number };
 
 type MapViewProps = {
   markers: readonly MapMarker[];
@@ -44,6 +40,14 @@ function initialViewState(camera: MapCamera | null) {
   return { longitude: lon, latitude: lat, zoom };
 }
 
+const MAP_OPTIONS = {
+  minZoom: MIN_ZOOM,
+  maxZoom: MAX_ZOOM,
+  locale: fr.mapLibre,
+  attributionControl: { compact: false },
+  style: { position: "absolute", inset: 0 },
+} as const;
+
 const pointOf = (event: MapMouseEvent) => ({ lat: event.lngLat.lat, lon: event.lngLat.lng });
 
 export function MapView({
@@ -61,9 +65,7 @@ export function MapView({
   const { layer, setLayer, mapProps } = useReportedView(mapRef, initialLayer, onViewChange);
   const { reading, readAt } = useDepthReading(placing);
 
-  useEffect(() => {
-    if (focus) mapRef.current?.easeTo({ center: [focus.point.lon, focus.point.lat] });
-  }, [focus]);
+  useMapFocus(mapRef, focus);
 
   const { placeAt, placeAtCentre } = usePlacement(mapRef, {
     placing,
@@ -73,31 +75,28 @@ export function MapView({
 
   // While placing, a tap does the placing: a long press would only duplicate it.
   const longPress = useLongPress(placing ? null : onPlace);
+  const onClick = useMapClick({ placing, placeAt, readAt });
 
   return (
     <MapLibreMap
       ref={mapRef}
       initialViewState={initialViewState(initialCamera)}
       {...mapProps}
-      minZoom={MIN_ZOOM}
-      maxZoom={MAX_ZOOM}
-      locale={fr.mapLibre}
-      attributionControl={{ compact: false }}
-      style={{ position: "absolute", inset: 0 }}
+      {...MAP_OPTIONS}
       {...longPress}
       onMouseMove={(event) => readAt(pointOf(event), false)}
-      onClick={(event) => (placing ? placeAt(pointOf(event)) : readAt(pointOf(event), true))}
+      onClick={onClick}
     >
       <NavigationControl position="bottom-right" />
-      {reading?.fromTap && (
-        <Marker longitude={reading.point.lon} latitude={reading.point.lat}>
-          <span className="tap-marker" />
-        </Marker>
-      )}
       <MapMarkers markers={markers} onSelect={onMarkerSelect} />
-      <ViewSwitcher view={layer} onChange={setLayer} />
-      {!placing && <DepthReadout reading={reading} />}
-      {placing && <PlacementBar onCentre={placeAtCentre} onCancel={onPlacingCancel} />}
+      <MapOverlays
+        layer={layer}
+        onLayerChange={setLayer}
+        placing={placing}
+        reading={reading}
+        onPlaceAtCentre={placeAtCentre}
+        onPlacingCancel={onPlacingCancel}
+      />
     </MapLibreMap>
   );
 }
