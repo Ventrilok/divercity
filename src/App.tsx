@@ -8,10 +8,10 @@ import { PinsPanel } from "./pins/PinsPanel";
 import { usePinsPanel } from "./pins/usePinsPanel";
 
 export function App({ linkExpired }: { linkExpired: boolean }) {
-  const board = usePinsPanel(BOUDRY.id);
   const [link] = useState(() => readMapLink(window.location.search));
+  const board = usePinsPanel(BOUDRY.id, link.pinId);
   const [view, setView] = useState<LinkedView | null>(null);
-  useAddressBar(view, null);
+  useAddressBar(view, board.linkedPinId);
 
   return (
     <div className="app">

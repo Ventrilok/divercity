@@ -9,6 +9,7 @@ const NOTICE_TEXT: Record<Notice, string> = {
   limited: fr.editor.limited,
   "signed-out": fr.editor.signedOut,
   failed: fr.editor.failed,
+  missing: fr.links.missing,
 };
 
 /** One place for every notice, over the list, the sheet and the form. It is scrolled into view when it appears. */

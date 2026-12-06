@@ -13,6 +13,8 @@
 .pin-back:focus-visible,
 .pin-edit:focus-visible,
 .pin-restore:focus-visible,
+.pin-share:focus-visible,
+.pin-share-link:focus-visible,
 .pin-ask:focus-visible,
 .pin-keep:focus-visible,
 .pin-remove:focus-visible,
@@ -64,7 +66,8 @@
 .pin-move,
 .pin-remove,
 .pin-restore,
-.pin-save {
+.pin-save,
+.pin-share {
   box-sizing: border-box;
   min-width: 44px;
   min-height: 44px;
@@ -162,4 +165,16 @@
 .pin-actions {
   display: flex;
   gap: 8px;
+}
+
+.pin-share-link {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid #5f6b7a;
+  border-radius: 6px;
+  font: inherit;
 }

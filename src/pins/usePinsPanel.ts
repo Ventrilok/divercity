@@ -6,6 +6,8 @@ import { panelActions } from "./panel-actions";
 import { INITIAL_PANEL, shownPin, type Editor, type FocusRequest } from "./panel-state";
 import { PIN_TYPES } from "./pin-types";
 import type { PinsPanelProps } from "./PinsPanel";
+import { linkedPinId } from "./linked-pin";
+import { useLinkedPin } from "./useLinkedPin";
 import { usePinDeletion } from "./usePinDeletion";
 import { usePinForm } from "./usePinForm";
 import { usePins } from "./usePins";
@@ -21,6 +23,8 @@ export type PinsBoard = {
   place: ((place: Place) => void) | null;
   cancelPlacing: () => void;
   panel: PinsPanelProps;
+  /** The pin the address names: one still waiting for the pins, else the open sheet, else the pin being edited. */
+  linkedPinId: string | null;
 };
 
 const NO_PINS: readonly Pin[] = [];
@@ -30,12 +34,13 @@ function draftMarker(editor: Editor | null): DraftMarker | null {
   return { pinId: editor.pinId, point: editor.draft.point, type: editor.draft.type };
 }
 
-export function usePinsPanel(siteId: string): PinsBoard {
+export function usePinsPanel(siteId: string, requestedPinId: string | null): PinsBoard {
   const userId = useSessionUser();
   const { load, deleted, reload } = usePins(siteId, userId);
   const [state, setState] = useState(INITIAL_PANEL);
   const [types, setTypes] = useState<ReadonlySet<PinType>>(() => new Set(PIN_TYPES));
   const actions = panelActions(setState);
+  const waitingPinId = useLinkedPin(requestedPinId, load, setState);
   const pins = load.status === "loaded" ? load.pins : NO_PINS;
   const shown = visiblePins(pins, types);
   const sheetPin = shownPin(state, pins);
@@ -52,6 +57,7 @@ export function usePinsPanel(siteId: string): PinsBoard {
     placing: state.placing !== null,
     place: userId ? actions.place : null,
     cancelPlacing: actions.cancelPlacing,
+    linkedPinId: linkedPinId(waitingPinId, state),
     panel: {
       siteId,
       load,
