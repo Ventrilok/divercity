@@ -1,6 +1,6 @@
 # DiverCity : architecture
 
-Version condensée du document d'architecture, à l'usage du développement. État au 4 décembre 2026.
+Version condensée du document d'architecture, à l'usage du développement. État au 6 décembre 2026.
 
 ## Résumé
 
@@ -28,7 +28,8 @@ Un site web statique hébergé sur Infomaniak affiche la carte bathymétrique et
 - Lecture publique : la carte et les épingles se consultent sans compte.
 - Écriture de type wiki : tout plongeur inscrit peut créer, modifier, déplacer et supprimer n'importe quelle épingle,
   et annuler ses propres suppressions.
-- Inscriptions ouvertes, connexion par lien envoyé par e-mail.
+- Inscriptions ouvertes : adresse e-mail confirmée, mot de passe et pseudonyme choisi. Chaque plongeur peut supprimer
+  son compte ; ses épingles restent.
 - Historique de chaque modification, avec restauration à la main par l'administrateur.
 - Choix de la vue : bathymétrie, photo aérienne, carte nationale.
 - Outils de repérage : lien direct vers une épingle, distance et cap entre deux points, position GPS.
@@ -45,7 +46,7 @@ Une fonctionnalité entre si elle aide à trouver un point sous l'eau ou à fair
 | Profondeur et coordonnées sous le curseur | MVP |
 | Choix de la vue : bathymétrie, photo aérienne, carte nationale | MVP |
 | Consultation sans compte | MVP |
-| Inscription et connexion par lien e-mail | MVP |
+| Inscription et connexion par e-mail et mot de passe, mot de passe oublié, suppression du compte | MVP |
 | Épingles en mode wiki : créer, modifier, déplacer, supprimer, annuler sa suppression | MVP |
 | Historique des modifications, sans écran : restauration par l'administrateur | MVP |
 | Filtres par type et export CSV, GeoJSON | MVP |
@@ -172,7 +173,7 @@ Quatre tables. La carte d'un site est commune à tous les plongeurs ; il n'y a p
 | `sites` | `id`, `name`, `lake`, `lake_level_m`, `bounds`, `tiles_url` | Un site de plongée et ses fichiers de carte |
 | `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `depth_source`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | Une épingle de la carte commune |
 | `pin_revisions` | `id`, `pin_id`, `action`, `snapshot`, `changed_by`, `changed_at` | Une ligne par création, modification ou suppression |
-| `profiles` | `id`, `display_name`, `locale` | Pseudonyme public et langue de chaque inscrit |
+| `profiles` | `id`, `display_name`, `locale`, `account_deleted` | Pseudonyme public et langue de chaque inscrit ; reste, renommé « divers-N », quand le compte est supprimé |
 
 Détails du modèle :
 
@@ -189,20 +190,27 @@ Droits d'accès (RLS), activés sur toutes les tables :
 - `sites` : lecture publique, écriture réservée à l'administrateur.
 - `pins` : lecture publique des épingles non supprimées. Création et modification pour tout utilisateur connecté.
   Aucune suppression physique. Une épingle supprimée ne revient que par le plongeur qui l'a supprimée, ou par
-  l'administrateur.
+  l'administrateur. Un compte supprimé n'écrit plus rien, même avec un jeton encore valable.
 - `pin_revisions` : lecture pour les utilisateurs connectés, écriture par le déclencheur uniquement.
-- `profiles` : pseudonyme lisible par tous, modifiable par son propriétaire. L'adresse e-mail n'est jamais exposée.
+- `profiles` : pseudonyme lisible par tous, modifiable par son propriétaire tant que son compte existe. L'adresse
+  e-mail n'est jamais exposée.
 
 Authentification :
 
-- Inscriptions ouvertes, connexion par lien magique envoyé par e-mail.
-- Protection contre les robots à l'inscription (CAPTCHA de Supabase Auth).
+- Inscriptions ouvertes : adresse e-mail, mot de passe de 8 caractères au moins et pseudonyme. L'adresse est
+  confirmée par un lien envoyé par e-mail avant la première connexion.
+- Connexion par adresse e-mail et mot de passe. « Mot de passe oublié » envoie un lien pour en choisir un nouveau.
+  Les messages sont les mêmes qu'une adresse ait un compte ou non.
+- Protection contre les robots (CAPTCHA de Supabase Auth) à l'inscription, à la connexion et à chaque demande de
+  lien.
 - Limite d'écriture : 60 modifications d'épingle par compte en 10 minutes. Elle est vérifiée à chaque requête :
   une requête qui ferait dépasser les 60 est refusée en entier, sans qu'aucune de ses modifications soit gardée.
-- Chaque nouveau compte reçoit d'office un pseudonyme (« Plongeur » suivi de huit caractères), que le plongeur
-  peut changer dans « Mon compte ». Il est unique, sans tenir compte des majuscules.
-- Supprimer un compte vide son nom d'auteur sur les épingles et dans l'historique, sans ajouter de ligne
-  d'historique.
+- Le plongeur choisit son pseudonyme à l'inscription et peut le changer dans « Mon compte ». Il est unique, sans
+  tenir compte des majuscules ; les noms qui commencent par « divers- » sont réservés aux comptes supprimés.
+- « Supprimer mon compte » efface l'adresse, le mot de passe et les sessions. Le profil reste, renommé « divers-N »
+  (un numéro par compte supprimé) : épingles et historique gardent leur auteur sans plus désigner personne, et
+  aucune ligne d'historique n'est ajoutée. Une fonction de la base supprime le compte de la session qui l'appelle,
+  et lui seul : aucune clé `service_role` dans le site.
 - L'administrateur n'a pas de rôle dans l'application : il agit depuis le tableau de bord Supabase (requêtes SQL
   pour restaurer une épingle, blocage d'un compte).
 - La clé publique, au nouveau format (`sb_publishable_…`, qui remplace la clé `anon`), est dans le code du site.
@@ -235,7 +243,7 @@ workflows planifiés après 60 jours sans activité dans le dépôt et prévient
 | --- | --- |
 | Accès aux données | RLS sur chaque table. Test : une requête anonyme lit les épingles mais ne peut rien écrire |
 | Clés | Seule la clé publique est dans le site. La clé `service_role` reste dans les secrets GitHub |
-| Inscriptions | Ouvertes, avec CAPTCHA ; écritures limitées à 60 par compte en 10 minutes |
+| Inscriptions | Ouvertes, adresse confirmée par e-mail, avec CAPTCHA ; écritures limitées à 60 par compte en 10 minutes |
 | Vandalisme et erreurs | Historique complet, suppression réversible, restauration par l'administrateur |
 | Épingles sensibles | Aucune restriction dans le MVP. Un champ `visibility` s'ajoutera au premier cas |
 | Sauvegarde | Export SQL hebdomadaire par la CLI |
@@ -250,7 +258,7 @@ Une étape correspond à une branche et à une demande de fusion. Le résultat v
 | --- | --- | --- |
 | 1. Données | Script Python : swissBATHY3D vers PMTiles (isobathes et terrain-RGB) pour Boudry | Deux fichiers `.pmtiles` ouverts dans le visualiseur PMTiles |
 | 2. Carte | Projet Vite, MapLibre, couches, étiquettes, profondeur sous le curseur, choix de la vue | Carte qui fonctionne en local, sans épingles |
-| 3. Supabase | Projet à Zurich, migrations, RLS, déclencheur d'historique, inscription par lien magique avec CAPTCHA | Lecture anonyme possible, écriture anonyme refusée |
+| 3. Supabase | Projet à Zurich, migrations, RLS, déclencheur d'historique, inscription par lien magique avec CAPTCHA (remplacée le 6 décembre par adresse et mot de passe) | Lecture anonyme possible, écriture anonyme refusée |
 | 4. Épingles | Création, édition, déplacement, suppression réversible, liste, filtres, export | Un second compte modifie une épingle, la version précédente est dans l'historique |
 | 5. Outils de repérage | Lien direct vers une épingle ou une vue, distance et cap entre deux points, position GPS | Un lien reçu par message ouvre la carte sur l'épingle ; la distance mesurée correspond à celle de map.geo.admin.ch |
 | 6. Pages légales | Politique de confidentialité, conditions d'utilisation, mention des sources | Pages en ligne, liées depuis la carte |
