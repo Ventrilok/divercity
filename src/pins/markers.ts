@@ -19,7 +19,13 @@ export function pinMarkers(
   pins: readonly Pin[],
   selectedId: string | null,
   draft: DraftMarker | null,
+  placing: "new" | "move" | null,
 ): MarkerSpec[] {
+  // While a pin is moved, the fixed pin on the map stands for it.
+  if (placing === "move" && draft !== null) {
+    const rest = pins.filter((pin) => pin.id !== draft.pinId);
+    return pinMarkers(rest, selectedId, null, null);
+  }
   const markers = pins.map((pin) => {
     const edited = draft !== null && pin.id === draft.pinId;
     return {
