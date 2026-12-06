@@ -30,7 +30,7 @@ test("shows each pin where it was placed", async ({ browser, page, testPins }, t
     if (!box) throw new Error("The marker is not displayed");
     const expected = screenPosition(SPOTS.marker[size], await mapBox(page));
     expect(Math.abs(box.x + box.width / 2 - expected.x)).toBeLessThanOrEqual(3);
-    expect(Math.abs(box.y + box.height / 2 - expected.y)).toBeLessThanOrEqual(3);
+    expect(Math.abs(box.y + box.height - expected.y)).toBeLessThanOrEqual(3);
   } finally {
     await diver.close();
   }
@@ -91,7 +91,7 @@ test("draws the chosen pin above a pin placed on it", async ({
     await expect
       .poll(() =>
         chosen.evaluate((marker) => {
-          const box = marker.querySelector(".pin-marker-dot")?.getBoundingClientRect();
+          const box = marker.querySelector(".pin-marker-shape")?.getBoundingClientRect();
           if (!box) return false;
           const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
           return marker.contains(top);
