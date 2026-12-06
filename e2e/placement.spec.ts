@@ -2,6 +2,7 @@ import type { Page, Route } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
+import { expectClearAtEverySize, expectClearOfMapCorners } from "./layout";
 import { expect, test } from "./fixtures";
 import { openPanel } from "./panel";
 import { cardPosition, confirmPlacement, formPosition, startPlacement } from "./placement";
@@ -129,6 +130,19 @@ test("shows the position before the depth read ends", async ({ browser }, testIn
     released = true;
     for (const route of held) await route.continue();
     await expect(card).toContainText(/Profondeur \d+,\d m/);
+  } finally {
+    await diver.close();
+  }
+});
+
+test("keeps the card clear of the map credits and buttons", async ({ browser }, testInfo) => {
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await page.goto("/");
+    const card = await startPlacement(page);
+    await expect(card).toContainText(fr.readout.coordinates);
+    await expectClearAtEverySize(page, card, expectClearOfMapCorners);
   } finally {
     await diver.close();
   }
