@@ -1,15 +1,19 @@
-import type { PinType } from "../data/pin-row";
+import type { Pin, PinType } from "../data/pin-row";
 import { fr } from "../i18n/fr";
 import { PinBadge } from "./PinBadge";
 import { PIN_TYPE_LABELS, PIN_TYPES } from "./pin-types";
 import "./pin-filters.css";
+import { countByType } from "./visible-pins";
 
 type Props = {
   types: ReadonlySet<PinType>;
+  /** The pins of the site before filtering: each pill shows how many there are of its type. */
+  allPins: readonly Pin[];
   onChange: (types: ReadonlySet<PinType>) => void;
 };
 
-export function PinFilters({ types, onChange }: Props) {
+export function PinFilters({ types, allPins, onChange }: Props) {
+  const counts = countByType(allPins);
   const toggle = (type: PinType) => {
     const next = new Set(types);
     if (!next.delete(type)) next.add(type);
@@ -24,6 +28,7 @@ export function PinFilters({ types, onChange }: Props) {
           <input type="checkbox" checked={types.has(type)} onChange={() => toggle(type)} />
           <PinBadge type={type} />
           {PIN_TYPE_LABELS[type]}
+          <span className="pin-filter-count number">{counts.get(type) ?? 0}</span>
         </label>
       ))}
     </fieldset>

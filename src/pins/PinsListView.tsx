@@ -7,6 +7,7 @@ import { PinList } from "./PinList";
 
 export type PinsListViewProps = {
   siteId: string;
+  allPins: readonly Pin[];
   visiblePins: readonly Pin[];
   types: ReadonlySet<PinType>;
   onTypesChange: (types: ReadonlySet<PinType>) => void;
@@ -19,6 +20,7 @@ export type PinsListViewProps = {
 /** The list of the site's pins with its filters, its export and, for a diver, "Mes suppressions". */
 export function PinsListView({
   siteId,
+  allPins,
   visiblePins,
   types,
   onTypesChange,
@@ -29,7 +31,7 @@ export function PinsListView({
 }: PinsListViewProps) {
   return (
     <>
-      <PinFilters types={types} onChange={onTypesChange} />
+      <PinFilters types={types} allPins={allPins} onChange={onTypesChange} />
       {visiblePins.length === 0 ? (
         <p>{fr.pins.noMatch}</p>
       ) : (

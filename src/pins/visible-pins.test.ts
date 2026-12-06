@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Pin, PinType } from "../data/pin-row";
-import { sortedByName, visiblePins } from "./visible-pins";
+import { countByType, sortedByName, visiblePins } from "./visible-pins";
 
 function pinNamed(name: string, type: PinType = "wreck"): Pin {
   return {
@@ -47,5 +47,15 @@ describe("visiblePins", () => {
 
   it("shows nothing when no type is checked", () => {
     expect(visiblePins(pins, new Set())).toEqual([]);
+  });
+});
+
+describe("countByType", () => {
+  it("counts every pin of a type and leaves the others out", () => {
+    const pins = [pinNamed("A"), pinNamed("B"), pinNamed("C", "hazard")];
+    const counts = countByType(pins);
+    expect(counts.get("wreck")).toBe(2);
+    expect(counts.get("hazard")).toBe(1);
+    expect(counts.get("other")).toBeUndefined();
   });
 });
