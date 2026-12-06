@@ -13,8 +13,8 @@ async function findMessageId(email: string): Promise<string | null> {
   return search.messages[0]?.ID ?? null;
 }
 
-// Waits for the sign-in e-mail and returns the link it contains.
-export async function signInLinkFor(email: string): Promise<string> {
+// Waits for the newest e-mail to the address and returns the first link it contains.
+export async function emailLinkFor(email: string): Promise<string> {
   const deadline = Date.now() + WAIT_MS;
   while (Date.now() < deadline) {
     const id = await findMessageId(email);
@@ -25,5 +25,5 @@ export async function signInLinkFor(email: string): Promise<string> {
     }
     await new Promise((resolve) => setTimeout(resolve, POLL_MS));
   }
-  throw new Error(`No sign-in e-mail for ${email} in Mailpit (${MAILPIT}) after ${WAIT_MS} ms`);
+  throw new Error(`No e-mail for ${email} in Mailpit (${MAILPIT}) after ${WAIT_MS} ms`);
 }

@@ -1,5 +1,7 @@
 import { expect, type Page } from "@playwright/test";
-import { signInLinkFor } from "./mailpit";
+import { fr } from "../src/i18n/fr";
+import type { Diver } from "./divers";
+import { emailLinkFor } from "./mailpit";
 
 export async function signIn(page: Page, email: string): Promise<void> {
   await page.goto("/");
@@ -8,8 +10,33 @@ export async function signIn(page: Page, email: string): Promise<void> {
   const send = page.getByRole("button", { name: "Recevoir le lien" });
   await expect(send).toBeEnabled({ timeout: 20_000 });
   await send.click();
-  await page.goto(await signInLinkFor(email));
+  await page.goto(await emailLinkFor(email));
   await expect(page.locator(".account-button")).toHaveText(/^Plongeur [0-9a-f]{8}$/);
+}
+
+// Opens the sign-up screen, fills it, waits for the captcha and presses « Créer le compte ».
+export async function submitSignUp(page: Page, diver: Diver): Promise<void> {
+  await page.goto("/");
+  await page.getByRole("button", { name: fr.auth.signIn }).click();
+  await page.getByRole("button", { name: fr.auth.createAccount }).click();
+  await page.getByLabel(fr.signUp.displayName).fill(diver.displayName);
+  await page.getByLabel(fr.signUp.email).fill(diver.email);
+  await page.getByLabel(fr.signUp.password).fill(diver.password);
+  const send = page.getByRole("button", { name: fr.signUp.submit });
+  await expect(send).toBeEnabled({ timeout: 20_000 });
+  await send.click();
+}
+
+export async function fillSignUp(page: Page, diver: Diver): Promise<void> {
+  await submitSignUp(page, diver);
+  await expect(page.getByText(fr.signUp.sent(diver.email))).toBeVisible();
+}
+
+// Signs up, then opens the confirmation link: the diver ends up signed in under the chosen pseudonym.
+export async function signUp(page: Page, diver: Diver): Promise<void> {
+  await fillSignUp(page, diver);
+  await page.goto(await emailLinkFor(diver.email));
+  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
 }
 
 // A page opened as a prepared diver is ready to be pressed once the account shows and the map has stopped loading.

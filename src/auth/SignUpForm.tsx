@@ -1,0 +1,71 @@
+import { useState, type FormEvent } from "react";
+import type { NewAccount } from "../data/session";
+import { fr } from "../i18n/fr";
+import { SignUpFields } from "./SignUpFields";
+import { Turnstile } from "./Turnstile";
+import { useSignUp, type SignUpStatus } from "./useSignUp";
+
+const SITE_KEY = import.meta.env["VITE_TURNSTILE_SITE_KEY"] ?? "";
+
+const PROBLEMS: Partial<Record<SignUpStatus, string>> = {
+  taken: fr.account.taken,
+  invalid: fr.account.invalid,
+  "name-refused": fr.signUp.nameRefused,
+  "weak-password": fr.signUp.weakPassword,
+  limited: fr.auth.limited,
+  failed: fr.signUp.failed,
+};
+
+// These are the pseudonym's: their message sits under that field.
+const NAME_PROBLEMS: SignUpStatus[] = ["taken", "invalid", "name-refused"];
+
+export function SignUpForm({ onClose, onSignIn }: { onClose: () => void; onSignIn: () => void }) {
+  const [account, setAccount] = useState<NewAccount>({ displayName: "", email: "", password: "" });
+  const [token, setToken] = useState<string | null>(null);
+  // A token works once: a new widget is mounted after each send.
+  const [widgetRun, setWidgetRun] = useState(0);
+  const { status, sentTo, submit } = useSignUp();
+  const busy = status === "checking" || status === "sending";
+  const nameError = NAME_PROBLEMS.includes(status);
+  const problem = PROBLEMS[status] ?? null;
+
+  async function send(event: FormEvent) {
+    event.preventDefault();
+    if (!token) return;
+    await submit(account, token);
+    setToken(null);
+    setWidgetRun((run) => run + 1);
+  }
+
+  return (
+    <form onSubmit={(event) => void send(event)}>
+      <h2 id="auth-title">{fr.signUp.title}</h2>
+      <SignUpFields
+        values={account}
+        onChange={setAccount}
+        nameProblem={nameError ? problem : null}
+      />
+      <div role="group" aria-label={fr.auth.captcha}>
+        <Turnstile key={widgetRun} siteKey={SITE_KEY} onToken={setToken} />
+      </div>
+      <button type="submit" className="button-primary" disabled={!token || busy}>
+        {busy ? fr.signUp.submitting : fr.signUp.submit}
+      </button>
+      {status === "sent" && <p role="status">{fr.signUp.sent(sentTo)}</p>}
+      {problem && !nameError && (
+        <p id="sign-up-message" role="alert">
+          {problem}
+        </p>
+      )}
+      <p>
+        {fr.signUp.haveAccount}{" "}
+        <button type="button" className="auth-switch" onClick={onSignIn}>
+          {fr.signUp.signIn}
+        </button>
+      </p>
+      <button type="button" className="button-secondary" onClick={onClose}>
+        {fr.auth.close}
+      </button>
+    </form>
+  );
+}

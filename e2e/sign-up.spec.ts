@@ -1,0 +1,80 @@
+import { expect, test } from "@playwright/test";
+import { fr } from "../src/i18n/fr";
+import { diverStateFile, newDiver, readDiverSession, sizeOf } from "./divers";
+import { emailLinkFor } from "./mailpit";
+import { pseudonymOf } from "./pins-api";
+import { fillSignUp, signUp, submitSignUp } from "./session";
+import { expectSupabaseRunning, supabaseEnv } from "./supabase";
+
+test.beforeEach(async ({ request }) => {
+  await expectSupabaseRunning(request);
+});
+
+test("creates an account with its pseudonym, active once the e-mail link is opened", async ({
+  page,
+}, testInfo) => {
+  const diver = newDiver(`up-${testInfo.project.name}`);
+  await fillSignUp(page, diver);
+  await expect(page.locator(".account-button")).toHaveText(fr.auth.signIn);
+
+  await page.goto(await emailLinkFor(diver.email));
+  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
+});
+
+test("refuses a pseudonym already taken, whatever its capitals, before sending anything", async ({
+  page,
+  request,
+}, testInfo) => {
+  const session = await readDiverSession(diverStateFile(sizeOf(testInfo), "b"));
+  if (!session) throw new Error("No session for diver b: run the setup project");
+  const taken = await pseudonymOf(request, session.token);
+  const signUpRequests: string[] = [];
+  page.on("request", (sent) => {
+    if (sent.url().includes("/auth/v1/signup")) signUpRequests.push(sent.url());
+  });
+
+  const diver = { ...newDiver(`taken-${testInfo.project.name}`), displayName: taken.toUpperCase() };
+  await submitSignUp(page, diver);
+  await expect(page.getByText(fr.account.taken)).toBeVisible();
+  const field = page.getByLabel(fr.signUp.displayName);
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  await expect(field).toHaveAccessibleDescription(new RegExp(fr.account.taken));
+  // The message sits right under the pseudonym field, above the e-mail field.
+  const message = await page.getByText(fr.account.taken).boundingBox();
+  const email = await page.getByLabel(fr.signUp.email).boundingBox();
+  if (!message || !email) throw new Error("The message or the e-mail field is not displayed");
+  expect(message.y).toBeLessThan(email.y);
+  expect(signUpRequests).toHaveLength(0);
+});
+
+test("answers an address that already has an account exactly like a new one", async ({
+  page,
+  browser,
+  request,
+}, testInfo) => {
+  const first = newDiver(`dup-${testInfo.project.name}`);
+  await signUp(page, first);
+
+  const context = await browser.newContext(testInfo.project.use);
+  const other = await context.newPage();
+  const second = { ...first, displayName: newDiver(`dup2-${testInfo.project.name}`).displayName };
+  await fillSignUp(other, second);
+  await expect(other.getByRole("status")).toHaveText(fr.signUp.sent(first.email));
+  await context.close();
+
+  const { url, publishableKey } = supabaseEnv();
+  const response = await request.get(
+    `${url}/rest/v1/profiles?display_name=eq.${encodeURIComponent(second.displayName)}&select=id`,
+    { headers: { apikey: publishableKey } },
+  );
+  expect(await response.json()).toEqual([]);
+});
+
+test("moves focus to the title of the screen it switches to", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: fr.auth.signIn }).click();
+  await page.getByRole("button", { name: fr.auth.createAccount }).click();
+  await expect(page.getByRole("heading", { name: fr.signUp.title })).toBeFocused();
+  await page.getByRole("dialog").getByRole("button", { name: fr.signUp.signIn }).click();
+  await expect(page.getByRole("heading", { name: fr.auth.title })).toBeFocused();
+});
