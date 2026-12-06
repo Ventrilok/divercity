@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { MapControlSlot } from "./MapControlSlot";
 import { TapMarker } from "./TapMarker";
 import { PlacementCard } from "./PlacementCard";
 import { PlacementPin } from "./PlacementPin";
@@ -21,6 +23,7 @@ type Props = {
   onPlaceAtCentre: () => void;
   onPlacingCancel: () => void;
   onMeasureStart: () => void;
+  addButton?: ReactNode;
 };
 
 /** The controls drawn over the map: the view switcher, the tools column and the bottom card. */
@@ -34,12 +37,14 @@ export function MapOverlays({
   onPlaceAtCentre,
   onPlacingCancel,
   onMeasureStart,
+  addButton,
 }: Props) {
   return (
     <>
       <TapMarker reading={reading} />
       <ViewSwitcher view={layer} onChange={onLayerChange} />
       {!placing && <MeasureTool measure={measure} onMeasureStart={onMeasureStart} />}
+      {addButton && <MapControlSlot>{addButton}</MapControlSlot>}
       {!placing && !measure.active && <DepthReadout reading={reading} />}
       {placing && <PlacementPin />}
       {placing && (

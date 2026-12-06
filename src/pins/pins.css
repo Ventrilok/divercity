@@ -82,7 +82,7 @@
 }
 
 .pin-add {
-  margin: 0 0 8px;
+  flex: none;
 }
 
 /* Above the list, the sheet and the form alike. */
