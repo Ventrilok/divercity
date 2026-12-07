@@ -6,6 +6,10 @@ import { readLv95 } from "./pointer";
 
 const card = (page: Page) => page.getByRole("region", { name: fr.placement.label });
 
+export function distanceM(a: Lv95, b: Lv95): number {
+  return Math.hypot(a.e - b.e, a.n - b.n);
+}
+
 // Opens the panel, presses "Ajouter une épingle" and waits for the placement card.
 export async function startPlacement(page: Page): Promise<Locator> {
   await openPanel(page);

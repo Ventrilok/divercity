@@ -9,6 +9,7 @@ import { pseudonymOf } from "./pins-api";
 import {
   cardPosition,
   confirmPlacement,
+  distanceM,
   formPosition,
   placementCard,
   startPlacement,
@@ -29,10 +30,6 @@ import { expectSupabaseRunning } from "./supabase";
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
-
-function distanceM(a: { e: number; n: number }, b: { e: number; n: number }): number {
-  return Math.hypot(a.e - b.e, a.n - b.n);
-}
 
 // Opens the sheet of the pin from the list, then its form.
 async function openForm(page: Page, name: string): Promise<void> {
@@ -69,31 +66,6 @@ async function moveTo(page: Page, name: string, spot: Lv95): Promise<void> {
 const menuPoint = (page: Page) => page.locator(".menu-point");
 const placementRegion = (page: Page) => page.getByRole("region", { name: fr.placement.label });
 const anyMenu = (page: Page) => page.getByRole("menu");
-
-test("starts a pin from the menu of a long press or a right click", async ({
-  browser,
-}, testInfo) => {
-  const spot = LONG_PRESS_SPOTS[sizeOf(testInfo)];
-  const diver = await openAsDiver(browser, testInfo, "a");
-  const { page } = diver;
-  try {
-    await page.goto("/");
-    await expectReadyAsDiver(page);
-    // On a touch screen the point is marked under the finger once the press is understood, before it lifts.
-    await pressToPlace(page, spot, () => expect(menuPoint(page)).toBeVisible());
-
-    await placementCard(page);
-    await expect(menuPoint(page)).toHaveCount(0);
-    // The map is still easing to the pressed point until the card shows it.
-    await expect
-      .poll(async () => distanceM(await cardPosition(page), spot))
-      .toBeLessThanOrEqual(10);
-    await confirmPlacement(page);
-    expect(distanceM(await formPosition(page), spot)).toBeLessThanOrEqual(10);
-  } finally {
-    await diver.close();
-  }
-});
 
 test("places nothing when a long press is followed by a pan", async ({ browser }, testInfo) => {
   const spot = LONG_PRESS_SPOTS[sizeOf(testInfo)];

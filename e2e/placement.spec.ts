@@ -5,7 +5,13 @@ import { openAsDiver, sizeOf } from "./divers";
 import { expectClearAtEverySize, expectClearOfMapCorners } from "./layout";
 import { expect, test } from "./fixtures";
 import { openPanel } from "./panel";
-import { cardPosition, confirmPlacement, formPosition, startPlacement } from "./placement";
+import {
+  cardPosition,
+  confirmPlacement,
+  distanceM,
+  formPosition,
+  startPlacement,
+} from "./placement";
 import { dragMap, mapBox, tapAt, viewAt, viewLink } from "./pointer";
 import { SPOTS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
@@ -16,10 +22,6 @@ const LAND: Lv95 = { e: 2_556_800, n: 1_200_400 };
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
-
-function distanceM(a: { e: number; n: number }, b: { e: number; n: number }): number {
-  return Math.hypot(a.e - b.e, a.n - b.n);
-}
 
 // The tip of the fixed pin sits on the centre of the map area.
 async function expectTipOnCentre(page: Page): Promise<void> {
