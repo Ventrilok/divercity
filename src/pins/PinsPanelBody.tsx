@@ -17,7 +17,6 @@ export type PinsPanelBodyProps = PinsListViewProps & {
   sheetActions: SheetActionsProps | null;
   /** Shares the sheet's pin, and tells how its last share went. */
   sheetShare: PinShare;
-  onRetry: () => void;
 };
 
 export function PinsPanelBody({
@@ -27,7 +26,6 @@ export function PinsPanelBody({
   onBack,
   sheetActions,
   sheetShare,
-  onRetry,
   ...list
 }: PinsPanelBodyProps) {
   if (form) return <PinEditor {...form} />;
@@ -44,16 +42,8 @@ export function PinsPanelBody({
       />
     );
   if (load.status === "loading") return <p>{fr.pins.loading}</p>;
-  if (load.status === "failed") {
-    return (
-      <>
-        <p>{fr.pins.loadFailed}</p>
-        <button type="button" className="pins-retry" onClick={onRetry}>
-          {fr.pins.retry}
-        </button>
-      </>
-    );
-  }
+  // The failure and « Réessayer » show at the foot of the map.
+  if (load.status === "failed") return null;
   if (load.pins.length === 0) return <p>{fr.pins.empty}</p>;
   return <PinsListView {...list} />;
 }
