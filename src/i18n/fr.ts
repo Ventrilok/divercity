@@ -1,6 +1,7 @@
 // French punctuation: U+00A0 (written \u00a0) keeps ":", "?", "«" and "»" on the line of their word.
 import { frAuth } from "./fr-auth";
 import { frScreens } from "./fr-screens";
+import { frShell } from "./fr-shell";
 
 export const fr = {
   attribution: "Source\u00a0: Office fédéral de topographie swisstopo",
@@ -26,6 +27,7 @@ export const fr = {
   },
   ...frAuth,
   ...frScreens,
+  ...frShell,
   pins: {
     title: "Épingles",
     toggle: (count: number) => (count === 1 ? "1 épingle" : `${count} épingles`),

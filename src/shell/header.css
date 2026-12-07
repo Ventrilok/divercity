@@ -158,8 +158,10 @@
     font-size: 20px;
   }
 
+  /* The site moves to the side menu. */
+  .header-separator,
   .site {
-    flex: 0 1 auto;
+    display: none;
   }
 
   .main-nav {

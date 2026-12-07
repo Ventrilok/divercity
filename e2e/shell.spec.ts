@@ -27,3 +27,26 @@ test("lays the map on the grey page as a rounded surface from 768 px", async ({ 
   await page.setViewportSize({ width: 767, height: 800 });
   expect(await styleOf(page, ".map-area", "borderTopLeftRadius")).toBe("0px");
 });
+
+const menuOf = (page: Page) => page.getByRole("navigation", { name: fr.menu.label });
+
+test("leads to the pins screen and back from the menu, marking the screen shown", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/boudry-plage");
+  const pins = menuOf(page).getByRole("link", { name: new RegExp(`^${fr.screens.titles.pins}`) });
+  await expect(pins).toHaveAccessibleName(/^Épingles \d+$/);
+  await pins.click();
+  await expect(page.getByRole("heading", { name: fr.screens.titles.pins })).toBeFocused();
+  await expect(pins).toHaveAttribute("aria-current", "page");
+  await menuOf(page).getByRole("link", { name: fr.menu.map }).click();
+  await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+});
+
+test("keeps the menu off Contact and À propos", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/contact");
+  await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
+  await expect(menuOf(page)).toHaveCount(0);
+});
