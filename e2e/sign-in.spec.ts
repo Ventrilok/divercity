@@ -80,3 +80,24 @@ test("explains an expired link", async ({ page }) => {
   await expect(page.getByRole("main")).toContainText(fr.auth.linkExpired);
   await expect(page.getByRole("heading", { name: fr.auth.title })).toBeFocused();
 });
+
+test("leads back to the page « Se connecter » was pressed on", async ({ page }, testInfo) => {
+  const diver = await readDiver(sizeOf(testInfo), "a");
+  await page.goto("/boudry-plage/epingles");
+  await page.getByRole("banner").getByRole("link", { name: fr.auth.signIn }).click();
+  await expect(page).toHaveURL(/\/connexion\?retour=%2Fboudry-plage%2Fepingles$/);
+  // The way back goes along to the other account pages.
+  await page.getByRole("link", { name: fr.auth.createAccount }).click();
+  await page.getByRole("main").getByRole("link", { name: fr.signUp.signIn }).click();
+  await expect(page).toHaveURL(/\/connexion\?retour=%2Fboudry-plage%2Fepingles$/);
+  await page.getByLabel(fr.auth.email).fill(diver.email);
+  await page.getByLabel(fr.auth.password, { exact: true }).fill(diver.password);
+  const send = page.getByRole("main").getByRole("button", { name: fr.auth.submit });
+  await expect(send).toBeEnabled({ timeout: 20_000 });
+  await send.click();
+  await expect(page).toHaveURL(/\/boudry-plage\/epingles$/);
+  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
+  // Back passes the account pages by: signed in, they lead on to the same page.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/boudry-plage\/epingles$/);
+});
