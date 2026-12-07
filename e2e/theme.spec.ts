@@ -11,9 +11,22 @@ const surfaceOf = (page: Page) =>
 const choiceButton = (page: Page, choice: keyof typeof fr.theme.choices) =>
   page.getByRole("button", { name: fr.theme.choices[choice], exact: true });
 
+// From 768 px the header's theme button opens the choices; on a phone, the ☰ menu holds them.
+async function openChoices(page: Page) {
+  const themeButton = page.getByRole("button", { name: /^Thème/ });
+  if (await themeButton.isVisible()) await themeButton.click();
+  else await page.getByRole("button", { name: fr.phoneMenu.button }).click();
+}
+
 async function choose(page: Page, choice: keyof typeof fr.theme.choices) {
-  await page.getByRole("button", { name: /^Thème/ }).click();
+  await openChoices(page);
   await choiceButton(page, choice).click();
+}
+
+async function expectChosen(page: Page, choice: keyof typeof fr.theme.choices) {
+  await openChoices(page);
+  await expect(choiceButton(page, choice)).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
 }
 
 test("follows a device set to dark", async ({ page }) => {
@@ -21,7 +34,7 @@ test("follows a device set to dark", async ({ page }) => {
   await page.goto("/");
   expect(await themeOf(page)).toBe("dark");
   expect(await surfaceOf(page)).toBe(DARK_SURFACE);
-  await expect(page.getByRole("button", { name: "Thème : Automatique" })).toBeVisible();
+  await expectChosen(page, "auto");
 });
 
 test("follows the device when it changes during the visit", async ({ page }) => {
@@ -42,7 +55,7 @@ test("keeps a chosen theme after a reload, until automatic is chosen again", asy
   await page.reload();
   expect(await themeOf(page)).toBe("dark");
   expect(await surfaceOf(page)).toBe(DARK_SURFACE);
-  await expect(page.getByRole("button", { name: "Thème : Sombre" })).toBeVisible();
+  await expectChosen(page, "dark");
 
   await choose(page, "auto");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -54,7 +67,7 @@ test("marks the chosen theme in its menu", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
   await choose(page, "light");
-  await page.getByRole("button", { name: "Thème : Clair" }).click();
+  await openChoices(page);
   await expect(choiceButton(page, "light")).toHaveAttribute("aria-pressed", "true");
   await expect(choiceButton(page, "auto")).toHaveAttribute("aria-pressed", "false");
   await expect(choiceButton(page, "dark")).toHaveAttribute("aria-pressed", "false");
