@@ -4,7 +4,6 @@ import { signOut, type Account } from "../data/session";
 import { fr } from "../i18n/fr";
 
 export type AccountFormProps = {
-  onClose: () => void;
   account: Account;
   displayName: string | null;
   onRenamed: (displayName: string) => void;
@@ -19,8 +18,20 @@ const MESSAGES = {
   failed: fr.account.failed,
 } as const;
 
-export function AccountForm({ onClose, account, displayName, onRenamed }: AccountFormProps) {
+// Opened from its address, the page shows before the pseudonym is read: the field takes it when it comes,
+// unless the diver has started typing.
+function useNameField(displayName: string | null) {
   const [name, setName] = useState(displayName ?? "");
+  const [shownName, setShownName] = useState(displayName);
+  if (shownName !== displayName) {
+    setShownName(displayName);
+    if (name === (shownName ?? "")) setName(displayName ?? "");
+  }
+  return [name, setName] as const;
+}
+
+export function AccountForm({ account, displayName, onRenamed }: AccountFormProps) {
+  const [name, setName] = useNameField(displayName);
   const [status, setStatus] = useState<Status>("idle");
   // A taken or invalid pseudonym is the field's error; a failed save is not.
   const fieldError = status === "taken" || status === "invalid";
@@ -37,7 +48,9 @@ export function AccountForm({ onClose, account, displayName, onRenamed }: Accoun
 
   return (
     <form onSubmit={(event) => void submit(event)}>
-      <h2 id="account-title">{fr.account.title}</h2>
+      <h2 id="account-title" tabIndex={-1}>
+        {fr.account.title}
+      </h2>
       <p>
         {fr.account.signedInWith} {account.email}
       </p>
@@ -62,9 +75,6 @@ export function AccountForm({ onClose, account, displayName, onRenamed }: Accoun
       </button>
       <button type="button" className="button-secondary" onClick={() => void signOut()}>
         {fr.account.signOut}
-      </button>
-      <button type="button" className="button-secondary" onClick={onClose}>
-        {fr.account.close}
       </button>
     </form>
   );

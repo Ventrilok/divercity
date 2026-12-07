@@ -111,9 +111,10 @@ test("puts Carte, Épingles and Moi in tabs at the foot of a phone", async ({ pa
     expect(tabBox?.height).toBeGreaterThanOrEqual(44);
   }
   const me = tabs.getByRole("link", { name: fr.menu.me });
+  // A visitor signs in first, then lands on the profile.
   await me.click();
-  await expect(page.getByRole("heading", { name: fr.screens.titles.profile })).toBeFocused();
-  await expect(me).toHaveAttribute("aria-current", "page");
+  await expect(page).toHaveURL(/\/connexion\?retour=%2Fprofil$/);
+  await expect(page.getByRole("heading", { name: fr.auth.title })).toBeFocused();
   await page.setViewportSize({ width: 768, height: 844 });
   await expect(page.locator(".tab-bar")).toBeHidden();
 });

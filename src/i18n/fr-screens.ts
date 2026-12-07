@@ -11,7 +11,6 @@ export const frScreens = {
       contact: "Contact",
       about: "À propos",
     },
-    coming: "Cette page arrive bientôt.",
     notFound: {
       title: "Page introuvable",
       text: "Aucune page de DiverCity ne se trouve à cette adresse.",

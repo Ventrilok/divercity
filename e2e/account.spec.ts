@@ -11,16 +11,16 @@ test.beforeEach(async ({ request }) => {
 
 async function openAccount(page: Page) {
   await page.locator(".account-button").click();
-  const dialog = page.getByRole("dialog", { name: "Mon compte" });
-  await expect(dialog).toBeVisible();
-  return dialog;
+  await expect(page).toHaveURL(/\/profil$/);
+  await expect(page.getByRole("heading", { name: fr.account.title })).toBeFocused();
+  return page.getByRole("main");
 }
 
 async function rename(page: Page, name: string) {
-  const dialog = await openAccount(page);
-  await dialog.getByLabel("Pseudonyme").fill(name);
-  await dialog.getByRole("button", { name: "Enregistrer" }).click();
-  return dialog;
+  const profile = await openAccount(page);
+  await profile.getByLabel("Pseudonyme").fill(name);
+  await profile.getByRole("button", { name: "Enregistrer" }).click();
+  return profile;
 }
 
 test("changes the pseudonym and keeps it after a reload", async ({ page }, testInfo) => {
@@ -29,9 +29,10 @@ test("changes the pseudonym and keeps it after a reload", async ({ page }, testI
   // The longest allowed pseudonym, in wide letters, to measure the worst case.
   // The project's initial keeps parallel projects from picking the same pseudonym.
   const name = `${"W".repeat(16)}${testInfo.project.name.slice(0, 1)}${stamp}`;
-  const dialog = await rename(page, `  ${name}  `);
-  await expect(dialog.getByText("Pseudonyme enregistré.")).toBeVisible();
-  await dialog.getByRole("button", { name: "Fermer" }).click();
+  const profile = await rename(page, `  ${name}  `);
+  await expect(profile.getByText("Pseudonyme enregistré.")).toBeVisible();
+  // The header shows the new pseudonym at once.
+  await expect(page.locator(".account-button")).toHaveText(name);
 
   await page.reload();
   const account = page.locator(".account-button");
@@ -43,19 +44,19 @@ test("changes the pseudonym and keeps it after a reload", async ({ page }, testI
 test("refuses a pseudonym already taken, whatever the case", async ({ page }, testInfo) => {
   const taken = (await readDiver(sizeOf(testInfo), "b")).displayName;
   await signUp(page, newDiver(`first-${testInfo.project.name}`));
-  const dialog = await rename(page, taken.toUpperCase());
-  const field = dialog.getByLabel("Pseudonyme");
-  await expect(dialog.getByText("Ce pseudonyme est déjà pris.")).toBeVisible();
+  const profile = await rename(page, taken.toUpperCase());
+  const field = profile.getByLabel("Pseudonyme");
+  await expect(profile.getByText("Ce pseudonyme est déjà pris.")).toBeVisible();
   // The message describes the field, which is marked invalid while it shows.
   await expect(field).toHaveAccessibleDescription(/Ce pseudonyme est déjà pris\./);
   await expect(field).toHaveAttribute("aria-invalid", "true");
-  const messageBox = await dialog.getByText("Ce pseudonyme est déjà pris.").boundingBox();
-  const saveBox = await dialog.getByRole("button", { name: "Enregistrer" }).boundingBox();
+  const messageBox = await profile.getByText("Ce pseudonyme est déjà pris.").boundingBox();
+  const saveBox = await profile.getByRole("button", { name: "Enregistrer" }).boundingBox();
   if (!messageBox || !saveBox) throw new Error("The message or the save button is not displayed");
   expect(messageBox.y + messageBox.height).toBeLessThanOrEqual(saveBox.y);
   await field.fill("x");
-  await dialog.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(dialog.getByText(fr.account.invalid)).toBeVisible();
+  await profile.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(profile.getByText(fr.account.invalid)).toBeVisible();
   await expect(field).toHaveAccessibleDescription(/Entre 2 et 30 caractères, sans espace/);
 });
 
@@ -104,12 +105,22 @@ test("never shows « Se connecter » to a signed-in diver while the page loads",
   await expect(page.locator("html")).not.toHaveAttribute("data-saw-sign-in", "true");
 });
 
+test("opens the profile from its address, the pseudonym in its field", async ({
+  page,
+}, testInfo) => {
+  const diver = await readDiver(sizeOf(testInfo), "a");
+  await signIn(page, diver);
+  await page.goto("/profil");
+  await expect(page.getByRole("heading", { name: fr.account.title })).toBeFocused();
+  await expect(page.getByLabel("Pseudonyme")).toHaveValue(diver.displayName);
+});
+
 test("signs the diver out", async ({ page }, testInfo) => {
   await signIn(page, await readDiver(sizeOf(testInfo), "a"));
-  const dialog = await openAccount(page);
-  await dialog.getByRole("button", { name: "Se déconnecter" }).click();
+  const profile = await openAccount(page);
+  await profile.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/boudry-plage$/);
   await page.reload();
   await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
 });

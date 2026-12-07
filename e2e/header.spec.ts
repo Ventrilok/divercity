@@ -89,7 +89,7 @@ test("cuts a long pseudonym with an ellipsis from 768 px", async ({ page }, test
       textOverflow: "ellipsis",
       overflow: "hidden",
     });
-    await expect(page.getByRole("button", { name })).toBeVisible();
+    await expect(page.getByRole("link", { name })).toBeVisible();
   }
 });
 

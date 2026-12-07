@@ -14,15 +14,15 @@ test("keeps the account when « Garder mon compte » is pressed", async ({ page 
   const diver = await readDiver(sizeOf(testInfo), "a");
   await signIn(page, diver);
   await page.locator(".account-button").click();
-  const dialog = page.getByRole("dialog", { name: fr.account.title });
-  await dialog.getByRole("button", { name: fr.account.deleteAccount }).click();
-  await expect(dialog.getByText(fr.account.deleteTitle)).toBeVisible();
-  const keep = dialog.getByRole("button", { name: fr.account.deleteKeep });
+  const profile = page.getByRole("main");
+  await profile.getByRole("button", { name: fr.account.deleteAccount }).click();
+  await expect(profile.getByText(fr.account.deleteTitle)).toBeVisible();
+  const keep = profile.getByRole("button", { name: fr.account.deleteKeep });
   await expect(keep).toBeFocused();
 
   await keep.click();
-  await expect(dialog.getByText(fr.account.deleteTitle)).toBeHidden();
-  await expect(dialog.getByRole("button", { name: fr.account.deleteAccount })).toBeFocused();
+  await expect(profile.getByText(fr.account.deleteTitle)).toBeHidden();
+  await expect(profile.getByRole("button", { name: fr.account.deleteAccount })).toBeFocused();
   await expect(page.locator(".account-button")).toHaveText(diver.displayName);
 });
 
@@ -45,11 +45,11 @@ test("deletes the account and keeps its pins under a divers- name", async ({
   testPins.track(cleaner.token, id);
 
   await page.locator(".account-button").click();
-  const dialog = page.getByRole("dialog", { name: fr.account.title });
-  await dialog.getByRole("button", { name: fr.account.deleteAccount }).click();
-  await dialog.getByRole("button", { name: fr.account.deleteConfirm }).click();
+  const profile = page.getByRole("main");
+  await profile.getByRole("button", { name: fr.account.deleteAccount }).click();
+  await profile.getByRole("button", { name: fr.account.deleteConfirm }).click();
   await expect(page.getByRole("link", { name: fr.auth.signIn })).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/boudry-plage$/);
 
   await page.goto(`/?pin=${id}`);
   await expect(page.getByText(/par divers-\d+$/)).toBeVisible();
@@ -78,16 +78,16 @@ test("keeps the window and says so when the deletion fails", async ({ page }, te
     await route.fulfill({ status: 500, contentType: "application/json", body: "{}" });
   });
   await page.locator(".account-button").click();
-  const dialog = page.getByRole("dialog", { name: fr.account.title });
-  await dialog.getByRole("button", { name: fr.account.deleteAccount }).click();
-  await dialog.getByRole("button", { name: fr.account.deleteConfirm }).click();
+  const profile = page.getByRole("main");
+  await profile.getByRole("button", { name: fr.account.deleteAccount }).click();
+  await profile.getByRole("button", { name: fr.account.deleteConfirm }).click();
   // While it runs, the safe answer is off too: the deletion cannot be both asked and given up.
-  await expect(dialog.getByRole("button", { name: fr.account.deleteKeep })).toBeDisabled();
+  await expect(profile.getByRole("button", { name: fr.account.deleteKeep })).toBeDisabled();
 
   release();
-  const message = dialog.getByText(fr.account.deleteFailed);
+  const message = profile.getByText(fr.account.deleteFailed);
   await expect(message).toBeVisible();
-  const keep = await dialog.getByRole("button", { name: fr.account.deleteKeep }).boundingBox();
+  const keep = await profile.getByRole("button", { name: fr.account.deleteKeep }).boundingBox();
   const shown = await message.boundingBox();
   if (!keep || !shown) throw new Error("The message or the button is not displayed");
   expect(shown.y).toBeGreaterThanOrEqual(keep.y + keep.height);
