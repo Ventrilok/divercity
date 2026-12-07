@@ -62,9 +62,10 @@ export const fr = {
       "Épingle supprimée. Vous pouvez la remettre en ligne depuis «\u00a0Mes suppressions\u00a0».",
     changed: "Cette épingle a changé entre-temps. Vérifiez-la avant de recommencer.",
   },
-  // The menu a right click or a long press opens on the map.
+  // The menu a right click or a long press opens on the map or on a pin.
   mapMenu: {
     pointLabel: "Actions sur ce point",
+    pinLabel: (name: string) => `Actions sur «\u00a0${name}\u00a0»`,
     measureFrom: "Mesurer depuis ici",
     sharePlace: "Partager ce lieu",
     // The title handed to the system share sheet with the link of a place.

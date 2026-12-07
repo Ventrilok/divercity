@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { Wgs84 } from "../lib/coords";
 
-/** What the menu was asked on: a point of the map, or a pin and its exact point. */
+/** What the menu was asked on: a point of the map, or a pin, its name and its exact point. */
 export type MenuTarget =
-  { kind: "point"; point: Wgs84 } | { kind: "pin"; pinId: string; point: Wgs84 };
+  { kind: "point"; point: Wgs84 } | { kind: "pin"; pinId: string; name: string; point: Wgs84 };
 
 /** A menu asked on a target, `at` in pixels inside the map. */
 export type MenuRequest = { target: MenuTarget; at: { x: number; y: number } };

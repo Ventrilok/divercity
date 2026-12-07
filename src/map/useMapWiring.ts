@@ -10,6 +10,7 @@ import { useMapFocus, type MapFocus } from "./useMapFocus";
 import { useMarkerSelect } from "./useMarkerSelect";
 import { useMeasure } from "./useMeasure";
 import { usePlacement, type MapPlace } from "./usePlacement";
+import type { PinMenu } from "./usePointItems";
 import { usePointMenu } from "./usePointMenu";
 
 type Wiring = {
@@ -22,12 +23,13 @@ type Wiring = {
   onPlacingCancel: () => void;
   onMapTap: () => void;
   onMeasureStart: () => void;
+  pinMenu: PinMenu | null;
 };
 
 /** What the map does with a tap, a press, a placement and a measure, and what it reads under the cursor. */
 export function useMapWiring(mapRef: RefObject<MapRef | null>, wiring: Wiring, layer: MapLayer) {
   const { markers, focus, placing, onMarkerSelect, onPlace, onPlacingCancel, onMapTap } = wiring;
-  const { onPlaceStart, onMeasureStart } = wiring;
+  const { onPlaceStart, onMeasureStart, pinMenu } = wiring;
   const measure = useMeasure(placing);
   const { reading, readAt } = useDepthReading(placing || measure.active);
   const centreReading = useCentreReading(mapRef, placing);
@@ -36,12 +38,16 @@ export function useMapWiring(mapRef: RefObject<MapRef | null>, wiring: Wiring, l
   const pressable = !placing && !measure.active;
   const pointMenu = usePointMenu(mapRef, {
     pressable,
+    markers,
     layer,
     measure,
     onMeasureStart,
     onPlaceStart,
+    pinMenu,
   });
-  const onSelect = useMarkerSelect(markers, measure, onMarkerSelect);
+  const select = useMarkerSelect(markers, measure, onMarkerSelect);
+  // The click a browser may send at the end of a long press on a pin, while it is still held, is not a tap.
+  const onSelect = (id: string) => !pointMenu.isHeld() && select(id);
   const mapClick = useMapClick({ placing, measure, readAt, onMapTap });
   // Some browsers end a long press with a click, while the finger's point is still held: it is not a tap.
   const onClick = (event: MapMouseEvent) => {

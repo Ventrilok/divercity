@@ -25,6 +25,7 @@ import { type MapFocus } from "./useMapFocus";
 import { useMapWiring } from "./useMapWiring";
 import { type MapPlace } from "./usePlacement";
 import { useNamesShown } from "./useNamesShown";
+import type { PinMenu } from "./usePointItems";
 import { useReportedView } from "./useReportedView";
 
 type MapViewProps = {
@@ -36,6 +37,8 @@ type MapViewProps = {
   onPlace: ((place: MapPlace) => void) | null;
   /** `null` for a visitor. The menu of a long press or right click offers to start a placement there. */
   onPlaceStart: ((point: Wgs84) => void) | null;
+  /** `null` for a visitor. What « Modifier » and « Supprimer » do in the menu of a pin. */
+  pinMenu: PinMenu | null;
   onPlacingCancel: () => void;
   /** Called on a tap on the map that is not ignored (not while placing), so the owner can deselect a pin. */
   onMapTap: () => void;
@@ -107,12 +110,7 @@ export function MapView(props: MapViewProps) {
         shareStatus={pointMenu.shareStatus}
       />
       {menu.request && (
-        <MapMenu
-          at={menu.request.at}
-          items={menu.items}
-          label={fr.mapMenu.pointLabel}
-          onClose={menu.close}
-        />
+        <MapMenu at={menu.request.at} items={menu.items} label={menu.label} onClose={menu.close} />
       )}
     </MapLibreMap>
   );
