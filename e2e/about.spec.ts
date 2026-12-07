@@ -23,6 +23,11 @@ test("tells what DiverCity is, how to take part and where the data comes from", 
   await expect(page).toHaveURL(/\/contact$/);
 });
 
+test("opens at its title when the address names a part it cannot read", async ({ page }) => {
+  await page.goto("/a-propos#100%");
+  await expect(page.getByRole("heading", { level: 2, name: fr.about.title })).toBeFocused();
+});
+
 test("opens at « Comment ça marche » from its address", async ({ page }) => {
   await page.goto("/a-propos#comment-ca-marche");
   const how = page.getByRole("heading", { name: fr.about.how.title });

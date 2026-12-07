@@ -70,6 +70,9 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
   const pinCount = load.status === "loaded" ? load.pins.length : null;
   const { account, displayName, setDisplayName } = useAccount();
   const signedIn = account === undefined ? undefined : account !== null;
+  // The expired link's message belongs to the sign-in page it opened: once the diver leaves it, it is gone.
+  const [expiredShown, setExpiredShown] = useState(linkExpired);
+  if (expiredShown && screen !== "signIn") setExpiredShown(false);
 
   return (
     <div className="app">
@@ -95,7 +98,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
           profile={
             <ProfileScreen account={account} displayName={displayName} onRenamed={setDisplayName} />
           }
-          linkExpired={linkExpired}
+          linkExpired={expiredShown}
           pinCount={pinCount}
         />
       </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homeRedirect, returnAddress, screenAt, signInAddress } from "./routes";
+import { fragmentId, homeRedirect, returnAddress, screenAt, signInAddress } from "./routes";
 
 describe("screenAt", () => {
   it.each([
@@ -57,5 +57,39 @@ describe("returnAddress", () => {
     for (const away of ["https://evil.test", "//evil.test", "/\\evil.test", "evil.test"]) {
       expect(returnAddress(`?retour=${encodeURIComponent(away)}`)).toBe("/boudry-plage");
     }
+  });
+
+  it("reads the address as the browser does: tabs and line breaks do not make another site look like a path", () => {
+    for (const away of [
+      "/\t/evil.test",
+      "/\n/evil.test",
+      "/\r\\evil.test",
+      "/\t\\evil.test",
+      "//[::",
+    ]) {
+      expect(returnAddress(`?retour=${encodeURIComponent(away)}`)).toBe("/boudry-plage");
+    }
+  });
+
+  it("keeps the query and the fragment of the page", () => {
+    const page = "/a-propos?x=1#comment-ca-marche";
+    expect(returnAddress(`?retour=${encodeURIComponent(page)}`)).toBe(page);
+  });
+
+  it("never leads back to an account page, which would hold a signed-in diver", () => {
+    for (const page of ["/connexion", "/inscription/", "/mot-de-passe-oublie?retour=%2F"]) {
+      expect(returnAddress(`?retour=${encodeURIComponent(page)}`)).toBe("/boudry-plage");
+    }
+  });
+});
+
+describe("fragmentId", () => {
+  it("reads the id a fragment names", () => {
+    expect(fragmentId("#comment-ca-marche")).toBe("comment-ca-marche");
+    expect(fragmentId("#%C3%A9t%C3%A9")).toBe("été");
+  });
+
+  it("gives nothing for no fragment or one that cannot be read", () => {
+    for (const hash of ["", "#", "#%", "#100%", "#%E9"]) expect(fragmentId(hash)).toBeNull();
   });
 });
