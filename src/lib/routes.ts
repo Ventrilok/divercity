@@ -10,6 +10,9 @@ export const SCREEN_PATHS = {
   about: "/a-propos",
 } as const;
 
+/** The part of À propos that tells how to contribute, as the menu links to it. */
+export const HOW_IT_WORKS_ANCHOR = "comment-ca-marche";
+
 export type Screen = keyof typeof SCREEN_PATHS;
 
 function isScreen(name: string): name is Screen {

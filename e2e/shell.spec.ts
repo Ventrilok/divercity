@@ -78,7 +78,7 @@ test("keeps the pages and the theme in the ☰ menu below 768 px", async ({ page
   const dark = page.getByRole("button", { name: fr.theme.choices.dark, exact: true });
   await menuButton.click();
   await about.click();
-  await expect(page.getByRole("heading", { name: "À propos" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: fr.about.title })).toBeFocused();
   await expect(about).toBeHidden();
   await menuButton.click();
   await expect(about).toHaveAttribute("aria-current", "page");
@@ -121,6 +121,6 @@ test("puts Carte, Épingles and Moi in tabs at the foot of a phone", async ({ pa
 test("keeps the tabs off Contact and À propos", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/a-propos");
-  await expect(page.getByRole("heading", { name: "À propos" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: fr.about.title })).toBeVisible();
   await expect(page.locator(".tab-bar")).toHaveCount(0);
 });

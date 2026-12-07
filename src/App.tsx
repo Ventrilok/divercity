@@ -7,6 +7,7 @@ import { BOUDRY } from "./map/site";
 import { usePinsPanel } from "./pins/usePinsPanel";
 import { MapScreen } from "./screens/MapScreen";
 import { PinsScreen } from "./screens/PinsScreen";
+import { AboutScreen } from "./screens/AboutScreen";
 import { PlainScreen } from "./screens/PlainScreen";
 import { AppHeader } from "./shell/AppHeader";
 import { MainNav } from "./shell/MainNav";
@@ -45,7 +46,10 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
           <MapScreen board={board} link={link} view={view} onViewChange={setView} />
         )}
         {screen === "pins" && <PinsScreen board={board} />}
-        {screen !== "map" && screen !== "pins" && <PlainScreen key={screen} screen={screen} />}
+        {screen === "about" && <AboutScreen />}
+        {screen !== "map" && screen !== "pins" && screen !== "about" && (
+          <PlainScreen key={screen} screen={screen} />
+        )}
       </div>
       {IN_APP.has(screen) && <TabBar screen={screen} pinCount={pinCount} />}
     </div>
