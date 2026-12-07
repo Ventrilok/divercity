@@ -22,7 +22,9 @@ const PIN_ITEMS = [fr.pins.edit, fr.pins.remove, fr.mapMenu.measureFrom, fr.mapM
 const pinMenu = (page: Page, name: string) =>
   page.getByRole("menu", { name: fr.mapMenu.pinLabel(name) });
 const markerOf = (page: Page, name: string) =>
-  page.locator(".map-area").getByRole("button", { name: `${name}, Épave`, exact: true });
+  page
+    .locator(".map-area")
+    .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}`, exact: true });
 const north = (spot: Lv95, metres: number): Lv95 => ({ e: spot.e, n: spot.n + metres });
 
 // A diver's pin at the spot, and the map opened on it at zoom 17, where no other test's pin shows. `prepare`
@@ -123,7 +125,9 @@ test("opens only the pin menu on a pin", async ({ browser, testPins }, testInfo)
 test("keeps a short tap on a pin", async ({ browser, testPins }, testInfo) => {
   const { diver, page, name } = await openOnPin(browser, testInfo, testPins);
   try {
-    await markerOf(page, name).click();
+    // A finger's tap goes through the touch events that start a long press; a click would not.
+    const marker = markerOf(page, name);
+    await (testInfo.project.use.hasTouch ? marker.tap() : marker.click());
 
     await expect(page.locator(".pin-sheet").getByRole("heading", { name })).toBeVisible();
     await expect(page.getByRole("menu")).toHaveCount(0);

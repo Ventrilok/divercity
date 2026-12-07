@@ -81,7 +81,7 @@ describe.each([
   });
 });
 
-describe("the pin a menu was opened on", () => {
+describe("the pin a marker tap opens", () => {
   it("is acted on while it is still there", () => {
     const act = vi.fn();
     actOnPin([buoy, wreck], "wreck", act);

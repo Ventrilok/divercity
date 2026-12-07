@@ -35,7 +35,7 @@ export function pinById(pins: readonly Pin[], id: string): Pin | undefined {
   return pins.find((candidate) => candidate.id === id);
 }
 
-/** The pin with that id, acted on; a pin gone meanwhile is left alone. */
+/** The pin a marker tap opens, acted on; a pin gone meanwhile is left alone. */
 export function actOnPin(pins: readonly Pin[], id: string, act: (pin: Pin) => void): void {
   const pin = pinById(pins, id);
   if (pin) act(pin);
