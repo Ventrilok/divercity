@@ -153,7 +153,10 @@ test("moves the menu to a second right click", async ({ browser }, testInfo) => 
     await expect
       .poll(async () => {
         const box = await pointMenu(page).boundingBox();
-        return box ? Math.hypot(box.x - second.x, box.y - second.y) : Infinity;
+        if (!box) return Infinity;
+        // Near the map's right edge the menu opens on the left of the pointer.
+        const dx = Math.min(Math.abs(box.x - second.x), Math.abs(box.x + box.width - second.x));
+        return Math.hypot(dx, box.y - second.y);
       })
       .toBeLessThanOrEqual(2);
     await expect(page.getByRole("menu")).toHaveCount(1);
