@@ -6,7 +6,7 @@ import type {
 } from "maplibre-gl";
 import { swisstopoSource } from "./basemaps";
 import { depthLayers, depthSource } from "./depth-layers";
-import { isobathLayers, isobathSource } from "./isobath-layers";
+import { isobathLayers, isobathLook, isobathSource } from "./isobath-layers";
 import type { MapPalette } from "./map-palette";
 
 export type MapViewName = "bathymetry" | "aerial" | "national";
@@ -29,12 +29,12 @@ function bathymetryBasemapPaint(scheme: MapPalette["scheme"]): RasterPaint {
 
 function layersFor(view: MapViewName, palette: MapPalette): LayerSpecification[] {
   const basemap: LayerSpecification = { id: "basemap", type: "raster", source: "basemap" };
-  if (view === "aerial") return [basemap, ...isobathLayers(palette.isobathOnPhoto, palette)];
-  if (view === "national") return [basemap, ...isobathLayers(palette.isobath, palette)];
+  const isobaths = isobathLayers(isobathLook(view, palette));
+  if (view !== "bathymetry") return [basemap, ...isobaths];
   return [
     { ...basemap, paint: bathymetryBasemapPaint(palette.scheme) },
     ...depthLayers(palette.water),
-    ...isobathLayers(palette.isobath, palette),
+    ...isobaths,
   ];
 }
 

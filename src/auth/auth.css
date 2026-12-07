@@ -45,7 +45,7 @@ a.account-button {
 }
 
 /* Below 768 px the account is a 44 px disc: the initials, or a person for « Se connecter ». */
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .account-button[data-initials] {
     width: 44px;
     overflow: hidden;

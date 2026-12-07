@@ -71,6 +71,9 @@
   --water-9: #37719a;
   --isobath: #1f4e79;
   --isobath-photo: #ffffff; /* added: contours on the aerial photo, in both themes */
+  /* added: contours and their labels on the national map, which stays light in both themes */
+  --isobath-national: #1f4e79;
+  --isobath-national-halo: #ffffff;
   --land: #f4f4f2;
   --land-stroke: #8a8a8a;
   --land-label: #4f4f4f;
@@ -146,6 +149,8 @@
   --water-9: #0b1f2c;
   --isobath: #8be3f2;
   --isobath-photo: #ffffff;
+  --isobath-national: #1f4e79;
+  --isobath-national-halo: #ffffff;
   --land: #1c2328;
   --land-stroke: #4a5a64;
   --land-label: #9aa7b0;

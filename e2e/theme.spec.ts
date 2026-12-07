@@ -72,3 +72,22 @@ test("marks the chosen theme in its menu", async ({ page }) => {
   await expect(choiceButton(page, "auto")).toHaveAttribute("aria-pressed", "false");
   await expect(choiceButton(page, "dark")).toHaveAttribute("aria-pressed", "false");
 });
+
+test("follows a theme chosen in another tab of the site", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/contact");
+  const other = await page.context().newPage();
+  await other.emulateMedia({ colorScheme: "light" });
+  await other.goto("/contact");
+  await choose(other, "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expectChosen(page, "dark");
+  await other.close();
+});
+
+test("keeps dark text on orange in the dark theme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/connexion");
+  const send = page.getByRole("main").getByRole("button", { name: fr.auth.submit });
+  await expect(send).toHaveCSS("color", "rgb(17, 17, 17)");
+});

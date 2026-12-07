@@ -21,22 +21,35 @@ function apply(): void {
   document.documentElement.dataset.theme = resolveTheme(choice, matchMedia(DEVICE_DARK).matches);
 }
 
-/** Draws the chosen theme and follows the device while the choice is automatic. Called once, at start-up. */
+function show(next: ThemeChoice): void {
+  choice = next;
+  apply();
+  listeners.forEach((listener) => listener());
+}
+
+// A choice made in another tab of the site reaches this one too.
+function followOtherTabs(event: StorageEvent): void {
+  if (event.key === STORAGE_KEY || event.key === null) show(storedChoice());
+}
+
+/**
+ * Draws the chosen theme, follows the device while the choice is automatic and follows a choice made in another
+ * tab. Called once, at start-up.
+ */
 export function startTheme(): void {
   apply();
   matchMedia(DEVICE_DARK).addEventListener("change", apply);
+  window.addEventListener("storage", followOtherTabs);
 }
 
 export function setThemeChoice(next: ThemeChoice): void {
-  choice = next;
   try {
     if (next === "auto") localStorage.removeItem(STORAGE_KEY);
     else localStorage.setItem(STORAGE_KEY, next);
   } catch {
     // Storage refused (private browsing): the choice lasts until the page closes.
   }
-  apply();
-  listeners.forEach((listener) => listener());
+  show(next);
 }
 
 function subscribe(listener: () => void): () => void {

@@ -11,6 +11,9 @@ export type MapPalette = {
   water: readonly WaterBand[];
   isobath: string;
   isobathOnPhoto: string;
+  /** The national map is not drawn dark: its contours keep the light theme's blue on a white halo. */
+  isobathNational: string;
+  isobathNationalHalo: string;
   /** Behind label text and under the measure line. */
   surface: string;
   accent: string;
@@ -38,6 +41,8 @@ export function readMapPalette(
     water: WATER_BANDS.map(([topM, name]) => ({ topM, colour: token(name) })),
     isobath: token("--isobath"),
     isobathOnPhoto: token("--isobath-photo"),
+    isobathNational: token("--isobath-national"),
+    isobathNationalHalo: token("--isobath-national-halo"),
     surface: token("--surface"),
     accent: token("--accent"),
   };
