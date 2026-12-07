@@ -62,22 +62,27 @@ body {
   outline-offset: 2px;
 }
 
+/* The page is grey and the map, the panel and the pages are rounded surfaces on it: 8 px apart on a phone,
+   16 px from 768 px. */
 .app {
   display: flex;
   flex-direction: column;
   height: 100%;
+  background: var(--bg);
 }
 
 .app-main {
   display: flex;
   flex: 1;
   min-height: 0;
+  padding: 0 8px 8px;
 }
 
 .app-body {
   display: flex;
   flex: 1;
   flex-direction: column;
+  gap: 8px;
   min-width: 0;
   min-height: 0;
 }
@@ -87,6 +92,8 @@ body {
   flex: 1;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
+  border-radius: 20px;
   container: map / inline-size;
 }
 
@@ -96,21 +103,18 @@ body {
   }
 }
 
-/* From 768 px the page is grey and the map, the panel and the pages are rounded surfaces on it. */
 @media (min-width: 768px) {
   .app {
     box-sizing: border-box;
     padding: 0 20px 20px;
-    background: var(--bg);
+  }
+
+  .app-main {
+    padding: 0;
   }
 
   .app-main,
   .app-body {
     gap: 16px;
-  }
-
-  .map-area {
-    overflow: hidden;
-    border-radius: 20px;
   }
 }

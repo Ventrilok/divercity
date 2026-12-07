@@ -5,9 +5,12 @@ import { mapBox } from "./pointer";
 
 const DESKTOP_FROM = 1024;
 const TABLET_FROM = 600;
-// The header spans the window above the map and the panel: 60 px below 600 px, 64 px from there. From 768 px it
-// is 76 px high on the grey page, which keeps 20 px around the surfaces and 16 px between them.
+// On a phone the header is 60 px high and the tabs take 68 px at the foot, with 8 px between the surfaces; up to
+// 768 px the header is 64 px high. From 768 px it is 76 px high on the grey page, which keeps 20 px around the
+// surfaces and 16 px between them.
 const HEADER_PHONE = 60;
+const TABS_PHONE = 68;
+const GAP_PHONE = 8;
 const HEADER_WIDE = 64;
 const SHELL_FROM = 768;
 const HEADER_SHELL = 76;
@@ -53,14 +56,15 @@ test("places the pins panel for the screen size", async ({ page }) => {
     await toggle.click();
     await expect.poll(async () => (await panel.boundingBox())?.width).toBe(48);
   } else {
-    expect(await panel.boundingBox()).toMatchObject({ y: viewport.height - 56, height: 56 });
+    const bottom = viewport.height - TABS_PHONE - GAP_PHONE;
+    expect(await panel.boundingBox()).toMatchObject({ y: bottom - 56, height: 56 });
     await toggle.click();
     await expect(title).toBeVisible();
     const open = await panel.boundingBox();
-    const body = viewport.height - HEADER_PHONE;
+    const body = bottom - HEADER_PHONE;
     expect(Math.abs((open?.height ?? 0) - Math.round(0.6 * body))).toBeLessThanOrEqual(1);
     const map = await mapBox(page);
-    expect(Math.abs(map.y + map.height - (open?.y ?? 0))).toBeLessThanOrEqual(1);
+    expect(Math.abs(map.y + map.height + GAP_PHONE - (open?.y ?? 0))).toBeLessThanOrEqual(1);
   }
 });
 

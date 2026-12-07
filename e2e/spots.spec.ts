@@ -24,14 +24,13 @@ const pins: Record<string, Lv95> = {
 const touches: Record<string, Lv95> = { measure: MEASURE.centre };
 for (const [row, sizes] of Object.entries(SPOTS)) {
   for (const size of SIZES) {
-    const target = row === "depthTap" ? touches : pins;
+    const target = row === "depthTap" || row === "deselectBare" ? touches : pins;
     target[`${row}.${size}`] = sizes[size];
   }
 }
 for (const size of SIZES) {
-  const { names, deselect, marker } = SPOTS;
+  const { names, marker } = SPOTS;
   pins[`names+100.${size}`] = { e: names[size].e, n: names[size].n + 100 };
-  touches[`deselect bare.${size}`] = { e: deselect[size].e, n: deselect[size].n - 400 };
   touches[`marker bare.${size}`] = { e: marker[size].e, n: 1_200_500 };
   touches[`long press.${size}`] = LONG_PRESS_SPOTS[size];
   pins[`pin menu.${size}`] = PIN_MENU_SPOTS[size];

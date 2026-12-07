@@ -168,10 +168,10 @@
   }
 }
 
-@media (min-width: 768px) {
-  .pins-panel {
-    border: 0;
-    border-radius: 20px;
-    box-shadow: none;
-  }
+/* A rounded surface on the grey page, at every size. */
+.pins-panel,
+.pins-panel[data-open] {
+  border: 0;
+  border-radius: 20px;
+  box-shadow: none;
 }

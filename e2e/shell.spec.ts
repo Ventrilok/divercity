@@ -19,13 +19,13 @@ test("links to Contact and À propos from 768 px, marking the page shown", async
   await expect(nav).toBeHidden();
 });
 
-test("lays the map on the grey page as a rounded surface from 768 px", async ({ page }) => {
-  await page.setViewportSize({ width: 768, height: 800 });
+test("lays the map on the grey page as a rounded surface, at every size", async ({ page }) => {
   await page.goto("/boudry-plage");
-  expect(await styleOf(page, ".map-area", "borderTopLeftRadius")).toBe("20px");
-  expect(await styleOf(page, ".app", "backgroundColor")).toBe("rgb(236, 238, 240)");
-  await page.setViewportSize({ width: 767, height: 800 });
-  expect(await styleOf(page, ".map-area", "borderTopLeftRadius")).toBe("0px");
+  for (const width of [768, 767]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await styleOf(page, ".map-area", "borderTopLeftRadius")).toBe("20px");
+    expect(await styleOf(page, ".app", "backgroundColor")).toBe("rgb(236, 238, 240)");
+  }
 });
 
 const menuOf = (page: Page) => page.getByRole("navigation", { name: fr.menu.label });
@@ -45,7 +45,7 @@ test("opens the menu wide from 1200 px and narrow below, until the diver chooses
   await expect(menuOf(page).getByRole("button", { name: fr.menu.collapse })).toBeVisible();
   await expect.poll(() => widthOf(page)).toBe(248);
   await page.setViewportSize({ width: 767, height: 800 });
-  await expect(menuOf(page)).toBeHidden();
+  await expect(page.locator(".side-menu")).toBeHidden();
 });
 
 test("leads to the pins screen and back from the menu, marking the screen shown", async ({
@@ -93,4 +93,34 @@ test("leads back to the map from the site's name", async ({ page }) => {
   await page.goto("/contact");
   await page.getByRole("link", { name: fr.appName }).click();
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+});
+
+test("puts Carte, Épingles and Moi in tabs at the foot of a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/boudry-plage");
+  const tabs = page.getByRole("navigation", { name: fr.menu.label });
+  const box = await tabs.boundingBox();
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBe(844 - 8);
+  await expect(tabs.getByRole("link", { name: fr.menu.map })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  for (const tab of await tabs.getByRole("link").all()) {
+    const tabBox = await tab.boundingBox();
+    expect(tabBox?.width).toBeGreaterThanOrEqual(44);
+    expect(tabBox?.height).toBeGreaterThanOrEqual(44);
+  }
+  const me = tabs.getByRole("link", { name: fr.menu.me });
+  await me.click();
+  await expect(page.getByRole("heading", { name: fr.screens.titles.profile })).toBeFocused();
+  await expect(me).toHaveAttribute("aria-current", "page");
+  await page.setViewportSize({ width: 768, height: 844 });
+  await expect(page.locator(".tab-bar")).toBeHidden();
+});
+
+test("keeps the tabs off Contact and À propos", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/a-propos");
+  await expect(page.getByRole("heading", { name: "À propos" })).toBeVisible();
+  await expect(page.locator(".tab-bar")).toHaveCount(0);
 });
