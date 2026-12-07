@@ -38,7 +38,7 @@ test("shares the link of a pin", async ({ browser, context, page, testPins }, te
   const diver = await openAsDiver(browser, testInfo, "b");
   try {
     const id = await testPins.create(diver.token, { name, type: "wreck", at: SPOTS.link[size] });
-    const link = `${String(testInfo.project.use.baseURL)}/?pin=${id}`;
+    const link = `${String(testInfo.project.use.baseURL)}/boudry-plage?pin=${id}`;
     if (size === "desktop") {
       await context.grantPermissions(["clipboard-read", "clipboard-write"]);
       await page.addInitScript(() => {
