@@ -116,9 +116,10 @@
 
 /* A container query here: the column follows the width of the map, as the view pills do.
    The media query below follows the device instead: touch screens have no zoom buttons. */
+/* Below the site and the filters, which span a narrow map. */
 @container map (max-width: 599px) {
   .maplibregl-ctrl-top-right {
-    top: 10px;
+    top: 116px;
     right: 10px;
   }
 }

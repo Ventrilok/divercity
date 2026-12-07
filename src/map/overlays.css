@@ -1,0 +1,62 @@
+/* Top left of the map, in a column: the site over a narrow map, the filters, the view pills over a wide one.
+   Only the controls take the pointer: the map between them stays draggable. */
+.map-top-left {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.map-top-left > * {
+  pointer-events: auto;
+}
+
+.map-site {
+  display: none;
+}
+
+@container map (max-width: 599px) {
+  .map-top-left {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    gap: 8px;
+  }
+
+  .map-site {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: 44px;
+    margin: 0;
+    padding: 0 16px 0 8px;
+    border-radius: 22px;
+    background: var(--surface);
+    box-shadow: var(--shadow-float);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .map-site-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    background: var(--inverse);
+    color: var(--on-inverse);
+  }
+
+  .map-site-icon .icon {
+    width: 16px;
+    height: 16px;
+  }
+}

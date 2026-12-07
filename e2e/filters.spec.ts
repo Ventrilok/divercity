@@ -16,9 +16,17 @@ async function openPanelOnSite(page: Page) {
   return page.locator(".pins-panel");
 }
 
-// Each pill's number equals the rows left when only its type is checked (other tests share the site: no fixed totals).
-async function expectCountsMatchRows(panel: Locator) {
-  const pills = panel.locator(".pin-filter");
+// « Type », over the map, opens the types to show.
+async function openTypes(page: Page) {
+  await page.getByRole("button", { name: new RegExp(`^${fr.filters.type}`) }).click();
+  const types = page.locator(".type-filter-list");
+  await expect(types).toBeVisible();
+  return types;
+}
+
+// Each type's number equals the rows left when only it is checked (other tests share the site: no fixed totals).
+async function expectCountsMatchRows(types: Locator, panel: Locator) {
+  const pills = types.locator(".pin-filter");
   const labels = Object.values(fr.pinTypes);
   const shown: number[] = [];
   for (const label of labels) {
@@ -27,12 +35,12 @@ async function expectCountsMatchRows(panel: Locator) {
   }
   for (const [index, label] of labels.entries()) {
     for (const other of labels) {
-      const box = panel.getByRole("checkbox", { name: other });
+      const box = types.getByRole("checkbox", { name: other });
       await (other === label ? box.check() : box.uncheck());
     }
     await expect(panel.locator(".pin-item")).toHaveCount(shown[index] ?? -1);
   }
-  for (const label of labels) await panel.getByRole("checkbox", { name: label }).check();
+  for (const label of labels) await types.getByRole("checkbox", { name: label }).check();
 }
 
 test("filters the map and the list by type", async ({ browser, page, testPins }, testInfo) => {
@@ -51,16 +59,17 @@ test("filters the map and the list by type", async ({ browser, page, testPins },
     await expect(wreckItem).toBeVisible();
     await expect(panel.getByRole("button", { name: hazard })).toBeVisible();
 
-    await panel.getByRole("checkbox", { name: fr.pinTypes.wreck }).uncheck();
+    const types = await openTypes(page);
+    await types.getByRole("checkbox", { name: fr.pinTypes.wreck }).uncheck();
     await expect(wreckItem).toHaveCount(0);
     await expect(wreckMarker).toHaveCount(0);
     await expect(panel.getByRole("button", { name: hazard })).toBeVisible();
     await expect(hazardMarker).toBeVisible();
 
-    await panel.getByRole("checkbox", { name: fr.pinTypes.wreck }).check();
+    await types.getByRole("checkbox", { name: fr.pinTypes.wreck }).check();
     await expect(wreckItem).toBeVisible();
     await expect(wreckMarker).toBeVisible();
-    await expectCountsMatchRows(panel);
+    await expectCountsMatchRows(types, panel);
   } finally {
     await diver.close();
   }
@@ -73,12 +82,13 @@ test("says when the filters hide every pin", async ({ browser, page, testPins },
   try {
     const panel = await openPanelOnSite(page);
     await expect(panel.getByRole("button", { name })).toBeVisible();
+    const types = await openTypes(page);
     for (const label of Object.values(fr.pinTypes)) {
-      await panel.getByRole("checkbox", { name: label }).uncheck();
+      await types.getByRole("checkbox", { name: label }).uncheck();
     }
     await expect(panel.getByText(fr.pins.noMatch)).toBeVisible();
     await expect(page.locator(".map-area .pin-marker")).toHaveCount(0);
-    await expect(panel.getByRole("checkbox", { name: fr.pinTypes.wreck })).toBeVisible();
+    await expect(types.getByRole("checkbox", { name: fr.pinTypes.wreck })).toBeVisible();
   } finally {
     await diver.close();
   }
@@ -98,10 +108,11 @@ test("keeps the focus on a filter after coming back from a sheet", async ({
     await panel.getByRole("button", { name: BACK_TO_LIST }).click();
     await expect(panel.getByRole("button", { name })).toBeFocused();
 
+    const types = await openTypes(page);
     for (const label of Object.values(fr.pinTypes)) {
-      await panel.getByRole("checkbox", { name: label }).uncheck();
+      await types.getByRole("checkbox", { name: label }).uncheck();
     }
-    const wreck = panel.getByRole("checkbox", { name: fr.pinTypes.wreck });
+    const wreck = types.getByRole("checkbox", { name: fr.pinTypes.wreck });
     await wreck.check();
     await expect(panel.getByRole("button", { name })).toBeVisible();
     await expect(wreck).toBeFocused();
@@ -110,9 +121,26 @@ test("keeps the focus on a filter after coming back from a sheet", async ({
   }
 });
 
-test("keeps the icon of an unchecked pill", async ({ page }) => {
-  const panel = await openPanelOnSite(page);
-  const pill = panel.locator(".pin-filter").filter({ hasText: fr.pinTypes.wreck });
-  await panel.getByRole("checkbox", { name: fr.pinTypes.wreck }).uncheck();
+test("keeps the icon of an unchecked type", async ({ page }) => {
+  await page.goto("/");
+  const types = await openTypes(page);
+  const pill = types.locator(".pin-filter").filter({ hasText: fr.pinTypes.wreck });
+  await types.getByRole("checkbox", { name: fr.pinTypes.wreck }).uncheck();
   await expect(pill.locator(".pin-badge")).toBeVisible();
+});
+
+test("says on « Type » which types show", async ({ page }) => {
+  await page.goto("/");
+  const button = page.getByRole("button", { name: new RegExp(`^${fr.filters.type}`) });
+  await expect(button).toHaveText(`${fr.filters.type}${fr.filters.all}`);
+  const types = await openTypes(page);
+  await types.getByRole("checkbox", { name: fr.pinTypes.wreck }).uncheck();
+  await expect(button).toHaveText(`${fr.filters.type}${fr.filters.some(6)}`);
+  for (const label of Object.values(fr.pinTypes)) {
+    if (label !== fr.pinTypes.hazard) await types.getByRole("checkbox", { name: label }).uncheck();
+  }
+  await expect(button).toHaveText(`${fr.filters.type}${fr.pinTypes.hazard}`);
+  await page.keyboard.press("Escape");
+  await expect(types).toBeHidden();
+  await expect(button).toBeFocused();
 });
