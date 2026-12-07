@@ -1,8 +1,6 @@
 import type { LayerSpecification, VectorSourceSpecification } from "maplibre-gl";
+import type { MapPalette } from "./map-palette";
 import { TILES_MAX_ZOOM, tilesUrl } from "./site";
-
-export const DARK_ISOBATH = "#1F4E79";
-export const LIGHT_ISOBATH = "#ffffff";
 
 export function isobathSource(origin: string): VectorSourceSpecification {
   return {
@@ -12,7 +10,7 @@ export function isobathSource(origin: string): VectorSourceSpecification {
   };
 }
 
-export function isobathLayers(lineColor: string): LayerSpecification[] {
+export function isobathLayers(lineColor: string, palette: MapPalette): LayerSpecification[] {
   return [
     {
       id: "isobaths",
@@ -38,8 +36,8 @@ export function isobathLayers(lineColor: string): LayerSpecification[] {
         "text-size": 12,
       },
       paint: {
-        "text-color": DARK_ISOBATH,
-        "text-halo-color": LIGHT_ISOBATH,
+        "text-color": palette.isobath,
+        "text-halo-color": palette.surface,
         "text-halo-width": 1.5,
       },
     },

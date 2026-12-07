@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { MEASURE_CASING_PAINT, MEASURE_LINE_PAINT } from "./measure-layers";
+import { readMapPalette } from "./map-palette";
+import { measureCasingPaint, measureLinePaint } from "./measure-layers";
+
+const PALETTE = readMapPalette((name) => name.replace("--", "token:"));
 
 describe("measure line paint", () => {
   it("draws a dashed accent line", () => {
-    expect(MEASURE_LINE_PAINT["line-color"]).toBe("#FF7A1A");
-    expect(MEASURE_LINE_PAINT["line-dasharray"]).toEqual([2, 1.5]);
+    expect(measureLinePaint(PALETTE)["line-color"]).toBe("token:accent");
+    expect(measureLinePaint(PALETTE)["line-dasharray"]).toEqual([2, 1.5]);
   });
 
-  it("keeps a white casing wider than the line", () => {
-    expect(MEASURE_CASING_PAINT["line-color"]).toBe("#ffffff");
-    expect(MEASURE_CASING_PAINT["line-width"]).toBeGreaterThan(
-      MEASURE_LINE_PAINT["line-width"] as number,
-    );
+  it("keeps a casing in the surface colour, wider than the line", () => {
+    const casing = measureCasingPaint(PALETTE);
+    expect(casing["line-color"]).toBe("token:surface");
+    expect(casing["line-width"]).toBeGreaterThan(measureLinePaint(PALETTE)["line-width"] as number);
   });
 });

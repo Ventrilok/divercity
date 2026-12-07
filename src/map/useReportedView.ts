@@ -1,6 +1,7 @@
 import { useMemo, useState, type RefObject } from "react";
 import type { MapRef, ViewStateChangeEvent } from "react-map-gl/maplibre";
 import type { LinkedView, MapLayer } from "../lib/map-link";
+import { useMapPalette } from "./map-palette";
 import { isSilentMove } from "./silent-move";
 import { mapStyle } from "./style";
 
@@ -14,8 +15,10 @@ export function useReportedView(
   onViewChange: (view: LinkedView) => void,
 ) {
   const [layer, setLayerState] = useState<MapLayer>(initialLayer);
-  // Rebuilt only when the layer changes: a new object at each render would make the map recompute its style.
-  const style = useMemo(() => mapStyle(layer, window.location.origin), [layer]);
+  const palette = useMapPalette();
+  // Rebuilt only when the layer or the colours change: a new object at each render would make the map
+  // recompute its style.
+  const style = useMemo(() => mapStyle(layer, window.location.origin, palette), [layer, palette]);
 
   const setLayer = (next: MapLayer) => {
     setLayerState(next);

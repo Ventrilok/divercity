@@ -1,16 +1,14 @@
 import type { LineLayerSpecification } from "maplibre-gl";
-
-/** The accent of the interface. */
-export const MEASURE_COLOR = "#FF7A1A";
+import type { MapPalette } from "./map-palette";
 
 type LinePaint = NonNullable<LineLayerSpecification["paint"]>;
 
-/** White under the line so it shows on the dark lake and on the light map. */
-export const MEASURE_CASING_PAINT: LinePaint = { "line-color": "#ffffff", "line-width": 6 };
+/** Under the line in the surface colour, so it shows on the dark lake and on the light map. */
+export function measureCasingPaint(palette: MapPalette): LinePaint {
+  return { "line-color": palette.surface, "line-width": 6 };
+}
 
 /** Dashed accent line, as in the mockup. */
-export const MEASURE_LINE_PAINT: LinePaint = {
-  "line-color": MEASURE_COLOR,
-  "line-width": 3,
-  "line-dasharray": [2, 1.5],
-};
+export function measureLinePaint(palette: MapPalette): LinePaint {
+  return { "line-color": palette.accent, "line-width": 3, "line-dasharray": [2, 1.5] };
+}
