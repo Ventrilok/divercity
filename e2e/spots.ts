@@ -87,6 +87,14 @@ export const MEASURE_PINS = {
   q: { e: 2_557_000, n: 1_199_300 },
 } satisfies Record<string, Lv95>;
 
+// Where pin-menu.spec.ts puts its pin, seen at zoom 17: in corners of the site, 280 m from any other pin or
+// touch. « keeps an open form » adds a second pin 40 m north of it.
+export const PIN_MENU_SPOTS = {
+  phone: { e: 2_556_400, n: 1_201_300 },
+  tablet: { e: 2_557_600, n: 1_201_300 },
+  desktop: { e: 2_556_400, n: 1_199_400 },
+} satisfies Record<Size, Lv95>;
+
 // Where a long press (touch) or a right click (mouse) starts a placement. No pin is saved here.
 export const LONG_PRESS_SPOTS = {
   phone: { e: 2_557_200, n: 1_200_100 },

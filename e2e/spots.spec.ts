@@ -5,6 +5,7 @@ import {
   LONG_PRESS_SPOTS,
   MEASURE,
   MEASURE_PINS,
+  PIN_MENU_SPOTS,
   SPOTS,
   STACK,
   STATUS_B,
@@ -33,6 +34,7 @@ for (const size of SIZES) {
   touches[`deselect bare.${size}`] = { e: deselect[size].e, n: deselect[size].n - 400 };
   touches[`marker bare.${size}`] = { e: marker[size].e, n: 1_200_500 };
   touches[`long press.${size}`] = LONG_PRESS_SPOTS[size];
+  pins[`pin menu.${size}`] = PIN_MENU_SPOTS[size];
 }
 for (const [name, point] of Object.entries(DEPTH_POINTS)) touches[`depth.${name}`] = point;
 
