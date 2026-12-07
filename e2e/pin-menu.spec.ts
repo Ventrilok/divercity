@@ -7,6 +7,7 @@ import { confirmPlacement, startPlacement } from "./placement";
 import { holdFinger, mapBox, screenPositionInView, viewAt, viewLink } from "./pointer";
 import type { TestPin } from "./pins-api";
 import { expectReadyAsDiver } from "./session";
+import { catchShare } from "./share";
 import { PIN_MENU_SPOTS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -17,23 +18,32 @@ test.beforeEach(async ({ request }) => {
 type TestPins = { create: (token: string, pin: TestPin) => Promise<string> };
 
 const ZOOM = 17;
-const PIN_ITEMS = [fr.pins.edit, fr.pins.remove, fr.mapMenu.measureFrom];
+const PIN_ITEMS = [fr.pins.edit, fr.pins.remove, fr.mapMenu.measureFrom, fr.mapMenu.share];
 const pinMenu = (page: Page, name: string) =>
   page.getByRole("menu", { name: fr.mapMenu.pinLabel(name) });
 const markerOf = (page: Page, name: string) =>
-  page.locator(".map-area").getByRole("button", { name: `${name}, Épave`, exact: true });
+  page
+    .locator(".map-area")
+    .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}`, exact: true });
 const north = (spot: Lv95, metres: number): Lv95 => ({ e: spot.e, n: spot.n + metres });
 
-// A diver's pin at the spot, and the map opened on it at zoom 17, where no other test's pin shows.
-async function openOnPin(browser: Browser, testInfo: TestInfo, testPins: TestPins) {
+// A diver's pin at the spot, and the map opened on it at zoom 17, where no other test's pin shows. `prepare`
+// runs before the page opens.
+async function openOnPin(
+  browser: Browser,
+  testInfo: TestInfo,
+  testPins: TestPins,
+  prepare?: (page: Page) => Promise<void>,
+) {
   const spot = PIN_MENU_SPOTS[sizeOf(testInfo)];
   const name = `Menu ${sizeOf(testInfo)} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "a");
-  await testPins.create(diver.token, { name, type: "wreck", at: spot });
+  const id = await testPins.create(diver.token, { name, type: "wreck", at: spot });
+  await prepare?.(diver.page);
   await diver.page.goto(viewLink(viewAt(spot, ZOOM)));
   await expectReadyAsDiver(diver.page);
   await expect(markerOf(diver.page, name)).toBeVisible();
-  return { diver, page: diver.page, name, spot };
+  return { diver, page: diver.page, name, spot, id };
 }
 
 // A right click with a mouse, a long press on a touch screen, on the drop of the marker once the map is still:
@@ -115,7 +125,9 @@ test("opens only the pin menu on a pin", async ({ browser, testPins }, testInfo)
 test("keeps a short tap on a pin", async ({ browser, testPins }, testInfo) => {
   const { diver, page, name } = await openOnPin(browser, testInfo, testPins);
   try {
-    await markerOf(page, name).click();
+    // A finger's tap goes through the touch events that start a long press; a click would not.
+    const marker = markerOf(page, name);
+    await (testInfo.project.use.hasTouch ? marker.tap() : marker.click());
 
     await expect(page.locator(".pin-sheet").getByRole("heading", { name })).toBeVisible();
     await expect(page.getByRole("menu")).toHaveCount(0);
@@ -175,7 +187,8 @@ test("measures from a pin", async ({ browser, testPins }, testInfo) => {
 });
 
 test("keeps an open form", async ({ browser, testPins }, testInfo) => {
-  const { diver, page, name, spot } = await openOnPin(browser, testInfo, testPins);
+  const opened = await openOnPin(browser, testInfo, testPins, (page) => catchShare(page, false));
+  const { diver, page, name, spot } = opened;
   try {
     const other = `Autre ${name}`;
     await testPins.create(diver.token, { name: other, type: "wreck", at: north(spot, 40) });
@@ -184,13 +197,78 @@ test("keeps an open form", async ({ browser, testPins }, testInfo) => {
     await markerOf(page, other).click();
     await page.locator(".pin-sheet").getByRole("button", { name: fr.pins.edit }).click();
     await expect(page.getByLabel(fr.editor.name, { exact: true })).toHaveValue(other);
-    await foldPanel(page);
+    for (const item of [fr.pins.edit, fr.mapMenu.share]) {
+      await foldPanel(page);
+      const menu = await openPinMenu(page, name);
+      await menu.getByRole("menuitem", { name: item }).click();
 
+      await expect(page.getByText(fr.pins.finishEditing)).toBeVisible();
+      await expect(page.getByLabel(fr.editor.name, { exact: true })).toHaveValue(other);
+    }
+    // Nothing went to the share sheet either.
+    expect(await page.evaluate(() => Reflect.get(window, "shared"))).toBeUndefined();
+  } finally {
+    await diver.close();
+  }
+});
+
+test("shares a pin from the menu", async ({ browser, testPins }, testInfo) => {
+  const mouse = !testInfo.project.use.hasTouch;
+  const opened = await openOnPin(browser, testInfo, testPins, (page) => catchShare(page, mouse));
+  const { diver, page, name, id } = opened;
+  try {
     const menu = await openPinMenu(page, name);
-    await menu.getByRole("menuitem", { name: fr.pins.edit }).click();
+    await menu.getByRole("menuitem", { name: fr.mapMenu.share }).click();
 
-    await expect(page.getByText(fr.pins.finishEditing)).toBeVisible();
-    await expect(page.getByLabel(fr.editor.name, { exact: true })).toHaveValue(other);
+    const sheet = page.locator(".pin-sheet");
+    await expect(sheet.getByRole("heading", { name })).toBeVisible();
+    const link = `${String(testInfo.project.use.baseURL)}/?pin=${id}`;
+    if (mouse) {
+      await expect(sheet.getByText(fr.share.copied)).toBeVisible();
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
+    } else {
+      await expect
+        .poll(() => page.evaluate(() => Reflect.get(window, "shared")))
+        .toEqual({ title: name, url: link });
+    }
+  } finally {
+    await diver.close();
+  }
+});
+
+test("announces the copy of a pin's link from its sheet", async ({
+  browser,
+  testPins,
+}, testInfo) => {
+  test.skip(Boolean(testInfo.project.use.hasTouch), "The copy confirmation is the desktop path");
+  const opened = await openOnPin(browser, testInfo, testPins, (page) => catchShare(page, true));
+  const { diver, page, name } = opened;
+  try {
+    await markerOf(page, name).click();
+    // The live region is there, empty, before the copy: one that appears with its text is not read out.
+    const status = page.locator(".pins-panel").getByRole("status");
+    await expect(status).toHaveText("");
+    await page.locator(".pin-sheet").getByRole("button", { name: fr.share.button }).click();
+    await expect(status).toHaveText(fr.share.copied);
+  } finally {
+    await diver.close();
+  }
+});
+
+test("announces a pin shared from its menu", async ({ browser, testPins }, testInfo) => {
+  const opened = await openOnPin(browser, testInfo, testPins, (page) => catchShare(page, true));
+  const { diver, page, name } = opened;
+  try {
+    // No sheet is open yet, and the panel's live region is already there, empty. It stays above the sheet the
+    // menu opens, so the answer that follows is read out: a region that appears with its text is not.
+    await expect(page.locator(".pin-sheet")).toHaveCount(0);
+    const status = page.locator(".pins-panel").getByRole("status");
+    await expect(status).toHaveText("");
+    const menu = await openPinMenu(page, name);
+    await menu.getByRole("menuitem", { name: fr.mapMenu.share }).click();
+
+    await expect(status).toHaveText(fr.share.copied);
+    await expect(page.locator(".pin-sheet").getByText(fr.share.copied)).toBeVisible();
   } finally {
     await diver.close();
   }
@@ -200,6 +278,7 @@ test("keeps a new pin's form from the menu of its marker", async ({ browser }, t
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
+    await catchShare(page, false);
     await page.goto(viewLink(viewAt(PIN_MENU_SPOTS[sizeOf(testInfo)], ZOOM)));
     await expectReadyAsDiver(page);
     await startPlacement(page);
@@ -210,7 +289,7 @@ test("keeps a new pin's form from the menu of its marker", async ({ browser }, t
       .locator(".map-area")
       .getByRole("button", { name: fr.editor.draftMarker, exact: true });
 
-    for (const item of [fr.pins.edit, fr.pins.remove]) {
+    for (const item of [fr.mapMenu.share, fr.pins.edit, fr.pins.remove]) {
       await foldPanel(page);
       await pressPin(page, draft);
       await pinMenu(page, fr.editor.draftMarker).getByRole("menuitem", { name: item }).click();
@@ -219,6 +298,7 @@ test("keeps a new pin's form from the menu of its marker", async ({ browser }, t
       await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toBeVisible();
       await expect(nameField).toHaveValue("Brouillon");
     }
+    expect(await page.evaluate(() => Reflect.get(window, "shared"))).toBeUndefined();
   } finally {
     await diver.close();
   }
@@ -232,8 +312,10 @@ test("shows a visitor only measure and share", async ({ browser, page, testPins 
     await page.waitForLoadState("networkidle");
     await pressPin(page, markerOf(page, name));
 
-    // « Partager » comes with the next step.
-    await expect(pinMenu(page, name).getByRole("menuitem")).toHaveText([fr.mapMenu.measureFrom]);
+    await expect(pinMenu(page, name).getByRole("menuitem")).toHaveText([
+      fr.mapMenu.measureFrom,
+      fr.mapMenu.share,
+    ]);
   } finally {
     await diver.close();
   }

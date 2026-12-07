@@ -39,6 +39,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
               board.editPin &&
               board.askDeletePin && { onEdit: board.editPin, onAskDelete: board.askDeletePin }
             }
+            onPinShare={board.sharePin}
             onPlacingCancel={board.cancelPlacing}
             addButton={narrow ? add : null}
             onMapTap={board.deselect}

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Pin } from "../data/pin-row";
-import { actOnPin, askDeleteFromMenu, editFromMenu } from "./menu-state";
+import { actOnPin, askDeleteFromMenu, editFromMenu, openFromMenu } from "./menu-state";
 import { INITIAL_PANEL, openEditor, placed } from "./panel-state";
 
 const pinNamed = (id: string, lat: number): Pin => ({
@@ -50,9 +50,25 @@ describe("« Supprimer » in a pin's menu", () => {
   });
 });
 
+describe("« Partager » in a pin's menu", () => {
+  it("opens the pin's sheet, with the map brought to the pin", () => {
+    const state = openFromMenu(INITIAL_PANEL, wreck);
+    expect(state.view).toEqual({ kind: "sheet", pinId: "wreck", confirmingDelete: false });
+    expect(state.open).toBe(true);
+    expect(state.focus?.point).toEqual(wreck.point);
+  });
+
+  it("keeps a form open and asks to finish it first", () => {
+    const state = openFromMenu(buoyForm, wreck);
+    expect(state.view).toBe(buoyForm.view);
+    expect(state.notice).toBe("finishEditing");
+  });
+});
+
 describe.each([
   ["Modifier", editFromMenu],
   ["Supprimer", askDeleteFromMenu],
+  ["Partager", openFromMenu],
 ] as const)("« %s » on a marker that is no saved pin", (_, fromMenu) => {
   it("asks to finish the new pin's form first, on its own marker", () => {
     const state = fromMenu(newPinForm, NO_PIN);
@@ -65,7 +81,7 @@ describe.each([
   });
 });
 
-describe("the pin a menu was opened on", () => {
+describe("the pin a marker tap opens", () => {
   it("is acted on while it is still there", () => {
     const act = vi.fn();
     actOnPin([buoy, wreck], "wreck", act);

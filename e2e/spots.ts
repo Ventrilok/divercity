@@ -95,7 +95,7 @@ export const PIN_MENU_SPOTS = {
   desktop: { e: 2_556_400, n: 1_199_400 },
 } satisfies Record<Size, Lv95>;
 
-// Where a long press (touch) or a right click (mouse) starts a placement. No pin is saved here.
+// Where a long press (touch) or a right click (mouse) opens the menu. No pin is saved here.
 export const LONG_PRESS_SPOTS = {
   phone: { e: 2_557_200, n: 1_200_100 },
   tablet: { e: 2_557_500, n: 1_200_100 },

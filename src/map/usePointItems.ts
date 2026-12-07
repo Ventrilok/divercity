@@ -17,13 +17,15 @@ export type PointActions = {
   onMeasureStart: () => void;
   /** `null` for a visitor, who cannot place a pin. */
   onPlaceStart: ((point: Wgs84) => void) | null;
-  /** `null` for a visitor, who can only measure from a pin. */
+  /** `null` for a visitor, who can only measure from a pin and share it. */
   pinMenu: PinMenu | null;
+  /** « Partager » in a pin's menu, for everyone. */
+  onPinShare: (id: string) => void;
 };
 
 /** What the menu of a point of the map or of a pin offers, and how the last place shared from it went. */
 export function usePointItems(mapRef: RefObject<MapRef | null>, actions: PointActions) {
-  const { layer, measure, onMeasureStart, onPlaceStart, pinMenu } = actions;
+  const { layer, measure, onMeasureStart, onPlaceStart, pinMenu, onPinShare } = actions;
   const [shareStatus, setShareStatus] = useState<ShareStatus>(null);
 
   // The link keeps the zoom and the basemap of the moment, centred on the point.
@@ -50,7 +52,11 @@ export function usePointItems(mapRef: RefObject<MapRef | null>, actions: PointAc
   const itemsFor = (target: MenuTarget): MenuItem[] => {
     const { point } = target;
     const measureItem = { label: fr.mapMenu.measureFrom, onChoose: () => measureFrom(point) };
-    if (target.kind === "pin") return [...pinItems(target.pinId), measureItem];
+    if (target.kind === "pin") {
+      const { pinId } = target;
+      const shareItem = { label: fr.mapMenu.share, onChoose: () => onPinShare(pinId) };
+      return [...pinItems(pinId), measureItem, shareItem];
+    }
     return [
       ...(onPlaceStart ? [{ label: fr.pins.add, onChoose: () => onPlaceStart(point) }] : []),
       measureItem,

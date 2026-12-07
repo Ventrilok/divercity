@@ -68,6 +68,7 @@ export const fr = {
     pinLabel: (name: string) => `Actions sur «\u00a0${name}\u00a0»`,
     measureFrom: "Mesurer depuis ici",
     sharePlace: "Partager ce lieu",
+    share: "Partager",
     // The title handed to the system share sheet with the link of a place.
     shareTitle: "DiverCity",
   },

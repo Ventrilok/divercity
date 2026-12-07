@@ -6,6 +6,7 @@ import { PinSheet } from "./PinSheet";
 import { PinsListView, type PinsListViewProps } from "./PinsListView";
 import type { SheetActionsProps } from "./SheetActions";
 import type { PinsLoad } from "./usePins";
+import type { PinShare } from "./useShare";
 
 export type PinsPanelBodyProps = Omit<PinsListViewProps, "allPins"> & {
   load: PinsLoad;
@@ -15,6 +16,8 @@ export type PinsPanelBodyProps = Omit<PinsListViewProps, "allPins"> & {
   onBack: () => void;
   /** `null` unless a signed-in diver can edit or delete the pin of the sheet. */
   sheetActions: SheetActionsProps | null;
+  /** Shares the sheet's pin, and tells how its last share went. */
+  sheetShare: PinShare;
   onRetry: () => void;
 };
 
@@ -24,6 +27,7 @@ export function PinsPanelBody({
   form,
   onBack,
   sheetActions,
+  sheetShare,
   onRetry,
   ...list
 }: PinsPanelBodyProps) {
@@ -36,6 +40,8 @@ export function PinsPanelBody({
         pinCount={list.visiblePins.length}
         onBack={onBack}
         actions={sheetActions}
+        onShare={() => sheetShare.share(sheetPin)}
+        shareStatus={sheetShare.status}
       />
     );
   if (load.status === "loading") return <p>{fr.pins.loading}</p>;

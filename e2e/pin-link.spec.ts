@@ -61,7 +61,7 @@ test("shares the link of a pin", async ({ browser, context, page, testPins }, te
     expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await button.click();
     if (size === "desktop") {
-      await expect(page.getByText(fr.share.copied)).toBeVisible();
+      await expect(page.locator(".pin-sheet").getByText(fr.share.copied)).toBeVisible();
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
     } else {
       await expect
@@ -115,7 +115,7 @@ test("does not bring a pin's share status back after another pin", async ({
     });
     await page.goto(`/?pin=${idA}`);
     await page.getByRole("button", { name: SHARE_BUTTON }).click();
-    await expect(page.getByText(fr.share.copied)).toBeVisible();
+    await expect(page.locator(".pin-sheet").getByText(fr.share.copied)).toBeVisible();
 
     const marker = (name: string) =>
       page.locator(".map-area").getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
@@ -123,7 +123,7 @@ test("does not bring a pin's share status back after another pin", async ({
     await expect(page.getByRole("heading", { level: 3, name: nameB })).toBeVisible();
     await marker(nameA).click();
     await expect(page.getByRole("heading", { level: 3, name: nameA })).toBeVisible();
-    await expect(page.getByText(fr.share.copied)).toBeHidden();
+    await expect(page.locator(".pin-sheet").getByText(fr.share.copied)).toBeHidden();
   } finally {
     await diver.close();
   }

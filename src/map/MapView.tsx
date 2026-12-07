@@ -39,6 +39,8 @@ type MapViewProps = {
   onPlaceStart: ((point: Wgs84) => void) | null;
   /** `null` for a visitor. What « Modifier » and « Supprimer » do in the menu of a pin. */
   pinMenu: PinMenu | null;
+  /** « Partager » in the menu of a pin, for everyone. */
+  onPinShare: (id: string) => void;
   onPlacingCancel: () => void;
   /** Called on a tap on the map that is not ignored (not while placing), so the owner can deselect a pin. */
   onMapTap: () => void;
