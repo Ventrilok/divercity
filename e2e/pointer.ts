@@ -1,4 +1,5 @@
 import { test, type Page } from "@playwright/test";
+import { fr } from "../src/i18n/fr";
 import { lv95ToWgs84, type Lv95, type Wgs84 } from "../src/lib/coords";
 import { BOUDRY } from "../src/map/site";
 
@@ -112,7 +113,7 @@ export async function longPressAt(
 // Moves the held finger `dx` pixels to the right.
 export type Finger = (dx: number) => Promise<void>;
 
-// What starts a placement: a long press on a touch screen, a right click with a mouse.
+// What opens the menu of the map: a long press on a touch screen, a right click with a mouse.
 export async function pressAt(
   page: Page,
   point: Lv95,
@@ -124,6 +125,16 @@ export async function pressAt(
   }
   const { x, y } = screenPosition(point, await mapBox(page));
   await page.mouse.click(x, y, { button: "right" });
+}
+
+// Starts a placement at the point: opens the menu there and chooses "Ajouter une épingle".
+export async function pressToPlace(
+  page: Page,
+  point: Lv95,
+  whileHeld?: (finger: Finger) => Promise<void>,
+): Promise<void> {
+  await pressAt(page, point, whileHeld);
+  await page.getByRole("menuitem", { name: fr.pins.add }).click();
 }
 
 export async function pointAt(page: Page, point: Lv95): Promise<void> {

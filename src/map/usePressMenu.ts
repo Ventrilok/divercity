@@ -1,21 +1,27 @@
 import { useRef } from "react";
 import type { MapMouseEvent, MapTouchEvent } from "react-map-gl/maplibre";
-import type { Wgs84 } from "../lib/coords";
 import { FINGER_TOLERANCE_PX } from "./press-tolerance";
+import type { MenuRequest } from "./useMapMenu";
 import { useStartAfterRelease } from "./useStartAfterRelease";
 
 type Screen = { x: number; y: number };
 
+/** The menu asked on the point of the map under the event. */
+const requestAt = (event: MapMouseEvent): MenuRequest => ({
+  target: { kind: "point", point: { lat: event.lngLat.lat, lon: event.lngLat.lng } },
+  at: { x: event.point.x, y: event.point.y },
+});
+
 /**
- * Starts a placement where the diver pressed. MapLibre fires `contextmenu` for a right click and for a
- * finger held 500 ms; the placement starts at release. Under a held finger a pin is dropped meanwhile
- * (`dropped`); a pan or a second finger cancels the press. Right click: no pin, the start is the same.
+ * Opens the menu where the diver pressed. MapLibre fires `contextmenu` for a right click and for a
+ * finger held 500 ms; the menu opens at release. Under a held finger the point is marked meanwhile
+ * (`held`); a pan or a second finger cancels the press. As the map listens to `contextmenu`, MapLibre
+ * keeps the browser's own menu away, even when a placement or a measure leaves the press unused.
  */
-export function usePlaceStart(onStart: ((point: Wgs84) => void) | null, enabled: boolean) {
-  const press = useStartAfterRelease(onStart, enabled);
+export function usePressMenu(onPress: (request: MenuRequest) => void, enabled: boolean) {
+  const press = useStartAfterRelease(onPress, enabled);
   const down = useRef(false);
   const finger = useRef<Screen | null>(null);
-  if (!onStart) return { props: {}, dropped: null };
 
   const pressed = (at: Screen | null) => {
     press.cancel();
@@ -27,7 +33,7 @@ export function usePlaceStart(onStart: ((point: Wgs84) => void) | null, enabled:
     press.release();
   };
   const props = {
-    // A touch is followed by emulated mouse events: they must not cancel the start it scheduled.
+    // A touch is followed by emulated mouse events: they must not cancel the menu it scheduled.
     onMouseDown: () => !press.isScheduled() && pressed(null),
     onTouchStart: (event: MapTouchEvent) => {
       if (event.points.length > 1) press.cancel();
@@ -48,10 +54,9 @@ export function usePlaceStart(onStart: ((point: Wgs84) => void) | null, enabled:
     },
     onContextMenu: (event: MapMouseEvent) => {
       if (!enabled) return;
-      const point = { lat: event.lngLat.lat, lon: event.lngLat.lng };
-      if (down.current) press.hold(point, finger.current !== null);
-      else onStart(point);
+      if (down.current) press.hold(requestAt(event), finger.current !== null);
+      else onPress(requestAt(event));
     },
   };
-  return { props, dropped: press.dropped };
+  return { props, held: press.held };
 }

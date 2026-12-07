@@ -62,13 +62,14 @@ test("places nothing on a long press while measuring", async ({ browser }, testI
 
     await page.waitForTimeout(500);
     await expect(page.getByRole("region", { name: fr.placement.label })).toHaveCount(0);
-    await expect(page.locator(".dropped-pin")).toHaveCount(0);
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(page.locator(".menu-point")).toHaveCount(0);
     await expect(bar).toBeVisible();
 
-    // Not measuring any more, the same press starts a placement: the absence above is not a missed press.
+    // Not measuring any more, the same press opens the menu: the absence above is not a missed press.
     await bar.getByRole("button", { name: fr.measure.finish }).click();
     await longPressAt(page, MEASURE.a, { at: AT });
-    await expect(page.getByRole("region", { name: fr.placement.label })).toBeVisible();
+    await expect(page.getByRole("menu", { name: fr.mapMenu.pointLabel })).toBeVisible();
   } finally {
     await diver.close();
   }

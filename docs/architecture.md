@@ -135,7 +135,8 @@ Le site est adaptatif : une seule version, utilisable sur téléphone, tablette 
 | Tablette | Carte plein écran, panneau repliable sur le côté |
 | Téléphone | Carte plein écran, panneau en tiroir qui monte du bas, boutons assez grands pour le doigt |
 
-- Gestes tactiles gérés par MapLibre. Un appui long ou un clic droit lance la pose d'une épingle.
+- Gestes tactiles gérés par MapLibre. Un appui long ou un clic droit ouvre un menu : ajouter, mesurer,
+  partager ; sur une épingle : modifier, supprimer, mesurer, partager.
 - Sur écran tactile, la profondeur s'affiche au point touché.
 - La position GPS demande l'accord du navigateur et une connexion HTTPS.
 - Chaque étape est vérifiée sur les trois tailles d'écran, avec un test Playwright par taille.
