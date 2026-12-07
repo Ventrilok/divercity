@@ -38,7 +38,7 @@ test("follows the back and forward buttons, back to the last map view", async ({
   await expect(page).toHaveURL(/zoom=17\.0&view=aerial$/);
   const mapAddress = page.url();
   await page.goto("/a-propos");
-  await page.getByRole("link", { name: fr.appName }).click();
+  await page.getByRole("link", { name: fr.appName, exact: true }).click();
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
   await page.goBack();
   await expect(page.getByRole("heading", { name: fr.about.title })).toBeVisible();
@@ -52,7 +52,7 @@ test("follows the back and forward buttons, back to the last map view", async ({
 
 test("keeps the map view while another screen is open", async ({ page }) => {
   await page.goto("/contact");
-  await page.getByRole("link", BACK_TO_MAP).click();
+  await page.getByRole("link", { name: fr.contact.pin.link }).click();
   await chooseView(page, fr.views.national);
   await expect(page).toHaveURL(/view=national$/);
   const mapAddress = page.url();
