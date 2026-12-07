@@ -29,6 +29,24 @@ test("lays the map on the grey page as a rounded surface from 768 px", async ({ 
 });
 
 const menuOf = (page: Page) => page.getByRole("navigation", { name: fr.menu.label });
+const widthOf = async (page: Page) => (await menuOf(page).boundingBox())?.width;
+
+test("opens the menu wide from 1200 px and narrow below, until the diver chooses", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.goto("/boudry-plage");
+  await expect.poll(() => widthOf(page)).toBe(248);
+  await page.setViewportSize({ width: 1199, height: 800 });
+  await expect.poll(() => widthOf(page)).toBe(76);
+  await menuOf(page).getByRole("button", { name: fr.menu.expand }).click();
+  await expect.poll(() => widthOf(page)).toBe(248);
+  await page.reload();
+  await expect(menuOf(page).getByRole("button", { name: fr.menu.collapse })).toBeVisible();
+  await expect.poll(() => widthOf(page)).toBe(248);
+  await page.setViewportSize({ width: 767, height: 800 });
+  await expect(menuOf(page)).toBeHidden();
+});
 
 test("leads to the pins screen and back from the menu, marking the screen shown", async ({
   page,

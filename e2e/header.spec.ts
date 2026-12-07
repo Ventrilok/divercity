@@ -7,16 +7,14 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-test("shows the site, in the header below 1200 px and in the menu from 1200 px", async ({
-  page,
-}) => {
+test("shows the site, in the header below 768 px and in the menu from 768 px", async ({ page }) => {
   await page.goto("/");
   const banner = page.getByRole("banner");
   const menu = page.getByRole("navigation", { name: "Menu" });
   await expect(banner.getByRole("button", { name: "Langue : FR" })).toBeVisible();
   for (const [width, holder] of [
-    [1199, banner],
-    [1200, menu],
+    [767, banner],
+    [768, menu],
   ] as const) {
     await page.setViewportSize({ width, height: 800 });
     await expect(holder.getByText("Boudry plage")).toBeVisible();
