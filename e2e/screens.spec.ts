@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { viewAt, viewLink } from "./pointer";
 import { MEASURE } from "./spots";
+import { chooseView, viewChoice } from "./views";
 
 const BACK_TO_MAP = { name: fr.screens.backToMap };
 
@@ -52,12 +53,12 @@ test("follows the back and forward buttons, back to the last map view", async ({
 test("keeps the map view while another screen is open", async ({ page }) => {
   await page.goto("/contact");
   await page.getByRole("link", BACK_TO_MAP).click();
-  await page.getByRole("radio", { name: fr.views.national }).check();
+  await chooseView(page, fr.views.national);
   await expect(page).toHaveURL(/view=national$/);
   const mapAddress = page.url();
   await page.goBack();
   await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
   await page.goForward();
-  await expect(page.getByRole("radio", { name: fr.views.national })).toBeChecked();
+  await expect(viewChoice(page, fr.views.national)).toBeChecked();
   await expect(page).toHaveURL(mapAddress);
 });

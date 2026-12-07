@@ -162,3 +162,21 @@ test("keeps the scale clear of the credit on a narrow phone", async ({ page }, t
     }
   }
 });
+
+test("stacks the tools as white pills, « Couches » on top over a narrow map", async ({ page }) => {
+  await page.goto(viewLink(AT));
+  const layers = page.getByRole("button", { name: fr.views.layers });
+  const measure = page.getByRole("button", { name: fr.measure.start });
+  await expect(measure).toBeVisible();
+  const map = await page.locator(".map-area").boundingBox();
+  const narrow = (map?.width ?? 0) < 600;
+  await expect(layers).toBeVisible({ visible: narrow });
+  const groups = page.locator(".maplibregl-ctrl-top-right .maplibregl-ctrl-group:visible");
+  for (const group of await groups.all()) {
+    const radius = await group.evaluate((element) => getComputedStyle(element).borderTopLeftRadius);
+    expect(radius).toBe("22px");
+  }
+  if (!narrow) return;
+  const [top, below] = await Promise.all([layers.boundingBox(), measure.boundingBox()]);
+  expect(top?.y ?? Infinity).toBeLessThan(below?.y ?? 0);
+});

@@ -1,0 +1,77 @@
+/* Over a wide map: a row of pills on a white pill. A popover's own look is undone for it. */
+.view-switcher {
+  position: absolute;
+  inset: 16px auto auto 16px;
+  display: flex;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 22px;
+  overflow: visible;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  color: var(--text);
+  z-index: 1;
+}
+
+/* 44 px tall for the finger, the pill drawn 36 px inside it. */
+.view-switcher label {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 4px 0;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.view-switcher span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+}
+
+.view-switcher label:has(input:checked) span {
+  background: var(--inverse);
+  color: var(--on-inverse);
+  font-weight: 600;
+}
+
+.view-switcher label:has(input:focus-visible) span {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* The radio dot is dropped: the filled pill shows the choice, the input stays focusable. */
+.view-switcher input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/* Over a narrow map, a column beside « Couches », only while open. */
+@container map (max-width: 599px) {
+  .view-switcher:not(:popover-open) {
+    display: none;
+  }
+
+  .view-switcher {
+    position: fixed;
+    position-anchor: --map-views;
+    inset: anchor(top) anchor(left) auto auto;
+    flex-direction: column;
+    min-width: 200px;
+    margin: 0 8px 0 0;
+    padding: 4px;
+    border-radius: 16px;
+    box-shadow: var(--shadow-popover);
+  }
+}

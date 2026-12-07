@@ -25,6 +25,7 @@ export const fr = {
     bathymetry: "Bathymétrie",
     aerial: "Photo aérienne",
     national: "Carte nationale",
+    layers: "Couches de la carte",
   },
   ...frAuth,
   ...frScreens,

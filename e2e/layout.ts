@@ -7,16 +7,18 @@ export const BESIDE_SWITCHER_FROM = 728;
 const DESKTOP_CROSSING = BESIDE_SWITCHER_FROM + 360;
 const TABLET_CROSSING = BESIDE_SWITCHER_FROM + 48;
 
+// Over a narrow map the switcher hides behind « Couches »: the control has only to stay on screen.
 export async function expectClearOfSwitcher(page: Page, control: Locator): Promise<void> {
   const viewport = page.viewportSize();
   const box = await control.boundingBox();
-  const switcher = await page.locator(".view-switcher").boundingBox();
-  if (!viewport || !box || !switcher) throw new Error("Missing box or viewport");
+  if (!viewport || !box) throw new Error("Missing box or viewport");
   const at = `at ${viewport.width} px`;
   expect(box.x, at).toBeGreaterThanOrEqual(0);
   expect(box.y, at).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width, at).toBeLessThanOrEqual(viewport.width);
   expect(box.height, at).toBeGreaterThanOrEqual(44);
+  const switcher = await page.locator(".view-switcher").boundingBox();
+  if (!switcher) return;
   const apartX = box.x >= switcher.x + switcher.width || switcher.x >= box.x + box.width;
   const apartY = box.y >= switcher.y + switcher.height || switcher.y >= box.y + box.height;
   expect(apartX || apartY, `overlap ${at}`).toBe(true);

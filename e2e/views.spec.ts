@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { fr } from "../src/i18n/fr";
 import { expectBoudryTilesServed } from "./tiles";
+import { chooseView, showViewChoices, viewChoice } from "./views";
 
 const CREDIT = "Source : Office fédéral de topographie swisstopo";
 
@@ -9,7 +11,7 @@ test.beforeEach(async ({ request }) => {
 
 test("opens on the bathymetry view", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("radio", { name: "Bathymétrie" })).toBeChecked();
+  await expect(viewChoice(page, "Bathymétrie")).toBeChecked();
 });
 
 test("switches to the aerial photo", async ({ page }) => {
@@ -17,8 +19,8 @@ test("switches to the aerial photo", async ({ page }) => {
   const photo = page.waitForResponse(
     (response) => response.url().includes("ch.swisstopo.swissimage") && response.status() === 200,
   );
-  await page.getByText("Photo aérienne").click();
-  await expect(page.getByRole("radio", { name: "Photo aérienne" })).toBeChecked();
+  await chooseView(page, "Photo aérienne");
+  await expect(viewChoice(page, "Photo aérienne")).toBeChecked();
   await photo;
   await expect(page.getByText(CREDIT)).toBeVisible();
 });
@@ -29,14 +31,15 @@ test("switches to the national map", async ({ page }) => {
     (response) =>
       response.url().includes("ch.swisstopo.pixelkarte-farbe") && response.status() === 200,
   );
-  await page.getByText("Carte nationale").click();
-  await expect(page.getByRole("radio", { name: "Carte nationale" })).toBeChecked();
+  await chooseView(page, "Carte nationale");
+  await expect(viewChoice(page, "Carte nationale")).toBeChecked();
   await colourMap;
   await expect(page.getByText(CREDIT)).toBeVisible();
 });
 
 test("offers view buttons at least 44 px tall", async ({ page }) => {
   await page.goto("/");
+  await showViewChoices(page);
   for (const name of ["Bathymétrie", "Photo aérienne", "Carte nationale"]) {
     const box = await page.locator("label").filter({ hasText: name }).boundingBox();
     expect(box?.height, name).toBeGreaterThanOrEqual(44);
@@ -45,6 +48,7 @@ test("offers view buttons at least 44 px tall", async ({ page }) => {
 
 test("keeps every view button fully inside the screen", async ({ page }) => {
   await page.goto("/");
+  await showViewChoices(page);
   const viewport = page.viewportSize();
   if (!viewport) throw new Error("The viewport size is not set");
   for (const name of ["Bathymétrie", "Photo aérienne", "Carte nationale"]) {
@@ -57,6 +61,7 @@ test("keeps every view button fully inside the screen", async ({ page }) => {
 test("keeps the view buttons inside a 360 px wide screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
+  await showViewChoices(page);
   for (const name of ["Bathymétrie", "Photo aérienne", "Carte nationale"]) {
     const box = await page.locator("label").filter({ hasText: name }).boundingBox();
     expect((box?.x ?? 0) + (box?.width ?? 0), name).toBeLessThanOrEqual(360);
@@ -95,9 +100,31 @@ test("hides the radio dots and keeps the checked choice dark", async ({ page }, 
   const fill = await page
     .locator("label")
     .filter({ hasText: "Bathymétrie" })
+    .locator("span")
     .evaluate((element) => getComputedStyle(element).backgroundColor);
   expect(fill).toBe("rgb(17, 17, 17)");
   await radio.focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("radio", { name: "Photo aérienne" })).toBeChecked();
+});
+
+test("hides the view choices behind « Couches » on a narrow map, beside the button", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const layers = page.getByRole("button", { name: fr.views.layers });
+  const choices = page.locator(".view-switcher");
+  await expect(choices).toBeHidden();
+  await layers.click();
+  await expect(choices).toBeVisible();
+  const [button, list] = [await layers.boundingBox(), await choices.boundingBox()];
+  expect((list?.x ?? 0) + (list?.width ?? 0)).toBeLessThanOrEqual(button?.x ?? 0);
+  await page.getByRole("radio", { name: fr.views.aerial }).check();
+  await expect(viewChoice(page, fr.views.aerial)).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(choices).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(layers).toBeHidden();
+  await expect(choices).toBeVisible();
 });
