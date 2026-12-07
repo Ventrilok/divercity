@@ -45,6 +45,23 @@
   }
 }
 
+/* From 768 px the header's controls are white pills on the page's grey; « Se connecter » is plain text. */
+@media (min-width: 768px) {
+  .account-button[data-initials] {
+    padding-right: 14px;
+    border-radius: 22px;
+    background: var(--surface);
+  }
+
+  .account-button[data-initials]::before {
+    margin-right: 0;
+  }
+
+  .app-header .account-button.button-secondary {
+    background: transparent;
+  }
+}
+
 /* The ellipsis needs a block of its own: it does not apply to loose text inside a flex container. */
 .account-name {
   min-width: 0;

@@ -88,3 +88,21 @@ body {
     flex-direction: row;
   }
 }
+
+/* From 768 px the page is grey and the map, the panel and the pages are rounded surfaces on it. */
+@media (min-width: 768px) {
+  .app {
+    box-sizing: border-box;
+    padding: 0 20px 20px;
+    background: var(--bg);
+  }
+
+  .app-body {
+    gap: 16px;
+  }
+
+  .map-area {
+    overflow: hidden;
+    border-radius: 20px;
+  }
+}

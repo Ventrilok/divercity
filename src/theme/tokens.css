@@ -31,6 +31,10 @@
   --inverse: #111111;
   --on-inverse: #ffffff;
 
+  /* Logo: added, read from the mockups */
+  --logo-disc: #111111;
+  --logo-wave: #9dc8de;
+
   /* États */
   --success: #2e7d4f;
   --success-soft: #e6f4ec;
@@ -105,6 +109,9 @@
 
   --inverse: #ededed;
   --on-inverse: #111111;
+
+  --logo-disc: #2a2d31;
+  --logo-wave: #9dc8de;
 
   --success: #5fd08e;
   --success-soft: #173a2a;

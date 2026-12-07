@@ -167,3 +167,11 @@
     display: block;
   }
 }
+
+@media (min-width: 768px) {
+  .pins-panel {
+    border: 0;
+    border-radius: 20px;
+    box-shadow: none;
+  }
+}
