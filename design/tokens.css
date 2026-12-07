@@ -1,0 +1,116 @@
+/* DiverCity · charte « Bouée » · thèmes clair et sombre
+   Source : maquettes du dossier design/maquettes.
+   Usage : <html data-theme="light|dark">, défaut = préférence système. */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root,
+[data-theme="light"] {
+  /* Typographie */
+  --font-sans: 'Inter', system-ui, sans-serif;     /* titres et textes */
+  --font-mono: 'JetBrains Mono', monospace;         /* profondeurs, caps, coordonnées */
+
+  /* Interface */
+  --bg: #ECEEF0;            /* fond de page, autour des cartes arrondies */
+  --surface: #FFFFFF;       /* cartes, panneaux, barres flottantes */
+  --surface-veil: rgba(255,255,255,0.88); /* mention de source sur la carte */
+  --surface-soft: #F4F4F4;  /* blocs internes, boutons ronds secondaires */
+  --line: #E6E6E6;          /* séparateurs */
+  --border: #CCCCCC;        /* bordures de champs et boutons secondaires */
+  --text: #111111;
+  --text-muted: #555555;
+
+  /* Accent orange bouée : action principale, sélection, mesure. Jamais pour du texte courant. */
+  --accent: #FF7A1A;
+  --on-accent: #111111;
+  --accent-text: #C2540A;   /* orange lisible pour icônes et petits textes */
+  --accent-soft: #FFF0E3;   /* ligne sélectionnée */
+  --accent-softer: #FFE4CF; /* avatar */
+
+  /* Boutons pleins neutres (Modifier, Se connecter, entrée active du menu) */
+  --inverse: #111111;
+  --on-inverse: #FFFFFF;
+
+  /* États */
+  --success: #2E7D4F;  --success-soft: #E6F4EC; --success-on-soft: #174D2E;
+  --danger:  #B03024;  --danger-soft:  #FBE9E7; --danger-on-soft:  #7A2318;
+  --warning-soft: #FFF7F0; --warning-border: #F5C9A6; --warning-text: #B04F00;
+
+  /* Types d'épingles */
+  --pin-epave: #6B4E9B;
+  --pin-structure: #1F2937;
+  --pin-relief: #8B5E34;
+  --pin-faune: #2E7D4F;
+  --pin-repere: #C9A227;
+  --pin-danger: #C0392B;
+  --pin-autre: #9CA3AF;
+  --pin-ring: #FFFFFF;
+
+  /* Carte : bathymétrie du moins profond au plus profond */
+  --map-bg: #D7E9F1;
+  --water-1: #C6E0EC; --water-2: #B3D5E6; --water-3: #9DC8DE;
+  --water-4: #88BAD5; --water-5: #74ABCB; --water-6: #629DC0;
+  --water-7: #538FB5; --water-8: #4480A8; --water-9: #37719A;
+  --isobath: #1F4E79;
+  --land: #F4F4F2; --land-stroke: #8A8A8A; --land-label: #4F4F4F;
+  --river: #A9CDE0;
+  --map-label: #111111;
+
+  /* Ombres */
+  --shadow-float: 0 2px 8px rgba(0,0,0,0.12);
+  --shadow-popover: 0 8px 24px rgba(0,0,0,0.16);
+
+  /* Formes */
+  --radius-card: 20px;   /* surfaces principales : menu, carte, panneaux */
+  --radius-pill: 999px;  /* boutons, filtres, barres flottantes */
+  --radius-field: 12px;  /* champs de formulaire, listes déroulantes de filtres */
+  --radius-inner: 12px;  /* blocs internes */
+  --gap-layout: 16px;    /* entre menu, carte et panneaux */
+  --page-padding: 20px;
+  --touch: 44px;         /* taille minimale des cibles cliquables */
+}
+
+[data-theme="dark"] {
+  --bg: #0E0F11;
+  --surface: #1A1C1F;
+  --surface-veil: rgba(26,28,31,0.88);
+  --surface-soft: #24272B;
+  --line: #2C3035;
+  --border: #3E434A;
+  --text: #EDEDED;
+  --text-muted: #A3A3A3;
+
+  --accent: #FF8A33;
+  --on-accent: #111111;
+  --accent-text: #FF9A4D;
+  --accent-soft: #3A2412;
+  --accent-softer: #4A2A12;
+
+  --inverse: #EDEDED;
+  --on-inverse: #111111;
+
+  --success: #5FD08E;  --success-soft: #173A2A; --success-on-soft: #8FE3B0;
+  --danger:  #F2766A;  --danger-soft:  #3D1C19; --danger-on-soft:  #F5A59C;
+  --warning-soft: #2B1A0E; --warning-border: #6B3A16; --warning-text: #FF9A4D;
+
+  --pin-epave: #B69CE8;
+  --pin-structure: #CBD5E1;
+  --pin-relief: #D9A574;
+  --pin-faune: #5FD08E;
+  --pin-repere: #E8C547;
+  --pin-danger: #F2766A;
+  --pin-autre: #9CA3AF;
+  --pin-ring: #FFFFFF;
+
+  --map-bg: #2D6F84;
+  --water-1: #3B7F93; --water-2: #336F84; --water-3: #2B6175;
+  --water-4: #245468; --water-5: #1E485B; --water-6: #193D4F;
+  --water-7: #143344; --water-8: #102A39; --water-9: #0B1F2C;
+  --isobath: #8BE3F2;
+  --land: #1C2328; --land-stroke: #4A5A64; --land-label: #9AA7B0;
+  --river: #2D5566;
+  --map-label: #EDEDED;
+
+  --shadow-float: 0 2px 8px rgba(0,0,0,0.45);
+  --shadow-popover: 0 8px 24px rgba(0,0,0,0.55);
+}
