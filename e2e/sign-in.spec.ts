@@ -49,7 +49,7 @@ test("sends a new confirmation link to an address not yet confirmed", async ({
   const resend = page.getByRole("button", { name: fr.auth.resend });
   await expect(resend).toBeEnabled({ timeout: 20_000 });
   await resend.click();
-  await expect(page.locator("dialog [role=status]")).toHaveText(fr.auth.resent(diver.email));
+  await expect(page.locator("main [role=status]")).toHaveText(fr.auth.resent(diver.email));
 
   await page.goto(await emailLinkFor(diver.email));
   await expect(page.locator(".account-button")).toHaveText(diver.displayName);
@@ -59,16 +59,15 @@ test("keeps the sign-in button inside the header and the screen", async ({ page 
   for (const width of [null, 360]) {
     if (width) await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
-    await expectInBanner(page, page.getByRole("button", { name: "Se connecter" }));
+    await expectInBanner(page, page.getByRole("link", { name: fr.auth.signIn }));
   }
 });
 
-test("keeps the sign-in window 16 px from the edges of a phone screen", async ({ page }) => {
+test("keeps the sign-in form 16 px from the edges of a phone screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Se connecter" }).click();
-  const box = await page.getByRole("dialog", { name: "Connexion" }).boundingBox();
-  if (!box) throw new Error("The sign-in window is not displayed");
+  await page.goto("/connexion");
+  const box = await page.getByRole("main").locator("form").boundingBox();
+  if (!box) throw new Error("The sign-in form is not displayed");
   expect(box.x).toBeGreaterThanOrEqual(16);
   expect(box.x + box.width).toBeLessThanOrEqual(344);
 });
@@ -77,8 +76,7 @@ test("explains an expired link", async ({ page }) => {
   await page.goto(
     "/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired",
   );
-  const dialog = page.getByRole("dialog", { name: "Connexion" });
-  await expect(dialog).toContainText(fr.auth.linkExpired);
-  await expect(page.locator(".maplibregl-canvas")).toBeVisible();
-  expect(page.url()).not.toContain("#error");
+  await expect(page).toHaveURL(/\/connexion$/);
+  await expect(page.getByRole("main")).toContainText(fr.auth.linkExpired);
+  await expect(page.getByRole("heading", { name: fr.auth.title })).toBeFocused();
 });

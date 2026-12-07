@@ -3,13 +3,12 @@ import { fr } from "../src/i18n/fr";
 import { tokenOf, type Diver } from "./divers";
 import { emailLinkFor } from "./mailpit";
 
-// Opens the sign-in window, fills the address and the password, waits for the captcha and submits.
+// Opens the sign-in page, fills the address and the password, waits for the captcha and submits.
 export async function fillSignIn(page: Page, diver: Diver): Promise<void> {
-  await page.goto("/");
-  await page.getByRole("button", { name: fr.auth.signIn }).click();
+  await page.goto("/connexion");
   await page.getByLabel(fr.auth.email).fill(diver.email);
   await page.getByLabel(fr.auth.password, { exact: true }).fill(diver.password);
-  const send = page.getByRole("dialog").getByRole("button", { name: fr.auth.submit });
+  const send = page.getByRole("main").getByRole("button", { name: fr.auth.submit });
   await expect(send).toBeEnabled({ timeout: 20_000 });
   await send.click();
 }
@@ -19,11 +18,9 @@ export async function signIn(page: Page, diver: Diver): Promise<void> {
   await expect(page.locator(".account-button")).toHaveText(diver.displayName);
 }
 
-// Opens the sign-up screen, fills it, waits for the captcha and presses « Créer le compte ».
+// Opens the sign-up page, fills it, waits for the captcha and presses « Créer le compte ».
 export async function submitSignUp(page: Page, diver: Diver): Promise<void> {
-  await page.goto("/");
-  await page.getByRole("button", { name: fr.auth.signIn }).click();
-  await page.getByRole("button", { name: fr.auth.createAccount }).click();
+  await page.goto("/inscription");
   await page.getByLabel(fr.signUp.displayName).fill(diver.displayName);
   await page.getByLabel(fr.signUp.email).fill(diver.email);
   await page.getByLabel(fr.signUp.password).fill(diver.password);

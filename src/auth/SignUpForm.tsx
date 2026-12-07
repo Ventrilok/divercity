@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import type { NewAccount } from "../data/session";
 import { fr } from "../i18n/fr";
 import { SignUpFields } from "./SignUpFields";
@@ -19,7 +19,8 @@ const PROBLEMS: Partial<Record<SignUpStatus, string>> = {
 // These are the pseudonym's: their message sits under that field.
 const NAME_PROBLEMS: SignUpStatus[] = ["taken", "invalid", "name-refused"];
 
-export function SignUpForm({ onClose, onSignIn }: { onClose: () => void; onSignIn: () => void }) {
+/** The link to sign in instead: the screen makes it, as it knows the addresses. */
+export function SignUpForm({ signInLink }: { signInLink: ReactNode }) {
   const [account, setAccount] = useState<NewAccount>({ displayName: "", email: "", password: "" });
   const [token, setToken] = useState<string | null>(null);
   // A token works once: a new widget is mounted after each send.
@@ -41,7 +42,9 @@ export function SignUpForm({ onClose, onSignIn }: { onClose: () => void; onSignI
 
   return (
     <form onSubmit={(event) => void send(event)}>
-      <h2 id="auth-title">{fr.signUp.title}</h2>
+      <h2 id="auth-title" tabIndex={-1}>
+        {fr.signUp.title}
+      </h2>
       <SignUpFields
         values={account}
         onChange={setAccount}
@@ -60,14 +63,8 @@ export function SignUpForm({ onClose, onSignIn }: { onClose: () => void; onSignI
         </p>
       )}
       <p>
-        {fr.signUp.haveAccount}{" "}
-        <button type="button" className="auth-switch" onClick={onSignIn}>
-          {fr.signUp.signIn}
-        </button>
+        {fr.signUp.haveAccount} {signInLink}
       </p>
-      <button type="button" className="button-secondary" onClick={onClose}>
-        {fr.auth.close}
-      </button>
     </form>
   );
 }

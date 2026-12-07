@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { hasSignInLinkError } from "./lib/link-error";
 import { isPasswordRecoveryLink } from "./lib/recovery-link";
-import { homeRedirect } from "./lib/routes";
+import { homeRedirect, SCREEN_PATHS } from "./lib/routes";
 import { startTheme } from "./theme/theme-store";
 import "./theme/tokens.css";
 import "./fonts.css";
@@ -21,9 +21,8 @@ if (home !== null) window.history.replaceState(null, "", home);
 
 // Read now: the Supabase client reads and clears the fragment during its own start-up.
 const linkExpired = hasSignInLinkError(window.location.hash);
-if (linkExpired) {
-  window.history.replaceState(null, "", window.location.pathname + window.location.search);
-}
+// The sign-in page then says the link has expired.
+if (linkExpired) window.history.replaceState(null, "", SCREEN_PATHS.signIn);
 
 // The fragment stays: supabase-js takes the reset session from it.
 const passwordRecovery = isPasswordRecoveryLink(window.location.hash);

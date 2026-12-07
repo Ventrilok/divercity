@@ -48,7 +48,7 @@ test("deletes the account and keeps its pins under a divers- name", async ({
   const dialog = page.getByRole("dialog", { name: fr.account.title });
   await dialog.getByRole("button", { name: fr.account.deleteAccount }).click();
   await dialog.getByRole("button", { name: fr.account.deleteConfirm }).click();
-  await expect(page.getByRole("button", { name: fr.auth.signIn })).toBeVisible();
+  await expect(page.getByRole("link", { name: fr.auth.signIn })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.goto(`/?pin=${id}`);

@@ -1,3 +1,10 @@
+/* « Se connecter » is a link drawn as the header's button. */
+a.account-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 /* Signed in: a pale disc with the initials in a 44 px target, then (from 600 px) the pseudonym. The initials come from the
    attribute so the button's text stays the pseudonym alone. */
 .account-button[data-initials] {
@@ -93,7 +100,8 @@
 }
 
 .account-button:focus-visible,
-.sign-in-dialog input:focus-visible {
+.sign-in-dialog input:focus-visible,
+.auth-page input:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
@@ -108,18 +116,24 @@
   font-size: 14px;
 }
 
-.sign-in-dialog form {
+.sign-in-dialog form,
+.auth-page form {
+  width: 100%;
+  max-width: 400px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
 .sign-in-dialog h2,
-.sign-in-dialog p {
+.sign-in-dialog p,
+.auth-page h2,
+.auth-page p {
   margin: 0;
 }
 
-.sign-in-dialog input {
+.sign-in-dialog input,
+.auth-page input {
   box-sizing: border-box;
   min-height: 44px;
   padding: 0 12px;
@@ -129,7 +143,8 @@
   font-size: 14px;
 }
 
-.sign-in-dialog button:disabled {
+.sign-in-dialog button:disabled,
+.auth-page button:disabled {
   opacity: 0.5;
   cursor: default;
 }

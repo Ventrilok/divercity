@@ -108,8 +108,8 @@ test("signs the diver out", async ({ page }, testInfo) => {
   await signIn(page, await readDiver(sizeOf(testInfo), "a"));
   const dialog = await openAccount(page);
   await dialog.getByRole("button", { name: "Se déconnecter" }).click();
-  await expect(page.getByRole("button", { name: "Se connecter" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole("button", { name: "Se connecter" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
 });

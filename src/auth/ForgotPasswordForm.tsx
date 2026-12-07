@@ -1,13 +1,14 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { fr } from "../i18n/fr";
 import { Turnstile } from "./Turnstile";
 import { useForgotPassword } from "./useForgotPassword";
 
 const SITE_KEY = import.meta.env["VITE_TURNSTILE_SITE_KEY"] ?? "";
 
-type ForgotPasswordFormProps = { onClose: () => void; onSignIn: () => void };
+/** The way back to the sign-in page: the screen makes it, as it knows the addresses. */
+type ForgotPasswordFormProps = { signInLink: ReactNode };
 
-export function ForgotPasswordForm({ onClose, onSignIn }: ForgotPasswordFormProps) {
+export function ForgotPasswordForm({ signInLink }: ForgotPasswordFormProps) {
   const [email, setEmail] = useState("");
   const [token, setToken] = useState<string | null>(null);
   // A token works once: a new widget is mounted after each send.
@@ -24,7 +25,9 @@ export function ForgotPasswordForm({ onClose, onSignIn }: ForgotPasswordFormProp
 
   return (
     <form onSubmit={(event) => void send(event)}>
-      <h2 id="auth-title">{fr.forgot.title}</h2>
+      <h2 id="auth-title" tabIndex={-1}>
+        {fr.forgot.title}
+      </h2>
       <p>{fr.forgot.intro}</p>
       <label htmlFor="forgot-email">{fr.forgot.email}</label>
       <input
@@ -44,12 +47,7 @@ export function ForgotPasswordForm({ onClose, onSignIn }: ForgotPasswordFormProp
       {status === "sent" && <p role="status">{fr.forgot.sent(sentTo)}</p>}
       {status === "limited" && <p role="alert">{fr.auth.limited}</p>}
       {status === "failed" && <p role="alert">{fr.forgot.failed}</p>}
-      <button type="button" className="auth-switch" onClick={onSignIn}>
-        {fr.forgot.back}
-      </button>
-      <button type="button" className="button-secondary" onClick={onClose}>
-        {fr.auth.close}
-      </button>
+      {signInLink}
     </form>
   );
 }

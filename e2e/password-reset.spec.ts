@@ -12,14 +12,13 @@ test.beforeEach(async ({ request }) => {
 });
 
 async function askReset(page: Page, email: string): Promise<void> {
-  await page.goto("/");
-  await page.getByRole("button", { name: fr.auth.signIn }).click();
-  await page.getByRole("button", { name: fr.auth.forgot }).click();
+  await page.goto("/connexion");
+  await page.getByRole("link", { name: fr.auth.forgot }).click();
   await page.getByLabel(fr.forgot.email).fill(email);
   const send = page.getByRole("button", { name: fr.forgot.submit });
   await expect(send).toBeEnabled({ timeout: 20_000 });
   await send.click();
-  await expect(page.locator("dialog [role=status]")).toHaveText(fr.forgot.sent(email));
+  await expect(page.locator("main [role=status]")).toHaveText(fr.forgot.sent(email));
 }
 
 test("sets a new password from the e-mail link", async ({ page, browser }, testInfo) => {
@@ -54,18 +53,4 @@ test("answers the same whether the address has an account or not", async ({ page
   await askReset(page, known);
   await askReset(page, unknown);
   expect(await emailCountTo(unknown)).toBe(0);
-});
-
-test("reopens the sign-in window on « Connexion », whatever screen it was closed on", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: fr.auth.signIn }).click();
-  await page.getByRole("button", { name: fr.auth.forgot }).click();
-  await expect(page.getByRole("heading", { name: fr.forgot.title })).toBeVisible();
-  await page.getByRole("button", { name: fr.auth.close }).click();
-
-  await page.getByRole("button", { name: fr.auth.signIn }).click();
-  await expect(page.getByRole("heading", { name: fr.auth.title })).toBeVisible();
-  await expect(page.getByLabel(fr.auth.email)).toBeFocused();
 });

@@ -1,0 +1,47 @@
+import { useEffect } from "react";
+import "../auth/auth-page.css";
+import { ForgotPasswordForm } from "../auth/ForgotPasswordForm";
+import { SignInForm } from "../auth/SignInForm";
+import { SignUpForm } from "../auth/SignUpForm";
+import { useAccount } from "../auth/useAccount";
+import { fr } from "../i18n/fr";
+import { SCREEN_PATHS } from "../lib/routes";
+import { Link } from "../links/Link";
+import { replaceScreen } from "../links/useScreen";
+import { useScreenTitle } from "./useScreenTitle";
+
+export type AccountPage = "signIn" | "signUp" | "forgotPassword";
+
+type AuthScreenProps = { page: AccountPage; linkExpired: boolean };
+
+export function AuthScreen({ page, linkExpired }: AuthScreenProps) {
+  useScreenTitle(fr.screens.titles[page]);
+  const { account } = useAccount();
+  // Signed in, here or in another tab, the diver goes on to the map; back does not return here.
+  useEffect(() => {
+    if (account) replaceScreen(SCREEN_PATHS.map);
+  }, [account]);
+  // A screen reader starts reading the new page at its title.
+  useEffect(() => document.getElementById("auth-title")?.focus(), [page]);
+
+  const to = (target: AccountPage, text: string) => (
+    <Link href={SCREEN_PATHS[target]} className="auth-switch">
+      {text}
+    </Link>
+  );
+  return (
+    <main className="auth-page">
+      {page === "signIn" && (
+        <SignInForm
+          message={linkExpired ? fr.auth.linkExpired : null}
+          forgotLink={to("forgotPassword", fr.auth.forgot)}
+          signUpLink={to("signUp", fr.auth.createAccount)}
+        />
+      )}
+      {page === "signUp" && <SignUpForm signInLink={to("signIn", fr.signUp.signIn)} />}
+      {page === "forgotPassword" && (
+        <ForgotPasswordForm signInLink={to("signIn", fr.forgot.back)} />
+      )}
+    </main>
+  );
+}
