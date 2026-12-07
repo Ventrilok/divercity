@@ -1,0 +1,14 @@
+const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? "s" : ""}`;
+
+export const frPinsPage = {
+  pinsPage: {
+    summary: (site: string, count: number, measured: number) =>
+      `${site} · ${plural(count, "épingle")}` +
+      (measured > 0
+        ? `, dont ${plural(measured, "profondeur")} ${measured > 1 ? "mesurées" : "mesurée"} en plongée`
+        : ""),
+    columns: { name: "Nom", depth: "Profondeur", updated: "Mise à jour" },
+    source: { measured: "mesurée", model: "lue sur carte" },
+    by: (name: string) => `par ${name}`,
+  },
+};

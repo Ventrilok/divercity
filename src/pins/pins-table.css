@@ -1,0 +1,60 @@
+.pins-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.pins-table th {
+  height: 40px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.pins-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.pins-table-name div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pins-table-detail {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Below 600 px a line becomes a small card: the name on top, the depth and the date side by side under it. */
+@media (max-width: 599px) {
+  .pins-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .pins-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pins-table td {
+    padding: 2px 4px;
+    border: 0;
+  }
+
+  .pins-table-name {
+    grid-column: 1 / -1;
+  }
+}

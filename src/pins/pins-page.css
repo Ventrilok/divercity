@@ -1,0 +1,48 @@
+/* A white page on the grey, the table running its full width. */
+.pins-page {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 24px;
+  overflow: auto;
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.pins-page h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+/* The title takes focus only so a screen reader starts there; it is not a control. */
+.pins-page h2:focus {
+  outline: none;
+}
+
+.pins-page-summary {
+  margin: 4px 0 16px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.pins-page-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* On the page the filter is an outlined pill, not a button floating over the map. */
+.pins-page .type-filter-button {
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: none;
+}
+
+@media (max-width: 599px) {
+  .pins-page {
+    padding: 20px 16px;
+  }
+}
