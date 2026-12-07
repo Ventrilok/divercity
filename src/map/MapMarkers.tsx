@@ -33,7 +33,14 @@ export function MapMarkers({ markers, onSelect, namesShown }: MapMarkersProps) {
         onSelect(id);
       }}
     >
-      <button type="button" className="pin-marker" aria-label={label} data-selected={selected}>
+      <button
+        type="button"
+        className="pin-marker"
+        aria-label={label}
+        data-selected={selected}
+        // A press on the marker asks for the menu of its pin rather than of the map under it.
+        data-pin-id={id}
+      >
         <PinShape color={color} icon={icon} selected={selected} />
         {(selected || namesShown) && <span className="pin-marker-name">{name}</span>}
       </button>

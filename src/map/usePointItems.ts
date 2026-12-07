@@ -5,6 +5,10 @@ import type { Wgs84 } from "../lib/coords";
 import { placeLink, type MapLayer } from "../lib/map-link";
 import { shareOrCopy, type ShareStatus } from "../lib/share-or-copy";
 import type { MenuItem } from "./MapMenu";
+import type { MenuTarget } from "./useMapMenu";
+
+/** What a pin's menu does with the pin, for a signed-in diver. */
+export type PinMenu = { onEdit: (id: string) => void; onAskDelete: (id: string) => void };
 
 export type PointActions = {
   layer: MapLayer;
@@ -13,11 +17,13 @@ export type PointActions = {
   onMeasureStart: () => void;
   /** `null` for a visitor, who cannot place a pin. */
   onPlaceStart: ((point: Wgs84) => void) | null;
+  /** `null` for a visitor, who can only measure from a pin. */
+  pinMenu: PinMenu | null;
 };
 
-/** What the menu of a point of the map offers, and how the last place shared from it went. */
+/** What the menu of a point of the map or of a pin offers, and how the last place shared from it went. */
 export function usePointItems(mapRef: RefObject<MapRef | null>, actions: PointActions) {
-  const { layer, measure, onMeasureStart, onPlaceStart } = actions;
+  const { layer, measure, onMeasureStart, onPlaceStart, pinMenu } = actions;
   const [shareStatus, setShareStatus] = useState<ShareStatus>(null);
 
   // The link keeps the zoom and the basemap of the moment, centred on the point.
@@ -34,10 +40,22 @@ export function usePointItems(mapRef: RefObject<MapRef | null>, actions: PointAc
     onMeasureStart();
   };
 
-  const itemsAt = (point: Wgs84): MenuItem[] => [
-    ...(onPlaceStart ? [{ label: fr.pins.add, onChoose: () => onPlaceStart(point) }] : []),
-    { label: fr.mapMenu.measureFrom, onChoose: () => measureFrom(point) },
-    { label: fr.mapMenu.sharePlace, onChoose: () => share(point) },
-  ];
-  return { itemsAt, shareStatus, clearShare: () => setShareStatus(null) };
+  const pinItems = (pinId: string): MenuItem[] =>
+    pinMenu
+      ? [
+          { label: fr.pins.edit, onChoose: () => pinMenu.onEdit(pinId) },
+          { label: fr.pins.remove, onChoose: () => pinMenu.onAskDelete(pinId) },
+        ]
+      : [];
+  const itemsFor = (target: MenuTarget): MenuItem[] => {
+    const { point } = target;
+    const measureItem = { label: fr.mapMenu.measureFrom, onChoose: () => measureFrom(point) };
+    if (target.kind === "pin") return [...pinItems(target.pinId), measureItem];
+    return [
+      ...(onPlaceStart ? [{ label: fr.pins.add, onChoose: () => onPlaceStart(point) }] : []),
+      measureItem,
+      { label: fr.mapMenu.sharePlace, onChoose: () => share(point) },
+    ];
+  };
+  return { itemsFor, shareStatus, clearShare: () => setShareStatus(null) };
 }

@@ -16,6 +16,7 @@ import type { PinAddProps } from "./PinAdd";
 import type { PinsPanelProps } from "./PinsPanel";
 import type { SheetActionsProps } from "./SheetActions";
 import { linkedPinId } from "./linked-pin";
+import { actOnPin, pinById } from "./menu-state";
 import { useLinkedPin } from "./useLinkedPin";
 import { usePinDeletion } from "./usePinDeletion";
 import { usePinForm } from "./usePinForm";
@@ -30,8 +31,12 @@ export type PinsBoard = {
   placing: boolean;
   /** `null` unless a signed-in diver can place a pin. */
   place: ((place: Place) => void) | null;
-  /** `null` unless a signed-in diver can place a pin: a long press or right click starts a placement at the point. */
+  /** `null` unless a signed-in diver can place a pin: « Ajouter une épingle » in a point's menu starts a placement there. */
   placeStart: ((point: Wgs84) => void) | null;
+  /** « Modifier » in a pin's menu; `null` for a visitor. A pin gone meanwhile is left alone. */
+  editPin: ((id: string) => void) | null;
+  /** « Supprimer » in a pin's menu: it asks first; `null` for a visitor. A pin gone meanwhile is left alone. */
+  askDeletePin: ((id: string) => void) | null;
   cancelPlacing: () => void;
   /** Folds the panel so the whole map can be touched. */
   fold: () => void;
@@ -78,9 +83,16 @@ function addOf(
   return { focusKey: state.addFocus, onAdd: actions.startPlacing, onFocused: actions.addFocused };
 }
 
-function selectById(pins: readonly Pin[], id: string, select: (pin: Pin) => void): void {
-  const pin = pins.find((candidate) => candidate.id === id);
-  if (pin) select(pin);
+function pinMenuOf(
+  userId: string | null | undefined,
+  pins: readonly Pin[],
+  actions: ReturnType<typeof panelActions>,
+): Pick<PinsBoard, "editPin" | "askDeletePin"> {
+  if (!userId) return { editPin: null, askDeletePin: null };
+  return {
+    editPin: (id) => actions.editFromMenu(pinById(pins, id)),
+    askDeletePin: (id) => actions.askDeleteFromMenu(pinById(pins, id)),
+  };
 }
 
 export function usePinsPanel(siteId: string, requestedPinId: string | null): PinsBoard {
@@ -99,10 +111,11 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
   return {
     markers: markersOf(shown, sheetPin?.id ?? null, form?.editor ?? null, state.placing),
     focus: state.focus,
-    selectMarker: (id) => selectById(pins, id, actions.select),
+    selectMarker: (id) => actOnPin(pins, id, actions.select),
     placing: state.placing !== null,
     place: userId ? actions.place : null,
     placeStart: userId ? actions.startPlacingAt : null,
+    ...pinMenuOf(userId, pins, actions),
     cancelPlacing: actions.cancelPlacing,
     fold: actions.fold,
     deselect: actions.deselect,

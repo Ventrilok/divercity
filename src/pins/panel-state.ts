@@ -55,12 +55,15 @@ export function togglePanel(state: PanelState): PanelState {
   return { ...state, open: !state.open };
 }
 
+/** A form in progress is never replaced: the diver is asked to finish it first. */
+export function askToFinishEditing(state: PanelState): PanelState {
+  // Folded, the panel would hide the request; during a move it stays folded so the map stays whole.
+  return { ...state, notice: "finishEditing", open: state.open || state.placing === null };
+}
+
 export function selectPin(state: PanelState, pin: Pin): PanelState {
-  // A form in progress is never replaced by a sheet: the diver is asked to finish it first.
-  if (state.view.kind === "editor") {
-    // Folded, the panel would hide the request; during a move it stays folded so the map stays whole.
-    return { ...state, notice: "finishEditing", open: state.open || state.placing === null };
-  }
+  // A form in progress is never replaced by a sheet.
+  if (state.view.kind === "editor") return askToFinishEditing(state);
   return {
     ...state,
     view: { kind: "sheet", pinId: pin.id, confirmingDelete: false },
@@ -91,7 +94,7 @@ export function startPlacing(state: PanelState, purpose: "new" | "move"): PanelS
   return { ...started, focus: { point, key: (state.focus?.key ?? 0) + 1 } };
 }
 
-/** A long press or right click: the map centres on the point so the fixed pin sits on it. An open form is never replaced. */
+/** « Ajouter une épingle » in a point's menu: the map centres on the point so the fixed pin sits on it. An open form is never replaced. */
 export function startPlacingAt(state: PanelState, point: Wgs84): PanelState {
   if (state.view.kind === "editor") return { ...state, notice: "finishEditing", open: true };
   const focus = { point, key: (state.focus?.key ?? 0) + 1 };

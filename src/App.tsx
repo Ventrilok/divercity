@@ -35,6 +35,10 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
             placing={board.placing}
             onPlace={board.place}
             onPlaceStart={board.placeStart}
+            pinMenu={
+              board.editPin &&
+              board.askDeletePin && { onEdit: board.editPin, onAskDelete: board.askDeletePin }
+            }
             onPlacingCancel={board.cancelPlacing}
             addButton={narrow ? add : null}
             onMapTap={board.deselect}
