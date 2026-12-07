@@ -19,8 +19,23 @@
   outline: none;
 }
 
+.pins-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.pins-page-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .pins-page-summary {
-  margin: 4px 0 16px;
+  margin: 4px 0 0;
   color: var(--text-muted);
   font-size: 14px;
 }
