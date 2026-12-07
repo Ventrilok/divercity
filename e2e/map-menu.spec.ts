@@ -9,8 +9,9 @@ import {
   distanceM,
   formPosition,
   placementCard,
+  startPlacement,
 } from "./placement";
-import { dragMap, holdFinger, mapBox, pressAt, screenPosition, tapAt } from "./pointer";
+import { dragMap, holdFinger, mapBox, pressAt, readLv95, screenPosition, tapAt } from "./pointer";
 import { LONG_PRESS_SPOTS } from "./spots";
 import { expectReadyAsDiver } from "./session";
 import { expectSupabaseRunning } from "./supabase";
@@ -22,6 +23,7 @@ test.beforeEach(async ({ request }) => {
 const pointMenu = (page: Page) => page.getByRole("menu", { name: fr.mapMenu.pointLabel });
 const addItem = (page: Page) => pointMenu(page).getByRole("menuitem", { name: fr.pins.add });
 const menuPoint = (page: Page) => page.locator(".menu-point");
+const POINT_ITEMS = [fr.pins.add, fr.mapMenu.measureFrom, fr.mapMenu.sharePlace];
 const placementRegion = (page: Page) => page.getByRole("region", { name: fr.placement.label });
 
 // 300 m north of the pressed spot, about 90 px above it at the initial view: open water, clear of a menu
@@ -64,7 +66,7 @@ test("opens the menu with a long press or a right click", async ({ browser }, te
       expect(menuPoint(page)).toBeVisible(),
     );
 
-    await expect(pointMenu(page)).toBeVisible();
+    await expect(pointMenu(page).getByRole("menuitem")).toHaveText(POINT_ITEMS);
     await expect(pointMenu(page).getByRole("menuitem").first()).toBeFocused();
     await expect(menuPoint(page)).toBeVisible();
     // Opening the menu reads nothing: the end of the press is not a tap.
@@ -197,6 +199,10 @@ test("moves through the menu with the keyboard", async ({ browser }, testInfo) =
     await pressAt(page, LONG_PRESS_SPOTS[sizeOf(testInfo)]);
     const items = pointMenu(page).getByRole("menuitem");
     await expect(items.first()).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(items.nth(1)).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(items.first()).toBeFocused();
     // Up from the first item and down from the last wrap round.
     await page.keyboard.press("ArrowUp");
     await expect(items.last()).toBeFocused();
@@ -229,6 +235,123 @@ test("stays inside the map near the edge", async ({ browser }, testInfo) => {
     expect(box.y).toBeGreaterThanOrEqual(map.y);
     expect(box.x + box.width).toBeLessThanOrEqual(map.x + map.width);
     expect(box.y + box.height).toBeLessThanOrEqual(map.y + map.height);
+  } finally {
+    await diver.close();
+  }
+});
+
+test("measures from the pressed point", async ({ browser }, testInfo) => {
+  const spot = LONG_PRESS_SPOTS[sizeOf(testInfo)];
+  const diver = await openReady(browser, testInfo);
+  const { page } = diver;
+  try {
+    await openMenu(page, spot);
+    await pointMenu(page).getByRole("menuitem", { name: fr.mapMenu.measureFrom }).click();
+
+    const bar = page.getByRole("region", { name: fr.measure.label });
+    await expect(bar).toContainText(fr.measure.to);
+    await tapAt(page, northOf(spot));
+    await expect(bar).toContainText(fr.measure.again);
+    const flatM = Number(/(\d+) m à plat/.exec(await bar.innerText())?.[1]);
+    expect(Math.abs(flatM - 300)).toBeLessThanOrEqual(10);
+  } finally {
+    await diver.close();
+  }
+});
+
+// The phones and the tablet have a share sheet: it records what it is handed. The desktop copies.
+async function catchShare(page: Page, mouse: boolean): Promise<void> {
+  if (mouse) {
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.addInitScript(() => Reflect.deleteProperty(Navigator.prototype, "share"));
+    return;
+  }
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: (data: unknown) => Promise.resolve(Reflect.set(window, "shared", data)),
+    });
+  });
+}
+
+// Where the map opened by a link is centred: a tap on its middle shows the position.
+async function centreOf(page: Page, link: string, touch: boolean): Promise<Lv95> {
+  await page.goto(link);
+  await page.waitForLoadState("networkidle");
+  const map = await mapBox(page);
+  const [x, y] = [map.x + map.width / 2, map.y + map.height / 2];
+  await (touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  const readout = page.getByRole("region", { name: fr.readout.label });
+  await expect(readout).toContainText("LV95");
+  return readLv95((await readout.innerText()).replace(/\s+/g, " "));
+}
+
+test("shares the pressed place", async ({ browser }, testInfo) => {
+  const spot = LONG_PRESS_SPOTS[sizeOf(testInfo)];
+  const mouse = !testInfo.project.use.hasTouch;
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await catchShare(page, mouse);
+    await page.goto("/");
+    await expectReadyAsDiver(page);
+    await openMenu(page, spot);
+    await pointMenu(page).getByRole("menuitem", { name: fr.mapMenu.sharePlace }).click();
+
+    const copied = page.getByRole("status").filter({ hasText: fr.share.copied });
+    if (mouse) await expect(copied).toBeVisible();
+    else {
+      await expect
+        .poll(() => page.evaluate(() => Reflect.get(window, "shared")))
+        .toEqual({ title: fr.mapMenu.shareTitle, url: expect.stringContaining("&zoom=14.0") });
+    }
+    const link = await page.evaluate(async () => {
+      const shared = Reflect.get(window, "shared");
+      return shared ? String(shared.url) : navigator.clipboard.readText();
+    });
+    expect(link).toMatch(/\/\?lat=[\d.]+&lon=[\d.]+&zoom=14\.0&view=bathymetry$/);
+    // The next tap on the map clears the status.
+    if (mouse) {
+      await tapAt(page, northOf(spot));
+      await expect(copied).toHaveCount(0);
+    }
+
+    const opened = await page.context().newPage();
+    expect(distanceM(await centreOf(opened, link, !mouse), spot)).toBeLessThanOrEqual(10);
+  } finally {
+    await diver.close();
+  }
+});
+
+test("shows a visitor only measure and share", async ({ page }, testInfo) => {
+  await page.goto("/");
+  await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await pressAt(page, LONG_PRESS_SPOTS[sizeOf(testInfo)]);
+
+  await expect(pointMenu(page).getByRole("menuitem")).toHaveText([
+    fr.mapMenu.measureFrom,
+    fr.mapMenu.sharePlace,
+  ]);
+  await expect(placementRegion(page)).toHaveCount(0);
+});
+
+test("opens no menu while measuring or placing", async ({ browser }, testInfo) => {
+  const spot = LONG_PRESS_SPOTS[sizeOf(testInfo)];
+  const diver = await openReady(browser, testInfo);
+  const { page } = diver;
+  try {
+    await page.getByRole("button", { name: fr.measure.start }).click();
+    await pressAt(page, spot);
+    await page.waitForTimeout(500);
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+
+    await startPlacement(page);
+    await pressAt(page, spot);
+    await page.waitForTimeout(500);
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(placementRegion(page)).toBeVisible();
   } finally {
     await diver.close();
   }

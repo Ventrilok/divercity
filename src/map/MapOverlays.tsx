@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { ShareStatus } from "../lib/share-or-copy";
 import { MapControlSlot } from "./MapControlSlot";
 import { TapMarker } from "./TapMarker";
 import { PlacementCard } from "./PlacementCard";
@@ -7,6 +8,7 @@ import { DepthReadout } from "./DepthReadout";
 import { MeasureBar } from "./MeasureBar";
 import { MeasureLine } from "./MeasureLine";
 import { MeasureTool } from "./MeasureTool";
+import { PlaceShareStatus } from "./PlaceShareStatus";
 import type { Reading } from "./pointer-reading";
 import type { MapViewName } from "./style";
 import type { CentreReading } from "./useCentreReading";
@@ -24,6 +26,8 @@ type Props = {
   onPlacingCancel: () => void;
   onMeasureStart: () => void;
   addButton?: ReactNode;
+  /** How the last place shared from the menu went: it takes the place of the depth while it lasts. */
+  shareStatus: ShareStatus;
 };
 
 /** The controls drawn over the map: the view switcher, the tools column and the bottom card. */
@@ -38,6 +42,7 @@ export function MapOverlays({
   onPlacingCancel,
   onMeasureStart,
   addButton,
+  shareStatus,
 }: Props) {
   return (
     <>
@@ -45,14 +50,17 @@ export function MapOverlays({
       <ViewSwitcher view={layer} onChange={onLayerChange} />
       {!placing && <MeasureTool measure={measure} onMeasureStart={onMeasureStart} />}
       {addButton && <MapControlSlot>{addButton}</MapControlSlot>}
-      {!placing && !measure.active && <DepthReadout reading={reading} />}
-      {placing && <PlacementPin />}
+      <PlaceShareStatus status={shareStatus} />
+      {!placing && !measure.active && !shareStatus && <DepthReadout reading={reading} />}
       {placing && (
-        <PlacementCard
-          reading={centreReading}
-          onConfirm={onPlaceAtCentre}
-          onCancel={onPlacingCancel}
-        />
+        <>
+          <PlacementPin />
+          <PlacementCard
+            reading={centreReading}
+            onConfirm={onPlaceAtCentre}
+            onCancel={onPlacingCancel}
+          />
+        </>
       )}
       {measure.active && measure.points && <MeasureLine points={measure.points} />}
       {measure.active && (

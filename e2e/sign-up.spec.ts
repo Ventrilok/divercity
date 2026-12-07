@@ -63,7 +63,7 @@ test("answers an address that already has an account exactly like a new one", as
   const other = await context.newPage();
   const second = { ...first, displayName: newDiver(`dup2-${testInfo.project.name}`).displayName };
   await fillSignUp(other, second);
-  await expect(other.getByRole("status")).toHaveText(fr.signUp.sent(first.email));
+  await expect(other.locator("dialog [role=status]")).toHaveText(fr.signUp.sent(first.email));
   await context.close();
 
   const { url, publishableKey } = supabaseEnv();

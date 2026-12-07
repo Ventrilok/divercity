@@ -44,3 +44,8 @@ export function mapLinkSearch(view: LinkedView, pinId: string | null): string {
 export function pinLink(origin: string, pinId: string): string {
   return `${origin}/?pin=${pinId}`;
 }
+
+/** A link that opens the map on a place, at the given zoom and basemap, with no pin open. */
+export function placeLink(origin: string, view: LinkedView): string {
+  return `${origin}/${mapLinkSearch(view, null)}`;
+}

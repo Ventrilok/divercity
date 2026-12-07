@@ -49,7 +49,7 @@ test("sends a new confirmation link to an address not yet confirmed", async ({
   const resend = page.getByRole("button", { name: fr.auth.resend });
   await expect(resend).toBeEnabled({ timeout: 20_000 });
   await resend.click();
-  await expect(page.getByRole("status")).toHaveText(fr.auth.resent(diver.email));
+  await expect(page.locator("dialog [role=status]")).toHaveText(fr.auth.resent(diver.email));
 
   await page.goto(await emailLinkFor(diver.email));
   await expect(page.locator(".account-button")).toHaveText(diver.displayName);

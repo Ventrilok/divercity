@@ -49,3 +49,21 @@
   background: var(--accent);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
 }
+
+/* The link of a shared place, to copy by hand when the copy failed: as in the sheet of a pin. */
+.place-share-link {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--text-2);
+  border-radius: 10px;
+  font: inherit;
+}
+
+.place-share-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}

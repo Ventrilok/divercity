@@ -65,6 +65,10 @@ export const fr = {
   // The menu a right click or a long press opens on the map.
   mapMenu: {
     pointLabel: "Actions sur ce point",
+    measureFrom: "Mesurer depuis ici",
+    sharePlace: "Partager ce lieu",
+    // The title handed to the system share sheet with the link of a place.
+    shareTitle: "DiverCity",
   },
   placement: {
     label: "Pose d'une épingle",
