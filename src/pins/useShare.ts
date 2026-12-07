@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Pin } from "../data/pin-row";
 import { pinLink } from "../lib/map-link";
-import { shareOrCopy, type ShareStatus } from "./share-or-copy";
+import { shareOrCopy, type ShareStatus } from "../lib/share-or-copy";
 
 /** Hands the link of a pin to the system share sheet, or copies it. The status belongs to the pin it was made for. */
 export function useShare(pin: Pin): { share: () => void; status: ShareStatus } {

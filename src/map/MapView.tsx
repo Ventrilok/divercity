@@ -16,7 +16,7 @@ import "./setup";
 import { pressTolerance } from "./press-tolerance";
 import { LocateControl } from "./LocateControl";
 import { MapMarkers, type MapMarker } from "./MapMarkers";
-import { MapMenu, type MenuItem } from "./MapMenu";
+import { MapMenu } from "./MapMenu";
 import { MenuPoint } from "./MenuPoint";
 import { MapOverlays } from "./MapOverlays";
 import { MAX_ZOOM } from "../lib/zoom";
@@ -65,20 +65,15 @@ const MAP_OPTIONS = {
 
 const pointOf = (event: MapMouseEvent) => ({ lat: event.lngLat.lat, lon: event.lngLat.lng });
 
-/** What the menu of a point of the map offers. */
-function pointItems(point: Wgs84, onPlaceStart: ((point: Wgs84) => void) | null): MenuItem[] {
-  return onPlaceStart ? [{ label: fr.pins.add, onChoose: () => onPlaceStart(point) }] : [];
-}
-
 export function MapView(props: MapViewProps) {
-  const { markers, placing, onMeasureStart, onPlacingCancel, onPlaceStart } = props;
+  const { markers, placing, onMeasureStart, onPlacingCancel } = props;
   const { initialCamera, initialLayer, onViewChange } = props;
   const mapRef = useRef<MapRef>(null);
   const namesShown = useNamesShown(mapRef);
   const { layer, setLayer, mapProps } = useReportedView(mapRef, initialLayer, onViewChange);
-  const wiring = useMapWiring(mapRef, props, (point) => pointItems(point, onPlaceStart));
-  const { measure, reading, readAt, centreReading, placeAtCentre, menu, onSelect, onClick } =
-    wiring;
+  const { measure, reading, readAt, centreReading, placeAtCentre, pointMenu, onSelect, onClick } =
+    useMapWiring(mapRef, props, layer);
+  const { menu } = pointMenu;
 
   return (
     <MapLibreMap
@@ -87,8 +82,7 @@ export function MapView(props: MapViewProps) {
       {...mapProps}
       {...MAP_OPTIONS}
       clickTolerance={pressTolerance(window.matchMedia("(pointer: coarse)").matches)}
-      {...wiring.press.props}
-      onMoveStart={menu.close}
+      {...pointMenu.mapProps}
       onMouseMove={(event) => readAt(pointOf(event), false)}
       onClick={onClick}
       // A double-click while measuring would zoom instead of marking a point.
@@ -110,6 +104,7 @@ export function MapView(props: MapViewProps) {
         centreReading={centreReading}
         onPlaceAtCentre={placeAtCentre}
         onPlacingCancel={onPlacingCancel}
+        shareStatus={pointMenu.shareStatus}
       />
       {menu.request && (
         <MapMenu

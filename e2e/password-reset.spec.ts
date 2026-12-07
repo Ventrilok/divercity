@@ -19,7 +19,7 @@ async function askReset(page: Page, email: string): Promise<void> {
   const send = page.getByRole("button", { name: fr.forgot.submit });
   await expect(send).toBeEnabled({ timeout: 20_000 });
   await send.click();
-  await expect(page.getByRole("status")).toHaveText(fr.forgot.sent(email));
+  await expect(page.locator("dialog [role=status]")).toHaveText(fr.forgot.sent(email));
 }
 
 test("sets a new password from the e-mail link", async ({ page, browser }, testInfo) => {

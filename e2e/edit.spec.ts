@@ -14,15 +14,7 @@ import {
   placementCard,
   startPlacement,
 } from "./placement";
-import {
-  dragMap,
-  longPressAt,
-  mapBox,
-  pressAt,
-  pressToPlace,
-  readLv95,
-  screenPosition,
-} from "./pointer";
+import { dragMap, longPressAt, mapBox, pressToPlace, readLv95, screenPosition } from "./pointer";
 import { LONG_PRESS_SPOTS, SPOTS, STACK } from "./spots";
 import { expectReadyAsDiver } from "./session";
 import { expectSupabaseRunning } from "./supabase";
@@ -153,20 +145,6 @@ test("does not start a pin when the map is turned with the right button", async 
   } finally {
     await diver.close();
   }
-});
-
-test("ignores a long press or right click from a visitor", async ({ page }, testInfo) => {
-  await page.goto("/");
-  await openPanel(page);
-  await expect(page.getByText(fr.pins.signInToEdit)).toBeVisible();
-  await page.waitForLoadState("networkidle");
-  await pressAt(page, LONG_PRESS_SPOTS[sizeOf(testInfo)]);
-
-  await page.waitForTimeout(500);
-  await expect(placementRegion(page)).toHaveCount(0);
-  await expect(anyMenu(page)).toHaveCount(0);
-  await expect(menuPoint(page)).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toHaveCount(0);
 });
 
 test("keeps the form when a pin is pressed while one is open", async ({ browser }, testInfo) => {
