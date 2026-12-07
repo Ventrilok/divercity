@@ -6,7 +6,7 @@ import { SideMenuSite } from "./SideMenuSite";
 
 type SideMenuProps = { screen: Screen | null; pinCount: number | null };
 
-/** From 768 px, beside the map and the pins: the site, its screens and how to contribute. */
+/** From 1200 px, beside the map and the pins: the site, its screens and how to contribute. */
 export function SideMenu({ screen, pinCount }: SideMenuProps) {
   return (
     <nav className="side-menu" aria-label={fr.menu.label}>

@@ -1,9 +1,9 @@
-/* The side menu: from 768 px only; below, the phone has its own. */
+/* The side menu: from 1200 px only, until it can fold to icons for narrower screens. */
 .side-menu {
   display: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1200px) {
   .side-menu {
     display: flex;
     flex: none;
