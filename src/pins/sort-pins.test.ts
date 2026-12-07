@@ -34,6 +34,21 @@ describe("sortPins", () => {
     expect(names(sortPins(PINS, "depth"))).toEqual(["ancre", "Épave", "Bloc"]);
   });
 
+  it("orders the numbers in names by value, as the list on the map does", () => {
+    const buoys = [pin("Bouée 10", "x", 1), pin("bouée 3", "x", 1), pin("Bouée 2", "x", 1)];
+    expect(names(sortPins(buoys, "name"))).toEqual(["Bouée 2", "bouée 3", "Bouée 10"]);
+  });
+
+  it("keeps pins of the same name, date and depth in a fixed order", () => {
+    const twins = [
+      { ...pin("Bloc", "x", 5), id: "b" },
+      { ...pin("Bloc", "x", 5), id: "a" },
+    ];
+    for (const order of ["updated", "name", "depth"] as const) {
+      expect(sortPins(twins, order).map((one) => one.id)).toEqual(["a", "b"]);
+    }
+  });
+
   it("leaves the given list as it was", () => {
     sortPins(PINS, "name");
     expect(names(PINS)).toEqual(["Épave", "Bloc", "ancre"]);

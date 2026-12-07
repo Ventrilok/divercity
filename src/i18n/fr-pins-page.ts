@@ -7,10 +7,11 @@ export const frPinsPage = {
       (measured > 0
         ? `, dont ${plural(measured, "profondeur")} ${measured > 1 ? "mesurées" : "mesurée"} en plongée`
         : ""),
-    sort: "Trier :",
+    sort: "Trier\u00a0:",
     orders: { updated: "Dernière mise à jour", name: "Nom", depth: "Profondeur" },
     columns: { name: "Nom", depth: "Profondeur", updated: "Mise à jour", actions: "Actions" },
     seeOnMap: "Voir sur la carte",
+    seeOnMapNamed: (name: string) => `Voir sur la carte\u00a0: ${name}`,
     source: { measured: "mesurée", model: "lue sur carte" },
     by: (name: string) => `par ${name}`,
   },

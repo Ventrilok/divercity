@@ -1,9 +1,14 @@
 import type { Pin, PinType } from "../data/pin-row";
 
-const byName = new Intl.Collator("fr", { sensitivity: "base", numeric: true });
+const collator = new Intl.Collator("fr", { sensitivity: "base", numeric: true });
+
+/** Names as French reads them, numbers by value (« Bouée 2 » before « Bouée 10 »); the same names by id, so the order holds. */
+export function byName(a: Pin, b: Pin): number {
+  return collator.compare(a.name, b.name) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
 
 export function sortedByName(pins: readonly Pin[]): Pin[] {
-  return [...pins].sort((a, b) => byName.compare(a.name, b.name));
+  return [...pins].sort(byName);
 }
 
 export function visiblePins(pins: readonly Pin[], types: ReadonlySet<PinType>): Pin[] {
