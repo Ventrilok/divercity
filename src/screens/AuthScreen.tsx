@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import "../auth/auth-page.css";
+import { AuthPage } from "../auth/AuthPage";
 import { ForgotPasswordForm } from "../auth/ForgotPasswordForm";
 import { SignInForm } from "../auth/SignInForm";
 import { SignUpForm } from "../auth/SignUpForm";
@@ -12,9 +12,9 @@ import { useScreenTitle } from "./useScreenTitle";
 
 export type AccountPage = "signIn" | "signUp" | "forgotPassword";
 
-type AuthScreenProps = { page: AccountPage; linkExpired: boolean };
+type AuthScreenProps = { page: AccountPage; linkExpired: boolean; pinCount: number | null };
 
-export function AuthScreen({ page, linkExpired }: AuthScreenProps) {
+export function AuthScreen({ page, linkExpired, pinCount }: AuthScreenProps) {
   useScreenTitle(fr.screens.titles[page]);
   const { account } = useAccount();
   // Signed in, here or in another tab, the diver goes back to the page they came from; back does not return here.
@@ -31,7 +31,7 @@ export function AuthScreen({ page, linkExpired }: AuthScreenProps) {
     </Link>
   );
   return (
-    <main className="auth-page">
+    <AuthPage pinCount={pinCount}>
       {page === "signIn" && (
         <SignInForm
           message={linkExpired ? fr.auth.linkExpired : null}
@@ -43,6 +43,6 @@ export function AuthScreen({ page, linkExpired }: AuthScreenProps) {
       {page === "forgotPassword" && (
         <ForgotPasswordForm signInLink={to("signIn", fr.forgot.back)} />
       )}
-    </main>
+    </AuthPage>
   );
 }
