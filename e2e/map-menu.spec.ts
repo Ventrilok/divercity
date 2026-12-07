@@ -260,8 +260,8 @@ test("measures from the pressed point", async ({ browser }, testInfo) => {
 });
 
 // The phones and the tablet have a share sheet: it records what it is handed. The desktop copies.
-async function catchShare(page: Page, mouse: boolean): Promise<void> {
-  if (mouse) {
+async function catchShare(page: Page, copies: boolean): Promise<void> {
+  if (copies) {
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.addInitScript(() => Reflect.deleteProperty(Navigator.prototype, "share"));
     return;
@@ -318,6 +318,73 @@ test("shares the pressed place", async ({ browser }, testInfo) => {
 
     const opened = await page.context().newPage();
     expect(distanceM(await centreOf(opened, link, !mouse), spot)).toBeLessThanOrEqual(10);
+  } finally {
+    await diver.close();
+  }
+});
+
+// Opens the menu at the spot and shares the place there.
+async function sharePlaceAt(page: Page, spot: Lv95): Promise<void> {
+  await openMenu(page, spot);
+  await pointMenu(page).getByRole("menuitem", { name: fr.mapMenu.sharePlace }).click();
+}
+
+test("gives the link of a place to copy by hand when the copy fails", async ({
+  browser,
+}, testInfo) => {
+  const spot = LONG_PRESS_SPOTS[sizeOf(testInfo)];
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(Navigator.prototype, "share");
+      Reflect.deleteProperty(Navigator.prototype, "clipboard");
+    });
+    await page.goto("/");
+    await expectReadyAsDiver(page);
+    await sharePlaceAt(page, spot);
+
+    const field = page.getByLabel(fr.share.copyThis);
+    await expect(field).toHaveValue(/\/\?lat=[\d.]+&lon=[\d.]+&zoom=14\.0&view=bathymetry$/);
+    const selected = (input: HTMLInputElement) =>
+      input.selectionStart === 0 && input.selectionEnd === input.value.length;
+    await expect.poll(() => field.evaluate(selected)).toBe(true);
+  } finally {
+    await diver.close();
+  }
+});
+
+test("announces a shared place and clears it on a move, a new menu or a measure", async ({
+  browser,
+}, testInfo) => {
+  const spot = LONG_PRESS_SPOTS[sizeOf(testInfo)];
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await catchShare(page, true);
+    await page.goto("/");
+    await expectReadyAsDiver(page);
+    // The live region is there, empty, before anything is shared: one that appears with its text is not read out.
+    const status = page.locator(".map-area").getByRole("status");
+    await expect(status).toHaveText("");
+
+    await sharePlaceAt(page, spot);
+    await expect(status).toHaveText(fr.share.copied);
+    await dragMap(page, 60, 0);
+    await expect(status).toHaveText("");
+
+    await sharePlaceAt(page, spot);
+    await expect(status).toHaveText(fr.share.copied);
+    await pressAt(page, northOf(spot));
+    await expect(pointMenu(page)).toBeVisible();
+    await expect(status).toHaveText("");
+
+    // A measure takes the map over: the status goes and does not come back after it.
+    await page.keyboard.press("Escape");
+    await sharePlaceAt(page, spot);
+    await expect(status).toHaveText(fr.share.copied);
+    await page.getByRole("button", { name: fr.measure.start }).click();
+    await expect(status).toHaveText("");
   } finally {
     await diver.close();
   }
