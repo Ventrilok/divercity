@@ -25,6 +25,11 @@ export function askDeleteFromMenu(state: PanelState, pin: Pin | undefined): Pane
   return fromPinSheet(state, pin, askDelete);
 }
 
+/** « Partager » in a pin's menu: its sheet, where the share's status shows. */
+export function openFromMenu(state: PanelState, pin: Pin | undefined): PanelState {
+  return fromPinSheet(state, pin, (sheet) => sheet);
+}
+
 /** The pin with that id, or `undefined` once it is gone (deleted meanwhile) or when there is none (a new pin). */
 export function pinById(pins: readonly Pin[], id: string): Pin | undefined {
   return pins.find((candidate) => candidate.id === id);

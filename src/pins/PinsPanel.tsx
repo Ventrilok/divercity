@@ -2,6 +2,7 @@ import { fr } from "../i18n/fr";
 import { PanelNotice } from "./PanelNotice";
 import type { Notice } from "./panel-state";
 import { PinsPanelBody, type PinsPanelBodyProps } from "./PinsPanelBody";
+import { ShareAnnouncement } from "./ShareStatus";
 import "./pins.css";
 
 export type PinsPanelProps = PinsPanelBodyProps & {
@@ -23,6 +24,8 @@ export function PinsPanel({ open, userId, notice, onToggle, ...body }: PinsPanel
       >
         {fr.pins.toggle(body.visiblePins.length)}
       </button>
+      {/* Outside the content, which a folded panel hides from screen readers too. */}
+      <ShareAnnouncement status={body.sheetShare.status} />
       <div id="pins-content" className="pins-content">
         <h2>{fr.pins.toggle(body.visiblePins.length)}</h2>
         {/* Nothing while the session is unknown: a signed-in diver must not see this text flash by. */}

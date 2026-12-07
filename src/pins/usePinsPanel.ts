@@ -20,6 +20,7 @@ import { actOnPin, pinById } from "./menu-state";
 import { useLinkedPin } from "./useLinkedPin";
 import { usePinDeletion } from "./usePinDeletion";
 import { usePinForm } from "./usePinForm";
+import { useShare } from "./useShare";
 import { usePins } from "./usePins";
 import { useSessionUser } from "./useSessionUser";
 import { visiblePins } from "./visible-pins";
@@ -37,6 +38,8 @@ export type PinsBoard = {
   editPin: ((id: string) => void) | null;
   /** « Supprimer » in a pin's menu: it asks first; `null` for a visitor. A pin gone meanwhile is left alone. */
   askDeletePin: ((id: string) => void) | null;
+  /** « Partager » in a pin's menu, for everyone. A pin gone meanwhile is left alone. */
+  sharePin: (id: string) => void;
   cancelPlacing: () => void;
   /** Folds the panel so the whole map can be touched. */
   fold: () => void;
@@ -95,6 +98,24 @@ function pinMenuOf(
   };
 }
 
+/**
+ * « Partager » in a pin's menu: its sheet opens, then the share starts in the same click, as the system share
+ * sheet needs the diver's gesture. An open form, the new pin's own marker included, only gets the request to
+ * finish it, and nothing is shared; a pin gone meanwhile is left alone.
+ */
+function sharePinOf(
+  pins: readonly Pin[],
+  formOpen: boolean,
+  actions: ReturnType<typeof panelActions>,
+  share: (pin: Pin) => void,
+): (id: string) => void {
+  return (id) => {
+    const pin = pinById(pins, id);
+    actions.openFromMenu(pin);
+    if (pin && !formOpen) share(pin);
+  };
+}
+
 export function usePinsPanel(siteId: string, requestedPinId: string | null): PinsBoard {
   const userId = useSessionUser();
   const { load, deleted, reload } = usePins(siteId, userId);
@@ -106,6 +127,7 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
   const shown = visiblePins(pins, types);
   const sheetPin = shownPin(state, pins);
   const form = usePinForm(siteId, state, reload, setState);
+  const sheetShare = useShare(sheetPin);
   const { remove, restoring, onRestore } = usePinDeletion(sheetPin, state, reload, setState);
 
   return {
@@ -116,6 +138,7 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
     place: userId ? actions.place : null,
     placeStart: userId ? actions.startPlacingAt : null,
     ...pinMenuOf(userId, pins, actions),
+    sharePin: sharePinOf(pins, form !== null, actions, sheetShare.share),
     cancelPlacing: actions.cancelPlacing,
     fold: actions.fold,
     deselect: actions.deselect,
@@ -137,6 +160,7 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
       onSelect: actions.select,
       onBack: actions.back,
       sheetActions: userId && sheetPin ? sheetActionsOf(sheetPin, actions, remove) : null,
+      sheetShare,
       onLastPinFocused: actions.lastPinFocused,
       onRetry: () => void reload(),
       myDeletions: { pins: deleted, disabled: restoring, onRestore },

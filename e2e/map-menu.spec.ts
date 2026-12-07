@@ -12,6 +12,7 @@ import {
   startPlacement,
 } from "./placement";
 import { dragMap, holdFinger, mapBox, pressAt, readLv95, screenPosition, tapAt } from "./pointer";
+import { catchShare } from "./share";
 import { LONG_PRESS_SPOTS } from "./spots";
 import { expectReadyAsDiver } from "./session";
 import { expectSupabaseRunning } from "./supabase";
@@ -258,21 +259,6 @@ test("measures from the pressed point", async ({ browser }, testInfo) => {
     await diver.close();
   }
 });
-
-// The phones and the tablet have a share sheet: it records what it is handed. The desktop copies.
-async function catchShare(page: Page, copies: boolean): Promise<void> {
-  if (copies) {
-    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.addInitScript(() => Reflect.deleteProperty(Navigator.prototype, "share"));
-    return;
-  }
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "share", {
-      configurable: true,
-      value: (data: unknown) => Promise.resolve(Reflect.set(window, "shared", data)),
-    });
-  });
-}
 
 // Where the map opened by a link is centred: a tap on its middle shows the position.
 async function centreOf(page: Page, link: string, touch: boolean): Promise<Lv95> {
