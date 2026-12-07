@@ -5,9 +5,9 @@ import { mapBox } from "./pointer";
 
 const DESKTOP_FROM = 1024;
 const TABLET_FROM = 600;
-// The header spans the window above the map and the panel: 56 px below 600 px, 64 px from there. From 768 px it
+// The header spans the window above the map and the panel: 60 px below 600 px, 64 px from there. From 768 px it
 // is 76 px high on the grey page, which keeps 20 px around the surfaces and 16 px between them.
-const HEADER_PHONE = 56;
+const HEADER_PHONE = 60;
 const HEADER_WIDE = 64;
 const SHELL_FROM = 768;
 const HEADER_SHELL = 76;

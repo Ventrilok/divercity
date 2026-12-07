@@ -68,3 +68,9 @@ test("keeps the menu off Contact and À propos", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
   await expect(menuOf(page)).toHaveCount(0);
 });
+
+test("leads back to the map from the site's name", async ({ page }) => {
+  await page.goto("/contact");
+  await page.getByRole("link", { name: fr.appName }).click();
+  await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+});

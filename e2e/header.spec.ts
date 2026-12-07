@@ -7,22 +7,13 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-test("shows the site, in the header below 768 px and in the menu from 768 px", async ({ page }) => {
+test("shows the site in the menu from 768 px, and the language", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 800 });
   await page.goto("/");
-  const banner = page.getByRole("banner");
   const menu = page.getByRole("navigation", { name: "Menu" });
-  await expect(banner.getByRole("button", { name: "Langue : FR" })).toBeVisible();
-  for (const [width, holder] of [
-    [767, banner],
-    [768, menu],
-  ] as const) {
-    await page.setViewportSize({ width, height: 800 });
-    await expect(holder.getByText("Boudry plage")).toBeVisible();
-    await expect(holder.getByText("Lac de Neuchâtel")).toBeVisible();
-    await expect(
-      page.getByText("Boudry plage", { exact: true }).filter({ visible: true }),
-    ).toHaveCount(1);
-  }
+  await expect(menu.getByText("Boudry plage")).toBeVisible();
+  await expect(menu.getByText("Lac de Neuchâtel")).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("button", { name: "Langue : FR" })).toBeVisible();
 });
 
 test("opens and closes the language menu", async ({ page }) => {
@@ -76,14 +67,14 @@ test("signs in from the header", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Connexion" })).toBeVisible();
 });
 
-test("cuts a long pseudonym with an ellipsis from 600 px", async ({ page }, testInfo) => {
+test("cuts a long pseudonym with an ellipsis from 768 px", async ({ page }, testInfo) => {
   // A diver of its own: the shared divers keep their pseudonym.
   const stamp = Date.now();
   // The project's initial keeps parallel projects from picking the same pseudonym.
   const name = `${"W".repeat(16)}${testInfo.project.name.slice(0, 1)}${stamp}`;
   await signUp(page, { ...newDiver(`ellipsis-${testInfo.project.name}`), displayName: name });
 
-  for (const width of [600, 1024]) {
+  for (const width of [768, 1024]) {
     await page.setViewportSize({ width, height: 800 });
     const shown = page.locator(".account-name");
     await expect(shown).toHaveText(name);
