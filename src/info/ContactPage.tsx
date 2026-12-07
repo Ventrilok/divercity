@@ -2,6 +2,7 @@ import type { ReactNode, RefObject } from "react";
 import { fr } from "../i18n/fr";
 import { Icon } from "../ui/Icon";
 import type { IconName } from "../ui/icon-paths";
+import { CONTACT_ADDRESS } from "./contact-address";
 import "./contact.css";
 import { SOURCE_CODE_URL } from "./source-code";
 
@@ -45,9 +46,8 @@ export function ContactPage({ heading, mapLink }: Props) {
         <Way icon="github" {...contact.code}>
           <a href={`${SOURCE_CODE_URL}/issues`}>{SOURCE_CODE_URL.replace("https://", "")}</a>
         </Way>
-        {/* No link until the address exists: a reader copies it from the text. */}
-        <Way icon="mail" title={contact.email.title} text={contact.email.text}>
-          <span className="contact-way-detail">{contact.email.address}</span>
+        <Way icon="mail" {...contact.email}>
+          <a href={`mailto:${CONTACT_ADDRESS}`}>{CONTACT_ADDRESS}</a>
         </Way>
       </ul>
     </main>
