@@ -4,6 +4,7 @@ import type { LinkedView, MapLink } from "../lib/map-link";
 import { useAddressBar } from "../links/useAddressBar";
 import { MapView } from "../map/MapView";
 import { PinAdd } from "../pins/PinAdd";
+import { PinsNotice } from "../pins/PinsNotice";
 import { PinsPanel } from "../pins/PinsPanel";
 import { PinTypeFilter } from "../pins/PinTypeFilter";
 import type { PinsBoard } from "../pins/usePinsPanel";
@@ -44,6 +45,7 @@ export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
           onPlacingCancel={board.cancelPlacing}
           addButton={board.add && <PinAdd {...board.add} />}
           filters={<PinTypeFilter {...board.filter} />}
+          notice={board.notice && <PinsNotice notice={board.notice} />}
           onMapTap={board.deselect}
           onMeasureStart={board.fold}
           initialCamera={start.camera}

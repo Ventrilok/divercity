@@ -9,6 +9,7 @@ import {
   shownPin,
   type Editor,
   type FocusRequest,
+  type Notice,
   type PanelState,
 } from "./panel-state";
 import { PIN_TYPES } from "./pin-types";
@@ -54,6 +55,8 @@ export type PinsBoard = {
   /** The pins page's export and, for a diver, the pins they deleted. */
   siteId: string;
   myDeletions: MyDeletionsProps;
+  /** What the map tells the diver about the pins, at its foot. */
+  notice: Notice | null;
   panel: PinsPanelProps;
   /** The pin the address names: one still waiting for the pins, else the open sheet, else the pin being edited. */
   linkedPinId: string | null;
@@ -154,13 +157,13 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
     filter: { types, allPins: pins, onChange: setTypes },
     siteId,
     myDeletions: { pins: deleted, disabled: restoring, onRestore },
+    notice: state.notice,
     panel: {
       load,
       visiblePins: shown,
       open: state.open,
       sheetPin,
       form,
-      notice: state.notice,
       userId,
       lastPinId: state.lastPinId,
       onToggle: actions.toggle,

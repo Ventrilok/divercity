@@ -81,7 +81,7 @@
   cursor: pointer;
 }
 
-/* Above the list, the sheet and the form alike. */
+/* At the foot of the map, in place of the depth. */
 .pin-notice {
   margin: 8px 0;
   color: var(--danger);

@@ -31,7 +31,11 @@ test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
     await expect(panel.getByRole("button", { name: fr.pins.edit })).toHaveCount(0);
     await panel.getByRole("button", { name: fr.deletion.remove }).click();
 
-    const notice = panel.getByRole("alert").filter({ hasText: fr.deletion.removed });
+    // The notice sits at the foot of the map, in place of the depth.
+    const notice = diver.page
+      .locator(".map-area")
+      .getByRole("alert")
+      .filter({ hasText: fr.deletion.removed });
     await expect(notice).toBeVisible();
     await expect(notice).toBeInViewport();
     await expect(diver.page.getByRole("button", { name: fr.pins.add })).toBeFocused();
