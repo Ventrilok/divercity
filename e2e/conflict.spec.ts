@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openPanel } from "./panel";
+import { openPinSheet } from "./panel";
 import { removePinAs, updatePinAs } from "./pins-api";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
@@ -11,13 +11,10 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-// Opens the form of the pin from the list and types a note over it.
+// Opens the form of the pin from the pins page and types a note over it.
 async function editNote(page: Page, name: string, note: string): Promise<void> {
-  await page.goto("/");
-  await openPanel(page);
-  const panel = page.locator(".pins-panel");
-  await panel.getByRole("button", { name }).click();
-  await panel.getByRole("button", { name: fr.pins.edit }).click();
+  await openPinSheet(page, name);
+  await page.locator(".pins-panel").getByRole("button", { name: fr.pins.edit }).click();
   await page.getByLabel(fr.editor.note).fill(note);
 }
 
