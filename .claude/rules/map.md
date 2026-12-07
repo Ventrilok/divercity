@@ -15,6 +15,7 @@ paths:
 - La profondeur vient des tuiles terrain-RGB. Hors de l'eau ou hors emprise, la valeur est `null`, jamais `0`.
 - Le cap affiché est magnétique : cap géographique corrigé de la déclinaison locale.
 - La distance est donnée à plat et le long du fond.
-- Sur écran tactile, la profondeur s'affiche au point touché et un appui long ou un clic droit lance la pose d'une épingle.
+- Sur écran tactile, la profondeur s'affiche au point touché. Un appui long ou un clic droit ouvre un menu :
+  ajouter, mesurer, partager ; sur une épingle : modifier, supprimer, mesurer, partager.
 - La mention « Source : Office fédéral de topographie swisstopo » reste toujours visible.
 - Les fonctions de `src/lib/` sont pures et testées avec des valeurs de référence connues.

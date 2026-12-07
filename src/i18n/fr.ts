@@ -62,6 +62,10 @@ export const fr = {
       "Épingle supprimée. Vous pouvez la remettre en ligne depuis «\u00a0Mes suppressions\u00a0».",
     changed: "Cette épingle a changé entre-temps. Vérifiez-la avant de recommencer.",
   },
+  // The menu a right click or a long press opens on the map.
+  mapMenu: {
+    pointLabel: "Actions sur ce point",
+  },
   placement: {
     label: "Pose d'une épingle",
     prompt: "Faites glisser la carte pour amener la pointe au bon endroit.",

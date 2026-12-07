@@ -14,9 +14,10 @@ import "./map.css";
 import "./tools.css";
 import "./setup";
 import { pressTolerance } from "./press-tolerance";
-import { DroppedPin } from "./DroppedPin";
 import { LocateControl } from "./LocateControl";
 import { MapMarkers, type MapMarker } from "./MapMarkers";
+import { MapMenu, type MenuItem } from "./MapMenu";
+import { MenuPoint } from "./MenuPoint";
 import { MapOverlays } from "./MapOverlays";
 import { MAX_ZOOM } from "../lib/zoom";
 import { BOUDRY, MIN_ZOOM } from "./site";
@@ -33,7 +34,7 @@ type MapViewProps = {
   placing: boolean;
   /** `null` for a visitor, who cannot place a pin. */
   onPlace: ((place: MapPlace) => void) | null;
-  /** `null` for a visitor. A long press or right click at a point starts a placement there. */
+  /** `null` for a visitor. The menu of a long press or right click offers to start a placement there. */
   onPlaceStart: ((point: Wgs84) => void) | null;
   onPlacingCancel: () => void;
   /** Called on a tap on the map that is not ignored (not while placing), so the owner can deselect a pin. */
@@ -64,14 +65,20 @@ const MAP_OPTIONS = {
 
 const pointOf = (event: MapMouseEvent) => ({ lat: event.lngLat.lat, lon: event.lngLat.lng });
 
+/** What the menu of a point of the map offers. */
+function pointItems(point: Wgs84, onPlaceStart: ((point: Wgs84) => void) | null): MenuItem[] {
+  return onPlaceStart ? [{ label: fr.pins.add, onChoose: () => onPlaceStart(point) }] : [];
+}
+
 export function MapView(props: MapViewProps) {
-  const { markers, placing, onMeasureStart, onPlacingCancel } = props;
+  const { markers, placing, onMeasureStart, onPlacingCancel, onPlaceStart } = props;
   const { initialCamera, initialLayer, onViewChange } = props;
   const mapRef = useRef<MapRef>(null);
   const namesShown = useNamesShown(mapRef);
   const { layer, setLayer, mapProps } = useReportedView(mapRef, initialLayer, onViewChange);
-  const { measure, reading, readAt, centreReading, placeAtCentre, press, onSelect, onClick } =
-    useMapWiring(mapRef, props);
+  const wiring = useMapWiring(mapRef, props, (point) => pointItems(point, onPlaceStart));
+  const { measure, reading, readAt, centreReading, placeAtCentre, menu, onSelect, onClick } =
+    wiring;
 
   return (
     <MapLibreMap
@@ -80,7 +87,8 @@ export function MapView(props: MapViewProps) {
       {...mapProps}
       {...MAP_OPTIONS}
       clickTolerance={pressTolerance(window.matchMedia("(pointer: coarse)").matches)}
-      {...press.props}
+      {...wiring.press.props}
+      onMoveStart={menu.close}
       onMouseMove={(event) => readAt(pointOf(event), false)}
       onClick={onClick}
       // A double-click while measuring would zoom instead of marking a point.
@@ -90,7 +98,7 @@ export function MapView(props: MapViewProps) {
       <ScaleControl position="bottom-left" unit="metric" maxWidth={70} />
       <LocateControl />
       <MapMarkers markers={markers} onSelect={onSelect} namesShown={namesShown} />
-      {press.dropped && <DroppedPin point={press.dropped} />}
+      {menu.point && <MenuPoint point={menu.point} />}
       <MapOverlays
         layer={layer}
         onLayerChange={setLayer}
@@ -103,6 +111,14 @@ export function MapView(props: MapViewProps) {
         onPlaceAtCentre={placeAtCentre}
         onPlacingCancel={onPlacingCancel}
       />
+      {menu.request && (
+        <MapMenu
+          at={menu.request.at}
+          items={menu.items}
+          label={fr.mapMenu.pointLabel}
+          onClose={menu.close}
+        />
+      )}
     </MapLibreMap>
   );
 }
