@@ -4,7 +4,6 @@ import { useScreen } from "./links/useScreen";
 import { readMapLink, type LinkedView } from "./lib/map-link";
 import type { Screen } from "./lib/routes";
 import { BOUDRY } from "./map/site";
-import { PinAdd } from "./pins/PinAdd";
 import { usePinsPanel } from "./pins/usePinsPanel";
 import { MapScreen } from "./screens/MapScreen";
 import { PlainScreen } from "./screens/PlainScreen";
@@ -15,7 +14,6 @@ import { SideMenu } from "./shell/SideMenu";
 import { TabBar } from "./shell/TabBar";
 import { ThemeButton } from "./theme/ThemeButton";
 import { ThemeChoices } from "./theme/ThemeChoices";
-import { useNarrowScreen } from "./useNarrowScreen";
 
 type AppProps = { linkExpired: boolean; passwordRecovery: boolean };
 
@@ -29,8 +27,6 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
   const [link] = useState(() => readMapLink(window.location.search));
   const board = usePinsPanel(BOUDRY.id, link.pinId);
   const [view, setView] = useState<LinkedView | null>(null);
-  const narrow = useNarrowScreen();
-  const add = board.add && <PinAdd place={narrow ? "tool" : "header"} {...board.add} />;
   const { load } = board.panel;
   const pinCount = load.status === "loaded" ? load.pins.length : null;
 
@@ -38,7 +34,6 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
     <div className="app">
       <AppHeader
         nav={<MainNav screen={screen} />}
-        addButton={screen === "map" && !narrow ? add : null}
         theme={<ThemeButton />}
         phoneMenu={<PhoneMenu screen={screen} theme={<ThemeChoices />} />}
         account={<AccountButton linkExpired={linkExpired} passwordRecovery={passwordRecovery} />}
@@ -46,13 +41,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
       <div className="app-main">
         {IN_APP.has(screen) && <SideMenu screen={screen} pinCount={pinCount} />}
         {screen === "map" ? (
-          <MapScreen
-            board={board}
-            link={link}
-            view={view}
-            onViewChange={setView}
-            addButton={narrow ? add : null}
-          />
+          <MapScreen board={board} link={link} view={view} onViewChange={setView} />
         ) : (
           <PlainScreen key={screen} screen={screen} />
         )}

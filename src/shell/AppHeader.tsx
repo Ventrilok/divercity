@@ -8,7 +8,6 @@ import { Logo } from "./Logo";
 
 type AppHeaderProps = {
   nav: ReactNode;
-  addButton?: ReactNode;
   theme: ReactNode;
   account: ReactNode;
   /** The ☰ menu, below 768 px. */
@@ -16,7 +15,7 @@ type AppHeaderProps = {
 };
 
 // The name leads back to the map, the home of the site until a home page is drawn.
-export function AppHeader({ nav, addButton, theme, account, phoneMenu }: AppHeaderProps) {
+export function AppHeader({ nav, theme, account, phoneMenu }: AppHeaderProps) {
   return (
     <header className="app-header">
       <h1 className="app-name">
@@ -26,7 +25,6 @@ export function AppHeader({ nav, addButton, theme, account, phoneMenu }: AppHead
         </Link>
       </h1>
       {nav}
-      {addButton}
       {theme}
       <LanguageButton />
       {account}

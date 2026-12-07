@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { fr } from "../i18n/fr";
 import type { LinkedView, MapLink } from "../lib/map-link";
 import { useAddressBar } from "../links/useAddressBar";
 import { MapView } from "../map/MapView";
+import { PinAdd } from "../pins/PinAdd";
 import { PinsPanel } from "../pins/PinsPanel";
 import { PinTypeFilter } from "../pins/PinTypeFilter";
 import type { PinsBoard } from "../pins/usePinsPanel";
@@ -14,10 +15,9 @@ type MapScreenProps = {
   /** The last view the map reported, kept while another screen is open. */
   view: LinkedView | null;
   onViewChange: (view: LinkedView) => void;
-  addButton: ReactNode;
 };
 
-export function MapScreen({ board, link, view, onViewChange, addButton }: MapScreenProps) {
+export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
   useAddressBar(view, board.linkedPinId);
   useScreenTitle(fr.site.name);
   // Back from another screen, the map opens where it was left; on arrival, where the link says.
@@ -42,7 +42,7 @@ export function MapScreen({ board, link, view, onViewChange, addButton }: MapScr
           }
           onPinShare={board.sharePin}
           onPlacingCancel={board.cancelPlacing}
-          addButton={addButton}
+          addButton={board.add && <PinAdd {...board.add} />}
           filters={<PinTypeFilter {...board.filter} />}
           onMapTap={board.deselect}
           onMeasureStart={board.fold}

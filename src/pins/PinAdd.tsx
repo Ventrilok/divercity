@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { fr } from "../i18n/fr";
+import { Icon } from "../ui/Icon";
 
 export type PinAddProps = {
   /** Changes each time focus must come back to the button. */
@@ -9,12 +10,8 @@ export type PinAddProps = {
   onFocused: () => void;
 };
 
-type Props = PinAddProps & {
-  /** "header" is a labelled button; "tool" is a plus in the map's tools. */
-  place: "header" | "tool";
-};
-
-export function PinAdd({ place, focusKey, onAdd, onFocused }: Props) {
+/** In the map's tools: an orange pill with its words over a wide map, an orange « + » over a narrow one. */
+export function PinAdd({ focusKey, onAdd, onFocused }: PinAddProps) {
   const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -23,25 +20,10 @@ export function PinAdd({ place, focusKey, onAdd, onFocused }: Props) {
     onFocused();
   }, [focusKey, onFocused]);
 
-  if (place === "tool") {
-    return (
-      <button
-        type="button"
-        ref={button}
-        className="pin-add-tool"
-        aria-label={fr.pins.add}
-        title={fr.pins.add}
-        onClick={onAdd}
-      >
-        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" strokeWidth="2.2" />
-        </svg>
-      </button>
-    );
-  }
   return (
-    <button type="button" ref={button} className="button-primary pin-add" onClick={onAdd}>
-      {fr.pins.add}
+    <button type="button" ref={button} className="pin-add-tool" onClick={onAdd}>
+      <Icon name="plus" />
+      <span className="pin-add-label">{fr.pins.add}</span>
     </button>
   );
 }
