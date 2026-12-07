@@ -1,17 +1,3 @@
-/* Palette of the "D hybride" restyle: every other stylesheet reads these. */
-:root {
-  --text: #111111;
-  --text-2: #555555;
-  --border: #cccccc;
-  --border-light: #e6e6e6;
-  --box: #f4f4f4;
-  --accent: #ff7a1a;
-  --accent-dark: #e2660a;
-  --accent-pale: #ffe4cf;
-  --danger: #b03024;
-  --mono: "IBM Plex Mono", ui-monospace, monospace;
-}
-
 html,
 body,
 #root {
@@ -21,7 +7,8 @@ body,
 
 body {
   accent-color: var(--accent);
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  background: var(--surface);
+  font-family: var(--font-sans);
   color: var(--text);
 }
 
@@ -36,7 +23,7 @@ body {
 }
 
 .number {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
 }
 
 .button-primary,
@@ -56,7 +43,7 @@ body {
 
 .button-secondary {
   border-color: var(--border);
-  background: #fff;
+  background: var(--surface);
 }
 
 .button-primary:focus-visible,

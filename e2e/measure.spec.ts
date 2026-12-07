@@ -36,7 +36,7 @@ test("measures the distance and the bearing between two taps", async ({ page }) 
       .locator(".number")
       .first()
       .evaluate((element) => getComputedStyle(element).fontFamily);
-    expect(family, sentence).toContain("IBM Plex Mono");
+    expect(family, sentence).toContain("JetBrains Mono");
   }
   const text = await bar.innerText();
   const distance = Number(/(\d+) m à plat/.exec(text)?.[1]);

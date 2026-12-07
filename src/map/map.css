@@ -10,7 +10,7 @@
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
   font-size: 14px;
   line-height: 1.35;
@@ -51,7 +51,7 @@
   width: 14px;
   height: 14px;
   box-sizing: border-box;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   border-radius: 50%;
   background: var(--text);
 }
@@ -67,7 +67,7 @@
   border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
   z-index: 1;
 }
 
@@ -78,7 +78,7 @@
   box-sizing: border-box;
   min-height: 44px;
   padding: 0 12px;
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
   font-size: 14px;
   white-space: nowrap;
@@ -86,8 +86,8 @@
 }
 
 .view-switcher label:has(input:checked) {
-  background: var(--text);
-  color: #fff;
+  background: var(--inverse);
+  color: var(--on-inverse);
   font-weight: 600;
 }
 
@@ -120,7 +120,7 @@
 
 /* MapLibre's stylesheet sets Helvetica on the map container, and the overlays inherit it. */
 .maplibregl-map {
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .pin-marker {
@@ -150,7 +150,7 @@
   height: 44px;
 }
 
-/* No box: a white halo keeps the name readable on the bathymetry and on the photo. */
+/* No box: a halo in the surface colour keeps the name readable on the bathymetry and on the photo. */
 .pin-marker-name {
   position: absolute;
   bottom: 5px;
@@ -165,10 +165,10 @@
   text-align: left;
   text-overflow: ellipsis;
   text-shadow:
-    0 0 3px #fff,
-    0 0 3px #fff,
-    0 0 2px #fff,
-    0 0 2px #fff;
+    0 0 3px var(--surface),
+    0 0 3px var(--surface),
+    0 0 2px var(--surface),
+    0 0 2px var(--surface);
   white-space: nowrap;
 }
 

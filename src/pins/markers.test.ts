@@ -22,7 +22,7 @@ describe("pinMarkers", () => {
       {
         id: "p1",
         point: wreck.point,
-        color: "#6B4E9B",
+        color: "var(--pin-epave)",
         icon: "anchor",
         name: "Épave du Lac",
         label: "Épave du Lac, Épave",
@@ -43,7 +43,7 @@ describe("pinMarkers", () => {
     expect(markers[1]).toEqual({
       id: "draft",
       point,
-      color: "#C0392B",
+      color: "var(--pin-danger)",
       icon: "warning",
       name: "Nouvelle épingle",
       label: "Nouvelle épingle",

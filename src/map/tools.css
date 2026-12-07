@@ -13,11 +13,11 @@
   box-shadow: none;
 }
 
-/* The ring sits outside the button, behind a white gap: on the orange pressed button an inner ring would vanish. */
+/* The ring sits outside the button, behind a gap in the surface colour: on the orange pressed button an inner ring would vanish. */
 .maplibregl-ctrl-group button:not(:disabled):focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px var(--surface);
 }
 
 .maplibregl-ctrl-group {
@@ -49,10 +49,10 @@
 }
 
 .maplibregl-ctrl-scale {
-  border-color: var(--text-2);
-  background: rgba(255, 255, 255, 0.85);
+  border-color: var(--text-muted);
+  background: var(--surface-veil);
   color: var(--text);
-  font-family: var(--mono);
+  font-family: var(--font-mono);
 }
 
 /* A container query here: the column follows the width of the map, which the full-width switcher follows.
@@ -75,4 +75,11 @@
 .maplibregl-ctrl-group button.pin-add-tool:not(:disabled):hover {
   background: var(--accent);
   color: var(--text);
+}
+
+/* Inter is wider than the map's former font: at 12 px the credit would reach the scale on a 360 px phone. */
+@container map (max-width: 399px) {
+  .maplibregl-ctrl-attrib {
+    font-size: 11px;
+  }
 }

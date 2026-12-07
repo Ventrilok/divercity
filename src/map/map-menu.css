@@ -9,7 +9,7 @@
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
   font-size: 14px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
@@ -21,7 +21,7 @@
   padding: 0 12px;
   border: 0;
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   text-align: left;
@@ -30,7 +30,7 @@
 }
 
 .map-menu-item:hover {
-  background: var(--box);
+  background: var(--surface-soft);
 }
 
 .map-menu-item:focus-visible {
@@ -44,7 +44,7 @@
   width: 16px;
   height: 16px;
   box-sizing: border-box;
-  border: 3px solid #fff;
+  border: 3px solid var(--surface);
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
@@ -58,7 +58,7 @@
   min-height: 44px;
   margin-top: 4px;
   padding: 8px 10px;
-  border: 1px solid var(--text-2);
+  border: 1px solid var(--text-muted);
   border-radius: 10px;
   font: inherit;
 }

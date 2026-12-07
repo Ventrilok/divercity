@@ -158,8 +158,10 @@ test("draws each pin with its type icon", async ({ browser, page, testPins }, te
     const marker = page.locator(".map-area").getByRole("button", { name: `${name}, Danger` });
     await expect(marker).toBeVisible();
     // The drop in the colour of the type, and the white icon on it.
-    await expect(marker.locator('svg path[fill="#C0392B"]')).toHaveCount(1);
-    await expect(marker.locator('svg path[fill="#fff"]')).toHaveCount(1);
+    const fills = await marker
+      .locator("svg path")
+      .evaluateAll((paths) => paths.map((path) => getComputedStyle(path).fill));
+    expect(fills).toEqual(["rgb(192, 57, 43)", "rgb(255, 255, 255)"]);
   } finally {
     await diver.close();
   }
@@ -184,7 +186,7 @@ test("names every pin from zoom 16", async ({ browser, page, testPins }, testInf
     const nameFont = await markerA
       .locator(".pin-marker-name")
       .evaluate((element) => getComputedStyle(element).fontFamily);
-    expect(nameFont.startsWith('"IBM Plex Sans"')).toBe(true);
+    expect(nameFont).toMatch(/^"?Inter"?,/);
     // At the start zoom only the chosen pin carries its name.
     await expect(map.getByText(nameB)).toHaveCount(0);
 

@@ -1,15 +1,18 @@
 export type PinIcon = "anchor" | "cube" | "peak" | "fish" | "flag" | "warning" | "dot" | "plus";
 
 /** Orange of a pin that has no type yet (placing, new). */
-export const NEW_PIN_COLOR = "#FF7A1A";
+export const NEW_PIN_COLOR = "var(--accent)";
+
+/** The ring of a drop and the icon on it. */
+export const PIN_RING_COLOR = "var(--pin-ring)";
 
 export type PinOutline = { color: string; widthPx: number };
 
-/** The edge of a drop: accent and thick when chosen, except on an accent drop (new pin), where white keeps it visible. */
+/** The edge of a drop: accent and thick when chosen, except on an accent drop (new pin), where the ring keeps it visible. */
 export function pinOutline(dropColor: string, selected: boolean): PinOutline {
-  const onAccent = dropColor.toLowerCase() === NEW_PIN_COLOR.toLowerCase();
+  const onAccent = dropColor === NEW_PIN_COLOR;
   return {
-    color: selected && !onAccent ? NEW_PIN_COLOR : "#fff",
+    color: selected && !onAccent ? NEW_PIN_COLOR : PIN_RING_COLOR,
     widthPx: selected ? 3 : 2,
   };
 }

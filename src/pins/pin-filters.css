@@ -26,7 +26,7 @@
   padding: 0 14px;
   border: 1px solid var(--border);
   border-radius: 22px;
-  background: #fff;
+  background: var(--surface);
   font-size: 14px;
   cursor: pointer;
 }
@@ -37,8 +37,8 @@
 
 .pin-filter[data-checked="false"] {
   border-style: dashed;
-  background: var(--box);
-  color: var(--text-2);
+  background: var(--surface-soft);
+  color: var(--text-muted);
 }
 
 .pin-filter input {
@@ -57,6 +57,6 @@
 }
 
 .pin-filter-count {
-  color: var(--text-2);
+  color: var(--text-muted);
   font-size: 13px;
 }
