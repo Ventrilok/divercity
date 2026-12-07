@@ -31,6 +31,8 @@ import { visiblePins } from "./visible-pins";
 export type PinsBoard = {
   markers: MarkerSpec[];
   focus: FocusRequest | null;
+  /** The map has moved to `focus`. */
+  focused: () => void;
   selectMarker: (id: string) => void;
   placing: boolean;
   /** `null` unless a signed-in diver can place a pin. */
@@ -143,6 +145,7 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
   return {
     markers: markersOf(shown, sheetPin?.id ?? null, form?.editor ?? null, state.placing),
     focus: state.focus,
+    focused: actions.focused,
     selectMarker: (id) => actOnPin(pins, id, actions.select),
     placing: state.placing !== null,
     place: userId ? actions.place : null,

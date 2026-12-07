@@ -32,6 +32,12 @@ describe("homeRedirect", () => {
     expect(homeRedirect(old)).toBe("/boudry-plage?lat=46.95&lon=6.87&zoom=15.0&pin=abc#keep");
   });
 
+  it("leads /index.html, as a bookmark may name the root, to the map too", () => {
+    expect(homeRedirect({ pathname: "/index.html", search: "?pin=abc", hash: "" })).toBe(
+      "/boudry-plage?pin=abc",
+    );
+  });
+
   it("leads the bare root to the map", () => {
     expect(homeRedirect({ pathname: "/", search: "", hash: "" })).toBe("/boudry-plage");
   });

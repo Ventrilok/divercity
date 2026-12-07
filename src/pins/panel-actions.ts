@@ -7,6 +7,7 @@ import {
   addFocused,
   cancelPlacing,
   deselectPin,
+  focused,
   foldPanel,
   forgetLastPin,
   moveFromSheet,
@@ -39,6 +40,7 @@ export function panelActions(setState: Dispatch<SetStateAction<PanelState>>) {
     cancelPlacing: () => setState(cancelPlacing),
     place: (place: Place) => setState((current) => placed(current, place)),
     addFocused: () => setState(addFocused),
+    focused: () => setState(focused),
     lastPinFocused: () => setState(forgetLastPin),
   };
 }

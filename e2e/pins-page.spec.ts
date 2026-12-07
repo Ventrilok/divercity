@@ -2,7 +2,9 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { STACK } from "./spots";
+import { lv95ToWgs84 } from "../src/lib/coords";
+import { viewAt, viewLink } from "./pointer";
+import { MEASURE, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
@@ -96,6 +98,39 @@ test("opens a pin on the map from its line", async ({ browser, page, testPins },
   }
 });
 
+test("centres the map on the pin it opens, from wherever the map was left", async ({
+  browser,
+  page,
+  testPins,
+}, testInfo) => {
+  const name = `Centre ${sizeOf(testInfo)} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "b");
+  try {
+    await testPins.create(diver.token, { name, type: "wreck", at: STACK });
+    await page.goto(viewLink(viewAt(MEASURE.centre, 18)));
+    await expect(page).toHaveURL(/zoom=18\.0$/);
+    // The pins page opens by a link of the site, so the map is left where it was.
+    await page.evaluate(() => {
+      history.pushState(null, "", "/boudry-plage/epingles");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await page
+      .getByRole("link", { name: `${fr.pinsPage.seeOnMap} : ${name}`, exact: true })
+      .click();
+    const pin = lv95ToWgs84(STACK);
+    await expect
+      .poll(() => {
+        const at = new URL(page.url()).searchParams;
+        const lat = Number(at.get("lat"));
+        const lon = Number(at.get("lon"));
+        return Math.abs(lat - pin.lat) < 0.0002 && Math.abs(lon - pin.lon) < 0.0002;
+      })
+      .toBe(true);
+  } finally {
+    await diver.close();
+  }
+});
+
 test("starts a new pin on the map from the page", async ({ browser }, testInfo) => {
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
@@ -103,7 +138,8 @@ test("starts a new pin on the map from the page", async ({ browser }, testInfo) 
     await page.goto("/boudry-plage/epingles");
     await page.getByRole("button", { name: fr.pins.add }).click();
     await expect(page).toHaveURL(/\/boudry-plage(\?|$)/);
-    await expect(page.locator(".placement-card")).toBeVisible();
+    // The card reads the place under the fixed pin even though the map opened with the placement.
+    await expect(page.locator(".placement-card")).toContainText(fr.readout.coordinates);
   } finally {
     await diver.close();
   }

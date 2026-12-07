@@ -16,6 +16,7 @@ import { usePointMenu } from "./usePointMenu";
 type Wiring = {
   markers: readonly MapMarker[];
   focus: MapFocus | null;
+  onFocused: () => void;
   placing: boolean;
   onMarkerSelect: (id: string) => void;
   onPlace: ((place: MapPlace) => void) | null;
@@ -28,13 +29,19 @@ type Wiring = {
 };
 
 /** What the map does with a tap, a press, a placement and a measure, and what it reads under the cursor. */
-export function useMapWiring(mapRef: RefObject<MapRef | null>, wiring: Wiring, layer: MapLayer) {
+/** `ready` once the map has loaded: before, it can neither move nor be read. */
+export function useMapWiring(
+  mapRef: RefObject<MapRef | null>,
+  wiring: Wiring,
+  layer: MapLayer,
+  ready: boolean,
+) {
   const { markers, focus, placing, onMarkerSelect, onPlace, onPlacingCancel, onMapTap } = wiring;
   const { onPlaceStart, onMeasureStart, pinMenu, onPinShare } = wiring;
   const measure = useMeasure(placing);
   const { reading, readAt } = useDepthReading(placing || measure.active);
-  const centreReading = useCentreReading(mapRef, placing);
-  useMapFocus(mapRef, focus);
+  const centreReading = useCentreReading(mapRef, placing && ready);
+  useMapFocus(mapRef, focus, ready, wiring.onFocused);
   const { placeAtCentre } = usePlacement(mapRef, { placing, onPlace, onCancel: onPlacingCancel });
   const pressable = !placing && !measure.active;
   const pointMenu = usePointMenu(mapRef, {

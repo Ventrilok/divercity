@@ -31,6 +31,26 @@ test("leads from an unknown address back to the map, without reloading", async (
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
   await expect(page).toHaveTitle("Boudry plage · DiverCity");
   expect(await isSamePage(page)).toBe(true);
+  // The link left with its page: the keyboard lands on the map's title.
+  await expect(page.getByRole("heading", { level: 2, name: fr.site.name })).toBeFocused();
+});
+
+test("keeps the address and the history when the map's own link is followed on the map", async ({
+  page,
+}) => {
+  await page.goto(viewLink(viewAt(MEASURE.centre, 17)));
+  await expect(page).toHaveURL(/zoom=17\.0$/);
+  const mapAddress = page.url();
+  const steps = await page.evaluate(() => history.length);
+  await page.getByRole("link", { name: fr.appName, exact: true }).click();
+  await expect(page).toHaveURL(mapAddress);
+  expect(await page.evaluate(() => history.length)).toBe(steps);
+});
+
+test("opens the map from /index.html", async ({ page }) => {
+  await page.goto("/index.html");
+  await expect(page).toHaveURL(/\/boudry-plage$/);
+  await expect(page.locator(".maplibregl-canvas")).toBeVisible();
 });
 
 test("follows the back and forward buttons, back to the last map view", async ({ page }) => {

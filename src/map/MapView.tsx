@@ -1,5 +1,5 @@
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   Map as MapLibreMap,
   NavigationControl,
@@ -31,6 +31,8 @@ import { useReportedView } from "./useReportedView";
 type MapViewProps = {
   markers: readonly MapMarker[];
   focus: MapFocus | null;
+  /** The map has moved to the focus request: the owner clears it. */
+  onFocused: () => void;
   onMarkerSelect: (id: string) => void;
   placing: boolean;
   /** `null` for a visitor, who cannot place a pin. */
@@ -78,10 +80,11 @@ export function MapView(props: MapViewProps) {
   const { markers, placing, onMeasureStart, onPlacingCancel } = props;
   const { initialCamera, initialLayer, onViewChange } = props;
   const mapRef = useRef<MapRef>(null);
+  const [ready, setReady] = useState(false);
   const namesShown = useNamesShown(mapRef);
   const { layer, setLayer, mapProps } = useReportedView(mapRef, initialLayer, onViewChange);
   const { measure, reading, readAt, centreReading, placeAtCentre, pointMenu, onSelect, onClick } =
-    useMapWiring(mapRef, props, layer);
+    useMapWiring(mapRef, props, layer, ready);
   const { menu } = pointMenu;
 
   return (
@@ -94,6 +97,7 @@ export function MapView(props: MapViewProps) {
       {...pointMenu.mapProps}
       onMouseMove={(event) => readAt(pointOf(event), false)}
       onClick={onClick}
+      onLoad={() => setReady(true)}
       // A double-click while measuring would zoom instead of marking a point.
       doubleClickZoom={!measure.active}
     >
