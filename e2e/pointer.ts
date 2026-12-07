@@ -91,16 +91,15 @@ function screenOf(point: Lv95, map: Box, at?: MapViewAt) {
 
 // A finger held on the screen, sent through the Chrome protocol: Playwright has no long touch. MapLibre calls it
 // a long press after 500 ms; `whileHeld` runs at 900 ms, before the finger lifts, and may move the finger.
-export async function longPressAt(
+export async function holdFinger(
   page: Page,
-  point: Lv95,
-  options: { at?: MapViewAt; whileHeld?: (finger: Finger) => Promise<void> } = {},
+  { x, y }: { x: number; y: number },
+  whileHeld?: (finger: Finger) => Promise<void>,
 ): Promise<void> {
-  const { x, y } = screenOf(point, await mapBox(page), options.at);
   const session = await page.context().newCDPSession(page);
   await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
   await new Promise((resolve) => setTimeout(resolve, 900));
-  await options.whileHeld?.(async (dx) => {
+  await whileHeld?.(async (dx) => {
     await session.send("Input.dispatchTouchEvent", {
       type: "touchMove",
       touchPoints: [{ x: x + dx, y }],
@@ -108,6 +107,15 @@ export async function longPressAt(
   });
   await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await session.detach();
+}
+
+// A finger held where the point sits: at the initial view, or in the view a link named.
+export async function longPressAt(
+  page: Page,
+  point: Lv95,
+  options: { at?: MapViewAt; whileHeld?: (finger: Finger) => Promise<void> } = {},
+): Promise<void> {
+  await holdFinger(page, screenOf(point, await mapBox(page), options.at), options.whileHeld);
 }
 
 // Moves the held finger `dx` pixels to the right.
