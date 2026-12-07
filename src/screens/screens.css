@@ -1,0 +1,26 @@
+.plain-screen {
+  flex: 1;
+  max-width: 640px;
+  padding: 32px 24px;
+}
+
+.plain-screen h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+/* The title takes focus only so a screen reader starts there; it is not a control. */
+.plain-screen h2:focus {
+  outline: none;
+}
+
+.plain-screen p {
+  margin: 0 0 24px;
+  color: var(--text-muted);
+}
+
+.plain-screen a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

@@ -20,7 +20,8 @@ l'architecture, au schéma de données ou au périmètre.
 - `src/pins/` : liste, éditeur, filtres, export des épingles.
 - `src/data/` : accès à Supabase. Seul dossier qui importe `@supabase/supabase-js`.
 - `src/auth/` : inscription, connexion, session.
-- `src/links/` : adresse de la page tenue à jour avec la vue de la carte. N'importe que `src/lib/`.
+- `src/links/` : adresse de la page : écran courant, liens entre écrans, vue de la carte. N'importe que `src/lib/`.
+- `src/screens/` : un fichier mince par écran. Seul dossier, avec `App.tsx`, qui assemble plusieurs fonctionnalités.
 - `src/i18n/` : textes de l'interface, un fichier par langue.
 - `src/theme/` : couleurs de la charte (`tokens.css`, seule source des couleurs), thème clair ou sombre.
 - `src/ui/` : composants d'affichage partagés (icônes, boutons…). N'importe que `src/i18n/` et `src/lib/`.

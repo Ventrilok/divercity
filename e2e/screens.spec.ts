@@ -1,0 +1,63 @@
+import { expect, test, type Page } from "@playwright/test";
+import { fr } from "../src/i18n/fr";
+import { viewAt, viewLink } from "./pointer";
+import { MEASURE } from "./spots";
+
+const BACK_TO_MAP = { name: fr.screens.backToMap };
+
+// Set before a click, gone after a reload: tells a change of screen from a new page.
+async function markPage(page: Page) {
+  await page.evaluate(() => Reflect.set(window, "samePage", true));
+}
+
+async function isSamePage(page: Page): Promise<boolean> {
+  return page.evaluate(() => Reflect.get(window, "samePage") === true);
+}
+
+test("opens a screen from its own address", async ({ page }) => {
+  await page.goto("/contact");
+  const title = page.getByRole("heading", { level: 2, name: "Contact" });
+  await expect(title).toBeFocused();
+  await expect(page).toHaveTitle("Contact · DiverCity");
+});
+
+test("leads from an unknown address back to the map, without reloading", async ({ page }) => {
+  await page.goto("/nulle-part");
+  await expect(page.getByRole("heading", { name: fr.screens.notFound.title })).toBeFocused();
+  await markPage(page);
+  await page.getByRole("link", BACK_TO_MAP).click();
+  await expect(page).toHaveURL(/\/boudry-plage(\?|$)/);
+  await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+  await expect(page).toHaveTitle("Boudry plage · DiverCity");
+  expect(await isSamePage(page)).toBe(true);
+});
+
+test("follows the back and forward buttons, back to the last map view", async ({ page }) => {
+  await page.goto(viewLink(viewAt(MEASURE.centre, 17), "aerial"));
+  await expect(page).toHaveURL(/zoom=17\.0&view=aerial$/);
+  const mapAddress = page.url();
+  await page.goto("/a-propos");
+  await page.getByRole("link", BACK_TO_MAP).click();
+  await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "À propos" })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(mapAddress);
+  await page.goForward();
+  await expect(page.getByRole("heading", { name: "À propos" })).toBeVisible();
+  await page.goForward();
+  await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+});
+
+test("keeps the map view while another screen is open", async ({ page }) => {
+  await page.goto("/contact");
+  await page.getByRole("link", BACK_TO_MAP).click();
+  await page.getByRole("radio", { name: fr.views.national }).check();
+  await expect(page).toHaveURL(/view=national$/);
+  const mapAddress = page.url();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole("radio", { name: fr.views.national })).toBeChecked();
+  await expect(page).toHaveURL(mapAddress);
+});
