@@ -15,10 +15,10 @@ export function LanguageButton() {
       >
         {fr.language.button}
       </button>
-      <div ref={menu} id={menuId} popover="auto" className="language-menu">
+      <div ref={menu} id={menuId} popover="auto" className="header-menu language-menu">
         <button
           type="button"
-          className="language-choice"
+          className="header-menu-choice"
           aria-pressed="true"
           onClick={() => menu.current?.hidePopover()}
         >

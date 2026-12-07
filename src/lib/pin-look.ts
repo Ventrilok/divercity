@@ -3,8 +3,11 @@ export type PinIcon = "anchor" | "cube" | "peak" | "fish" | "flag" | "warning" |
 /** Orange of a pin that has no type yet (placing, new). */
 export const NEW_PIN_COLOR = "var(--accent)";
 
-/** The ring of a drop and the icon on it. */
+/** The ring of a drop. */
 export const PIN_RING_COLOR = "var(--pin-ring)";
+
+/** The icon on a drop: dark in the dark theme, where the type colours are light. */
+export const PIN_ICON_COLOR = "var(--pin-icon)";
 
 export type PinOutline = { color: string; widthPx: number };
 

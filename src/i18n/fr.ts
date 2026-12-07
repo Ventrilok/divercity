@@ -13,6 +13,10 @@ export const fr = {
   appName: "DiverCity",
   site: { name: "Boudry plage", lake: "Lac de Neuchâtel" },
   language: { button: "FR", label: "Langue\u00a0: FR", french: "Français" },
+  theme: {
+    label: (current: string) => `Thème\u00a0: ${current}`,
+    choices: { auto: "Automatique", light: "Clair", dark: "Sombre" },
+  },
   views: {
     legend: "Vue",
     bathymetry: "Bathymétrie",

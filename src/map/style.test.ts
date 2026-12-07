@@ -7,7 +7,7 @@ import { mapStyle } from "./style";
 
 const ORIGIN = "https://example.test";
 // Each colour reads as the name of its token, so the tests say which token goes where.
-const PALETTE = readMapPalette((name) => name.replace("--", "token:"));
+const PALETTE = readMapPalette((name) => name.replace("--", "token:"), "light");
 
 function layerOf(style: StyleSpecification, id: string): LayerSpecification {
   const layer = style.layers.find((l) => l.id === id);

@@ -1,0 +1,31 @@
+.theme {
+  flex: none;
+}
+
+.button-secondary.theme-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  anchor-name: --theme;
+}
+
+.theme-menu {
+  position-anchor: --theme;
+}
+
+[data-theme="dark"] .theme-icon-light,
+:root:not([data-theme="dark"]) .theme-icon-dark {
+  display: none;
+}
+
+/* Only while open: a display set on a closed popover would show it. */
+.theme-menu:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.theme-menu .header-menu-choice {
+  text-align: left;
+}

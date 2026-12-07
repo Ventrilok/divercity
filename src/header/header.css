@@ -66,6 +66,10 @@
 
 .language-menu {
   position-anchor: --language;
+}
+
+/* The small menus of the header: language and theme. */
+.header-menu {
   top: anchor(bottom);
   right: anchor(right);
   left: auto;
@@ -77,7 +81,7 @@
   color: var(--text);
 }
 
-.language-choice {
+.header-menu-choice {
   box-sizing: border-box;
   min-width: 44px;
   min-height: 44px;
@@ -91,8 +95,8 @@
   cursor: pointer;
 }
 
-/* The pressed choice shows a check mark, drawn here because Plex's Latin-1 subset has none. */
-.language-choice[aria-pressed="true"]::before {
+/* The pressed choice shows a check mark, drawn here because the Latin subset of Inter has none. */
+.header-menu-choice[aria-pressed="true"]::before {
   content: "";
   display: inline-block;
   width: 5px;
@@ -103,7 +107,7 @@
   transform: rotate(45deg);
 }
 
-.language-choice:focus-visible {
+.header-menu-choice:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }

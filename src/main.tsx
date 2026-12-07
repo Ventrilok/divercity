@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { hasSignInLinkError } from "./lib/link-error";
 import { isPasswordRecoveryLink } from "./lib/recovery-link";
+import { startTheme } from "./theme/theme-store";
 import "./theme/tokens.css";
 import "./fonts.css";
 import "./app.css";
@@ -20,6 +21,8 @@ if (linkExpired) {
 
 // The fragment stays: supabase-js takes the reset session from it.
 const passwordRecovery = isPasswordRecoveryLink(window.location.hash);
+
+startTheme();
 
 createRoot(container).render(
   <StrictMode>

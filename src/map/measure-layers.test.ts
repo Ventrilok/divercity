@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readMapPalette } from "./map-palette";
 import { measureCasingPaint, measureLinePaint } from "./measure-layers";
 
-const PALETTE = readMapPalette((name) => name.replace("--", "token:"));
+const PALETTE = readMapPalette((name) => name.replace("--", "token:"), "light");
 
 describe("measure line paint", () => {
   it("draws a dashed accent line", () => {

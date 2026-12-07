@@ -1,4 +1,4 @@
-import { PIN_ICON_PATHS, PIN_RING_COLOR, pinOutline, type PinIcon } from "../lib/pin-look";
+import { PIN_ICON_COLOR, PIN_ICON_PATHS, pinOutline, type PinIcon } from "../lib/pin-look";
 
 type PinShapeProps = { color: string; icon: PinIcon; selected?: boolean };
 
@@ -17,7 +17,7 @@ export function PinShape({ color, icon, selected = false }: PinShapeProps) {
       <path
         d={PIN_ICON_PATHS[icon]}
         transform="translate(7 7)"
-        style={{ fill: PIN_RING_COLOR }}
+        style={{ fill: PIN_ICON_COLOR }}
         fillRule="evenodd"
       />
     </svg>
