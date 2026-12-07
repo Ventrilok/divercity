@@ -1,6 +1,5 @@
 import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
-import { MyDeletions } from "./MyDeletions";
 import { PinEditor, type PinEditorProps } from "./PinEditor";
 import { PinSheet } from "./PinSheet";
 import { PinsListView, type PinsListViewProps } from "./PinsListView";
@@ -55,13 +54,6 @@ export function PinsPanelBody({
       </>
     );
   }
-  if (load.pins.length === 0) {
-    return (
-      <>
-        <p>{fr.pins.empty}</p>
-        <MyDeletions {...list.myDeletions} />
-      </>
-    );
-  }
+  if (load.pins.length === 0) return <p>{fr.pins.empty}</p>;
   return <PinsListView {...list} />;
 }

@@ -1,26 +1,20 @@
 import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
-import { MyDeletions, type MyDeletionsProps } from "./MyDeletions";
-import { PinExport } from "./PinExport";
 import { PinList } from "./PinList";
 
 export type PinsListViewProps = {
-  siteId: string;
   visiblePins: readonly Pin[];
   lastPinId: string | null;
   onSelect: (pin: Pin) => void;
   onLastPinFocused: () => void;
-  myDeletions: MyDeletionsProps;
 };
 
-/** The list of the site's pins the type filter shows, its export and, for a diver, "Mes suppressions". */
+/** The list of the site's pins the type filter shows. Their export and "Mes suppressions" are on the pins page. */
 export function PinsListView({
-  siteId,
   visiblePins,
   lastPinId,
   onSelect,
   onLastPinFocused,
-  myDeletions,
 }: PinsListViewProps) {
   return (
     <>
@@ -39,8 +33,6 @@ export function PinsListView({
           <span className="number">{fr.pins.approxSign}</span> {fr.pins.approxLegend}
         </p>
       )}
-      <PinExport pins={visiblePins} siteId={siteId} />
-      <MyDeletions {...myDeletions} />
     </>
   );
 }
