@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AccountButton } from "./auth/AccountButton";
 import { useScreen } from "./links/useScreen";
 import { readMapLink, type LinkedView } from "./lib/map-link";
@@ -8,6 +8,7 @@ import { usePinsPanel } from "./pins/usePinsPanel";
 import { MapScreen } from "./screens/MapScreen";
 import { PinsScreen } from "./screens/PinsScreen";
 import { AboutScreen } from "./screens/AboutScreen";
+import { ContactScreen } from "./screens/ContactScreen";
 import { PlainScreen } from "./screens/PlainScreen";
 import { AppHeader } from "./shell/AppHeader";
 import { MainNav } from "./shell/MainNav";
@@ -22,6 +23,24 @@ type AppProps = { linkExpired: boolean; passwordRecovery: boolean };
 // The screens of the application itself carry the side menu, or the tabs on a phone; Contact, À propos and the
 // sign-in screens do not.
 const IN_APP: ReadonlySet<Screen | null> = new Set<Screen>(["map", "pins", "profile"]);
+
+type CurrentScreenProps = { screen: Screen | null; map: ReactNode; pins: ReactNode };
+
+/** The screen the address names; the map and the pins come ready, as they share the pins and the view. */
+function CurrentScreen({ screen, map, pins }: CurrentScreenProps) {
+  switch (screen) {
+    case "map":
+      return map;
+    case "pins":
+      return pins;
+    case "about":
+      return <AboutScreen />;
+    case "contact":
+      return <ContactScreen />;
+    default:
+      return <PlainScreen key={screen} screen={screen} />;
+  }
+}
 
 // The pins and the last map view live here, above the screens, so changing screen loses neither.
 export function App({ linkExpired, passwordRecovery }: AppProps) {
@@ -42,14 +61,11 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
       />
       <div className="app-main">
         {IN_APP.has(screen) && <SideMenu screen={screen} pinCount={pinCount} />}
-        {screen === "map" && (
-          <MapScreen board={board} link={link} view={view} onViewChange={setView} />
-        )}
-        {screen === "pins" && <PinsScreen board={board} />}
-        {screen === "about" && <AboutScreen />}
-        {screen !== "map" && screen !== "pins" && screen !== "about" && (
-          <PlainScreen key={screen} screen={screen} />
-        )}
+        <CurrentScreen
+          screen={screen}
+          map={<MapScreen board={board} link={link} view={view} onViewChange={setView} />}
+          pins={<PinsScreen board={board} />}
+        />
       </div>
       {IN_APP.has(screen) && <TabBar screen={screen} pinCount={pinCount} />}
     </div>

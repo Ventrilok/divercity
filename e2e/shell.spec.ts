@@ -91,7 +91,7 @@ test("keeps the pages and the theme in the ☰ menu below 768 px", async ({ page
 
 test("leads back to the map from the site's name", async ({ page }) => {
   await page.goto("/contact");
-  await page.getByRole("link", { name: fr.appName }).click();
+  await page.getByRole("link", { name: fr.appName, exact: true }).click();
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
 });
 
