@@ -1,15 +1,26 @@
 import { expect, test } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 
-test("tells what DiverCity is and how to take part", async ({ page }) => {
+test("tells what DiverCity is, how to take part and where the data comes from", async ({
+  page,
+}) => {
   await page.goto("/a-propos");
   await expect(page).toHaveTitle(`${fr.screens.titles.about} · DiverCity`);
   await expect(page.getByRole("heading", { level: 2, name: fr.about.title })).toBeFocused();
   for (const step of Object.values(fr.about.how.steps)) {
     await expect(page.getByRole("heading", { level: 4, name: step.title })).toBeVisible();
   }
+  for (const section of fr.about.sections) {
+    await expect(page.getByRole("heading", { level: 3, name: section.title })).toBeVisible();
+  }
   // The picture is the swisstopo map: its source shows on it.
   await expect(page.locator(".about-hero").getByText(fr.attribution)).toBeVisible();
+  await expect(page.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+    "href",
+    /^https:\/\/github\.com\/[^/]+\/divercity$/,
+  );
+  await page.getByRole("link", { name: "Proposez-le" }).click();
+  await expect(page).toHaveURL(/\/contact$/);
 });
 
 test("opens at « Comment ça marche » from its address", async ({ page }) => {

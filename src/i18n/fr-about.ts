@@ -1,3 +1,64 @@
+/** A piece of prose: plain text, text in bold, or a link to the contact page or to the site's source code. */
+export type Prose = readonly (
+  string | { strong: string } | { link: string; to: "contact" | "code" }
+)[];
+
+/** A section of the page; `warning` draws its text in the caution box. */
+type Section = { title: string; body: readonly Prose[]; warning?: boolean };
+
+const data: Section = {
+  title: "D’où viennent les données",
+  body: [
+    [
+      "Les isobathes viennent du modèle ",
+      { strong: "swissBATHY3D" },
+      " de l’Office fédéral de topographie swisstopo, tout comme les fonds de carte et les photos aériennes. Les profondeurs sont calculées par rapport à un niveau du lac fixe, lui aussi fourni par swisstopo.",
+    ],
+    [
+      "Les épingles sont ajoutées par la communauté. Une profondeur peut être ",
+      { strong: "mesurée en plongée" },
+      " ou ",
+      { strong: "lue sur la carte" },
+      " (précédée de ≈)\u00a0: la fiche indique toujours laquelle.",
+    ],
+  ],
+};
+
+const care: Section = {
+  title: "Prudence",
+  body: [
+    [
+      "DiverCity est une aide à la préparation, pas un outil de navigation. Les positions et les profondeurs peuvent être fausses ou datées. Plongez dans les limites de votre formation et vérifiez les conditions sur place.",
+    ],
+  ],
+  warning: true,
+};
+
+const team: Section = {
+  title: "Qui est derrière",
+  body: [
+    ["[QUELQUES LIGNES SUR VOUS\u00a0: plongeur, pourquoi ce projet, depuis quand.]"],
+    [
+      "Le site est hébergé en Suisse chez Infomaniak. Son code est public sur ",
+      { link: "GitHub", to: "code" },
+      ".",
+    ],
+  ],
+};
+
+const sites: Section = {
+  title: "Les sites",
+  body: [
+    [
+      "Le premier site est ",
+      { strong: "Boudry plage" },
+      ", sur le lac de Neuchâtel. D’autres lacs suivront. Vous aimeriez voir votre site\u00a0? ",
+      { link: "Proposez-le", to: "contact" },
+      ".",
+    ],
+  ],
+};
+
 export const frAbout = {
   about: {
     title: "Une carte de plongée tenue par les plongeurs",
@@ -19,5 +80,6 @@ export const frAbout = {
         },
       },
     },
+    sections: [data, care, team, sites],
   },
 };
