@@ -12,8 +12,7 @@
 }
 
 /* The title takes focus only so a screen reader starts there; it is not a control. */
-.plain-screen h2:focus,
-.auth-page h2:focus {
+.plain-screen h2:focus {
   outline: none;
 }
 

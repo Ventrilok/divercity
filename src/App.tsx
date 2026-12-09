@@ -31,10 +31,11 @@ type CurrentScreenProps = {
   map: ReactNode;
   pins: ReactNode;
   linkExpired: boolean;
+  pinCount: number | null;
 };
 
 /** The screen the address names; the map and the pins come ready, as they share the pins and the view. */
-function CurrentScreen({ screen, map, pins, linkExpired }: CurrentScreenProps) {
+function CurrentScreen({ screen, map, pins, linkExpired, pinCount }: CurrentScreenProps) {
   switch (screen) {
     case "map":
       return map;
@@ -47,7 +48,7 @@ function CurrentScreen({ screen, map, pins, linkExpired }: CurrentScreenProps) {
     case "signIn":
     case "signUp":
     case "forgotPassword":
-      return <AuthScreen page={screen} linkExpired={linkExpired} />;
+      return <AuthScreen page={screen} linkExpired={linkExpired} pinCount={pinCount} />;
     default:
       return <PlainScreen key={screen} screen={screen} />;
   }
@@ -82,6 +83,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
           map={<MapScreen board={board} link={link} view={view} onViewChange={setView} />}
           pins={<PinsScreen board={board} />}
           linkExpired={linkExpired}
+          pinCount={pinCount}
         />
       </div>
       {IN_APP.has(screen) && <TabBar screen={screen} pinCount={pinCount} />}
