@@ -1,4 +1,5 @@
 import type { LayerSpecification, RasterDEMSourceSpecification } from "maplibre-gl";
+import type { WaterBand } from "./map-palette";
 import { TILES_MAX_ZOOM, tilesUrl } from "./site";
 
 export function depthSource(origin: string): RasterDEMSourceSpecification {
@@ -13,47 +14,35 @@ export function depthSource(origin: string): RasterDEMSourceSpecification {
 
 // The transparent stop at +1 m is needed: a last stop at 0 m gives pixels at 0 the deepest colour
 // (observed on the prototype).
-export const DEPTH_LAYERS: LayerSpecification[] = [
-  {
-    id: "depth-colours",
-    type: "color-relief",
-    source: "depth",
-    paint: {
-      "color-relief-color": [
-        "interpolate",
-        ["linear"],
-        ["elevation"],
-        -130,
-        "#37719A",
-        -60,
-        "#37719A",
-        -50,
-        "#4480A8",
-        -40,
-        "#538FB5",
-        -30,
-        "#629DC0",
-        -20,
-        "#74ABCB",
-        -15,
-        "#88BAD5",
-        -10,
-        "#9DC8DE",
-        -5,
-        "#B3D5E6",
-        -0.1,
-        "#C6E0EC",
-        0,
-        "rgba(255, 255, 255, 0)",
-        1,
-        "rgba(255, 255, 255, 0)",
-      ],
+const CLEAR = "rgba(255, 255, 255, 0)";
+
+export function depthLayers(water: readonly WaterBand[]): LayerSpecification[] {
+  const deepest = water[0]?.colour ?? CLEAR;
+  return [
+    {
+      id: "depth-colours",
+      type: "color-relief",
+      source: "depth",
+      paint: {
+        "color-relief-color": [
+          "interpolate",
+          ["linear"],
+          ["elevation"],
+          -130,
+          deepest,
+          ...water.flatMap(({ topM, colour }) => [topM, colour]),
+          0,
+          CLEAR,
+          1,
+          CLEAR,
+        ],
+      },
     },
-  },
-  {
-    id: "depth-shading",
-    type: "hillshade",
-    source: "depth",
-    paint: { "hillshade-exaggeration": 0.5 },
-  },
-];
+    {
+      id: "depth-shading",
+      type: "hillshade",
+      source: "depth",
+      paint: { "hillshade-exaggeration": 0.5 },
+    },
+  ];
+}

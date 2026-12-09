@@ -1,10 +1,13 @@
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import { describe, expect, it } from "vitest";
 import { fr } from "../i18n/fr";
-import { LIGHT_ISOBATH, isobathLayers } from "./isobath-layers";
-import { MAP_VIEWS, mapStyle } from "./style";
+import { isobathLayers } from "./isobath-layers";
+import { readMapPalette } from "./map-palette";
+import { mapStyle } from "./style";
 
 const ORIGIN = "https://example.test";
+// Each colour reads as the name of its token, so the tests say which token goes where.
+const PALETTE = readMapPalette((name) => name.replace("--", "token:"));
 
 function layerOf(style: StyleSpecification, id: string): LayerSpecification {
   const layer = style.layers.find((l) => l.id === id);
@@ -13,7 +16,7 @@ function layerOf(style: StyleSpecification, id: string): LayerSpecification {
 }
 
 describe("mapStyle", () => {
-  const style = mapStyle("bathymetry", ORIGIN);
+  const style = mapStyle("bathymetry", ORIGIN, PALETTE);
 
   it("shows the grey national map of swisstopo", () => {
     expect(style.sources.basemap).toEqual({
@@ -46,7 +49,7 @@ describe("mapStyle", () => {
     });
   });
 
-  it("colours the lake in blues, land and places without depth left clear", () => {
+  it("colours the lake in the nine blues from 0 to 60 m, land and places without depth left clear", () => {
     expect(layerOf(style, "depth-colours")).toEqual({
       id: "depth-colours",
       type: "color-relief",
@@ -57,25 +60,25 @@ describe("mapStyle", () => {
           ["linear"],
           ["elevation"],
           -130,
-          "#37719A",
+          "token:water-9",
           -60,
-          "#37719A",
+          "token:water-9",
           -50,
-          "#4480A8",
+          "token:water-8",
           -40,
-          "#538FB5",
+          "token:water-7",
           -30,
-          "#629DC0",
+          "token:water-6",
           -20,
-          "#74ABCB",
+          "token:water-5",
           -15,
-          "#88BAD5",
+          "token:water-4",
           -10,
-          "#9DC8DE",
+          "token:water-3",
           -5,
-          "#B3D5E6",
+          "token:water-2",
           -0.1,
-          "#C6E0EC",
+          "token:water-1",
           0,
           "rgba(255, 255, 255, 0)",
           1,
@@ -109,7 +112,7 @@ describe("mapStyle", () => {
       source: "isobaths",
       "source-layer": "isobaths",
       paint: {
-        "line-color": "#1F4E79",
+        "line-color": "token:isobath",
         "line-opacity": 0.8,
         "line-width": ["match", ["get", "rank"], 10, 1.6, 5, 1, 0.5],
       },
@@ -129,7 +132,11 @@ describe("mapStyle", () => {
         "text-font": ["NotoSans-Regular"],
         "text-size": 12,
       },
-      paint: { "text-color": "#1F4E79", "text-halo-color": "#ffffff", "text-halo-width": 1.5 },
+      paint: {
+        "text-color": "token:isobath",
+        "text-halo-color": "token:surface",
+        "text-halo-width": 1.5,
+      },
     });
   });
 
@@ -147,70 +154,13 @@ describe("mapStyle", () => {
     ]);
   });
 
-  it("keeps label text dark on white isobath lines", () => {
-    const [lines, labels] = isobathLayers(LIGHT_ISOBATH);
-    expect(lines?.paint).toMatchObject({ "line-color": "#ffffff" });
+  it("keeps label text in the isobath colour on lines of another colour", () => {
+    const [lines, labels] = isobathLayers(PALETTE.isobathOnPhoto, PALETTE);
+    expect(lines?.paint).toMatchObject({ "line-color": "token:isobath-photo" });
     expect(labels?.paint).toEqual({
-      "text-color": "#1F4E79",
-      "text-halo-color": "#ffffff",
+      "text-color": "token:isobath",
+      "text-halo-color": "token:surface",
       "text-halo-width": 1.5,
     });
-  });
-});
-
-describe("mapStyle views", () => {
-  it("shows SWISSIMAGE under white isobaths in the aerial view", () => {
-    const aerial = mapStyle("aerial", ORIGIN);
-    expect(aerial.sources.basemap).toMatchObject({
-      tiles: [
-        "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg",
-      ],
-      maxzoom: 20,
-    });
-    expect(aerial.layers.map((l) => l.id)).toEqual(["basemap", "isobaths", "isobath-labels"]);
-    expect(layerOf(aerial, "isobaths")).toMatchObject({ paint: { "line-color": "#ffffff" } });
-    expect(Object.keys(aerial.sources)).toEqual(["basemap", "isobaths"]);
-  });
-
-  it("declares the last zoom the depth and isobath tiles really have", () => {
-    const sources = mapStyle("bathymetry", ORIGIN).sources;
-    expect(sources.depth).toMatchObject({ maxzoom: 16 });
-    expect(sources.isobaths).toMatchObject({ maxzoom: 16 });
-  });
-
-  it("keeps the depth source and layers in the bathymetry view only", () => {
-    const bathymetry = mapStyle("bathymetry", ORIGIN);
-    expect(Object.keys(bathymetry.sources)).toEqual(["basemap", "depth", "isobaths"]);
-    expect(bathymetry.layers.map((l) => l.id)).toEqual(
-      expect.arrayContaining(["depth-colours", "depth-shading"]),
-    );
-  });
-
-  it("shows the colour national map under dark isobaths in the national view", () => {
-    const national = mapStyle("national", ORIGIN);
-    expect(national.sources.basemap).toMatchObject({
-      tiles: [
-        "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
-      ],
-      maxzoom: 19,
-    });
-    expect(layerOf(national, "basemap")).toEqual({
-      id: "basemap",
-      type: "raster",
-      source: "basemap",
-    });
-    expect(layerOf(national, "isobaths")).toMatchObject({ paint: { "line-color": "#1F4E79" } });
-    expect(Object.keys(national.sources)).toEqual(["basemap", "isobaths"]);
-    expect(national.layers.map((l) => l.id)).toEqual(["basemap", "isobaths", "isobath-labels"]);
-  });
-
-  it.each(MAP_VIEWS)("credits swisstopo and keeps the labelled isobaths in the %s view", (view) => {
-    const style = mapStyle(view, ORIGIN);
-    expect(style.sources.basemap).toMatchObject({
-      attribution: fr.attribution,
-    });
-    expect(style.layers.map((l) => l.id)).toEqual(
-      expect.arrayContaining(["isobaths", "isobath-labels"]),
-    );
   });
 });

@@ -4,8 +4,9 @@ import type {
   StyleSpecification,
 } from "maplibre-gl";
 import { swisstopoSource } from "./basemaps";
-import { DEPTH_LAYERS, depthSource } from "./depth-layers";
-import { DARK_ISOBATH, LIGHT_ISOBATH, isobathLayers, isobathSource } from "./isobath-layers";
+import { depthLayers, depthSource } from "./depth-layers";
+import { isobathLayers, isobathSource } from "./isobath-layers";
+import type { MapPalette } from "./map-palette";
 
 export type MapViewName = "bathymetry" | "aerial" | "national";
 export const MAP_VIEWS: readonly MapViewName[] = ["bathymetry", "aerial", "national"];
@@ -16,21 +17,22 @@ function basemapFor(view: MapViewName): RasterSourceSpecification {
   return swisstopoSource("ch.swisstopo.pixelkarte-grau", 19);
 }
 
-function layersFor(view: MapViewName): LayerSpecification[] {
-  if (view === "aerial") {
-    return [{ id: "basemap", type: "raster", source: "basemap" }, ...isobathLayers(LIGHT_ISOBATH)];
-  }
-  if (view === "national") {
-    return [{ id: "basemap", type: "raster", source: "basemap" }, ...isobathLayers(DARK_ISOBATH)];
-  }
+function layersFor(view: MapViewName, palette: MapPalette): LayerSpecification[] {
+  const basemap: LayerSpecification = { id: "basemap", type: "raster", source: "basemap" };
+  if (view === "aerial") return [basemap, ...isobathLayers(palette.isobathOnPhoto, palette)];
+  if (view === "national") return [basemap, ...isobathLayers(palette.isobath, palette)];
   return [
-    { id: "basemap", type: "raster", source: "basemap", paint: { "raster-opacity": 0.6 } },
-    ...DEPTH_LAYERS,
-    ...isobathLayers(DARK_ISOBATH),
+    { ...basemap, paint: { "raster-opacity": 0.6 } },
+    ...depthLayers(palette.water),
+    ...isobathLayers(palette.isobath, palette),
   ];
 }
 
-export function mapStyle(view: MapViewName, origin: string): StyleSpecification {
+export function mapStyle(
+  view: MapViewName,
+  origin: string,
+  palette: MapPalette,
+): StyleSpecification {
   return {
     version: 8,
     glyphs: `${origin}/fonts/{fontstack}/{range}.pbf`,
@@ -39,6 +41,6 @@ export function mapStyle(view: MapViewName, origin: string): StyleSpecification 
       ...(view === "bathymetry" && { depth: depthSource(origin) }),
       isobaths: isobathSource(origin),
     },
-    layers: layersFor(view),
+    layers: layersFor(view, palette),
   };
 }
