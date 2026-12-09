@@ -22,6 +22,8 @@ export const ICON_PATHS = {
     "M10 18s6-5.2 6-10a6 6 0 0 0-12 0c0 4.8 6 10 6 10z",
     "M10 6a2 2 0 1 0 0 4a2 2 0 1 0 0-4z",
   ],
+  collapse: ["M12 5l-5 5 5 5", "M16 4v12"],
+  expand: ["M8 5l5 5-5 5", "M4 4v12"],
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

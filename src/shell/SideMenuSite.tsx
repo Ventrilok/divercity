@@ -2,9 +2,9 @@ import { fr } from "../i18n/fr";
 import { Icon } from "../ui/Icon";
 
 // One site for now: a card, not yet a picker.
-export function SideMenuSite() {
+export function SideMenuSite({ narrow }: { narrow: boolean }) {
   return (
-    <div className="side-menu-site">
+    <div className="side-menu-site" title={narrow ? fr.site.name : undefined}>
       <span className="side-menu-site-icon">
         <Icon name="place" />
       </span>
