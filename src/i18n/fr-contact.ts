@@ -13,7 +13,6 @@ export const frContact = {
     email: {
       title: "Par e-mail",
       text: "Pour tout le reste.",
-      address: "[ADRESSE]@divercity.me",
     },
   },
 };

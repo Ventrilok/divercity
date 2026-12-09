@@ -77,8 +77,7 @@
   line-height: 1.5;
 }
 
-.contact-way a,
-.contact-way-detail {
+.contact-way a {
   color: var(--text);
   font-size: 14px;
   font-weight: 600;
