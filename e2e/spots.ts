@@ -56,11 +56,12 @@ export const SPOTS = {
     desktop: { e: 2_556_500, n: 1_200_100 },
   },
   // 400 m south of the pin; on a phone 300 m west and 90 m south, as the open sheet leaves a short map whose
-  // top and bottom the view buttons and the depth card cover.
+  // top and bottom the view buttons and the depth card cover; on a desktop up and to the right, as the pin's card
+  // hangs under it.
   deselectBare: {
     phone: { e: 2_556_900, n: 1_200_510 },
     tablet: { e: 2_556_650, n: 1_199_550 },
-    desktop: { e: 2_556_500, n: 1_199_700 },
+    desktop: { e: 2_557_100, n: 1_200_400 },
   },
   // In deep water, where the model gives a depth.
   move: {

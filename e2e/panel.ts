@@ -24,7 +24,7 @@ export async function showWholeSheet(page: Page, name: string): Promise<void> {
   await expect(sheetOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
 }
 
-/** The chosen pin's sheet. */
+/** The chosen pin's sheet: a card on the map from 768 px, in the panel on a phone. */
 export const sheetOf = (page: Page) => page.locator(".pin-sheet");
 
 /** The chosen pin's sheet, or below 1024 px its short card at the foot of the map while the panel is folded. */
@@ -32,6 +32,9 @@ export const chosenPinOf = (page: Page) => page.locator(".pin-sheet, .pin-summar
 
 /** The cross that closes the sheet. */
 export const CLOSE_SHEET = { name: fr.pins.close, exact: true };
+
+/** Wider than a phone, the sheet is a card on the map. */
+export const cardOnMap = (size: string) => size !== "phone";
 
 /** The share button reads "Lien" on a phone and "Copier le lien" from 600 px. */
 export const SHARE_BUTTON = /^(Lien|Copier le lien)$/;

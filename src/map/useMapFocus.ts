@@ -1,8 +1,12 @@
 import { useEffect, type RefObject } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
+import { cardLiftPx } from "./card-lift";
 
 /** A request to centre the map on a point; each new request moves the map, even to the same point. */
 export type MapFocus = { point: { lat: number; lon: number }; key: number };
+
+/** `ready` once the map has loaded; `roomBelow` when a card will hang under the point. */
+type FocusState = { ready: boolean; roomBelow: boolean };
 
 /**
  * Moves the map to each request once the map is ready: a request made before the map opened, from another screen,
@@ -11,13 +15,15 @@ export type MapFocus = { point: { lat: number; lon: number }; key: number };
 export function useMapFocus(
   mapRef: RefObject<MapRef | null>,
   focus: MapFocus | null,
-  ready: boolean,
+  { ready, roomBelow }: FocusState,
   onFocused: () => void,
 ) {
   useEffect(() => {
-    if (!focus || !ready) return;
-    mapRef.current?.easeTo({ center: [focus.point.lon, focus.point.lat] });
+    const map = mapRef.current;
+    if (!focus || !ready || !map) return;
+    const lift = roomBelow ? cardLiftPx(map.getContainer().clientHeight) : 0;
+    map.easeTo({ center: [focus.point.lon, focus.point.lat], offset: [0, -lift] });
     onFocused();
-    // onFocused only clears the request: a new one each render must not move the map again.
+    // onFocused only clears the request, and the room asked comes with it: neither alone must move the map again.
   }, [mapRef, focus, ready]);
 }

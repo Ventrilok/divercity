@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 import type { MapMouseEvent, MapRef } from "react-map-gl/maplibre";
 import type { Wgs84 } from "../lib/coords";
 import type { MapLayer } from "../lib/map-link";
+import type { MapCard } from "./AnchoredCard";
 import type { MapMarker } from "./MapMarkers";
 import { useCentreReading } from "./useCentreReading";
 import { useDepthReading } from "./useDepthReading";
@@ -26,6 +27,7 @@ type Wiring = {
   onMeasureStart: () => void;
   pinMenu: PinMenu | null;
   onPinShare: (id: string) => void;
+  card: MapCard | null;
 };
 
 /** What the map does with a tap, a press, a placement and a measure, and what it reads under the cursor. */
@@ -41,7 +43,8 @@ export function useMapWiring(
   const measure = useMeasure(placing);
   const { reading, readAt } = useDepthReading(placing || measure.active);
   const centreReading = useCentreReading(mapRef, placing && ready);
-  useMapFocus(mapRef, focus, ready, wiring.onFocused);
+  const roomBelow = wiring.card !== null && !placing;
+  useMapFocus(mapRef, focus, { ready, roomBelow }, wiring.onFocused);
   const { placeAtCentre } = usePlacement(mapRef, { placing, onPlace, onCancel: onPlacingCancel });
   const pressable = !placing && !measure.active;
   const pointMenu = usePointMenu(mapRef, {

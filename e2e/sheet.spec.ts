@@ -3,7 +3,8 @@ import { wgs84ToLv95, lv95ToWgs84 } from "../src/lib/coords";
 import { formatDay, formatLv95 } from "../src/lib/format";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { chosenPinOf, CLOSE_SHEET, openPanel, sheetOf } from "./panel";
+import { cardLiftPx } from "../src/map/card-lift";
+import { cardOnMap, chosenPinOf, CLOSE_SHEET, openPanel, sheetOf } from "./panel";
 import { pseudonymOf } from "./pins-api";
 import { mapBox } from "./pointer";
 import { SPOTS, STACK } from "./spots";
@@ -55,13 +56,17 @@ test("opens a pin from the list and comes back", async ({
 
     await sheet.getByRole("button", CLOSE_SHEET).click();
     await expect(sheet).toHaveCount(0);
-    await expect(panel.getByRole("button", { name })).toBeFocused();
+    // The keyboard goes back to the pin: on the map beside a card, in the list on a phone.
+    const pin = cardOnMap(size)
+      ? page.locator(".map-area").getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` })
+      : panel.getByRole("button", { name });
+    await expect(pin).toBeFocused();
   } finally {
     await diver.close();
   }
 });
 
-test("opens the sheet from the map and centres the map on the pin", async ({
+test("opens the sheet from the map and brings the pin to the middle, its card below", async ({
   browser,
   page,
   testPins,
@@ -86,10 +91,12 @@ test("opens the sheet from the map and centres the map on the pin", async ({
         const box = await marker.boundingBox();
         const map = await mapBox(page);
         if (!box) return Number.POSITIVE_INFINITY;
+        // A card on the map hangs under the pin: the pin goes up to leave it room.
+        const lift = cardOnMap(size) ? cardLiftPx(map.height) : 0;
         return Math.max(
           Math.abs(box.x + box.width / 2 - (map.x + map.width / 2)),
           // The tip of the pin, not its middle, is the position the map centres on.
-          Math.abs(box.y + box.height - (map.y + map.height / 2)),
+          Math.abs(box.y + box.height - (map.y + map.height / 2 - lift)),
         );
       })
       .toBeLessThanOrEqual(2);
