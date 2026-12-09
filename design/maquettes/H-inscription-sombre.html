@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>H · Inscription · sombre</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#EDEDED}a:hover{color:#BBBBBB}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+</style>
+</helmet>
+<div style="width:100%; min-height:1000px; box-sizing:border-box; padding:0 20px 20px; display:flex; flex-direction:column; gap:16px; background:#0E0F11; color:#EDEDED; font-family:'Inter', system-ui, sans-serif">
+  <header style="display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; min-height:76px; padding-top:12px; box-sizing:border-box">
+    <div style="display:flex; align-items:center; gap:10px; width:248px;"><svg width="32" height="32" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" style="fill:#2A2D31"></circle><path d="M5 11 C9 8 12 14 16 11 S21 9 23 11" style="fill:none; stroke:#9DC8DE; stroke-width:1.6"></path><path d="M5 16 C9 13 12 19 16 16 S21 14 23 16" style="fill:none; stroke:#9DC8DE; stroke-width:1.6"></path></svg><span style="font-weight:700; font-size:20px; letter-spacing:-0.01em">DiverCity</span></div>
+    <label style="flex:0 1 360px; min-width:200px; display:flex; align-items:center; gap:10px; height:44px; padding:0 16px; background:#1A1C1F; border-radius:22px; color:#A3A3A3"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round"><path d="M8.5 3a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11z M17 17l-4.2-4.2"></path></svg><span style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)">Rechercher</span><input type="search" placeholder="Rechercher une épingle, un site…" style="flex-grow:1; min-width:0; border:0; outline:0; background:transparent; font-size:14px"></label>
+    <nav aria-label="Navigation principale" style="display:flex; gap:4px">
+      <a href="#" style="display:flex; align-items:center; height:44px; padding:0 14px; font-size:14px; text-decoration:none; color:#EDEDED">Accueil</a>
+      <a href="#" style="display:flex; align-items:center; height:44px; padding:0 14px; font-size:14px; text-decoration:none; color:#EDEDED">Contact</a>
+      <a href="#" style="display:flex; align-items:center; height:44px; padding:0 14px; font-size:14px; text-decoration:none; color:#EDEDED">À propos</a>
+    </nav>
+    <div style="flex-grow:1"></div>
+    <button aria-label="Langue : français" style="display:flex; align-items:center; gap:6px; height:44px; padding:0 12px; border:0; border-radius:22px; background:#1A1C1F; font-size:14px; font-weight:600"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round"><path d="M10 2.5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15z M2.5 10h15 M10 2.5c-2 2-3 4.6-3 7.5s1 5.5 3 7.5c2-2 3-4.6 3-7.5s-1-5.5-3-7.5"></path></svg>FR<svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round"><path d="M5 8l5 5 5-5"></path></svg></button>
+    <a href="#" style="display:flex; align-items:center; height:44px; padding:0 14px; font-size:14px; font-weight:600">Se connecter</a>
+    <a href="#" style="display:flex; align-items:center; height:44px; padding:0 18px; border-radius:22px; background:#EDEDED; color:#111111; font-size:14px; font-weight:600; text-decoration:none">Créer un compte</a>
+  </header>
+  <div style="flex-grow:1; display:flex; flex-wrap:wrap; gap:16px">
+    <section style="flex:1 1 480px; min-width:0; box-sizing:border-box; padding:48px 24px; background:#1A1C1F; border-radius:20px; display:flex; align-items:center; justify-content:center">
+      <div style="width:100%; max-width:400px; display:flex; flex-direction:column; gap:20px">
+        <div>
+          <h1 style="margin:0; font-size:28px; font-weight:600; letter-spacing:-0.01em">Créer un compte</h1>
+          <p style="margin:6px 0 0; font-size:15px; line-height:1.5; color:#A3A3A3">La carte se consulte sans compte. Il en faut un pour ajouter ou modifier des épingles, afin que chaque changement porte un nom.</p>
+        </div>
+        <button type="button" style="display:flex; align-items:center; justify-content:center; gap:10px; height:48px; border:1px solid #3E434A; border-radius:24px; background:#1A1C1F; font-size:15px; font-weight:500"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M17.6 9.2c0-.6-.1-1.2-.2-1.7H9v3.3h4.8a4.1 4.1 0 0 1-1.8 2.7v2.2h2.9c1.7-1.6 2.7-3.9 2.7-6.5z" style="fill:#4285F4"></path><path d="M9 18c2.4 0 4.5-.8 5.9-2.2L12 13.6c-.8.5-1.8.9-3 .9-2.3 0-4.3-1.6-5-3.7H1v2.3A9 9 0 0 0 9 18z" style="fill:#34A853"></path><path d="M4 10.8a5.4 5.4 0 0 1 0-3.5V5H1a9 9 0 0 0 0 8.1l3-2.3z" style="fill:#FBBC05"></path><path d="M9 3.6c1.3 0 2.5.5 3.4 1.3l2.6-2.6A9 9 0 0 0 1 5l3 2.3c.7-2.1 2.7-3.7 5-3.7z" style="fill:#EA4335"></path></svg>Continuer avec Google</button>
+        <div style="display:flex; align-items:center; gap:12px; font-size:12px; color:#A3A3A3"><span style="flex-grow:1; height:1px; background:#2C3035"></span>ou avec votre e-mail<span style="flex-grow:1; height:1px; background:#2C3035"></span></div>
+        <form style="display:flex; flex-direction:column; gap:16px">
+          <div style="display:flex; flex-direction:column; gap:6px">
+            <label for="pseudo" style="font-size:14px; font-weight:600">Pseudo</label>
+            <input id="pseudo" type="text" value="" placeholder="ex. lea.r" style="width:100%; height:48px; box-sizing:border-box; padding:0 14px; border:1px solid #3E434A; border-radius:12px; background:#1A1C1F; font-size:15px; outline:0">
+            <div style="font-size:12px; color:#A3A3A3">Affiché sur vos épingles et dans le journal des modifications. Pas votre nom complet.</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px">
+            <label for="email" style="font-size:14px; font-weight:600">E-mail</label>
+            <input id="email" type="email" value="" placeholder="vous@exemple.ch" style="width:100%; height:48px; box-sizing:border-box; padding:0 14px; border:1px solid #3E434A; border-radius:12px; background:#1A1C1F; font-size:15px; outline:0">
+            <div style="font-size:12px; color:#A3A3A3">Jamais affiché. Sert à la connexion et aux alertes.</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px">
+            <label for="mdp" style="font-size:14px; font-weight:600">Mot de passe</label>
+            <div style="position:relative"><input id="mdp" type="password" value="" placeholder="" style="width:100%; height:48px; box-sizing:border-box; padding:0 14px; border:1px solid #3E434A; border-radius:12px; background:#1A1C1F; font-size:15px; outline:0; padding-right:52px"><button type="button" aria-label="Afficher le mot de passe" style="position:absolute; top:2px; right:2px; width:44px; height:44px; border:0; border-radius:10px; background:transparent; color:#A3A3A3; display:flex; align-items:center; justify-content:center"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round"><path d="M1.5 10S4.5 4 10 4s8.5 6 8.5 6-3 6-8.5 6S1.5 10 1.5 10z M10 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z"></path></svg></button></div>
+            <div style="font-size:12px; color:#A3A3A3">8 caractères minimum.</div>
+          </div>
+          <div style="display:flex; align-items:flex-start; gap:10px"><input id="regles" type="checkbox" style="width:20px; height:20px; margin:2px 0 0; flex-shrink:0; accent-color:#EDEDED"><label for="regles" style="font-size:14px; line-height:1.45">J’accepte les <a href="#">règles de contribution</a> et les <a href="#">conditions d’utilisation</a>.</label></div>
+          <button type="submit" style="height:48px; border:0; border-radius:24px; background:#EDEDED; color:#111111; font-size:15px; font-weight:600">Créer mon compte</button>
+        </form>
+        <p style="margin:0; font-size:14px; text-align:center">Déjà un compte ? <a href="#" style="font-weight:600">Se connecter</a></p>
+      </div>
+    </section>
+    <section aria-hidden="true" style="flex:1 1 480px; min-width:0; min-height:880px; position:relative; overflow:hidden; border-radius:20px; background:#2D6F84">
+      <svg viewBox="120 200 560 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Carte bathymétrique de Boudry plage avec isobathes et épingles" style="position:absolute; inset:0; width:100%; height:100%; display:block">
+        <path transform="translate(16 31)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444 L1900 -444 L1900 1700 L-700 1700 Z" style="fill:#3B7F93"></path>
+        <path transform="translate(38 70)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444 L1900 -444 L1900 1700 L-700 1700 Z" style="fill:#336F84"></path>
+        <path transform="translate(66 123)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444 L1900 -444 L1900 1700 L-700 1700 Z" style="fill:#2B6175"></path>
+        <path transform="translate(82 154)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444 L1900 -444 L1900 1700 L-700 1700 Z" style="fill:#245468"></path>
+        <path transform="translate(96 180)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444 L1900 -444 L1900 1700 L-700 1700 Z" style="fill:#1E485B"></path>
+        <path transform="translate(109 204)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444 L1900 -444 L1900 1700 L-700 1700 Z" style="fill:#193D4F"></path>
+        <path transform="translate(123 231)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444 L1900 -444 L1900 1700 L-700 1700 Z" style="fill:#143344"></path>
+        <path transform="translate(160 299)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444 L1900 -444 L1900 1700 L-700 1700 Z" style="fill:#102A39"></path>
+        <path transform="translate(202 378)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444 L1900 -444 L1900 1700 L-700 1700 Z" style="fill:#0B1F2C"></path>
+        <g style="fill:none; stroke:#8BE3F2">
+          <path transform="translate(16 31)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444" style="stroke-width:0.7; opacity:0.5"></path>
+          <path transform="translate(38 70)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444" style="stroke-width:1; opacity:0.7"></path>
+          <path transform="translate(66 123)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444" style="stroke-width:1.5; opacity:0.9"></path>
+          <path transform="translate(82 154)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444" style="stroke-width:1; opacity:0.7"></path>
+          <path transform="translate(96 180)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444" style="stroke-width:1.5; opacity:0.9"></path>
+          <path transform="translate(109 204)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444" style="stroke-width:1; opacity:0.7"></path>
+          <path transform="translate(123 231)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444" style="stroke-width:1.5; opacity:0.9"></path>
+          <path transform="translate(160 299)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444" style="stroke-width:1.5; opacity:0.9"></path>
+          <path transform="translate(202 378)" d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444" style="stroke-width:1.5; opacity:0.9"></path>
+        </g>
+        <path d="M-700 684 L-300 520 C-80 430 160 330 330 230 C470 150 600 80 820 -80 L1320 -444 L1320 -700 L-700 -700 Z" style="fill:#1C2328; stroke:#4A5A64; stroke-width:1.5"></path>
+        <path d="M120 -10 C140 100 150 200 191 305" style="fill:none; stroke:#2D5566; stroke-width:6; stroke-linecap:round"></path>
+        <g style="font-family:'Inter', sans-serif; font-size:13px; fill:#9AA7B0; font-style:italic">
+          <text x="250" y="160">Plage de Boudry</text>
+          <text transform="translate(128 120) rotate(76)">L'Areuse</text>
+        </g>
+        <g style="font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:600; fill:#EDEDED; text-anchor:middle; paint-order:stroke; stroke-width:4px">
+          <text transform="translate(72 449) rotate(-28)" style="stroke:#336F84">5</text>
+          <text transform="translate(100 502) rotate(-28)" style="stroke:#2B6175">10</text>
+          <text transform="translate(130 559) rotate(-28)" style="stroke:#1E485B">20</text>
+          <text transform="translate(157 610) rotate(-28)" style="stroke:#143344">30</text>
+          <text transform="translate(194 678) rotate(-28)" style="stroke:#102A39; fill:#FFFFFF">40</text>
+          <text transform="translate(236 757) rotate(-28)" style="stroke:#0B1F2C; fill:#FFFFFF">50</text>
+        </g>
+        <g transform="translate(700 760)" style="fill:none; stroke:#EDEDED; stroke-width:1.5">
+          <path d="M0 0 V6 H100 V0"></path>
+          <text x="50" y="-6" style="stroke:none; fill:#EDEDED; font-family:'JetBrains Mono', monospace; font-size:12px; text-anchor:middle">50 m</text>
+        </g>
+        
+        
+        <g style="font-family:'Inter', sans-serif; font-size:13px; font-weight:500; fill:#EDEDED; paint-order:stroke; stroke-width:4px; stroke-linejoin:round">
+          <g transform="translate(217 353)"><circle r="8" style="fill:#CBD5E1; stroke:#FFFFFF; stroke-width:2.5px"></circle><text x="13" y="4" style="stroke:#3B7F93">Ancien ponton</text></g>
+          <g transform="translate(376 316)"><circle r="8" style="fill:#5FD08E; stroke:#FFFFFF; stroke-width:2.5px"></circle><text x="13" y="4" style="stroke:#336F84">Herbier de characées</text></g>
+          <g transform="translate(252 419)"><circle r="8" style="fill:#CBD5E1; stroke:#FFFFFF; stroke-width:2.5px"></circle><text x="-13" y="4" style="stroke:#336F84; text-anchor:end">Table d'exercice</text></g>
+          <g transform="translate(601 211)"><circle r="8" style="fill:#E8C547; stroke:#FFFFFF; stroke-width:2.5px"></circle><text x="13" y="4" style="stroke:#336F84">Corps-mort de bouée</text></g>
+          <g transform="translate(399 358)"><circle r="8" style="fill:#D9A574; stroke:#FFFFFF; stroke-width:2.5px"></circle><text x="13" y="4" style="stroke:#2B6175">Bloc erratique</text></g>
+          <g transform="translate(641 285)"><circle r="8" style="fill:#D9A574; stroke:#FFFFFF; stroke-width:2.5px"></circle><text x="13" y="4" style="stroke:#1E485B">Tombant des 20 m</text></g>
+          <g transform="translate(537 362)"><circle r="8" style="fill:#F2766A; stroke:#FFFFFF; stroke-width:2.5px"></circle><text x="13" y="4" style="stroke:#193D4F">Filet perdu</text></g>
+          <g transform="translate(283 477)"><circle r="16" style="fill:#FFFFFF; stroke:#FF8A33; stroke-width:3px"></circle><circle r="9" style="fill:#B69CE8; stroke:none"></circle><text x="22" y="5" style="stroke:#245468; font-weight:700">Barque coulée</text></g>
+        </g>
+        
+      </svg>
+      <div style="position:absolute; left:24px; right:24px; bottom:24px; padding:18px 20px; background:#1A1C1F; border-radius:20px; box-shadow:0 8px 24px rgba(0,0,0,0.5)">
+        <div style="font-size:17px; font-weight:600">Une carte de plongée tenue par les plongeurs</div>
+        <div style="margin-top:4px; font-size:14px; color:#A3A3A3">Boudry plage · 8 épingles · profondeurs mesurées en plongée ou lues sur la carte swisstopo</div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

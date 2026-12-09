@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>I · Contact</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#111111}a:hover{color:#444444}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+</style>
+</helmet>
+<div style="width:100%; min-height:1000px; box-sizing:border-box; padding:0 20px 20px; display:flex; flex-direction:column; gap:16px; background:#ECEEF0; color:#111111; font-family:'Inter', system-ui, sans-serif">
+  <header style="display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; min-height:76px; padding-top:12px; box-sizing:border-box">
+    <div style="display:flex; align-items:center; gap:10px; width:248px;"><svg width="32" height="32" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" style="fill:#111111"></circle><path d="M5 11 C9 8 12 14 16 11 S21 9 23 11" style="fill:none; stroke:#9DC8DE; stroke-width:1.6"></path><path d="M5 16 C9 13 12 19 16 16 S21 14 23 16" style="fill:none; stroke:#9DC8DE; stroke-width:1.6"></path></svg><span style="font-weight:700; font-size:20px; letter-spacing:-0.01em">DiverCity</span></div>
+    <label style="flex:0 1 360px; min-width:200px; display:flex; align-items:center; gap:10px; height:44px; padding:0 16px; background:#FFFFFF; border-radius:22px; color:#555555"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round"><path d="M8.5 3a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11z M17 17l-4.2-4.2"></path></svg><span style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)">Rechercher</span><input type="search" placeholder="Rechercher une épingle, un site…" style="flex-grow:1; min-width:0; border:0; outline:0; background:transparent; font-size:14px"></label>
+    <nav aria-label="Navigation principale" style="display:flex; gap:4px">
+      <a href="#" style="display:flex; align-items:center; height:44px; padding:0 14px; font-size:14px; text-decoration:none; color:#111111">Accueil</a>
+      <a href="#" aria-current="page" style="display:flex; align-items:center; height:44px; padding:0 14px; border-radius:22px; background:#FFFFFF; font-size:14px; font-weight:600; text-decoration:none; color:#111111">Contact</a>
+      <a href="#" style="display:flex; align-items:center; height:44px; padding:0 14px; font-size:14px; text-decoration:none; color:#111111">À propos</a>
+    </nav>
+    <div style="flex-grow:1"></div>
+    <button aria-label="Langue : français" style="display:flex; align-items:center; gap:6px; height:44px; padding:0 12px; border:0; border-radius:22px; background:#FFFFFF; font-size:14px; font-weight:600"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round"><path d="M10 2.5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15z M2.5 10h15 M10 2.5c-2 2-3 4.6-3 7.5s1 5.5 3 7.5c2-2 3-4.6 3-7.5s-1-5.5-3-7.5"></path></svg>FR<svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round"><path d="M5 8l5 5 5-5"></path></svg></button>
+    <a href="#" style="display:flex; align-items:center; height:44px; padding:0 14px; font-size:14px; font-weight:600">Se connecter</a>
+    <a href="#" style="display:flex; align-items:center; height:44px; padding:0 18px; border-radius:22px; background:#111111; color:#FFFFFF; font-size:14px; font-weight:600; text-decoration:none">Créer un compte</a>
+  </header>
+  <div style="flex-grow:1; display:flex; flex-wrap:wrap; gap:16px">
+    <section style="flex:1 1 560px; min-width:0; box-sizing:border-box; padding:48px; background:#FFFFFF; border-radius:20px">
+      <div style="max-width:520px; display:flex; flex-direction:column; gap:22px">
+        <div>
+          <h1 style="margin:0; font-size:32px; font-weight:600; letter-spacing:-0.01em">Contact</h1>
+          <p style="margin:8px 0 0; font-size:16px; line-height:1.5; color:#555555">Une question, une idée, un site à proposer ? Écrivez-nous.</p>
+        </div>
+        <form style="display:flex; flex-direction:column; gap:16px">
+          <div style="display:flex; flex-direction:column; gap:6px"><label for="sujet" style="font-size:14px; font-weight:600">Sujet</label><select id="sujet" style="width:100%; height:48px; box-sizing:border-box; padding:0 14px; border:1px solid #CCCCCC; border-radius:12px; background:#FFFFFF; font-size:15px; outline:0; font-family:inherit"><option selected>Question générale</option><option>Proposer un nouveau site de plongée</option><option>Signaler un problème sur la carte</option><option>Mes données personnelles</option><option>Autre</option></select></div>
+          <div style="display:flex; flex-wrap:wrap; gap:16px">
+            <div style="flex:1 1 200px"><div style="display:flex; flex-direction:column; gap:6px">
+            <label for="nom" style="font-size:14px; font-weight:600">Nom ou pseudo</label>
+            <input id="nom" type="text" value="" placeholder="" style="width:100%; height:48px; box-sizing:border-box; padding:0 14px; border:1px solid #CCCCCC; border-radius:12px; background:#FFFFFF; font-size:15px; outline:0">
+            
+          </div></div>
+            <div style="flex:1 1 200px"><div style="display:flex; flex-direction:column; gap:6px">
+            <label for="email" style="font-size:14px; font-weight:600">E-mail</label>
+            <input id="email" type="email" value="" placeholder="vous@exemple.ch" style="width:100%; height:48px; box-sizing:border-box; padding:0 14px; border:1px solid #CCCCCC; border-radius:12px; background:#FFFFFF; font-size:15px; outline:0">
+            
+          </div></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px">
+            <label for="msg" style="font-size:14px; font-weight:600">Message</label>
+            <textarea id="msg" rows="7" style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #CCCCCC; border-radius:12px; font:inherit; font-size:15px; resize:vertical"></textarea>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:16px">
+            <button type="submit" style="height:48px; padding:0 28px; border:0; border-radius:24px; background:#111111; color:#FFFFFF; font-size:15px; font-weight:600">Envoyer</button>
+            <span style="font-size:12px; color:#555555">Votre adresse ne sert qu’à vous répondre.</span>
+          </div>
+        </form>
+      </div>
+    </section>
+    <aside style="flex:0 1 420px; min-width:300px; box-sizing:border-box; padding:32px; background:#FFFFFF; border-radius:20px; display:flex; flex-direction:column; gap:14px">
+      <h2 style="margin:0 0 4px; font-size:18px; font-weight:600">Plus rapide selon les cas</h2>
+      <div style="display:flex; gap:14px; padding:18px; background:#F4F4F4; border-radius:16px">
+          <span style="width:40px; height:40px; border-radius:20px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; flex-shrink:0"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round"><path d="M10 3 2 17h16z M10 8v4 M10 14.5h.01"></path></svg></span>
+          <div style="display:flex; flex-direction:column; gap:4px"><div style="font-size:15px; font-weight:600">Une épingle est fausse ou dangereuse ?</div><div style="font-size:14px; line-height:1.5; color:#555555">Corrigez-la directement depuis sa fiche, ou utilisez « Signaler ». Le changement apparaît tout de suite dans le journal.</div><a href="#" style="font-size:14px; font-weight:600">Ouvrir la carte</a></div>
+        </div>
+      <div style="display:flex; gap:14px; padding:18px; background:#F4F4F4; border-radius:16px">
+          <span style="width:40px; height:40px; border-radius:20px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; flex-shrink:0"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1 0-.2-.3-1 .1-2.1 0 0 .7-.2 2.2.8a7.6 7.6 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.5.8 1.2.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.5.8.5 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 10 2z" style="fill:#111111"></path></svg></span>
+          <div style="display:flex; flex-direction:column; gap:4px"><div style="font-size:15px; font-weight:600">Un bug ou une idée de fonctionnalité ?</div><div style="font-size:14px; line-height:1.5; color:#555555">Le code de DiverCity est public. Ouvrez un ticket sur GitHub, vous pourrez suivre son traitement.</div><a href="#" style="font-size:14px; font-weight:600">github.com/[COMPTE]/divercity</a></div>
+        </div>
+      <div style="display:flex; gap:14px; padding:18px; background:#F4F4F4; border-radius:16px">
+          <span style="width:40px; height:40px; border-radius:20px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; flex-shrink:0"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round"><path d="M2.5 5h15v10h-15z M2.5 5l7.5 6 7.5-6"></path></svg></span>
+          <div style="display:flex; flex-direction:column; gap:4px"><div style="font-size:15px; font-weight:600">Par e-mail</div><div style="font-size:14px; line-height:1.5; color:#555555">Pour tout le reste.</div><a href="#" style="font-size:14px; font-weight:600">[ADRESSE]@divercity.me</a></div>
+        </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
