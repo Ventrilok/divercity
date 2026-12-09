@@ -1,7 +1,12 @@
 import { useEffect, useRef } from "react";
+import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
+import { SCREEN_PATHS } from "../lib/routes";
+import { Link } from "../links/Link";
+import { navigate } from "../links/useScreen";
 import { PinsPage } from "../pins/PinsPage";
 import type { PinsBoard } from "../pins/usePinsPanel";
+import { Icon } from "../ui/Icon";
 import { useScreenTitle } from "./useScreenTitle";
 
 export function PinsScreen({ board }: { board: PinsBoard }) {
@@ -9,7 +14,16 @@ export function PinsScreen({ board }: { board: PinsBoard }) {
   const heading = useRef<HTMLHeadingElement>(null);
   // A screen reader starts reading the new screen at its title.
   useEffect(() => heading.current?.focus(), []);
-  const { load, visiblePins, onRetry } = board.panel;
+  const { load, visiblePins, onRetry, onSelect } = board.panel;
+  const { add } = board;
+  // Chosen here, the pin opens on the map as a pin opened from the list does.
+  const seeOnMap = (pin: Pin) => (
+    <Link href={`${SCREEN_PATHS.map}?pin=${pin.id}`} onNavigate={() => onSelect(pin)}>
+      <Icon name="map" />
+      {fr.pinsPage.seeOnMap}
+      <span className="visually-hidden">{` : ${pin.name}`}</span>
+    </Link>
+  );
   return (
     <PinsPage
       load={load}
@@ -17,6 +31,14 @@ export function PinsScreen({ board }: { board: PinsBoard }) {
       filter={board.filter}
       onRetry={onRetry}
       heading={heading}
+      seeOnMap={seeOnMap}
+      onAdd={
+        add &&
+        (() => {
+          add.onAdd();
+          navigate(SCREEN_PATHS.map);
+        })
+      }
     />
   );
 }

@@ -1,6 +1,7 @@
-import { useState, type RefObject } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
+import { Icon } from "../ui/Icon";
 import { PinSort } from "./PinSort";
 import { PinsTable } from "./PinsTable";
 import { PinTypeFilter, type PinTypeFilterProps } from "./PinTypeFilter";
@@ -15,11 +16,14 @@ type Props = {
   onRetry: () => void;
   /** The screen focuses the title on arrival. */
   heading: RefObject<HTMLHeadingElement | null>;
+  seeOnMap: (pin: Pin) => ReactNode;
+  /** `null` unless a signed-in diver can start a placement: it opens the map to place the pin. */
+  onAdd: (() => void) | null;
 };
 
-type BodyProps = { load: PinsLoad; pins: readonly Pin[]; onRetry: () => void };
+type BodyProps = Pick<Props, "load" | "onRetry" | "seeOnMap"> & { pins: readonly Pin[] };
 
-function PinsPageBody({ load, pins, onRetry }: BodyProps) {
+function PinsPageBody({ load, pins, onRetry, seeOnMap }: BodyProps) {
   if (load.status === "loading") return <p>{fr.pins.loading}</p>;
   if (load.status === "failed") {
     return (
@@ -33,25 +37,37 @@ function PinsPageBody({ load, pins, onRetry }: BodyProps) {
   }
   if (load.pins.length === 0) return <p>{fr.pins.empty}</p>;
   if (pins.length === 0) return <p>{fr.pins.noMatch}</p>;
-  return <PinsTable pins={pins} />;
+  return <PinsTable pins={pins} seeOnMap={seeOnMap} />;
 }
 
 /** Every pin of the site in a table, filtered by type and sorted as the diver chooses. */
-export function PinsPage({ load, visiblePins, filter, onRetry, heading }: Props) {
+export function PinsPage({ load, visiblePins, filter, heading, onAdd, ...body }: Props) {
   const [order, setOrder] = useState<PinOrder>("updated");
   const all = load.status === "loaded" ? load.pins : [];
   const measured = all.filter((pin) => pin.depthSource === "measured").length;
   return (
     <main className="pins-page">
-      <h2 ref={heading} tabIndex={-1}>
-        {fr.screens.titles.pins}
-      </h2>
-      <p className="pins-page-summary">{fr.pinsPage.summary(fr.site.name, all.length, measured)}</p>
+      <div className="pins-page-head">
+        <div>
+          <h2 ref={heading} tabIndex={-1}>
+            {fr.screens.titles.pins}
+          </h2>
+          <p className="pins-page-summary">
+            {fr.pinsPage.summary(fr.site.name, all.length, measured)}
+          </p>
+        </div>
+        {onAdd && (
+          <button type="button" className="button-primary pins-page-add" onClick={onAdd}>
+            <Icon name="plus" />
+            {fr.pins.add}
+          </button>
+        )}
+      </div>
       <div className="pins-page-tools">
         <PinTypeFilter {...filter} />
         <PinSort order={order} onChange={setOrder} />
       </div>
-      <PinsPageBody load={load} pins={sortPins(visiblePins, order)} onRetry={onRetry} />
+      <PinsPageBody load={load} pins={sortPins(visiblePins, order)} {...body} />
     </main>
   );
 }

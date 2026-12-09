@@ -79,3 +79,38 @@ test("sorts the pins by last change, name or depth", async ({
     await diver.close();
   }
 });
+
+test("opens a pin on the map from its line", async ({ browser, page, testPins }, testInfo) => {
+  const name = `Voir ${sizeOf(testInfo)} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "b");
+  try {
+    const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK });
+    await page.goto("/boudry-plage/epingles");
+    await page.getByRole("link", { name: `${fr.pinsPage.seeOnMap} : ${name}` }).click();
+    await expect(page).toHaveURL(new RegExp(`/boudry-plage\\?.*pin=${id}`));
+    await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
+    const marker = page.locator(".map-area").getByRole("button", { name: `${name}, Épave` });
+    await expect(marker).toHaveAttribute("data-selected", "true");
+  } finally {
+    await diver.close();
+  }
+});
+
+test("starts a new pin on the map from the page", async ({ browser }, testInfo) => {
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await page.goto("/boudry-plage/epingles");
+    await page.getByRole("button", { name: fr.pins.add }).click();
+    await expect(page).toHaveURL(/\/boudry-plage(\?|$)/);
+    await expect(page.locator(".placement-card")).toBeVisible();
+  } finally {
+    await diver.close();
+  }
+});
+
+test("offers no new pin to a visitor", async ({ page }) => {
+  await page.goto("/boudry-plage/epingles");
+  await expect(page.getByRole("heading", { name: fr.screens.titles.pins })).toBeVisible();
+  await expect(page.getByRole("button", { name: fr.pins.add })).toHaveCount(0);
+});
