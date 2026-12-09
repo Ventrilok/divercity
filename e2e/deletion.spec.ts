@@ -40,9 +40,6 @@ test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
     await expect(notice).toBeInViewport();
     await expect(diver.page.getByRole("button", { name: fr.pins.add })).toBeFocused();
     await expect(
-      diver.page.locator(".pins-panel").getByRole("button", { name: new RegExp(`^${name}`) }),
-    ).toHaveCount(0);
-    await expect(
       diver.page.locator(".map-area").getByRole("button", { name: new RegExp(name) }),
     ).toHaveCount(0);
 

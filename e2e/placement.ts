@@ -1,7 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import type { Lv95 } from "../src/lib/coords";
-import { openPanel } from "./panel";
 import { readLv95 } from "./pointer";
 
 const card = (page: Page) => page.getByRole("region", { name: fr.placement.label });
@@ -10,9 +9,8 @@ export function distanceM(a: Lv95, b: Lv95): number {
   return Math.hypot(a.e - b.e, a.n - b.n);
 }
 
-// Opens the panel, presses "Ajouter une épingle" and waits for the placement card.
+// Presses "Ajouter une épingle" and waits for the placement card.
 export async function startPlacement(page: Page): Promise<Locator> {
-  await openPanel(page);
   await page.getByRole("button", { name: fr.pins.add }).click();
   return placementCard(page);
 }

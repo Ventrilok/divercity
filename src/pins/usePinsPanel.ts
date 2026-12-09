@@ -189,11 +189,6 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
     notice: state.notice,
     retry: () => void reload(),
     panel: {
-      load,
-      visiblePins: shown,
-      lastPinId: state.lastPinId,
-      onSelect: actions.select,
-      onLastPinFocused: actions.lastPinFocused,
       open: state.open,
       onToggle: actions.toggle,
       sheet: sheetOf(sheetPin, userId, actions, { remove, share: sheetShare }),

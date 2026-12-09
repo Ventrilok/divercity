@@ -1,8 +1,8 @@
+import { fr } from "../src/i18n/fr";
 import { lv95ToWgs84, type Lv95 } from "../src/lib/coords";
 import { expect, test } from "./fixtures";
 import { openAsDiver, sizeOf } from "./divers";
 import { removePinAs } from "./pins-api";
-import { openPanel } from "./panel";
 import { mapBox, screenPosition } from "./pointer";
 import { SPOTS, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
@@ -84,9 +84,11 @@ test("draws the chosen pin above a pin placed on it", async ({
     );
     const chosen = firstIsA ? markerA : markerB;
     const chosenName = firstIsA ? nameA : nameB;
-    // A click on the map would hit the pin above it, so the pin is chosen through the list.
-    await openPanel(page);
-    await page.locator(".pins-panel").getByRole("button", { name: chosenName }).click();
+    // A click on the map would hit the pin above it, so the pin is chosen on the pins page.
+    await page.goto("/boudry-plage/epingles");
+    await page
+      .getByRole("link", { name: fr.pinsPage.seeOnMapNamed(chosenName), exact: true })
+      .click();
     await expect(chosen).toHaveAttribute("data-selected", "true");
     // The map moves to the chosen pin: the centre is read again on each try.
     await expect

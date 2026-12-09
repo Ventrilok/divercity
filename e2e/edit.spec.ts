@@ -4,7 +4,7 @@ import { formatDay } from "../src/lib/format";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openPinSheet } from "./panel";
+import { chosenPinOf, openPinSheet, sheetOf, showWholeSheet } from "./panel";
 import { pseudonymOf } from "./pins-api";
 import {
   cardPosition,
@@ -98,14 +98,14 @@ test("leaves the list folded when a pressed placement is cancelled", async ({
   try {
     await page.goto("/");
     await expectReadyAsDiver(page);
-    const toggle = page.locator(".pins-toggle");
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    const panel = page.locator(".pins-panel");
+    await expect(panel).toHaveCount(0);
     await pressToPlace(page, LONG_PRESS_SPOTS[sizeOf(testInfo)]);
     const card = await placementCard(page);
     await card.getByRole("button", { name: fr.placement.cancel }).click();
 
     await expect(placementRegion(page)).toHaveCount(0);
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(panel).toHaveCount(0);
     await expect(page.locator(".pin-editor")).toHaveCount(0);
   } finally {
     await diver.close();
@@ -179,8 +179,10 @@ test("edits a pin and shows the new version", async ({ browser, request, testPin
     await page.getByLabel(fr.editor.note, { exact: true }).fill("Revue");
     await page.getByRole("button", { name: fr.editor.save }).click();
 
-    const sheet = page.locator(".pin-sheet");
-    await expect(sheet.getByRole("heading", { level: 3, name: renamed })).toBeFocused();
+    // Saved, the pin is shown on the map: on a phone its short card, then its whole sheet.
+    await expect(chosenPinOf(page).getByRole("heading", { level: 3, name: renamed })).toBeFocused();
+    await showWholeSheet(page, renamed);
+    const sheet = sheetOf(page);
     await expect(sheet.getByText("Revue", { exact: true })).toBeVisible();
     const author = await pseudonymOf(request, diver.token);
     await expect(

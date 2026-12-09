@@ -4,7 +4,7 @@ import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expectClearAtEverySize, expectClearOfMapCorners } from "./layout";
 import { expect, test } from "./fixtures";
-import { openPanel } from "./panel";
+import { showWholeSheet } from "./panel";
 import {
   cardPosition,
   confirmPlacement,
@@ -13,7 +13,7 @@ import {
   startPlacement,
 } from "./placement";
 import { dragMap, mapBox, tapAt, viewAt, viewLink } from "./pointer";
-import { SPOTS } from "./spots";
+import { SPOTS, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
 // On the shore at Boudry, outside the depth data.
@@ -89,13 +89,18 @@ test("slides the map under the pin", async ({ browser }, testInfo) => {
   }
 });
 
-test("keeps the tip on the centre when the list folds", async ({ browser }, testInfo) => {
-  test.skip(sizeOf(testInfo) !== "phone", "The tablet folds its list too, covered elsewhere");
+test("keeps the tip on the centre when the panel folds", async ({
+  browser,
+  testPins,
+}, testInfo) => {
+  test.skip(sizeOf(testInfo) !== "phone", "Only a phone shows a whole sheet in the panel");
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
-    await page.goto("/");
-    await openPanel(page);
+    const name = `Pli ${Date.now()}`;
+    const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK });
+    await page.goto(`/?pin=${id}`);
+    await showWholeSheet(page, name);
     await startPlacement(page);
     await expectTipOnCentre(page);
   } finally {

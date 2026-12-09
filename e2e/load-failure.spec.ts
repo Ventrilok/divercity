@@ -1,27 +1,11 @@
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openPanel } from "./panel";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
-});
-
-test("lists a pin of the site in the panel", async ({ browser, page, testPins }, testInfo) => {
-  const name = `Liste ${sizeOf(testInfo)} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "c");
-  await testPins.create(diver.token, { name, type: "wreck", at: STACK });
-  try {
-    await page.goto("/");
-    await openPanel(page);
-    const item = page.locator(".pins-panel").getByRole("button", { name });
-    await expect(item).toBeVisible();
-    await expect(item).toContainText(fr.pinTypes.wreck);
-  } finally {
-    await diver.close();
-  }
 });
 
 test("offers to retry when the pins cannot be loaded", async ({

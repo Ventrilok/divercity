@@ -2,19 +2,13 @@ import type { Locator, Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { CLOSE_SHEET, openPanel, sheetOf } from "./panel";
+import { chosenPinOf, CLOSE_SHEET } from "./panel";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
-
-async function openPanelOnSite(page: Page) {
-  await page.goto("/");
-  await openPanel(page);
-  return page.locator(".pins-panel");
-}
 
 // « Type », over the map, opens the types to show.
 async function openTypes(page: Page) {
@@ -24,8 +18,9 @@ async function openTypes(page: Page) {
   return types;
 }
 
-// Each type's number equals the rows left when only it is checked (other tests share the site: no fixed totals).
-async function expectCountsMatchRows(types: Locator, panel: Locator) {
+// Each type's number equals the pins left on the map when only it is checked (other tests share the site: no fixed
+// totals).
+async function expectCountsMatchMarkers(types: Locator, page: Page) {
   const pills = types.locator(".pin-filter");
   const labels = Object.values(fr.pinTypes);
   const shown: number[] = [];
@@ -38,12 +33,12 @@ async function expectCountsMatchRows(types: Locator, panel: Locator) {
       const box = types.getByRole("checkbox", { name: other });
       await (other === label ? box.check() : box.uncheck());
     }
-    await expect(panel.locator(".pin-item")).toHaveCount(shown[index] ?? -1);
+    await expect(page.locator(".map-area .pin-marker")).toHaveCount(shown[index] ?? -1);
   }
   for (const label of labels) await types.getByRole("checkbox", { name: label }).check();
 }
 
-test("filters the map and the list by type", async ({ browser, page, testPins }, testInfo) => {
+test("filters the map by type", async ({ browser, page, testPins }, testInfo) => {
   const stamp = `${sizeOf(testInfo)} ${Date.now()}`;
   const wreck = `Filtre épave ${stamp}`;
   const hazard = `Filtre danger ${stamp}`;
@@ -51,42 +46,39 @@ test("filters the map and the list by type", async ({ browser, page, testPins },
   await testPins.create(diver.token, { name: wreck, type: "wreck", at: STACK });
   await testPins.create(diver.token, { name: hazard, type: "hazard", at: STACK });
   try {
-    const panel = await openPanelOnSite(page);
+    await page.goto("/");
     const map = page.locator(".map-area");
-    const wreckItem = panel.getByRole("button", { name: wreck });
     const wreckMarker = map.getByRole("button", { name: `${wreck}, ${fr.pinTypes.wreck}` });
     const hazardMarker = map.getByRole("button", { name: `${hazard}, ${fr.pinTypes.hazard}` });
-    await expect(wreckItem).toBeVisible();
-    await expect(panel.getByRole("button", { name: hazard })).toBeVisible();
+    await expect(wreckMarker).toBeVisible();
+    await expect(hazardMarker).toBeVisible();
 
     const types = await openTypes(page);
     await types.getByRole("checkbox", { name: fr.pinTypes.wreck }).uncheck();
-    await expect(wreckItem).toHaveCount(0);
     await expect(wreckMarker).toHaveCount(0);
-    await expect(panel.getByRole("button", { name: hazard })).toBeVisible();
     await expect(hazardMarker).toBeVisible();
 
     await types.getByRole("checkbox", { name: fr.pinTypes.wreck }).check();
-    await expect(wreckItem).toBeVisible();
     await expect(wreckMarker).toBeVisible();
-    await expectCountsMatchRows(types, panel);
+    await expectCountsMatchMarkers(types, page);
   } finally {
     await diver.close();
   }
 });
 
-test("says when the filters hide every pin", async ({ browser, page, testPins }, testInfo) => {
+test("hides every pin when no type is checked", async ({ browser, page, testPins }, testInfo) => {
   const name = `Filtre tout ${sizeOf(testInfo)} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");
   await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   try {
-    const panel = await openPanelOnSite(page);
-    await expect(panel.getByRole("button", { name })).toBeVisible();
+    await page.goto("/");
+    await expect(
+      page.locator(".map-area").getByRole("button", { name: new RegExp(`^${name}`) }),
+    ).toBeVisible();
     const types = await openTypes(page);
     for (const label of Object.values(fr.pinTypes)) {
       await types.getByRole("checkbox", { name: label }).uncheck();
     }
-    await expect(panel.getByText(fr.pins.noMatch)).toBeVisible();
     await expect(page.locator(".map-area .pin-marker")).toHaveCount(0);
     await expect(types.getByRole("checkbox", { name: fr.pinTypes.wreck })).toBeVisible();
   } finally {
@@ -101,11 +93,10 @@ test("keeps the focus on a filter after coming back from a sheet", async ({
 }, testInfo) => {
   const name = `Filtre focus ${sizeOf(testInfo)} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");
-  await testPins.create(diver.token, { name, type: "wreck", at: STACK });
+  const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   try {
-    const panel = await openPanelOnSite(page);
-    await panel.getByRole("button", { name }).click();
-    await sheetOf(page).getByRole("button", CLOSE_SHEET).click();
+    await page.goto(`/?pin=${id}`);
+    await chosenPinOf(page).getByRole("button", CLOSE_SHEET).click();
 
     const types = await openTypes(page);
     for (const label of Object.values(fr.pinTypes)) {
@@ -113,7 +104,9 @@ test("keeps the focus on a filter after coming back from a sheet", async ({
     }
     const wreck = types.getByRole("checkbox", { name: fr.pinTypes.wreck });
     await wreck.check();
-    await expect(panel.getByRole("button", { name })).toBeVisible();
+    await expect(
+      page.locator(".map-area").getByRole("button", { name: new RegExp(`^${name}`) }),
+    ).toBeVisible();
     await expect(wreck).toBeFocused();
   } finally {
     await diver.close();
