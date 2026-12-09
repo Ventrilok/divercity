@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectInBanner, expectInBannerAtEverySize } from "./layout";
 import { fr } from "../src/i18n/fr";
-import { newDiver, readDiver, sizeOf, TEST_PASSWORD } from "./divers";
+import { newDiver, openAsDiver, readDiver, sizeOf, TEST_PASSWORD } from "./divers";
 import { emailLinkFor } from "./mailpit";
 import { fillSignIn, fillSignUp, signIn } from "./session";
 import { expectSupabaseRunning } from "./supabase";
@@ -79,6 +79,25 @@ test("explains an expired link", async ({ page }) => {
   await expect(page).toHaveURL(/\/connexion$/);
   await expect(page.getByRole("main")).toContainText(fr.auth.linkExpired);
   await expect(page.getByRole("heading", { name: fr.auth.title })).toBeFocused();
+  // The message belongs to the page the link opened: back on sign-in later, it is gone.
+  await page.getByRole("link", { name: fr.auth.createAccount }).click();
+  await page.getByRole("main").getByRole("link", { name: fr.signUp.signIn }).click();
+  await expect(page.getByRole("heading", { name: fr.auth.title })).toBeFocused();
+  await expect(page.getByRole("main")).not.toContainText(fr.auth.linkExpired);
+});
+
+test("leads a signed-in diver to the map from a crafted way back off the site", async ({
+  browser,
+}, testInfo) => {
+  const diver = await openAsDiver(browser, testInfo, "a");
+  try {
+    // « /%09/site » is read by the browser as « //site », another site: the map takes its place.
+    await diver.page.goto("/connexion?retour=%2F%09%2Fexample.com");
+    await expect(diver.page).toHaveURL(/\/boudry-plage$/);
+    await expect(diver.page.locator(".maplibregl-canvas")).toBeVisible();
+  } finally {
+    await diver.close();
+  }
 });
 
 test("leads back to the page « Se connecter » was pressed on", async ({ page }, testInfo) => {

@@ -44,11 +44,46 @@ export function signInAddress(from: string): string {
   return `${SCREEN_PATHS.signIn}?retour=${encodeURIComponent(from)}`;
 }
 
-// A path of this site only: « //site », « /\site » or « https://site » would lead the diver to another site.
-const OWN_PATH = /^\/(?![/\\])/;
+// Stands for this site while an address is read: only an address that stays on it is followed.
+const OWN_SITE = "https://divercity.invalid";
+const ACCOUNT_PATHS: readonly string[] = [
+  SCREEN_PATHS.signIn,
+  SCREEN_PATHS.signUp,
+  SCREEN_PATHS.forgotPassword,
+];
 
-/** Where a sign-in leads back to: the page it was asked from, the map when none or when it is not on this site. */
+/** The page an address names, read as the browser reads it, or null when it would leave this site. */
+function ownPage(address: string): string | null {
+  if (!address.startsWith("/")) return null;
+  try {
+    // The browser drops tabs and line breaks and reads « \ » as « / »: « /\t/site » opens another site.
+    const url = new URL(address, OWN_SITE);
+    return url.origin === OWN_SITE ? url.pathname + url.search + url.hash : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Where a sign-in leads back to: the page it was asked from. The map when none is named, when it is not on this
+ * site, or when it is an account page, which a signed-in diver would only be led away from.
+ */
 export function returnAddress(search: string): string {
-  const back = new URLSearchParams(search).get("retour");
-  return back !== null && OWN_PATH.test(back) ? back : SCREEN_PATHS.map;
+  const back = ownPage(new URLSearchParams(search).get("retour") ?? "");
+  if (back === null || ACCOUNT_PATHS.includes(screenPath(back))) return SCREEN_PATHS.map;
+  return back;
+}
+
+function screenPath(page: string): string {
+  return new URL(page, OWN_SITE).pathname.replace(/(.)\/+$/, "$1");
+}
+
+/** The element a fragment names, as an id; null when there is none or when it cannot be read. */
+export function fragmentId(hash: string): string | null {
+  if (hash.length < 2) return null;
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return null;
+  }
 }
