@@ -47,9 +47,8 @@ for (const view of VIEWS) {
     } else {
       await page.mouse.move(x, y);
     }
-    await expect(page.getByRole("region", { name: "Lecture de la profondeur" })).toContainText(
-      "Profondeur 121,4 m",
-    );
+    const readout = page.getByRole("region", { name: "Lecture de la profondeur" });
+    await expect(readout.locator(".depth-readout-value")).toHaveText("121,4 m");
 
     await page.waitForLoadState("networkidle");
     expect(tiles.failed).toEqual([]);

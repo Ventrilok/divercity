@@ -21,28 +21,77 @@
   margin: 0;
 }
 
+/* A pill: the depth first and large, then where it is, the LV95 coordinates greyed. */
+.depth-readout,
+.map-bar {
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
 .depth-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 8px 18px;
+  font-size: 13px;
   pointer-events: none;
 }
 
 .depth-readout-value {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
 }
 
-/* From 1024 px the readout and the measure become a bar along the bottom of the map. */
+.depth-readout-lv95 {
+  color: var(--text-muted);
+}
+
+/* The measure's card holds the readout and the measure, which lose their own card. */
+.map-bar > .map-card {
+  position: static;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.map-bar {
+  padding: 8px 8px 8px 18px;
+}
+
+/* Below 1024 px the measure takes the readout's place. */
+.map-bar > .depth-readout {
+  display: none;
+}
+
+/* From 1024 px the readout, then the measure, form a bar along the bottom of the map. */
 @media (min-width: 1024px) {
   .depth-readout,
-  .measure-bar {
+  .map-bar {
     right: 8px;
     max-width: none;
   }
 
-  .depth-readout {
+  .map-bar {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 20px;
+    align-items: center;
+    gap: 8px 18px;
+  }
+
+  .map-bar > .depth-readout {
+    display: flex;
+    padding-right: 18px;
+    border-right: 1px solid var(--border);
+  }
+
+  /* The measure goes under the readout when the two do not fit side by side. */
+  .map-bar > .measure-bar {
+    flex: 1 1 480px;
   }
 }
 

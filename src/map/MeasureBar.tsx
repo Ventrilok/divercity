@@ -1,12 +1,17 @@
 import { fr } from "../i18n/fr";
+import { Icon } from "../ui/Icon";
 import { formatBearingDeg, formatDepthM, formatDistanceM } from "../lib/format";
 import type { Measurement } from "../lib/measure";
 import type { BottomReading } from "./useMeasure";
+import { DepthReadout } from "./DepthReadout";
 import type { MeasurePoints } from "./measure-points";
+import type { Reading } from "./pointer-reading";
 import { NumberText } from "./NumberText";
 import "./measure.css";
 
 type Props = {
+  /** The depth under the pointer, shown beside the measure from 1024 px. */
+  reading: Reading | null;
   points: MeasurePoints | null;
   measurement: Measurement | null;
   bottom: BottomReading | null;
@@ -29,7 +34,21 @@ function bearingText({ magneticDeg, returnDeg }: Measurement) {
     : fr.measure.bearing(formatBearingDeg(magneticDeg), formatBearingDeg(returnDeg));
 }
 
-export function MeasureBar({ points, measurement, bottom, onFinish }: Props) {
+export function MeasureBar({ reading, points, measurement, bottom, onFinish }: Props) {
+  return (
+    <div className="map-card map-bar">
+      <DepthReadout reading={reading} />
+      <MeasureFigures
+        points={points}
+        measurement={measurement}
+        bottom={bottom}
+        onFinish={onFinish}
+      />
+    </div>
+  );
+}
+
+function MeasureFigures({ points, measurement, bottom, onFinish }: Omit<Props, "reading">) {
   return (
     <section className="map-card measure-bar" aria-label={fr.measure.label}>
       <div aria-live="polite">
@@ -57,7 +76,8 @@ export function MeasureBar({ points, measurement, bottom, onFinish }: Props) {
           <p>{points ? fr.measure.to : fr.measure.from}</p>
         )}
       </div>
-      <button type="button" className="button-primary" onClick={onFinish}>
+      <button type="button" className="button-secondary measure-finish" onClick={onFinish}>
+        <Icon name="close" />
         {fr.measure.finish}
       </button>
     </section>

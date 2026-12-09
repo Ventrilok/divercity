@@ -76,6 +76,7 @@ export function MapOverlays({
       {measure.active && measure.points && <MeasureLine points={measure.points} />}
       {measure.active && (
         <MeasureBar
+          reading={reading}
           points={measure.points}
           measurement={measure.measurement}
           bottom={measure.bottom}
