@@ -17,6 +17,7 @@ export const fr = {
   language: { button: "FR", label: "Langue\u00a0: FR", french: "Français" },
   theme: {
     label: (current: string) => `Thème\u00a0: ${current}`,
+    heading: "Thème",
     choices: { auto: "Automatique", light: "Clair", dark: "Sombre" },
   },
   views: {

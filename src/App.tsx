@@ -10,8 +10,10 @@ import { MapScreen } from "./screens/MapScreen";
 import { PlainScreen } from "./screens/PlainScreen";
 import { AppHeader } from "./shell/AppHeader";
 import { MainNav } from "./shell/MainNav";
+import { PhoneMenu } from "./shell/PhoneMenu";
 import { SideMenu } from "./shell/SideMenu";
 import { ThemeButton } from "./theme/ThemeButton";
+import { ThemeChoices } from "./theme/ThemeChoices";
 import { useNarrowScreen } from "./useNarrowScreen";
 
 type AppProps = { linkExpired: boolean; passwordRecovery: boolean };
@@ -36,6 +38,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
         nav={<MainNav screen={screen} />}
         addButton={screen === "map" && !narrow ? add : null}
         theme={<ThemeButton />}
+        phoneMenu={<PhoneMenu screen={screen} theme={<ThemeChoices />} />}
         account={<AccountButton linkExpired={linkExpired} passwordRecovery={passwordRecovery} />}
       />
       <div className="app-main">

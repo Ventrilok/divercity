@@ -1,4 +1,5 @@
 export const frShell = {
+  phoneMenu: { button: "Menu\u00a0: Contact, À propos, thème" },
   menu: {
     label: "Menu",
     map: "Carte",

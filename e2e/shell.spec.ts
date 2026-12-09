@@ -69,6 +69,26 @@ test("keeps the menu off Contact and À propos", async ({ page }) => {
   await expect(menuOf(page)).toHaveCount(0);
 });
 
+test("keeps the pages and the theme in the ☰ menu below 768 px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/boudry-plage");
+  await expect(page.getByRole("button", { name: /^Thème/ })).toBeHidden();
+  const menuButton = page.getByRole("button", { name: fr.phoneMenu.button });
+  const about = page.getByRole("link", { name: "À propos" });
+  const dark = page.getByRole("button", { name: fr.theme.choices.dark, exact: true });
+  await menuButton.click();
+  await about.click();
+  await expect(page.getByRole("heading", { name: "À propos" })).toBeFocused();
+  await expect(about).toBeHidden();
+  await menuButton.click();
+  await expect(about).toHaveAttribute("aria-current", "page");
+  await dark.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(dark).toBeHidden();
+  await page.setViewportSize({ width: 768, height: 844 });
+  await expect(menuButton).toBeHidden();
+});
+
 test("leads back to the map from the site's name", async ({ page }) => {
   await page.goto("/contact");
   await page.getByRole("link", { name: fr.appName }).click();

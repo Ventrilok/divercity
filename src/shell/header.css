@@ -1,4 +1,4 @@
-/* Below 768 px, the phone's compact bar: the name, the theme, « FR » and the account. */
+/* Below 768 px, the phone's compact bar: the name, « FR », the account and the ☰ menu. */
 .app-header {
   display: flex;
   flex: none;
@@ -45,7 +45,8 @@
   flex: none;
 }
 
-/* Below 768 px the links wait for the phone menu. */
+/* Below 768 px the theme and the links wait in the ☰ menu. */
+.app-header > .theme,
 .language-chevron,
 .main-nav {
   display: none;
@@ -113,9 +114,77 @@
   outline-offset: 2px;
 }
 
-.brand:focus-visible {
+.main-nav-link {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  color: var(--text);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.brand:focus-visible,
+.main-nav-link:focus-visible,
+.phone-menu-button:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+.phone-menu {
+  flex: none;
+}
+
+.phone-menu-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  anchor-name: --phone-menu;
+}
+
+.phone-menu-list {
+  position-anchor: --phone-menu;
+}
+
+/* Only while open: a display set on a closed popover would show it. */
+.phone-menu-list:popover-open,
+.phone-menu-list .main-nav,
+.phone-menu-themes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.phone-menu-list:popover-open {
+  min-width: 200px;
+}
+
+.phone-menu-list .main-nav-link {
+  border-radius: 8px;
+}
+
+.phone-menu-list .main-nav-link[aria-current="page"] {
+  background: var(--surface-soft);
+  font-weight: 600;
+}
+
+.phone-menu-heading {
+  margin: 8px 14px 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.phone-menu-themes .header-menu-choice {
+  text-align: left;
 }
 
 /* From 768 px the header sits on the page's grey: links, then the controls as white pills. */
@@ -142,31 +211,23 @@
     height: 32px;
   }
 
+  .app-header > .theme {
+    display: block;
+  }
+
+  .phone-menu {
+    display: none;
+  }
+
   .main-nav {
     display: flex;
     gap: 4px;
     margin-right: auto;
   }
 
-  .main-nav-link {
-    display: flex;
-    align-items: center;
-    height: 44px;
-    padding: 0 14px;
-    border-radius: 22px;
-    color: var(--text);
-    font-size: 14px;
-    text-decoration: none;
-  }
-
   .main-nav-link[aria-current="page"] {
     background: var(--surface);
     font-weight: 600;
-  }
-
-  .main-nav-link:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 2px;
   }
 
   .app-header .button-secondary {
