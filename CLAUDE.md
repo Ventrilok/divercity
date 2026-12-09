@@ -22,6 +22,8 @@ l'architecture, au schéma de données ou au périmètre.
 - `src/auth/` : inscription, connexion, session.
 - `src/links/` : adresse de la page tenue à jour avec la vue de la carte. N'importe que `src/lib/`.
 - `src/i18n/` : textes de l'interface, un fichier par langue.
+- `src/theme/` : couleurs de la charte (`tokens.css`, seule source des couleurs), thème clair ou sombre.
+- `src/ui/` : composants d'affichage partagés (icônes, boutons…). N'importe que `src/i18n/` et `src/lib/`.
 - `src/lib/` : fonctions pures sans dépendance à React (coordonnées, distances, caps).
 - `supabase/migrations/` : schéma et règles RLS en SQL.
 - `pipeline/` : préparation des données swissBATHY3D vers PMTiles.

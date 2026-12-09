@@ -10,7 +10,27 @@
 .maplibregl-ctrl-group {
   border: 1px solid var(--border);
   border-radius: 10px;
+  background: var(--surface);
   box-shadow: none;
+}
+
+.maplibregl-ctrl-group button {
+  color: var(--text);
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--line);
+}
+
+/* MapLibre draws its icons (zoom, compass, position) as black images: negative in the dark theme. */
+[data-theme="dark"] .maplibregl-ctrl-group .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+
+/* Two classes, as MapLibre's own rule. */
+.maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background: var(--surface-veil);
+  color: var(--text-muted);
 }
 
 /* The ring sits outside the button, behind a gap in the surface colour: on the orange pressed button an inner ring would vanish. */
@@ -46,6 +66,7 @@
 .maplibregl-ctrl-group button[aria-pressed="true"]:not(:disabled),
 .maplibregl-ctrl-group button[aria-pressed="true"]:not(:disabled):hover {
   background: var(--accent);
+  color: var(--on-accent);
 }
 
 .maplibregl-ctrl-scale {

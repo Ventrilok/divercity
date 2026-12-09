@@ -7,6 +7,7 @@ import { MapView } from "./map/MapView";
 import { BOUDRY } from "./map/site";
 import { PinAdd } from "./pins/PinAdd";
 import { PinsPanel } from "./pins/PinsPanel";
+import { ThemeButton } from "./theme/ThemeButton";
 import { usePinsPanel } from "./pins/usePinsPanel";
 import { useNarrowScreen } from "./useNarrowScreen";
 
@@ -24,6 +25,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
     <div className="app">
       <AppHeader
         addButton={narrow ? null : add}
+        theme={<ThemeButton />}
         account={<AccountButton linkExpired={linkExpired} passwordRecovery={passwordRecovery} />}
       />
       <div className="app-body">

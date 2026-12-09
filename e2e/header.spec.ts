@@ -18,6 +18,8 @@ test("shows the site and the language", async ({ page }) => {
 test("opens and closes the language menu", async ({ page }) => {
   await page.goto("/");
   const button = page.getByRole("button", { name: "Langue : FR" });
+  // The theme button comes first.
+  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await expect(button).toBeFocused();
   await page.keyboard.press("Enter");

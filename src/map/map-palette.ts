@@ -1,10 +1,12 @@
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 /** A blue of the lake and the depth where its band starts (negative, in metres). */
 export type WaterBand = { topM: number; colour: string };
 
 /** The colours MapLibre draws with. It cannot read CSS variables, so they are read from the interface tokens. */
 export type MapPalette = {
+  /** Dark draws the grey national map in negative, so land is dark around the lake. */
+  scheme: "light" | "dark";
   /** Deepest band first. */
   water: readonly WaterBand[];
   isobath: string;
@@ -27,8 +29,12 @@ const WATER_BANDS = [
   [-0.1, "--water-1"],
 ] as const;
 
-export function readMapPalette(token: (name: string) => string): MapPalette {
+export function readMapPalette(
+  token: (name: string) => string,
+  scheme: MapPalette["scheme"],
+): MapPalette {
   return {
+    scheme,
     water: WATER_BANDS.map(([topM, name]) => ({ topM, colour: token(name) })),
     isobath: token("--isobath"),
     isobathOnPhoto: token("--isobath-photo"),
@@ -42,6 +48,19 @@ function pageToken(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
+// The page's theme, as the theme switch sets it on the root element.
+function watchTheme(onChange: () => void): () => void {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+
+function pageScheme(): MapPalette["scheme"] {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+/** The palette of the page's theme, read again each time the theme changes. */
 export function useMapPalette(): MapPalette {
-  return useMemo(() => readMapPalette(pageToken), []);
+  const scheme = useSyncExternalStore(watchTheme, pageScheme);
+  return useMemo(() => readMapPalette(pageToken, scheme), [scheme]);
 }

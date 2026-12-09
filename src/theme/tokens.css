@@ -52,6 +52,7 @@
   --pin-danger: #c0392b;
   --pin-autre: #9ca3af;
   --pin-ring: #ffffff;
+  --pin-icon: #ffffff; /* added: the icon in a drop, dark on the lighter dark-theme colours */
 
   /* Carte : bathymétrie du moins profond au plus profond */
   --map-bg: #d7e9f1;
@@ -124,6 +125,7 @@
   --pin-danger: #f2766a;
   --pin-autre: #9ca3af;
   --pin-ring: #ffffff;
+  --pin-icon: #111111;
 
   --map-bg: #2d6f84;
   --water-1: #3b7f93;

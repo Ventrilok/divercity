@@ -21,12 +21,12 @@ describe("readMapPalette", () => {
   ])("finds every map colour in the %s theme", (_theme, block) => {
     const tokens = declared(block);
     const missing: string[] = [];
-    readMapPalette((name) => tokens.get(name) ?? (missing.push(name), ""));
+    readMapPalette((name) => tokens.get(name) ?? (missing.push(name), ""), "light");
     expect(missing).toEqual([]);
   });
 
   it("spreads the nine blues from 0 to 60 m, deepest first", () => {
-    const palette = readMapPalette((name) => name);
+    const palette = readMapPalette((name) => name, "light");
     expect(palette.water).toEqual([
       { topM: -60, colour: "--water-9" },
       { topM: -50, colour: "--water-8" },

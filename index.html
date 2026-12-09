@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin" />
     <title>DiverCity</title>
+    <script>
+      // The theme before the first paint, so a dark page never flashes white.
+      // Same key and rule as src/theme/theme-store.ts, which takes over once the app starts.
+      (function () {
+        var choice = null;
+        try {
+          choice = localStorage.getItem("divercity.theme");
+        } catch (error) {}
+        var deviceDark = matchMedia("(prefers-color-scheme: dark)").matches;
+        var dark = choice === "dark" || (choice !== "light" && deviceDark);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

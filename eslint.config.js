@@ -18,6 +18,11 @@ const MAP_LIBRARIES = {
   message: "Only src/map/ talks to the map libraries. Use a component or hook from src/map/.",
 };
 
+const FEATURES = {
+  group: ["../*", "!../i18n", "!../i18n/*", "!../lib", "!../lib/*"],
+  message: "src/ui/ only draws: it may use src/i18n/ and src/lib/, never a feature folder.",
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -53,6 +58,12 @@ export default tseslint.config(
   {
     files: ["src/map/**/*.{ts,tsx}"],
     rules: { "no-restricted-imports": ["error", { patterns: [SUPABASE] }] },
+  },
+  {
+    files: ["src/ui/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [SUPABASE, MAP_LIBRARIES, FEATURES] }],
+    },
   },
   {
     // A test file groups many cases in one describe block.
