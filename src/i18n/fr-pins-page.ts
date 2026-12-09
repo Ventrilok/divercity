@@ -7,6 +7,8 @@ export const frPinsPage = {
       (measured > 0
         ? `, dont ${plural(measured, "profondeur")} ${measured > 1 ? "mesurées" : "mesurée"} en plongée`
         : ""),
+    sort: "Trier :",
+    orders: { updated: "Dernière mise à jour", name: "Nom", depth: "Profondeur" },
     columns: { name: "Nom", depth: "Profondeur", updated: "Mise à jour" },
     source: { measured: "mesurée", model: "lue sur carte" },
     by: (name: string) => `par ${name}`,

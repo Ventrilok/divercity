@@ -43,3 +43,39 @@ test("lists the site's pins in a table, filtered by type", async ({
     await diver.close();
   }
 });
+
+test("sorts the pins by last change, name or depth", async ({
+  browser,
+  page,
+  testPins,
+}, testInfo) => {
+  const stamp = `Tri ${sizeOf(testInfo)} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "b");
+  try {
+    const at = STACK;
+    await testPins.create(diver.token, {
+      name: `B ${stamp}`,
+      type: "wreck",
+      at,
+      depthM: 6,
+      depthSource: "measured",
+    });
+    await testPins.create(diver.token, {
+      name: `A ${stamp}`,
+      type: "wreck",
+      at,
+      depthM: 30,
+      depthSource: "measured",
+    });
+    await page.goto("/boudry-plage/epingles");
+    const names = rowsWith(page, stamp).locator("strong");
+    await expect(names).toHaveText([`A ${stamp}`, `B ${stamp}`]);
+    const sort = page.getByLabel(fr.pinsPage.sort);
+    await sort.selectOption({ label: fr.pinsPage.orders.depth });
+    await expect(names).toHaveText([`B ${stamp}`, `A ${stamp}`]);
+    await sort.selectOption({ label: fr.pinsPage.orders.name });
+    await expect(names).toHaveText([`A ${stamp}`, `B ${stamp}`]);
+  } finally {
+    await diver.close();
+  }
+});
