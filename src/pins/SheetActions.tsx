@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { fr } from "../i18n/fr";
+import { Icon } from "../ui/Icon";
 import { DeleteConfirm } from "./DeleteConfirm";
 import { MoreButton } from "./MoreButton";
 
@@ -19,8 +20,8 @@ export type SheetActionsProps = {
 };
 
 /**
- * "Edit", "Move", the share button and "Delete", or the question that replaces them. On a phone "Delete" waits
- * behind "…". After "Keep", the keyboard goes back to "Delete".
+ * "Edit", "Move", the share button and "Delete", or the question that replaces them. "Delete" waits behind "…".
+ * After "Keep", the keyboard goes back to "Delete".
  */
 export function SheetActions({
   onEdit,
@@ -53,10 +54,12 @@ export function SheetActions({
   }
   return (
     <div className="pin-actions" data-more={moreOpen}>
-      <button type="button" className="pin-edit button-primary" onClick={onEdit}>
+      <button type="button" className="pin-edit button-inverse" onClick={onEdit}>
+        <Icon name="edit" />
         {fr.pins.edit}
       </button>
       <button type="button" className="pin-move-pin button-secondary" onClick={onMove}>
+        <Icon name="move" />
         {fr.pins.move}
       </button>
       {children}

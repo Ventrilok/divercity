@@ -1,7 +1,7 @@
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { BACK_TO_LIST, SHARE_BUTTON } from "./panel";
+import { CLOSE_SHEET, SHARE_BUTTON } from "./panel";
 import { SPOTS, STATUS_B } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -85,7 +85,7 @@ test("names the open pin in the address", async ({ browser, page, testPins }, te
     await page.goto(`/?pin=${id}`);
     await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`\\?lat=.+&pin=${id}$`));
-    await page.getByRole("button", { name: BACK_TO_LIST }).click();
+    await page.getByRole("button", CLOSE_SHEET).click();
     await expect(page).not.toHaveURL(/pin=/);
   } finally {
     await diver.close();

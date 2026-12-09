@@ -2,7 +2,7 @@ import type { Locator } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { BACK_TO_LIST, openPanel, openPinSheet } from "./panel";
+import { CLOSE_SHEET, openPanel, openPinSheet, sheetOf } from "./panel";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -23,7 +23,7 @@ test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
   await testPins.create(other.token, { name, type: "wreck", at: STACK });
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
-    const panel = diver.page.locator(".pins-panel");
+    const panel = sheetOf(diver.page);
     await openPinSheet(diver.page, name);
     await askToDelete(panel);
 
@@ -39,7 +39,9 @@ test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
     await expect(notice).toBeVisible();
     await expect(notice).toBeInViewport();
     await expect(diver.page.getByRole("button", { name: fr.pins.add })).toBeFocused();
-    await expect(panel.getByRole("button", { name: new RegExp(`^${name}`) })).toHaveCount(0);
+    await expect(
+      diver.page.locator(".pins-panel").getByRole("button", { name: new RegExp(`^${name}`) }),
+    ).toHaveCount(0);
     await expect(
       diver.page.locator(".map-area").getByRole("button", { name: new RegExp(name) }),
     ).toHaveCount(0);
@@ -61,7 +63,7 @@ test("brings a deleted pin back", async ({ browser, page, testPins }, testInfo) 
   await testPins.create(other.token, { name, type: "wreck", at: STACK });
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
-    const panel = diver.page.locator(".pins-panel");
+    const panel = sheetOf(diver.page);
     await openPinSheet(diver.page, name);
     await askToDelete(panel);
     await panel.getByRole("button", { name: fr.deletion.remove }).click();
@@ -112,7 +114,7 @@ test("keeps the pin when the diver changes their mind", async ({
   await testPins.create(other.token, { name, type: "wreck", at: STACK });
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
-    const panel = diver.page.locator(".pins-panel");
+    const panel = sheetOf(diver.page);
     await openPinSheet(diver.page, name);
     await askToDelete(panel);
     await panel.getByRole("button", { name: fr.deletion.keep }).click();
@@ -120,12 +122,12 @@ test("keeps the pin when the diver changes their mind", async ({
     await expect(panel.getByRole("heading", { level: 3, name })).toBeVisible();
     await expect(panel.getByText(fr.deletion.confirm)).toHaveCount(0);
     await expect(panel.getByRole("button", { name: fr.pins.remove })).toBeFocused();
-    await panel.getByRole("button", { name: BACK_TO_LIST }).click();
-    await expect(panel.getByRole("button", { name })).toBeVisible();
+    await panel.getByRole("button", CLOSE_SHEET).click();
+    await expect(diver.page.locator(".pins-panel").getByRole("button", { name })).toBeVisible();
 
     // A visitor can open the sheet, but not delete from it.
     await openPinSheet(page, name);
-    const visitorPanel = page.locator(".pins-panel");
+    const visitorPanel = sheetOf(page);
     await expect(visitorPanel.getByRole("heading", { level: 3, name })).toBeVisible();
     await expect(visitorPanel.getByRole("button", { name: fr.pins.remove })).toHaveCount(0);
   } finally {

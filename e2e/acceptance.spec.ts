@@ -27,7 +27,7 @@ test("keeps the previous version when a second diver edits a pin", async ({
   const { page } = second;
   try {
     await openPinSheet(page, name);
-    const panel = page.locator(".pins-panel");
+    const panel = page.locator(".pin-sheet");
     await panel.getByRole("button", { name: fr.pins.edit }).click();
     await page.getByLabel(fr.editor.note).fill("Version B");
     await page.getByRole("button", { name: fr.editor.save }).click();

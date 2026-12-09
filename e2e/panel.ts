@@ -13,11 +13,14 @@ export async function openPanel(page: Page): Promise<void> {
 export async function openPinSheet(page: Page, name: string): Promise<void> {
   await page.goto("/boudry-plage/epingles");
   await page.getByRole("link", { name: fr.pinsPage.seeOnMapNamed(name), exact: true }).click();
-  await expect(page.locator(".pins-panel").getByRole("heading", { level: 3, name })).toBeVisible();
+  await expect(sheetOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
 }
 
-/** The sheet's way back to the list: its name carries the number of pins the list then shows. */
-export const BACK_TO_LIST = /^Voir (l'épingle|les \d+ épingles)$/;
+/** The chosen pin's sheet. */
+export const sheetOf = (page: Page) => page.locator(".pin-sheet");
+
+/** The cross that closes the sheet. */
+export const CLOSE_SHEET = { name: fr.pins.close, exact: true };
 
 /** The share button reads "Lien" on a phone and "Copier le lien" from 600 px. */
 export const SHARE_BUTTON = /^(Lien|Copier le lien)$/;

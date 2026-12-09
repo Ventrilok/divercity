@@ -3,7 +3,7 @@ import { wgs84ToLv95, lv95ToWgs84 } from "../src/lib/coords";
 import { formatDay, formatLv95 } from "../src/lib/format";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { BACK_TO_LIST, openPanel } from "./panel";
+import { CLOSE_SHEET, openPanel, sheetOf } from "./panel";
 import { pseudonymOf } from "./pins-api";
 import { mapBox } from "./pointer";
 import { SPOTS, STACK } from "./spots";
@@ -38,21 +38,23 @@ test("opens a pin from the list and comes back", async ({
     const item = panel.getByRole("button", { name });
     await item.click();
 
-    const title = panel.getByRole("heading", { level: 3, name });
+    const sheet = sheetOf(page);
+    const title = sheet.getByRole("heading", { level: 3, name });
     await expect(title).toBeFocused();
-    await expect(panel.getByText(fr.pinTypes.wreck, { exact: true })).toBeVisible();
-    await expect(panel.getByText("12,5 m", { exact: true })).toBeVisible();
-    await expect(panel.getByText(fr.pins.position)).toBeVisible();
-    await expect(panel.getByText(formatLv95(wgs84ToLv95(lv95ToWgs84(STACK))))).toBeVisible();
-    const note = panel.locator(".pin-note");
+    await expect(sheet.getByText(fr.pinTypes.wreck, { exact: true })).toBeVisible();
+    await expect(sheet.getByText("12,5 m", { exact: true })).toBeVisible();
+    await expect(sheet.getByText(fr.pins.position)).toBeVisible();
+    await expect(sheet.getByText(formatLv95(wgs84ToLv95(lv95ToWgs84(STACK))))).toBeVisible();
+    const note = sheet.locator(".pin-note");
     expect(
       await note.evaluate((element) => element instanceof HTMLElement && element.innerText),
     ).toBe("Ligne 1\nLigne 2");
     await expect(
-      panel.getByText(fr.pins.modified(formatDay(new Date().toISOString()), author)),
+      sheet.getByText(fr.pins.modified(formatDay(new Date().toISOString()), author)),
     ).toBeVisible();
 
-    await panel.getByRole("button", { name: BACK_TO_LIST }).click();
+    await sheet.getByRole("button", CLOSE_SHEET).click();
+    await expect(sheet).toHaveCount(0);
     await expect(panel.getByRole("button", { name })).toBeFocused();
   } finally {
     await diver.close();
@@ -78,9 +80,7 @@ test("opens the sheet from the map and centres the map on the pin", async ({
       .locator(".map-area")
       .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
     await marker.click();
-    await expect(
-      page.locator(".pins-panel").getByRole("heading", { level: 3, name }),
-    ).toBeVisible();
+    await expect(sheetOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
     await expect
       .poll(async () => {
         const box = await marker.boundingBox();
@@ -106,11 +106,11 @@ test("shows a pin without depth or note", async ({ browser, page, testPins }, te
   try {
     await page.goto("/");
     await openPanel(page);
-    const panel = page.locator(".pins-panel");
-    await panel.getByRole("button", { name }).click();
-    await expect(panel.getByRole("heading", { level: 3, name })).toBeVisible();
-    await expect(panel.getByText(fr.pins.noDepth)).toBeVisible();
-    await expect(panel.locator(".pin-note")).toHaveCount(0);
+    await page.locator(".pins-panel").getByRole("button", { name }).click();
+    const sheet = sheetOf(page);
+    await expect(sheet.getByRole("heading", { level: 3, name })).toBeVisible();
+    await expect(sheet.getByText(fr.pins.noDepth)).toBeVisible();
+    await expect(sheet.locator(".pin-note")).toHaveCount(0);
   } finally {
     await diver.close();
   }

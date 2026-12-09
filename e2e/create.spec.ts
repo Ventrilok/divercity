@@ -36,7 +36,7 @@ test("creates a pin with the depth read on the map", async ({
     await bar.getByRole("button", { name: fr.placement.cancel }).click();
     await placePin(page, size);
 
-    const panel = page.locator(".pins-panel");
+    const panel = page.locator(".pin-sheet");
     await expect(page.getByLabel(fr.editor.depth, { exact: true })).toHaveValue(/^\d+,\d$/);
     await expect(page.getByRole("radio", { name: fr.editor.model })).toBeChecked();
     await page.getByLabel(fr.editor.name, { exact: true }).fill(name);

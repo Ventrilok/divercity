@@ -3,6 +3,7 @@ import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
 import { formatDay } from "../lib/format";
 import type { ShareStatus as Status } from "../lib/share-or-copy";
+import { Icon } from "../ui/Icon";
 import { PinBadge } from "./PinBadge";
 import { PIN_TYPE_LABELS } from "./pin-types";
 import { PinSheetFacts } from "./PinSheetFacts";
@@ -11,11 +12,10 @@ import { ShareStatus } from "./ShareStatus";
 import { SheetActions, type SheetActionsProps } from "./SheetActions";
 import "./pin-sheet.css";
 
-type Props = {
+export type PinSheetProps = {
   pin: Pin;
-  /** How many pins the list then shows. */
-  pinCount: number;
-  onBack: () => void;
+  /** The cross: the pin is no longer chosen. */
+  onClose: () => void;
   /** `null` for a visitor, who can neither edit, move nor delete. */
   actions: SheetActionsProps | null;
   onShare: () => void;
@@ -23,22 +23,31 @@ type Props = {
   shareStatus: Status;
 };
 
-export function PinSheet({ pin, pinCount, onBack, actions, onShare, shareStatus }: Props) {
+export function PinSheet({ pin, onClose, actions, onShare, shareStatus }: PinSheetProps) {
   const title = useRef<HTMLHeadingElement>(null);
 
+  // On the map the sheet is put on the page after it is drawn: the title takes the keyboard on the next frame.
   useEffect(() => {
-    title.current?.focus();
+    const frame = requestAnimationFrame(() => title.current?.focus());
+    return () => cancelAnimationFrame(frame);
   }, [pin.id]);
 
   return (
     <article className="pin-sheet">
-      <p className="pin-type">
-        <PinBadge type={pin.type} />
-        {PIN_TYPE_LABELS[pin.type]}
-      </p>
-      <h3 ref={title} tabIndex={-1}>
-        {pin.name}
-      </h3>
+      <div className="pin-sheet-head">
+        <div className="pin-sheet-title">
+          <p className="pin-type">
+            <PinBadge type={pin.type} />
+            {PIN_TYPE_LABELS[pin.type]}
+          </p>
+          <h3 ref={title} tabIndex={-1}>
+            {pin.name}
+          </h3>
+        </div>
+        <button type="button" className="pin-close" aria-label={fr.pins.close} onClick={onClose}>
+          <Icon name="close" />
+        </button>
+      </div>
       <PinSheetFacts pin={pin} />
       {pin.note !== "" && <p className="pin-note">{pin.note}</p>}
       <p className="pin-modified">{fr.pins.modified(formatDay(pin.updatedAt), pin.authorName)}</p>
@@ -52,9 +61,6 @@ export function PinSheet({ pin, pinCount, onBack, actions, onShare, shareStatus 
         </div>
       )}
       <ShareStatus status={shareStatus} />
-      <button type="button" className="pin-back" onClick={onBack}>
-        {fr.pins.seeAll(pinCount)}
-      </button>
     </article>
   );
 }

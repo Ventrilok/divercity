@@ -14,7 +14,7 @@ test.beforeEach(async ({ request }) => {
 // Opens the form of the pin from the pins page and types a note over it.
 async function editNote(page: Page, name: string, note: string): Promise<void> {
   await openPinSheet(page, name);
-  await page.locator(".pins-panel").getByRole("button", { name: fr.pins.edit }).click();
+  await page.locator(".pin-sheet").getByRole("button", { name: fr.pins.edit }).click();
   await page.getByLabel(fr.editor.note).fill(note);
 }
 
@@ -39,9 +39,9 @@ test("warns about a change made meanwhile and keeps the input", async ({
     await expect(page.getByLabel(fr.editor.note)).toHaveValue("Version A");
 
     await page.getByRole("button", { name: fr.editor.save }).click();
-    const panel = page.locator(".pins-panel");
-    await expect(panel.getByRole("heading", { level: 3, name })).toBeVisible();
-    await expect(panel.getByText("Version A", { exact: true })).toBeVisible();
+    const sheet = page.locator(".pin-sheet");
+    await expect(sheet.getByRole("heading", { level: 3, name })).toBeVisible();
+    await expect(sheet.getByText("Version A", { exact: true })).toBeVisible();
   } finally {
     await diver.close();
     await other.close();

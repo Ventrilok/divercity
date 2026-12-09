@@ -74,7 +74,7 @@ test("keeps the form open when the map is touched", async ({ browser, testPins }
       .locator(".map-area")
       .getByRole("button", { name: `${name}, Épave` })
       .click();
-    await page.locator(".pins-panel").getByRole("button", { name: fr.pins.edit }).click();
+    await page.locator(".pin-sheet").getByRole("button", { name: fr.pins.edit }).click();
     await expect(page.locator(".pin-editor")).toBeVisible();
 
     await touchBareWater(page, size);

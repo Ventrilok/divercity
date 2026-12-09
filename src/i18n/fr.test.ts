@@ -22,13 +22,3 @@ describe("fr.editor.changed", () => {
     expect(fr.editor.changed("")).toContain("l'éditiez. Votre saisie est gardée");
   });
 });
-
-describe("fr.pins.seeAll", () => {
-  it("is singular for one pin", () => {
-    expect(fr.pins.seeAll(1)).toBe("Voir l'épingle");
-  });
-
-  it("counts several pins", () => {
-    expect(fr.pins.seeAll(3)).toBe("Voir les 3 épingles");
-  });
-});

@@ -1,46 +1,20 @@
-import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
 import { PinEditor, type PinEditorProps } from "./PinEditor";
-import { PinSheet } from "./PinSheet";
+import { PinSheet, type PinSheetProps } from "./PinSheet";
 import { PinsListView, type PinsListViewProps } from "./PinsListView";
-import type { SheetActionsProps } from "./SheetActions";
 import type { PinsLoad } from "./usePins";
-import type { PinShare } from "./useShare";
 
 export type PinsPanelBodyProps = PinsListViewProps & {
   load: PinsLoad;
-  sheetPin: Pin | null;
+  /** The chosen pin's sheet, when the panel shows it rather than the map. */
+  sheet: PinSheetProps | null;
   /** The form of a pin, when one is open. */
   form: PinEditorProps | null;
-  onBack: () => void;
-  /** `null` unless a signed-in diver can edit or delete the pin of the sheet. */
-  sheetActions: SheetActionsProps | null;
-  /** Shares the sheet's pin, and tells how its last share went. */
-  sheetShare: PinShare;
 };
 
-export function PinsPanelBody({
-  load,
-  sheetPin,
-  form,
-  onBack,
-  sheetActions,
-  sheetShare,
-  ...list
-}: PinsPanelBodyProps) {
+export function PinsPanelBody({ load, sheet, form, ...list }: PinsPanelBodyProps) {
   if (form) return <PinEditor {...form} />;
-  if (sheetPin)
-    return (
-      <PinSheet
-        key={sheetPin.id}
-        pin={sheetPin}
-        pinCount={list.visiblePins.length}
-        onBack={onBack}
-        actions={sheetActions}
-        onShare={() => sheetShare.share(sheetPin)}
-        shareStatus={sheetShare.status}
-      />
-    );
+  if (sheet) return <PinSheet key={sheet.pin.id} {...sheet} />;
   if (load.status === "loading") return <p>{fr.pins.loading}</p>;
   // The failure and « Réessayer » show at the foot of the map.
   if (load.status === "failed") return null;
