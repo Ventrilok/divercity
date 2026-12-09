@@ -1,4 +1,5 @@
 import { fr } from "../i18n/fr";
+import { Icon } from "../ui/Icon";
 import { initials } from "./initials";
 
 type AccountOpenerProps = { signedIn: boolean; displayName: string | null; onOpen: () => void };
@@ -19,8 +20,10 @@ export function AccountOpener({ signedIn, displayName, onOpen }: AccountOpenerPr
       <span className="account-name">{label}</span>
     </button>
   ) : (
+    // Below 768 px a person stands for « Se connecter », which stays the button's name.
     <button type="button" className="account-button button-secondary" onClick={onOpen}>
-      {fr.auth.signIn}
+      <Icon name="person" className="account-person" />
+      <span className="account-sign-in">{fr.auth.signIn}</span>
     </button>
   );
 }

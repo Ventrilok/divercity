@@ -37,11 +37,34 @@
   font-weight: 600;
 }
 
-@media (max-width: 599px) {
+/* Below 768 px the account is a 44 px disc: the initials, or a person for « Se connecter ». */
+@media (max-width: 767px) {
   .account-button[data-initials] {
     width: 44px;
     overflow: hidden;
     font-size: 0;
+  }
+
+  .account-button.button-secondary {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .account-sign-in {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 768px) {
+  .account-person {
+    display: none;
   }
 }
 

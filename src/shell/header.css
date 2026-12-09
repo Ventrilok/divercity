@@ -1,74 +1,68 @@
+/* Below 768 px, the phone's compact bar: the name, the theme, « FR » and the account. */
 .app-header {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   box-sizing: border-box;
-  height: 56px;
-  padding: 0 8px;
+  height: 60px;
+  padding: 0 8px 0 14px;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
 }
 
-.logo {
+.brand .logo {
   flex: none;
+  width: 28px;
+  height: 28px;
 }
 
-/* Below 600 px the name is only for screen readers: the logo and the site fit beside « FR » and the account. */
 .app-name {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  margin: 0;
-  white-space: nowrap;
-}
-
-.header-separator {
-  display: none;
-}
-
-.site {
-  display: flex;
   flex: 1;
-  flex-direction: column;
   min-width: 0;
-  line-height: 1.2;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
 }
 
-.site-name {
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
 }
 
-.site-lake {
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.app-header .button-secondary {
+  border-color: transparent;
+  border-radius: 22px;
+  background: transparent;
 }
 
 .language {
   flex: none;
 }
 
-/* Below 768 px the header keeps « FR » alone, and the links wait for the phone menu. */
-.language-globe,
+/* Below 768 px the links wait for the phone menu. */
 .language-chevron,
 .main-nav {
   display: none;
 }
 
 .button-secondary.language-button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   min-width: 44px;
   padding: 0 8px;
   anchor-name: --language;
+}
+
+.language-globe {
+  width: 18px;
+  height: 18px;
 }
 
 .language-menu {
@@ -119,29 +113,9 @@
   outline-offset: 2px;
 }
 
-@media (min-width: 600px) {
-  .app-header {
-    height: 64px;
-    gap: 16px;
-    padding: 0 16px;
-  }
-
-  .app-name {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-    font-size: 18px;
-    font-weight: 700;
-  }
-
-  .header-separator {
-    display: block;
-    align-self: stretch;
-    margin: 12px 0;
-    border-left: 1px solid var(--line);
-  }
+.brand:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* From 768 px the header sits on the page's grey: links, then the controls as white pills. */
@@ -155,13 +129,17 @@
   }
 
   .app-name {
+    flex: none;
     font-size: 20px;
   }
 
-  /* The site moves to the side menu. */
-  .header-separator,
-  .site {
-    display: none;
+  .brand {
+    gap: 10px;
+  }
+
+  .brand .logo {
+    width: 32px;
+    height: 32px;
   }
 
   .main-nav {
@@ -192,8 +170,7 @@
   }
 
   .app-header .button-secondary {
-    border-color: transparent;
-    border-radius: 22px;
+    background: var(--surface);
   }
 
   .button-secondary.language-button {
@@ -201,12 +178,6 @@
     align-items: center;
     gap: 6px;
     padding: 0 12px;
-  }
-
-  .language-globe {
-    display: block;
-    width: 18px;
-    height: 18px;
   }
 
   .language-chevron {
