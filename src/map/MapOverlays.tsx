@@ -5,6 +5,7 @@ import { TapMarker } from "./TapMarker";
 import { PlacementCard } from "./PlacementCard";
 import { PlacementPin } from "./PlacementPin";
 import { DepthReadout } from "./DepthReadout";
+import { LayersButton } from "./LayersButton";
 import { MeasureBar } from "./MeasureBar";
 import { MeasureLine } from "./MeasureLine";
 import { MeasureTool } from "./MeasureTool";
@@ -48,6 +49,7 @@ export function MapOverlays({
     <>
       <TapMarker reading={reading} />
       <ViewSwitcher view={layer} onChange={onLayerChange} />
+      <LayersButton />
       {!placing && <MeasureTool measure={measure} onMeasureStart={onMeasureStart} />}
       {addButton && <MapControlSlot>{addButton}</MapControlSlot>}
       <PlaceShareStatus status={shareStatus} />

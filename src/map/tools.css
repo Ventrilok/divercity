@@ -1,4 +1,42 @@
-/* The tools column: zoom and compass, position, measure. It starts below the full-width view switcher. */
+/* The tools column: white pills 8 px apart, in a set order whatever order MapLibre and React add them in. */
+.maplibregl-ctrl-top-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  top: 16px;
+  right: 16px;
+}
+
+.maplibregl-ctrl-top-right .maplibregl-ctrl {
+  float: none;
+  margin: 0;
+}
+
+.maplibregl-ctrl:has(> .layers-button) {
+  order: 1;
+}
+
+.maplibregl-ctrl:has(> .maplibregl-ctrl-zoom-in) {
+  order: 2;
+}
+
+.maplibregl-ctrl:has(> .maplibregl-ctrl-geolocate) {
+  order: 3;
+}
+
+.maplibregl-ctrl:has(> .measure-button) {
+  order: 4;
+}
+
+.maplibregl-ctrl:has(> .pin-add-tool) {
+  order: 5;
+}
+
+.layers-button {
+  anchor-name: --map-views;
+}
+
 .maplibregl-ctrl-group button {
   display: flex;
   align-items: center;
@@ -8,10 +46,10 @@
 }
 
 .maplibregl-ctrl-group {
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 0;
+  border-radius: 22px;
   background: var(--surface);
-  box-shadow: none;
+  box-shadow: var(--shadow-float);
 }
 
 .maplibregl-ctrl-group button {
@@ -19,7 +57,7 @@
 }
 
 .maplibregl-ctrl-group button + button {
-  border-top-color: var(--line);
+  border-top: 1px solid var(--line);
 }
 
 /* MapLibre draws its icons (zoom, compass, position) as black images: negative in the dark theme. */
@@ -45,13 +83,13 @@
 }
 
 .maplibregl-ctrl-group button:first-child {
-  border-top-left-radius: 9px;
-  border-top-right-radius: 9px;
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
 }
 
 .maplibregl-ctrl-group button:last-child {
-  border-bottom-left-radius: 9px;
-  border-bottom-right-radius: 9px;
+  border-bottom-left-radius: 22px;
+  border-bottom-right-radius: 22px;
 }
 
 .measure-button svg {
@@ -76,11 +114,18 @@
   font-family: var(--font-mono);
 }
 
-/* A container query here: the column follows the width of the map, which the full-width switcher follows.
+/* A container query here: the column follows the width of the map, as the view pills do.
    The media query below follows the device instead: touch screens have no zoom buttons. */
 @container map (max-width: 599px) {
   .maplibregl-ctrl-top-right {
-    top: 52px;
+    top: 10px;
+    right: 10px;
+  }
+}
+
+@container map (min-width: 600px) {
+  .maplibregl-ctrl:has(> .layers-button) {
+    display: none;
   }
 }
 

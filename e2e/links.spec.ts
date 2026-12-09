@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Lv95 } from "../src/lib/coords";
 import { readLv95, tapInView, viewAt, viewLink } from "./pointer";
 import { expectBoudryTilesServed } from "./tiles";
+import { chooseView, viewChoice } from "./views";
 
 const C: Lv95 = { e: 2_557_270, n: 1_201_160 };
 const EAST_OF_C: Lv95 = { e: 2_557_310, n: 1_201_160 };
@@ -20,7 +21,7 @@ test("opens the view a link names", async ({ page }) => {
   const at = viewAt(C, 17);
   await page.goto(viewLink(at, "aerial"));
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("radio", { name: "Photo aérienne" })).toBeChecked();
+  await expect(viewChoice(page, "Photo aérienne")).toBeChecked();
   await tapInView(page, EAST_OF_C, at);
   const readout = page.getByRole("region", { name: "Lecture de la profondeur" });
   await expect(readout).toContainText("LV95");
@@ -34,16 +35,16 @@ test("keeps the address in step with the map", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   await panEast(page);
   await expect(page).toHaveURL(/\?lat=\d+\.\d{5}&lon=\d+\.\d{5}&zoom=14\.0&view=bathymetry$/);
-  await page.getByRole("radio", { name: "Carte nationale" }).check();
+  await chooseView(page, "Carte nationale");
   await expect(page).toHaveURL(/view=national$/);
   await page.reload();
-  await expect(page.getByRole("radio", { name: "Carte nationale" })).toBeChecked();
+  await expect(viewChoice(page, "Carte nationale")).toBeChecked();
 });
 
 test("ignores a broken link", async ({ page }) => {
   await page.goto("/?lat=91&lon=6.87&zoom=abc&view=sonar");
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("radio", { name: "Bathymétrie" })).toBeChecked();
+  await expect(viewChoice(page, "Bathymétrie")).toBeChecked();
   expect(page.url()).toContain("lat=91");
   await panEast(page);
   await expect(page).toHaveURL(/\?lat=46\.95239&lon=\d+\.\d{5}&zoom=14\.0&view=bathymetry$/);
