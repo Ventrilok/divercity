@@ -40,6 +40,7 @@ export const fr = {
     title: "Épingles",
     toggle: (count: number) => (count === 1 ? "1 épingle" : `${count} épingles`),
     close: "Fermer",
+    openSheet: "Voir la fiche",
     move: "Déplacer",
     more: "Autres actions",
     depthLabel: "Profondeur",

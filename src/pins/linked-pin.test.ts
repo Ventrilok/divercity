@@ -22,7 +22,7 @@ describe("openLinkedPin", () => {
   it("opens the sheet of a pin that exists", () => {
     const state = openLinkedPin(INITIAL_PANEL, [pin], PIN_ID);
     expect(state.view).toEqual({ kind: "sheet", pinId: PIN_ID, confirmingDelete: false });
-    expect(state.open).toBe(true);
+    expect(state.open).toBe(false);
     expect(state.focus?.point).toEqual(pin.point);
   });
 

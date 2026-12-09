@@ -54,6 +54,8 @@ type MapViewProps = {
   filters: ReactNode;
   /** A notice for the diver, at the foot of the map in place of the depth until the next touch of the map. */
   notice: ReactNode;
+  /** A card at the foot of the map, in place of the depth; it gives way to a notice, a placement and a measure. */
+  footCard: ReactNode;
   /** The view a link named, or `null` for the default view of the site. */
   initialCamera: MapCamera | null;
   initialLayer: MapLayer;
@@ -115,6 +117,7 @@ export function MapView(props: MapViewProps) {
         addButton={props.addButton}
         filters={props.filters}
         notice={props.notice}
+        footCard={props.footCard}
         reading={reading}
         centreReading={centreReading}
         onPlaceAtCentre={placeAtCentre}

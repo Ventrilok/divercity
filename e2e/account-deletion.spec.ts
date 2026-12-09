@@ -1,6 +1,7 @@
 import { fr } from "../src/i18n/fr";
 import { diverStateFile, newDiver, readDiver, readDiverSession, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
+import { showWholeSheet } from "./panel";
 import { createPinAs } from "./pins-api";
 import { fillSignIn, sessionTokenOf, signIn, signUp } from "./session";
 import { STACK } from "./spots";
@@ -35,8 +36,9 @@ test("deletes the account and keeps its pins under a divers- name", async ({
   const diver = newDiver(`bye-${project}`);
   await signUp(page, diver);
   const token = await sessionTokenOf(page);
+  const name = `e2e bye ${project} ${Date.now()}`;
   const id = await createPinAs(request, token, {
-    name: `e2e bye ${project} ${Date.now()}`,
+    name,
     type: "landmark",
     at: STACK,
   });
@@ -52,6 +54,7 @@ test("deletes the account and keeps its pins under a divers- name", async ({
   await expect(page).toHaveURL(/\/boudry-plage$/);
 
   await page.goto(`/?pin=${id}`);
+  await showWholeSheet(page, name);
   await expect(page.getByText(/par divers-\d+$/)).toBeVisible();
 
   // The token outlives its account, but acts for nobody.

@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test } from "./fixtures";
+import { chosenPinOf } from "./panel";
 import { mapBox, screenPosition } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { SPOTS } from "./spots";
@@ -74,7 +75,7 @@ test("keeps the form open when the map is touched", async ({ browser, testPins }
       .locator(".map-area")
       .getByRole("button", { name: `${name}, Épave` })
       .click();
-    await page.locator(".pin-sheet").getByRole("button", { name: fr.pins.edit }).click();
+    await chosenPinOf(page).getByRole("button", { name: fr.pins.edit }).click();
     await expect(page.locator(".pin-editor")).toBeVisible();
 
     await touchBareWater(page, size);
@@ -108,31 +109,15 @@ test("keeps the sheet while measuring and closes it once the measure is off", as
     await expect(page.getByRole("region", { name: fr.measure.label })).toContainText(fr.measure.to);
     await expect(marker).toHaveAttribute("data-selected", "true");
     const heading = page.getByRole("heading", { level: 3, name });
-    // Below 1024 px the measure folds the panel, and it stays folded: the sheet is out of sight.
+    // Below 1024 px the pin's short card leaves the foot of the map to the measure; wider, the panel keeps the sheet.
     if (size !== "desktop") await expect(heading).toBeHidden();
     else await expect(heading).toBeVisible();
 
     await measureButton.click();
     await expect(measureButton).toHaveAttribute("aria-pressed", "false");
-    if (size !== "desktop") {
-      // Still folded after the measure, and the pin is still the chosen one.
-      await expect(heading).toBeHidden();
-      const toggle = page.locator(".pins-toggle");
-      await toggle.click();
-      await expect(heading).toBeVisible();
-      await expect(marker).toHaveAttribute("data-selected", "true");
-      await toggle.click();
-      await expect(toggle).toHaveAttribute("aria-expanded", "false");
-      // The map grows back: a touch is placed only once it has its final size.
-      const area = page.locator(".map-area");
-      const canvas = page.locator(".maplibregl-canvas");
-      await expect
-        .poll(async () => {
-          const [a, c] = await Promise.all([area.boundingBox(), canvas.boundingBox()]);
-          return a?.height === c?.height;
-        })
-        .toBe(true);
-    }
+    // The measure off, the pin is still the chosen one, its card back.
+    await expect(chosenPinOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
+    await expect(marker).toHaveAttribute("data-selected", "true");
     await touchBareWater(page, size);
     await expect(marker).toHaveAttribute("data-selected", "false");
     await expect(page.getByRole("heading", { level: 3, name })).toHaveCount(0);

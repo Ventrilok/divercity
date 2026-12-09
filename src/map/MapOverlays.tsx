@@ -29,6 +29,8 @@ type Props = {
   addButton?: ReactNode;
   filters: ReactNode;
   notice: ReactNode;
+  /** A card at the foot of the map, in place of the depth, under a notice. */
+  footCard: ReactNode;
   /** How the last place shared from the menu went: it takes the place of the depth while it lasts. */
   shareStatus: ShareStatus;
 };
@@ -47,6 +49,7 @@ export function MapOverlays({
   addButton,
   filters,
   notice,
+  footCard,
   shareStatus,
 }: Props) {
   return (
@@ -57,7 +60,9 @@ export function MapOverlays({
       {!placing && <MeasureTool measure={measure} onMeasureStart={onMeasureStart} />}
       {addButton && <MapControlSlot>{addButton}</MapControlSlot>}
       <PlaceShareStatus status={shareStatus} />
-      {!placing && !measure.active && !shareStatus && <MapFoot notice={notice} reading={reading} />}
+      {!placing && !measure.active && !shareStatus && (
+        <MapFoot notice={notice} card={footCard} reading={reading} />
+      )}
       {placing && (
         <>
           <PlacementPin />

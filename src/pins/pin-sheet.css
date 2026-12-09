@@ -69,7 +69,8 @@
   font-weight: 600;
 }
 
-.pin-sheet .pin-type {
+.pin-sheet .pin-type,
+.pin-summary .pin-type {
   margin: 0;
   font-size: 12px;
   letter-spacing: 0.06em;
