@@ -1,7 +1,7 @@
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import { describe, expect, it } from "vitest";
 import { fr } from "../i18n/fr";
-import { isobathLayers } from "./isobath-layers";
+import { isobathLayers, isobathLook } from "./isobath-layers";
 import { readMapPalette } from "./map-palette";
 import { mapStyle } from "./style";
 
@@ -155,7 +155,7 @@ describe("mapStyle", () => {
   });
 
   it("keeps label text in the isobath colour on lines of another colour", () => {
-    const [lines, labels] = isobathLayers(PALETTE.isobathOnPhoto, PALETTE);
+    const [lines, labels] = isobathLayers(isobathLook("aerial", PALETTE));
     expect(lines?.paint).toMatchObject({ "line-color": "token:isobath-photo" });
     expect(labels?.paint).toEqual({
       "text-color": "token:isobath",

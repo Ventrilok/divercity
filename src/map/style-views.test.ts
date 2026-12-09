@@ -44,7 +44,7 @@ describe("mapStyle views", () => {
     );
   });
 
-  it("shows the colour national map under isobaths in the isobath colour in the national view", () => {
+  it("shows the colour national map under isobaths in the national colours, light in both themes", () => {
     const national = mapStyle("national", ORIGIN, PALETTE);
     expect(national.sources.basemap).toMatchObject({
       tiles: [
@@ -58,7 +58,13 @@ describe("mapStyle views", () => {
       source: "basemap",
     });
     expect(layerOf(national, "isobaths")).toMatchObject({
-      paint: { "line-color": "token:isobath" },
+      paint: { "line-color": "token:isobath-national" },
+    });
+    expect(layerOf(national, "isobath-labels")).toMatchObject({
+      paint: {
+        "text-color": "token:isobath-national",
+        "text-halo-color": "token:isobath-national-halo",
+      },
     });
     expect(Object.keys(national.sources)).toEqual(["basemap", "isobaths"]);
     expect(national.layers.map((l) => l.id)).toEqual(["basemap", "isobaths", "isobath-labels"]);

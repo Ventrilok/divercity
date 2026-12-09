@@ -50,6 +50,11 @@ body {
   cursor: pointer;
 }
 
+/* Text on orange stays dark in both themes: the light text of the dark theme would fall to 2:1. */
+.button-primary {
+  color: var(--on-accent);
+}
+
 .button-secondary {
   border-color: var(--border);
   background: var(--surface);

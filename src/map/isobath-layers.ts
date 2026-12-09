@@ -10,7 +10,22 @@ export function isobathSource(origin: string): VectorSourceSpecification {
   };
 }
 
-export function isobathLayers(lineColor: string, palette: MapPalette): LayerSpecification[] {
+/** The colours of the contours over one basemap: the line, the depth written along it and the halo behind it. */
+export type IsobathLook = { line: string; label: string; halo: string };
+
+export function isobathLook(
+  view: "bathymetry" | "aerial" | "national",
+  palette: MapPalette,
+): IsobathLook {
+  if (view === "national") {
+    const { isobathNational, isobathNationalHalo } = palette;
+    return { line: isobathNational, label: isobathNational, halo: isobathNationalHalo };
+  }
+  const line = view === "aerial" ? palette.isobathOnPhoto : palette.isobath;
+  return { line, label: palette.isobath, halo: palette.surface };
+}
+
+export function isobathLayers({ line, label, halo }: IsobathLook): LayerSpecification[] {
   return [
     {
       id: "isobaths",
@@ -18,7 +33,7 @@ export function isobathLayers(lineColor: string, palette: MapPalette): LayerSpec
       source: "isobaths",
       "source-layer": "isobaths",
       paint: {
-        "line-color": lineColor,
+        "line-color": line,
         "line-opacity": 0.8,
         "line-width": ["match", ["get", "rank"], 10, 1.6, 5, 1, 0.5],
       },
@@ -36,8 +51,8 @@ export function isobathLayers(lineColor: string, palette: MapPalette): LayerSpec
         "text-size": 12,
       },
       paint: {
-        "text-color": palette.isobath,
-        "text-halo-color": palette.surface,
+        "text-color": label,
+        "text-halo-color": halo,
         "text-halo-width": 1.5,
       },
     },
