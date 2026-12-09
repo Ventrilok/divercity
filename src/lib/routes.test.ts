@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homeRedirect, screenAt } from "./routes";
+import { homeRedirect, returnAddress, screenAt, signInAddress } from "./routes";
 
 describe("screenAt", () => {
   it.each([
@@ -39,5 +39,23 @@ describe("homeRedirect", () => {
   it("leaves every other address alone", () => {
     expect(homeRedirect({ pathname: "/contact", search: "", hash: "" })).toBeNull();
     expect(homeRedirect({ pathname: "/nulle-part", search: "?pin=abc", hash: "" })).toBeNull();
+  });
+});
+
+describe("returnAddress", () => {
+  it("leads back to the page the sign-in was asked from", () => {
+    expect(
+      returnAddress(new URL(signInAddress("/boudry-plage/epingles"), "https://x.test").search),
+    ).toBe("/boudry-plage/epingles");
+  });
+
+  it("leads to the map when no page is named", () => {
+    expect(returnAddress("")).toBe("/boudry-plage");
+  });
+
+  it("never leads to another site", () => {
+    for (const away of ["https://evil.test", "//evil.test", "/\\evil.test", "evil.test"]) {
+      expect(returnAddress(`?retour=${encodeURIComponent(away)}`)).toBe("/boudry-plage");
+    }
   });
 });

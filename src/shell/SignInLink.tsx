@@ -1,16 +1,24 @@
 import { fr } from "../i18n/fr";
-import { SCREEN_PATHS, type Screen } from "../lib/routes";
+import { SCREEN_PATHS, signInAddress, type Screen } from "../lib/routes";
 import { Link } from "../links/Link";
 import { Icon } from "../ui/Icon";
 
-/** « Se connecter » in the header, a link to the sign-in page. Below 768 px a person stands for it, which keeps the name. */
+const ACCOUNT_PAGES: ReadonlySet<Screen | null> = new Set<Screen>([
+  "signIn",
+  "signUp",
+  "forgotPassword",
+]);
+
+/**
+ * « Se connecter » in the header: the sign-in page, then back to the page it was pressed on. From another account
+ * page the way back stays the one already chosen. Below 768 px a person stands for it, which keeps the name.
+ */
 export function SignInLink({ screen }: { screen: Screen | null }) {
+  const href = ACCOUNT_PAGES.has(screen)
+    ? SCREEN_PATHS.signIn + window.location.search
+    : signInAddress(window.location.pathname);
   return (
-    <Link
-      href={SCREEN_PATHS.signIn}
-      className="account-button button-secondary"
-      current={screen === "signIn"}
-    >
+    <Link href={href} className="account-button button-secondary" current={screen === "signIn"}>
       <Icon name="person" className="account-person" />
       <span className="account-sign-in">{fr.auth.signIn}</span>
     </Link>

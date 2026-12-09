@@ -5,7 +5,7 @@ import { SignInForm } from "../auth/SignInForm";
 import { SignUpForm } from "../auth/SignUpForm";
 import { useAccount } from "../auth/useAccount";
 import { fr } from "../i18n/fr";
-import { SCREEN_PATHS } from "../lib/routes";
+import { returnAddress, SCREEN_PATHS } from "../lib/routes";
 import { Link } from "../links/Link";
 import { replaceScreen } from "../links/useScreen";
 import { useScreenTitle } from "./useScreenTitle";
@@ -17,15 +17,16 @@ type AuthScreenProps = { page: AccountPage; linkExpired: boolean };
 export function AuthScreen({ page, linkExpired }: AuthScreenProps) {
   useScreenTitle(fr.screens.titles[page]);
   const { account } = useAccount();
-  // Signed in, here or in another tab, the diver goes on to the map; back does not return here.
+  // Signed in, here or in another tab, the diver goes back to the page they came from; back does not return here.
   useEffect(() => {
-    if (account) replaceScreen(SCREEN_PATHS.map);
+    if (account) replaceScreen(returnAddress(window.location.search));
   }, [account]);
   // A screen reader starts reading the new page at its title.
   useEffect(() => document.getElementById("auth-title")?.focus(), [page]);
 
+  // The way back after signing in goes along from one account page to the next.
   const to = (target: AccountPage, text: string) => (
-    <Link href={SCREEN_PATHS[target]} className="auth-switch">
+    <Link href={SCREEN_PATHS[target] + window.location.search} className="auth-switch">
       {text}
     </Link>
   );
