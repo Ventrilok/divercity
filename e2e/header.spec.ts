@@ -7,12 +7,24 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-test("shows the site and the language", async ({ page }) => {
+test("shows the site, in the header below 1200 px and in the menu from 1200 px", async ({
+  page,
+}) => {
   await page.goto("/");
   const banner = page.getByRole("banner");
-  await expect(banner.getByText("Boudry plage")).toBeVisible();
-  await expect(banner.getByText("Lac de Neuchâtel")).toBeVisible();
+  const menu = page.getByRole("navigation", { name: "Menu" });
   await expect(banner.getByRole("button", { name: "Langue : FR" })).toBeVisible();
+  for (const [width, holder] of [
+    [1199, banner],
+    [1200, menu],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(holder.getByText("Boudry plage")).toBeVisible();
+    await expect(holder.getByText("Lac de Neuchâtel")).toBeVisible();
+    await expect(
+      page.getByText("Boudry plage", { exact: true }).filter({ visible: true }),
+    ).toHaveCount(1);
+  }
 });
 
 test("opens and closes the language menu", async ({ page }) => {

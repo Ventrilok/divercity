@@ -213,3 +213,11 @@
     height: 14px;
   }
 }
+
+/* The site moves to the side menu. */
+@media (min-width: 1200px) {
+  .header-separator,
+  .site {
+    display: none;
+  }
+}

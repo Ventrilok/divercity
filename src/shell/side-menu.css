@@ -1,0 +1,112 @@
+/* The side menu: from 1200 px only, until it can fold to icons for narrower screens. */
+.side-menu {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .side-menu {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 248px;
+    padding: 16px 12px;
+    overflow-y: auto;
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--text);
+  }
+}
+
+.side-menu-site {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.side-menu-site-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--inverse);
+  color: var(--on-inverse);
+}
+
+.side-menu-site-name {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.side-menu-site-lake {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.side-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.side-menu-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.side-menu-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.side-menu-entry[aria-current="page"] {
+  background: var(--inverse);
+  color: var(--on-inverse);
+  font-weight: 600;
+}
+
+.side-menu-entry:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.side-menu-label {
+  flex: 1;
+}
+
+.side-menu-count {
+  box-sizing: border-box;
+  min-width: 24px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 12px;
+  text-align: center;
+}

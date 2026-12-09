@@ -71,7 +71,8 @@ export const DEPTH_POINTS = {
   deep: { e: 2_557_400, n: 1_199_700 },
   plateau: { e: 2_556_932, n: 1_200_276 },
   land: { e: 2_556_800, n: 1_200_400 },
-  north: { e: 2_557_200, n: 1_201_305 },
+  // East enough to stay clear of the view buttons on a 600 px map, as at 1280 px beside the menu and the panel.
+  north: { e: 2_557_400, n: 1_201_305 },
 } satisfies Record<string, Lv95>;
 
 // Where measure.spec.ts taps, at zoom 17. No pin is ever saved here: the line and its two ends must stay clear of markers.
