@@ -1,0 +1,55 @@
+import { useState, type ReactNode } from "react";
+import { fr } from "../i18n/fr";
+import type { LinkedView, MapLink } from "../lib/map-link";
+import { useAddressBar } from "../links/useAddressBar";
+import { MapView } from "../map/MapView";
+import { PinsPanel } from "../pins/PinsPanel";
+import type { PinsBoard } from "../pins/usePinsPanel";
+import { useScreenTitle } from "./useScreenTitle";
+
+type MapScreenProps = {
+  board: PinsBoard;
+  link: MapLink;
+  /** The last view the map reported, kept while another screen is open. */
+  view: LinkedView | null;
+  onViewChange: (view: LinkedView) => void;
+  addButton: ReactNode;
+};
+
+export function MapScreen({ board, link, view, onViewChange, addButton }: MapScreenProps) {
+  useAddressBar(view, board.linkedPinId);
+  useScreenTitle(fr.site.name);
+  // Back from another screen, the map opens where it was left; on arrival, where the link says.
+  const [start] = useState(() => ({
+    camera: view ?? link.camera,
+    layer: view?.layer ?? link.layer,
+  }));
+
+  return (
+    <div className="app-body">
+      <div className="map-area">
+        <MapView
+          markers={board.markers}
+          focus={board.focus}
+          onMarkerSelect={board.selectMarker}
+          placing={board.placing}
+          onPlace={board.place}
+          onPlaceStart={board.placeStart}
+          pinMenu={
+            board.editPin &&
+            board.askDeletePin && { onEdit: board.editPin, onAskDelete: board.askDeletePin }
+          }
+          onPinShare={board.sharePin}
+          onPlacingCancel={board.cancelPlacing}
+          addButton={addButton}
+          onMapTap={board.deselect}
+          onMeasureStart={board.fold}
+          initialCamera={start.camera}
+          initialLayer={start.layer}
+          onViewChange={onViewChange}
+        />
+      </div>
+      <PinsPanel {...board.panel} />
+    </div>
+  );
+}

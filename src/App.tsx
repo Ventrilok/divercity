@@ -1,58 +1,45 @@
 import { useState } from "react";
 import { AccountButton } from "./auth/AccountButton";
 import { AppHeader } from "./header/AppHeader";
-import { useAddressBar } from "./links/useAddressBar";
+import { useScreen } from "./links/useScreen";
 import { readMapLink, type LinkedView } from "./lib/map-link";
-import { MapView } from "./map/MapView";
 import { BOUDRY } from "./map/site";
 import { PinAdd } from "./pins/PinAdd";
-import { PinsPanel } from "./pins/PinsPanel";
-import { ThemeButton } from "./theme/ThemeButton";
 import { usePinsPanel } from "./pins/usePinsPanel";
+import { MapScreen } from "./screens/MapScreen";
+import { PlainScreen } from "./screens/PlainScreen";
+import { ThemeButton } from "./theme/ThemeButton";
 import { useNarrowScreen } from "./useNarrowScreen";
 
 type AppProps = { linkExpired: boolean; passwordRecovery: boolean };
 
+// The pins and the last map view live here, above the screens, so changing screen loses neither.
 export function App({ linkExpired, passwordRecovery }: AppProps) {
+  const screen = useScreen();
   const [link] = useState(() => readMapLink(window.location.search));
   const board = usePinsPanel(BOUDRY.id, link.pinId);
   const [view, setView] = useState<LinkedView | null>(null);
-  useAddressBar(view, board.linkedPinId);
   const narrow = useNarrowScreen();
   const add = board.add && <PinAdd place={narrow ? "tool" : "header"} {...board.add} />;
 
   return (
     <div className="app">
       <AppHeader
-        addButton={narrow ? null : add}
+        addButton={screen === "map" && !narrow ? add : null}
         theme={<ThemeButton />}
         account={<AccountButton linkExpired={linkExpired} passwordRecovery={passwordRecovery} />}
       />
-      <div className="app-body">
-        <div className="map-area">
-          <MapView
-            markers={board.markers}
-            focus={board.focus}
-            onMarkerSelect={board.selectMarker}
-            placing={board.placing}
-            onPlace={board.place}
-            onPlaceStart={board.placeStart}
-            pinMenu={
-              board.editPin &&
-              board.askDeletePin && { onEdit: board.editPin, onAskDelete: board.askDeletePin }
-            }
-            onPinShare={board.sharePin}
-            onPlacingCancel={board.cancelPlacing}
-            addButton={narrow ? add : null}
-            onMapTap={board.deselect}
-            onMeasureStart={board.fold}
-            initialCamera={link.camera}
-            initialLayer={link.layer}
-            onViewChange={setView}
-          />
-        </div>
-        <PinsPanel {...board.panel} />
-      </div>
+      {screen === "map" ? (
+        <MapScreen
+          board={board}
+          link={link}
+          view={view}
+          onViewChange={setView}
+          addButton={narrow ? add : null}
+        />
+      ) : (
+        <PlainScreen key={screen} screen={screen} />
+      )}
     </div>
   );
 }
