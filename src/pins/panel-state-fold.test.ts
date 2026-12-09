@@ -3,7 +3,7 @@ import { focused, foldPanel, INITIAL_PANEL } from "./panel-state";
 
 describe("folding the panel", () => {
   it("folds an open panel and keeps what it shows", () => {
-    const opened = { ...INITIAL_PANEL, open: true, lastPinId: "a" };
+    const opened = { ...INITIAL_PANEL, open: true };
     expect(foldPanel(opened)).toEqual({ ...opened, open: false });
   });
 

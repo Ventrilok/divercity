@@ -28,7 +28,6 @@ export type PanelState = {
   view: PanelView;
   open: boolean;
   focus: FocusRequest | null;
-  lastPinId: string | null;
   /** A pending request to focus "Add a pin" (0 when none): after leaving placement or a form, focus returns there. */
   addFocus: number;
   /** Same for the "Move" button of the form, after a move is placed or cancelled. */
@@ -43,7 +42,6 @@ export const INITIAL_PANEL: PanelState = {
   view: { kind: "list" },
   open: false,
   focus: null,
-  lastPinId: null,
   addFocus: 0,
   moveFocus: 0,
   placing: null,
@@ -70,7 +68,6 @@ export function selectPin(state: PanelState, pin: Pin): PanelState {
     view: { kind: "sheet", pinId: pin.id, confirmingDelete: false },
     open: state.open && state.view.kind === "sheet",
     focus: { point: pin.point, key: (state.focus?.key ?? 0) + 1 },
-    lastPinId: pin.id,
     placing: null,
     notice: null,
   };
@@ -214,11 +211,6 @@ export function cancelEditor(state: PanelState): PanelState {
     notice: null,
     addFocus: state.addFocus + 1,
   };
-}
-
-// The list has put the keyboard back on the pin the diver left: later remounts must not do it again.
-export function forgetLastPin(state: PanelState): PanelState {
-  return { ...state, lastPinId: null };
 }
 
 export function showList(state: PanelState): PanelState {
