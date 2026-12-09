@@ -57,9 +57,12 @@ export function PinsPage(props: Props) {
           <h2 ref={heading} tabIndex={-1}>
             {fr.screens.titles.pins}
           </h2>
-          <p className="pins-page-summary">
-            {fr.pinsPage.summary(fr.site.name, all.length, measured)}
-          </p>
+          {/* Counted once the pins are read: « 0 épingle » would be wrong while loading or after a failure. */}
+          {load.status === "loaded" && (
+            <p className="pins-page-summary">
+              {fr.pinsPage.summary(fr.site.name, all.length, measured)}
+            </p>
+          )}
         </div>
         {onAdd && (
           <button type="button" className="button-primary pins-page-add" onClick={onAdd}>

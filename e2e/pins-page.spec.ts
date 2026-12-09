@@ -88,7 +88,7 @@ test("opens a pin on the map from its line", async ({ browser, page, testPins },
   try {
     const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK });
     await page.goto("/boudry-plage/epingles");
-    await page.getByRole("link", { name: `${fr.pinsPage.seeOnMap} : ${name}` }).click();
+    await page.getByRole("link", { name: fr.pinsPage.seeOnMapNamed(name) }).click();
     await expect(page).toHaveURL(new RegExp(`/boudry-plage\\?.*pin=${id}`));
     await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
     const marker = page.locator(".map-area").getByRole("button", { name: `${name}, Épave` });
@@ -114,9 +114,7 @@ test("centres the map on the pin it opens, from wherever the map was left", asyn
       history.pushState(null, "", "/boudry-plage/epingles");
       dispatchEvent(new PopStateEvent("popstate"));
     });
-    await page
-      .getByRole("link", { name: `${fr.pinsPage.seeOnMap} : ${name}`, exact: true })
-      .click();
+    await page.getByRole("link", { name: fr.pinsPage.seeOnMapNamed(name), exact: true }).click();
     const pin = lv95ToWgs84(STACK);
     await expect
       .poll(() => {
@@ -143,6 +141,18 @@ test("starts a new pin on the map from the page", async ({ browser }, testInfo) 
   } finally {
     await diver.close();
   }
+});
+
+test("counts the pins only once they are read", async ({ page }) => {
+  const pinsRequests = /\/rest\/v1\/pins\?/;
+  await page.route(pinsRequests, (route) => route.abort());
+  await page.goto("/boudry-plage/epingles");
+  // The Supabase client retries a failed read a few times with growing pauses before it gives up.
+  await expect(page.getByText(fr.pins.loadFailed)).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".pins-page-summary")).toHaveCount(0);
+  await page.unroute(pinsRequests);
+  await page.getByRole("button", { name: fr.pins.retry }).click();
+  await expect(page.locator(".pins-page-summary")).toContainText(fr.site.name);
 });
 
 test("offers no new pin to a visitor", async ({ page }) => {

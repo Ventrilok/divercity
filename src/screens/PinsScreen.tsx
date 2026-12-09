@@ -18,10 +18,13 @@ export function PinsScreen({ board }: { board: PinsBoard }) {
   const { add } = board;
   // Chosen here, the pin opens on the map as a pin opened from the list does.
   const seeOnMap = (pin: Pin) => (
-    <Link href={`${SCREEN_PATHS.map}?pin=${pin.id}`} onNavigate={() => onSelect(pin)}>
+    <Link
+      href={`${SCREEN_PATHS.map}?pin=${pin.id}`}
+      aria-label={fr.pinsPage.seeOnMapNamed(pin.name)}
+      onNavigate={() => onSelect(pin)}
+    >
       <Icon name="map" />
       {fr.pinsPage.seeOnMap}
-      <span className="visually-hidden">{` : ${pin.name}`}</span>
     </Link>
   );
   return (

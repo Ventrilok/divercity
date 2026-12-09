@@ -1,10 +1,9 @@
 import type { Pin } from "../data/pin-row";
+import { byName } from "./visible-pins";
 
 export type PinOrder = "updated" | "name" | "depth";
 
 export const PIN_ORDERS: readonly PinOrder[] = ["updated", "name", "depth"];
-
-const byName = (a: Pin, b: Pin) => a.name.localeCompare(b.name, "fr");
 
 // The latest change first; by name, as the list reads; shallow first, pins without a depth last.
 const COMPARE: Record<PinOrder, (a: Pin, b: Pin) => number> = {
