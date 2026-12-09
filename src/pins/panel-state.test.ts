@@ -51,7 +51,7 @@ describe("panel state", () => {
     });
   });
 
-  it("opens the sheet, leaves the panel as it was, and asks to centre on the pin", () => {
+  it("opens the sheet folded, unless unfolded on a sheet, and asks to centre on the pin", () => {
     expect(selectPin(INITIAL_PANEL, first)).toEqual({
       view: { kind: "sheet", pinId: "first", confirmingDelete: false },
       open: false,
@@ -63,7 +63,8 @@ describe("panel state", () => {
       reopen: true,
       notice: null,
     });
-    expect(selectPin({ ...INITIAL_PANEL, open: true }, first).open).toBe(true);
+    expect(selectPin({ ...INITIAL_PANEL, open: true }, first).open).toBe(false);
+    expect(selectPin({ ...selectPin(INITIAL_PANEL, first), open: true }, second).open).toBe(true);
   });
 
   it("numbers each centring request so a repeated pin is requested again", () => {
@@ -73,10 +74,9 @@ describe("panel state", () => {
   });
 
   it("goes back to the list and remembers the last pin", () => {
-    const back = showList(selectPin({ ...INITIAL_PANEL, open: true }, first));
+    const back = showList(selectPin(INITIAL_PANEL, first));
     expect(back.view).toEqual({ kind: "list" });
     expect(back.lastPinId).toBe("first");
-    expect(back.open).toBe(true);
   });
 
   it("deselects the pin of the sheet: the list, folded, and the row remembered", () => {

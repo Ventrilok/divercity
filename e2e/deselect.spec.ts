@@ -58,9 +58,7 @@ test("deselects a pin when the map is touched elsewhere", async ({
     await expect(page.getByRole("heading", { level: 3, name })).toHaveCount(0);
     await expect(marker).toHaveAttribute("data-selected", "false");
     await expect(page).not.toHaveURL(/pin=/);
-    if (size !== "desktop") {
-      await expect(page.locator(".pins-toggle")).toHaveAttribute("aria-expanded", "false");
-    }
+    await expect(page.locator(".pins-panel")).toHaveCount(0);
   } finally {
     await diver.close();
   }

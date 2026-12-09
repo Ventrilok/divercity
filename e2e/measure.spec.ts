@@ -3,7 +3,7 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { expectClearAtEverySize } from "./layout";
-import { openPanel } from "./panel";
+import { confirmPlacement, startPlacement } from "./placement";
 import { longPressAt, mapBox, screenPositionInView, tapInView, viewAt, viewLink } from "./pointer";
 import { MEASURE, MEASURE_PINS } from "./spots";
 import { expectReadyAsDiver } from "./session";
@@ -104,7 +104,6 @@ test("ends when a pin placement starts", async ({ browser }, testInfo) => {
   const { page } = diver;
   try {
     const bar = await openMeasure(page);
-    await openPanel(page);
     await page.getByRole("button", { name: fr.pins.add }).click();
     await expect(page.getByRole("region", { name: fr.placement.label })).toBeVisible();
     await expect(bar).toBeHidden();
@@ -198,16 +197,23 @@ test("measures from one pin to another with the keyboard", async ({
   }
 });
 
-test("folds the pins list while measuring", async ({ page }) => {
-  await page.goto(viewLink(AT));
-  await openPanel(page);
-  const panel = page.locator(".pins-panel");
-  // The desktop list has no toggle and is always shown: the fold is only visible on phone and tablet.
-  const folds = await page.locator(".pins-toggle").isVisible();
-  if (folds) await expect(panel).toHaveAttribute("data-open", "true");
-  await page.getByRole("button", { name: fr.measure.start }).click();
-  await expect(panel).toHaveAttribute("data-open", "false");
-  await expect(page.getByRole("region", { name: fr.measure.label })).toBeVisible();
+test("folds the panel while measuring", async ({ browser }, testInfo) => {
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await page.goto(viewLink(AT));
+    await expectReadyAsDiver(page);
+    await startPlacement(page);
+    await confirmPlacement(page);
+    // From 1024 px the panel is always shown, folded or not: the fold shows on phone and tablet only.
+    const panel = page.locator(".pins-panel");
+    await expect(panel).toHaveAttribute("data-open", "true");
+    await page.getByRole("button", { name: fr.measure.start }).click();
+    await expect(panel).toHaveAttribute("data-open", "false");
+    await expect(page.getByRole("region", { name: fr.measure.label })).toBeVisible();
+  } finally {
+    await diver.close();
+  }
 });
 
 test("does not zoom on a double-click while measuring", async ({ page }) => {

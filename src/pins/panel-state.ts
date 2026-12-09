@@ -61,13 +61,14 @@ export function askToFinishEditing(state: PanelState): PanelState {
   return { ...state, notice: "finishEditing", open: state.open || state.placing === null };
 }
 
-/** The panel stays as it was: folded, the map shows the pin's short card; unfolded, the sheet replaces the list. */
+/** Unfolded on a sheet, the panel shows the new one; otherwise it folds, and on a phone the map shows its card. */
 export function selectPin(state: PanelState, pin: Pin): PanelState {
   // A form in progress is never replaced by a sheet.
   if (state.view.kind === "editor") return askToFinishEditing(state);
   return {
     ...state,
     view: { kind: "sheet", pinId: pin.id, confirmingDelete: false },
+    open: state.open && state.view.kind === "sheet",
     focus: { point: pin.point, key: (state.focus?.key ?? 0) + 1 },
     lastPinId: pin.id,
     placing: null,
@@ -165,9 +166,9 @@ export function conflictReloaded(state: PanelState, pins: Pin[] | null): PanelSt
   return conflicted(state, pins.find((pin) => pin.id === pinId) ?? null);
 }
 
-/** The form gives way to the sheet of the new pin, as if the diver had chosen it. */
+/** The form gives way to the sheet of the new pin, as if the diver had chosen it, in the form's place. */
 export function saved(state: PanelState, pin: Pin): PanelState {
-  return selectPin({ ...state, view: { kind: "list" } }, pin);
+  return { ...selectPin({ ...state, view: { kind: "list" } }, pin), open: state.open };
 }
 
 /** The map has moved to the focus request: a later return to the map keeps the view the diver leaves. */
@@ -205,7 +206,7 @@ export function moveFromSheet(state: PanelState, pin: Pin): PanelState {
 export function cancelEditor(state: PanelState): PanelState {
   const editor = state.view.kind === "editor" ? state.view.editor : null;
   const base = editor?.conflict?.kind === "deleted" ? null : (editor?.base ?? null);
-  if (base) return selectPin({ ...state, view: { kind: "list" } }, base);
+  if (base) return { ...selectPin({ ...state, view: { kind: "list" } }, base), open: state.open };
   return {
     ...state,
     view: { kind: "list" },

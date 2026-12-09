@@ -1,8 +1,8 @@
-import type { Browser, Page, TestInfo } from "@playwright/test";
+import type { Browser, TestInfo } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openPanel, openPinSheet, sheetOf } from "./panel";
+import { openPinSheet, sheetOf } from "./panel";
 import { confirmPlacement, formPosition, placementCard } from "./placement";
 import type { TestPin } from "./pins-api";
 import { dragMap, readLv95 } from "./pointer";
@@ -12,8 +12,6 @@ import { expectSupabaseRunning } from "./supabase";
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
-
-const panelOf = (page: Page) => page.locator(".pins-panel");
 
 test("marks depths read from the map", async ({ browser, page, testPins }, testInfo) => {
   const stamp = `${sizeOf(testInfo)} ${Date.now()}`;
@@ -36,21 +34,14 @@ test("marks depths read from the map", async ({ browser, page, testPins }, testI
   });
   await testPins.create(token, { name: names.none, type: "landmark", at: STACK });
   try {
-    await page.goto("/");
-    await openPanel(page);
-    const panel = panelOf(page);
-    await expect(panel.getByRole("button", { name: names.model })).toContainText(/≈\s6,5 m/);
-    await expect(panel.getByRole("button", { name: names.measured })).toContainText("18,5 m");
-    await expect(panel.getByRole("button", { name: names.measured })).not.toContainText("≈");
-    const noDepthRow = panel.getByRole("button", { name: names.none });
-    await expect(noDepthRow.locator(".pin-item-depth")).toHaveCount(0);
-    await expect(noDepthRow).not.toContainText("≈");
-    await expect(panel.getByText(fr.pins.approxLegend)).toBeVisible();
-    const sign = panel.locator(".pin-legend .number");
-    await expect(sign).toHaveText(fr.pins.approxSign);
-    expect(await sign.evaluate((e) => getComputedStyle(e).fontFamily)).toContain("JetBrains Mono");
+    await page.goto("/boudry-plage/epingles");
+    const rowOf = (name: string) => page.locator(".pins-table tbody tr").filter({ hasText: name });
+    await expect(rowOf(names.model)).toContainText(/≈\s6,5 m/);
+    await expect(rowOf(names.measured)).toContainText("18,5 m");
+    await expect(rowOf(names.measured)).not.toContainText("≈");
+    await expect(rowOf(names.none)).not.toContainText("≈");
 
-    await panel.getByRole("button", { name: names.none }).click();
+    await openPinSheet(page, names.none);
     const sheet = sheetOf(page);
     await expect(sheet.getByText(fr.pins.noDepth)).toBeVisible();
     // The type name is text, not the pin's colour: Repère's yellow on white is too pale to read.

@@ -32,10 +32,11 @@ test("shows a chosen pin's short card, then its whole sheet", async ({
     await expect(card.getByRole("heading", { level: 3, name })).toBeFocused();
     await expect(card.getByText("18,5 m", { exact: true })).toBeVisible();
     await expect(card.getByText(fr.depthSources.measured)).toBeVisible();
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator(".pins-panel")).toHaveCount(0);
 
     await card.getByRole("button", { name: fr.pins.openSheet }).click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(toggle).toHaveText(name);
     await expect(sheetOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
     await expect(card).toHaveCount(0);
 

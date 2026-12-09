@@ -4,7 +4,7 @@ import { formatDay, formatLv95 } from "../src/lib/format";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { cardLiftPx } from "../src/map/card-lift";
-import { cardOnMap, chosenPinOf, CLOSE_SHEET, openPanel, sheetOf } from "./panel";
+import { cardOnMap, chosenPinOf, CLOSE_SHEET, openPinSheet, sheetOf } from "./panel";
 import { pseudonymOf } from "./pins-api";
 import { mapBox } from "./pointer";
 import { SPOTS, STACK } from "./spots";
@@ -14,7 +14,7 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-test("opens a pin from the list and comes back", async ({
+test("opens a pin's sheet and gives the keyboard back to its marker", async ({
   browser,
   page,
   request,
@@ -33,11 +33,7 @@ test("opens a pin from the list and comes back", async ({
   });
   try {
     const author = await pseudonymOf(request, diver.token);
-    await page.goto("/");
-    await openPanel(page);
-    const panel = page.locator(".pins-panel");
-    const item = panel.getByRole("button", { name });
-    await item.click();
+    await openPinSheet(page, name);
 
     const sheet = sheetOf(page);
     const title = sheet.getByRole("heading", { level: 3, name });
@@ -56,11 +52,11 @@ test("opens a pin from the list and comes back", async ({
 
     await sheet.getByRole("button", CLOSE_SHEET).click();
     await expect(sheet).toHaveCount(0);
-    // The keyboard goes back to the pin: on the map beside a card, in the list on a phone.
-    const pin = cardOnMap(size)
-      ? page.locator(".map-area").getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` })
-      : panel.getByRole("button", { name });
-    await expect(pin).toBeFocused();
+    // The keyboard goes back to the pin's marker.
+    const marker = page
+      .locator(".map-area")
+      .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
+    await expect(marker).toBeFocused();
   } finally {
     await diver.close();
   }
@@ -111,9 +107,7 @@ test("shows a pin without depth or note", async ({ browser, page, testPins }, te
   const diver = await openAsDiver(browser, testInfo, "b");
   await testPins.create(diver.token, { name, type: "hazard", at: STACK });
   try {
-    await page.goto("/");
-    await openPanel(page);
-    await page.locator(".pins-panel").getByRole("button", { name }).click();
+    await openPinSheet(page, name);
     const sheet = sheetOf(page);
     await expect(sheet.getByRole("heading", { level: 3, name })).toBeVisible();
     await expect(sheet.getByText(fr.pins.noDepth)).toBeVisible();
