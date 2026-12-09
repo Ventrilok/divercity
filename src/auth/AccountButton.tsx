@@ -1,45 +1,29 @@
 import { useState, type ReactNode } from "react";
-import { AccountDialog } from "./AccountDialog";
 import "./auth.css";
-import { AccountOpener } from "./AccountOpener";
 import { NewPasswordDialog } from "./NewPasswordDialog";
-import { useAccount } from "./useAccount";
 
 type AccountButtonProps = {
+  /** `undefined` until the stored session has been read. */
+  signedIn: boolean | undefined;
   passwordRecovery: boolean;
-  /** « Se connecter », a link to the sign-in page: the shell makes it, as it knows the addresses. */
+  /** The header's links, to the sign-in page or the profile: the shell makes them, as it knows the addresses. */
   signInLink: ReactNode;
+  profileLink: ReactNode;
 };
 
 // The new-password window opens once the reset link has signed the diver in.
-export function AccountButton({ passwordRecovery, signInLink }: AccountButtonProps) {
-  const { account, displayName, setDisplayName } = useAccount();
-  const [dialogOpen, setDialogOpen] = useState(false);
+export function AccountButton({
+  signedIn,
+  passwordRecovery,
+  signInLink,
+  profileLink,
+}: AccountButtonProps) {
   const [recoveryOpen, setRecoveryOpen] = useState(passwordRecovery);
-  const close = () => setDialogOpen(false);
-
-  // Signing in or out never opens a window by itself.
-  const userId = account?.userId ?? null;
-  const [seenUserId, setSeenUserId] = useState(userId);
-  if (seenUserId !== userId) {
-    setSeenUserId(userId);
-    setDialogOpen(false);
-  }
-
   return (
     <>
-      {account === null && signInLink}
-      {account && <AccountOpener displayName={displayName} onOpen={() => setDialogOpen(true)} />}
-      <NewPasswordDialog open={recoveryOpen && !!account} onClose={() => setRecoveryOpen(false)} />
-      {account && (
-        <AccountDialog
-          open={dialogOpen}
-          onClose={close}
-          account={account}
-          displayName={displayName}
-          onRenamed={setDisplayName}
-        />
-      )}
+      {signedIn === false && signInLink}
+      {signedIn && profileLink}
+      <NewPasswordDialog open={recoveryOpen && !!signedIn} onClose={() => setRecoveryOpen(false)} />
     </>
   );
 }

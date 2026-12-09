@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { AccountButton } from "./auth/AccountButton";
+import { useAccount } from "./auth/useAccount";
 import { useScreen } from "./links/useScreen";
 import { readMapLink, type LinkedView } from "./lib/map-link";
 import type { Screen } from "./lib/routes";
@@ -11,9 +12,11 @@ import { AboutScreen } from "./screens/AboutScreen";
 import { AuthScreen } from "./screens/AuthScreen";
 import { ContactScreen } from "./screens/ContactScreen";
 import { PlainScreen } from "./screens/PlainScreen";
+import { ProfileScreen } from "./screens/ProfileScreen";
 import { AppHeader } from "./shell/AppHeader";
 import { MainNav } from "./shell/MainNav";
 import { PhoneMenu } from "./shell/PhoneMenu";
+import { ProfileLink } from "./shell/ProfileLink";
 import { SignInLink } from "./shell/SignInLink";
 import { SideMenu } from "./shell/SideMenu";
 import { TabBar } from "./shell/TabBar";
@@ -30,12 +33,13 @@ type CurrentScreenProps = {
   screen: Screen | null;
   map: ReactNode;
   pins: ReactNode;
+  profile: ReactNode;
   linkExpired: boolean;
   pinCount: number | null;
 };
 
-/** The screen the address names; the map and the pins come ready, as they share the pins and the view. */
-function CurrentScreen({ screen, map, pins, linkExpired, pinCount }: CurrentScreenProps) {
+/** The screen the address names; the map, the pins and the profile come ready, as they share state with the header. */
+function CurrentScreen({ screen, map, pins, profile, linkExpired, pinCount }: CurrentScreenProps) {
   switch (screen) {
     case "map":
       return map;
@@ -49,12 +53,14 @@ function CurrentScreen({ screen, map, pins, linkExpired, pinCount }: CurrentScre
     case "signUp":
     case "forgotPassword":
       return <AuthScreen page={screen} linkExpired={linkExpired} pinCount={pinCount} />;
+    case "profile":
+      return profile;
     default:
-      return <PlainScreen key={screen} screen={screen} />;
+      return <PlainScreen />;
   }
 }
 
-// The pins and the last map view live here, above the screens, so changing screen loses neither.
+// The pins, the last map view and the account live here, above the screens, so changing screen loses none of them.
 export function App({ linkExpired, passwordRecovery }: AppProps) {
   const screen = useScreen();
   const [link] = useState(() => readMapLink(window.location.search));
@@ -62,6 +68,8 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
   const [view, setView] = useState<LinkedView | null>(null);
   const { load } = board.panel;
   const pinCount = load.status === "loaded" ? load.pins.length : null;
+  const { account, displayName, setDisplayName } = useAccount();
+  const signedIn = account === undefined ? undefined : account !== null;
 
   return (
     <div className="app">
@@ -71,8 +79,10 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
         phoneMenu={<PhoneMenu screen={screen} theme={<ThemeChoices />} />}
         account={
           <AccountButton
+            signedIn={signedIn}
             passwordRecovery={passwordRecovery}
             signInLink={<SignInLink screen={screen} />}
+            profileLink={<ProfileLink screen={screen} displayName={displayName} />}
           />
         }
       />
@@ -82,6 +92,9 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
           screen={screen}
           map={<MapScreen board={board} link={link} view={view} onViewChange={setView} />}
           pins={<PinsScreen board={board} />}
+          profile={
+            <ProfileScreen account={account} displayName={displayName} onRenamed={setDisplayName} />
+          }
           linkExpired={linkExpired}
           pinCount={pinCount}
         />

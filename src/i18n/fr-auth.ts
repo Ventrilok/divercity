@@ -19,7 +19,6 @@ export const frAuth = {
     resent: (email: string) => `Nouveau lien envoyé à ${email}.`,
     failed: "Connexion impossible. Réessayez dans un moment.",
     captcha: "Vérification anti-robot",
-    close: "Fermer",
     limited: "Trop d'essais. Réessayez dans quelques minutes.",
     forgot: "Mot de passe oublié\u00a0?",
     noAccount: "Pas encore de compte\u00a0?",
@@ -85,6 +84,5 @@ export const frAuth = {
     deleteConfirm: "Supprimer définitivement",
     deleteKeep: "Garder mon compte",
     deleteFailed: "Suppression impossible. Réessayez dans un moment.",
-    close: "Fermer",
   },
 } as const;
