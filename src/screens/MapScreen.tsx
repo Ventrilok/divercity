@@ -21,6 +21,8 @@ type MapScreenProps = {
 export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
   useAddressBar(view, board.linkedPinId);
   useScreenTitle(fr.site.name);
+  const failed = board.panel.load.status === "failed";
+  const retry = failed ? board.retry : null;
   const heading = useRef<HTMLHeadingElement>(null);
   // Arriving by a link of the page just left, the keyboard lands on the map's title rather than nowhere; a sheet
   // opened on arrival keeps it.
@@ -55,7 +57,7 @@ export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
           onPlacingCancel={board.cancelPlacing}
           addButton={board.add && <PinAdd {...board.add} />}
           filters={<PinTypeFilter {...board.filter} />}
-          notice={board.notice && <PinsNotice notice={board.notice} />}
+          notice={(board.notice || failed) && <PinsNotice notice={board.notice} onRetry={retry} />}
           onMapTap={board.deselect}
           onMeasureStart={board.fold}
           initialCamera={start.camera}

@@ -14,7 +14,7 @@ export function PinsScreen({ board }: { board: PinsBoard }) {
   const heading = useRef<HTMLHeadingElement>(null);
   // A screen reader starts reading the new screen at its title.
   useEffect(() => heading.current?.focus(), []);
-  const { load, visiblePins, onRetry, onSelect } = board.panel;
+  const { load, visiblePins, onSelect } = board.panel;
   const { add } = board;
   // Chosen here, the pin opens on the map as a pin opened from the list does.
   const seeOnMap = (pin: Pin) => (
@@ -32,7 +32,7 @@ export function PinsScreen({ board }: { board: PinsBoard }) {
       load={load}
       visiblePins={visiblePins}
       filter={board.filter}
-      onRetry={onRetry}
+      onRetry={board.retry}
       heading={heading}
       seeOnMap={seeOnMap}
       siteId={board.siteId}

@@ -59,6 +59,8 @@ export type PinsBoard = {
   myDeletions: MyDeletionsProps;
   /** What the map tells the diver about the pins, at its foot. */
   notice: Notice | null;
+  /** Reads the pins again after a failed read. */
+  retry: () => void;
   panel: PinsPanelProps;
   /** The pin the address names: one still waiting for the pins, else the open sheet, else the pin being edited. */
   linkedPinId: string | null;
@@ -161,6 +163,7 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
     siteId,
     myDeletions: { pins: deleted, disabled: restoring, onRestore },
     notice: state.notice,
+    retry: () => void reload(),
     panel: {
       load,
       visiblePins: shown,
@@ -175,7 +178,6 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
       sheetActions: userId && sheetPin ? sheetActionsOf(sheetPin, actions, remove) : null,
       sheetShare,
       onLastPinFocused: actions.lastPinFocused,
-      onRetry: () => void reload(),
     },
   };
 }

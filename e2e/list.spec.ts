@@ -36,17 +36,18 @@ test("offers to retry when the pins cannot be loaded", async ({
   try {
     await page.route(pinsRequests, (route) => route.abort());
     await page.goto("/");
-    await openPanel(page);
-    const panel = page.locator(".pins-panel");
-    const retry = panel.getByRole("button", { name: fr.pins.retry });
+    // The failure shows at the foot of the map, in place of the depth.
+    const map = page.locator(".map-area");
+    const retry = map.getByRole("button", { name: fr.pins.retry });
     // The Supabase client retries a failed read a few times with growing pauses before it gives up.
-    await expect(panel.getByText(fr.pins.loadFailed)).toBeVisible({ timeout: 20_000 });
+    await expect(map.getByRole("alert")).toContainText(fr.pins.loadFailed, { timeout: 20_000 });
     await expect(retry).toBeVisible();
 
     await page.unroute(pinsRequests);
     await retry.click();
-    await expect(panel.getByRole("button", { name })).toBeVisible();
-    await expect(panel.getByText(fr.pins.loadFailed)).toHaveCount(0);
+    await expect(map.getByRole("button", { name: new RegExp(`^${name}`) })).toBeVisible();
+    await expect(map.getByText(fr.pins.loadFailed)).toHaveCount(0);
+    await expect(map.getByRole("region", { name: fr.readout.label })).toBeVisible();
   } finally {
     await diver.close();
   }
