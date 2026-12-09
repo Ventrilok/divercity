@@ -6,7 +6,7 @@
   margin-top: 16px;
   padding: 0 4px;
   border: 0;
-  border-top: 1px solid var(--border-light);
+  border-top: 1px solid var(--line);
   background: none;
   color: var(--text);
   font: inherit;
@@ -54,7 +54,7 @@
 .pin-label,
 .pin-modified {
   font-size: 14px;
-  color: var(--text-2);
+  color: var(--text-muted);
 }
 
 .pin-label {
@@ -73,7 +73,7 @@
   min-width: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--box);
+  background: var(--surface-soft);
 }
 
 .pin-fact-depth {
@@ -97,7 +97,7 @@
 .pin-fact-source {
   display: block;
   font-size: 12px;
-  color: var(--text-2);
+  color: var(--text-muted);
 }
 
 .pin-fact-source::first-letter {
@@ -118,7 +118,7 @@
   padding: 0 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   font-weight: 600;
@@ -128,7 +128,7 @@
 .pin-remove {
   border-color: var(--danger);
   background: var(--danger);
-  color: #fff;
+  color: var(--on-danger);
 }
 
 .pin-confirm-question {
@@ -206,7 +206,7 @@
   min-height: 44px;
   margin-top: 4px;
   padding: 8px 10px;
-  border: 1px solid var(--text-2);
+  border: 1px solid var(--text-muted);
   border-radius: 10px;
   font: inherit;
 }

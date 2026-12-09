@@ -7,7 +7,7 @@
   height: 56px;
   overflow: hidden;
   border-top: 1px solid var(--border);
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
   box-shadow: 0 0 6px rgba(0, 0, 0, 0.3);
 }
@@ -29,7 +29,7 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  background: var(--box);
+  background: var(--surface-soft);
   color: var(--text);
   font: inherit;
   font-size: 14px;

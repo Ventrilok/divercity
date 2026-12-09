@@ -13,14 +13,15 @@ export const PIN_TYPES: readonly PinType[] = [
   "other",
 ];
 
+/** The colour of each type, from the tokens, so it follows the theme. */
 export const PIN_COLORS: Record<PinType, string> = {
-  wreck: "#6B4E9B",
-  structure: "#1F2937",
-  relief: "#8B5E34",
-  fauna_flora: "#2E7D4F",
-  landmark: "#C9A227",
-  hazard: "#C0392B",
-  other: "#9CA3AF",
+  wreck: "var(--pin-epave)",
+  structure: "var(--pin-structure)",
+  relief: "var(--pin-relief)",
+  fauna_flora: "var(--pin-faune)",
+  landmark: "var(--pin-repere)",
+  hazard: "var(--pin-danger)",
+  other: "var(--pin-autre)",
 };
 
 export const PIN_ICONS: Record<PinType, PinIcon> = {

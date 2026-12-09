@@ -48,7 +48,7 @@ test("marks depths read from the map", async ({ browser, page, testPins }, testI
     await expect(panel.getByText(fr.pins.approxLegend)).toBeVisible();
     const sign = panel.locator(".pin-legend .number");
     await expect(sign).toHaveText(fr.pins.approxSign);
-    expect(await sign.evaluate((e) => getComputedStyle(e).fontFamily)).toContain("IBM Plex Mono");
+    expect(await sign.evaluate((e) => getComputedStyle(e).fontFamily)).toContain("JetBrains Mono");
 
     await panel.getByRole("button", { name: names.none }).click();
     const sheet = panel.locator(".pin-sheet");

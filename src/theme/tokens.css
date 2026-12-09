@@ -1,0 +1,148 @@
+/* DiverCity · charte « Bouée » · thèmes clair et sombre
+   Copy of design/tokens.css (its French comments are kept): the only source of the interface and map colours.
+   Changes: fonts come from fonts.css, served by the site and never by Google; values the charter lacks are
+   added and marked "added".
+   Usage : <html data-theme="light|dark">, défaut = préférence système. */
+
+:root,
+[data-theme="light"] {
+  /* Typographie */
+  --font-sans: "Inter", system-ui, sans-serif; /* titres et textes */
+  --font-mono: "JetBrains Mono", monospace; /* profondeurs, caps, coordonnées */
+
+  /* Interface */
+  --bg: #eceef0; /* fond de page, autour des cartes arrondies */
+  --surface: #ffffff; /* cartes, panneaux, barres flottantes */
+  --surface-veil: rgba(255, 255, 255, 0.88); /* mention de source sur la carte */
+  --surface-soft: #f4f4f4; /* blocs internes, boutons ronds secondaires */
+  --line: #e6e6e6; /* séparateurs */
+  --border: #cccccc; /* bordures de champs et boutons secondaires */
+  --text: #111111;
+  --text-muted: #555555;
+
+  /* Accent orange bouée : action principale, sélection, mesure. Jamais pour du texte courant. */
+  --accent: #ff7a1a;
+  --on-accent: #111111;
+  --accent-text: #c2540a; /* orange lisible pour icônes et petits textes */
+  --accent-soft: #fff0e3; /* ligne sélectionnée */
+  --accent-softer: #ffe4cf; /* avatar */
+
+  /* Boutons pleins neutres (Modifier, Se connecter, entrée active du menu) */
+  --inverse: #111111;
+  --on-inverse: #ffffff;
+
+  /* États */
+  --success: #2e7d4f;
+  --success-soft: #e6f4ec;
+  --success-on-soft: #174d2e;
+  --danger: #b03024;
+  --danger-soft: #fbe9e7;
+  --danger-on-soft: #7a2318;
+  --on-danger: #ffffff; /* added: text on a filled red button */
+  --warning-soft: #fff7f0;
+  --warning-border: #f5c9a6;
+  --warning-text: #b04f00;
+
+  /* Types d'épingles */
+  --pin-epave: #6b4e9b;
+  --pin-structure: #1f2937;
+  --pin-relief: #8b5e34;
+  --pin-faune: #2e7d4f;
+  --pin-repere: #c9a227;
+  --pin-danger: #c0392b;
+  --pin-autre: #9ca3af;
+  --pin-ring: #ffffff;
+
+  /* Carte : bathymétrie du moins profond au plus profond */
+  --map-bg: #d7e9f1;
+  --water-1: #c6e0ec;
+  --water-2: #b3d5e6;
+  --water-3: #9dc8de;
+  --water-4: #88bad5;
+  --water-5: #74abcb;
+  --water-6: #629dc0;
+  --water-7: #538fb5;
+  --water-8: #4480a8;
+  --water-9: #37719a;
+  --isobath: #1f4e79;
+  --isobath-photo: #ffffff; /* added: contours on the aerial photo, in both themes */
+  --land: #f4f4f2;
+  --land-stroke: #8a8a8a;
+  --land-label: #4f4f4f;
+  --river: #a9cde0;
+  --map-label: #111111;
+
+  /* Ombres */
+  --shadow-float: 0 2px 8px rgba(0, 0, 0, 0.12);
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.16);
+
+  /* Formes */
+  --radius-card: 20px; /* surfaces principales : menu, carte, panneaux */
+  --radius-pill: 999px; /* boutons, filtres, barres flottantes */
+  --radius-field: 12px; /* champs de formulaire, listes déroulantes de filtres */
+  --radius-inner: 12px; /* blocs internes */
+  --gap-layout: 16px; /* entre menu, carte et panneaux */
+  --page-padding: 20px;
+  --touch: 44px; /* taille minimale des cibles cliquables */
+}
+
+[data-theme="dark"] {
+  --bg: #0e0f11;
+  --surface: #1a1c1f;
+  --surface-veil: rgba(26, 28, 31, 0.88);
+  --surface-soft: #24272b;
+  --line: #2c3035;
+  --border: #3e434a;
+  --text: #ededed;
+  --text-muted: #a3a3a3;
+
+  --accent: #ff8a33;
+  --on-accent: #111111;
+  --accent-text: #ff9a4d;
+  --accent-soft: #3a2412;
+  --accent-softer: #4a2a12;
+
+  --inverse: #ededed;
+  --on-inverse: #111111;
+
+  --success: #5fd08e;
+  --success-soft: #173a2a;
+  --success-on-soft: #8fe3b0;
+  --danger: #f2766a;
+  --danger-soft: #3d1c19;
+  --danger-on-soft: #f5a59c;
+  --on-danger: #111111;
+  --warning-soft: #2b1a0e;
+  --warning-border: #6b3a16;
+  --warning-text: #ff9a4d;
+
+  --pin-epave: #b69ce8;
+  --pin-structure: #cbd5e1;
+  --pin-relief: #d9a574;
+  --pin-faune: #5fd08e;
+  --pin-repere: #e8c547;
+  --pin-danger: #f2766a;
+  --pin-autre: #9ca3af;
+  --pin-ring: #ffffff;
+
+  --map-bg: #2d6f84;
+  --water-1: #3b7f93;
+  --water-2: #336f84;
+  --water-3: #2b6175;
+  --water-4: #245468;
+  --water-5: #1e485b;
+  --water-6: #193d4f;
+  --water-7: #143344;
+  --water-8: #102a39;
+  --water-9: #0b1f2c;
+  --isobath: #8be3f2;
+  --isobath-photo: #ffffff;
+  --land: #1c2328;
+  --land-stroke: #4a5a64;
+  --land-label: #9aa7b0;
+  --river: #2d5566;
+  --map-label: #ededed;
+
+  --shadow-float: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.55);
+}

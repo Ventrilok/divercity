@@ -6,8 +6,8 @@
   box-sizing: border-box;
   height: 56px;
   padding: 0 8px;
-  border-bottom: 1px solid var(--border-light);
-  background: #fff;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
   color: var(--text);
 }
 
@@ -48,7 +48,7 @@
 
 .site-lake {
   overflow: hidden;
-  color: var(--text-2);
+  color: var(--text-muted);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -73,7 +73,7 @@
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
 }
 
@@ -84,7 +84,7 @@
   padding: 0 16px;
   border: 0;
   border-radius: 8px;
-  background: var(--box);
+  background: var(--surface-soft);
   color: var(--text);
   font: inherit;
   font-weight: 600;
@@ -129,6 +129,6 @@
     display: block;
     align-self: stretch;
     margin: 12px 0;
-    border-left: 1px solid var(--border-light);
+    border-left: 1px solid var(--line);
   }
 }

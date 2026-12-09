@@ -51,7 +51,7 @@ test("places a new pin under the centre pin", async ({ browser }, testInfo) => {
     await expect(card).toContainText(/Profondeur \d+,\d m/);
     for (const value of await card.locator(".number").all()) {
       expect(await value.evaluate((e) => getComputedStyle(e).fontFamily)).toContain(
-        "IBM Plex Mono",
+        "JetBrains Mono",
       );
     }
     await expect(card.locator(".number")).toHaveCount(2);
@@ -63,7 +63,7 @@ test("places a new pin under the centre pin", async ({ browser }, testInfo) => {
     expect(distanceM(await formPosition(page), spot)).toBeLessThanOrEqual(10);
     const position = page.locator(".pin-editor .number").first();
     expect(await position.evaluate((e) => getComputedStyle(e).fontFamily)).toContain(
-      "IBM Plex Mono",
+      "JetBrains Mono",
     );
   } finally {
     await diver.close();

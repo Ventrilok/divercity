@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { hasSignInLinkError } from "./lib/link-error";
 import { isPasswordRecoveryLink } from "./lib/recovery-link";
+import "./theme/tokens.css";
 import "./fonts.css";
 import "./app.css";
 
