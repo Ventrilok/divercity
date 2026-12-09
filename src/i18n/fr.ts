@@ -1,5 +1,6 @@
 // French punctuation: U+00A0 (written \u00a0) keeps ":", "?", "«" and "»" on the line of their word.
 import { frAuth } from "./fr-auth";
+import { frPinsPage } from "./fr-pins-page";
 import { frScreens } from "./fr-screens";
 import { frShell } from "./fr-shell";
 
@@ -28,6 +29,7 @@ export const fr = {
     layers: "Couches de la carte",
   },
   ...frAuth,
+  ...frPinsPage,
   ...frScreens,
   ...frShell,
   pins: {
