@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { lv95ToWgs84 } from "../src/lib/coords";
 import { mapBox, pointAt, screenPosition, tapInView, viewAt, viewLink } from "./pointer";
 import { DEPTH_POINTS } from "./spots";
 import { expectBoudryTilesServed } from "./tiles";
@@ -20,6 +21,11 @@ function readoutOf(page: Page) {
   return page.getByRole("region", { name: "Lecture de la profondeur" });
 }
 
+// The depth comes first in the readout, on its own.
+function depthOf(page: Page) {
+  return readoutOf(page).locator(".depth-readout-value");
+}
+
 test.beforeEach(async ({ request }) => {
   await expectBoudryTilesServed(request);
 });
@@ -27,19 +33,19 @@ test.beforeEach(async ({ request }) => {
 test("reads 121,4 m at the deep reference point", async ({ page }) => {
   await openReadyMap(page);
   await pointAt(page, DEEP);
-  await expect(readoutOf(page)).toContainText("Profondeur 121,4 m");
+  await expect(depthOf(page)).toHaveText("121,4 m");
 });
 
 test("reads 3,2 m on the plateau", async ({ page }) => {
   await openReadyMap(page);
   await pointAt(page, PLATEAU);
-  await expect(readoutOf(page)).toContainText("Profondeur 3,2 m");
+  await expect(depthOf(page)).toHaveText("3,2 m");
 });
 
 test("shows no depth on land", async ({ page }) => {
   await openReadyMap(page);
   await pointAt(page, LAND);
-  await expect(readoutOf(page)).toContainText("Profondeur —");
+  await expect(depthOf(page)).toHaveText("—");
 });
 
 // Opened on the point itself: at the initial view it sits close to the top of a phone's map, under the view buttons.
@@ -48,7 +54,21 @@ test("shows no depth north of the surveyed area", async ({ page }) => {
   await page.goto(viewLink(at));
   await page.waitForLoadState("networkidle");
   await tapInView(page, NORTH, at);
-  await expect(readoutOf(page)).toContainText("Profondeur —");
+  await expect(depthOf(page)).toHaveText("—");
+});
+
+test("shows the point in degrees", async ({ page }) => {
+  await openReadyMap(page);
+  await pointAt(page, DEEP);
+  const readout = readoutOf(page);
+  await expect(readout).toContainText("° N");
+  const text = (await readout.innerText()).replace(/\s+/g, " ");
+  const match = text.match(/(\d+,\d{4})° N (\d+,\d{4})° E/);
+  expect(match, `no degrees in "${text}"`).not.toBeNull();
+  const [lat, lon] = [match?.[1], match?.[2]].map((digits) => Number(digits?.replace(",", ".")));
+  const deep = lv95ToWgs84(DEEP);
+  expect(Math.abs((lat ?? 0) - deep.lat)).toBeLessThanOrEqual(0.0001);
+  expect(Math.abs((lon ?? 0) - deep.lon)).toBeLessThanOrEqual(0.0001);
 });
 
 test("shows the LV95 coordinates of the point", async ({ page }) => {
@@ -88,6 +108,6 @@ test("shows no depth when the depth file is missing", async ({ page }) => {
   await page.route("**/tiles/boudry/depth.pmtiles", (route) => route.fulfill({ status: 404 }));
   await openReadyMap(page);
   await pointAt(page, DEEP);
-  await expect(readoutOf(page)).toContainText("Profondeur —");
+  await expect(depthOf(page)).toHaveText("—");
   expect(errors).toEqual([]);
 });

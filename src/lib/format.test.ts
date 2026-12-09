@@ -6,6 +6,7 @@ import {
   formatDepthM,
   formatDistanceM,
   formatLv95,
+  formatWgs84,
   zurichDay,
 } from "./format";
 
@@ -19,6 +20,12 @@ describe("formatDepthM", () => {
 describe("formatApproxDepthM", () => {
   it("writes a depth read from the map after an approximation sign and a no-break space", () => {
     expect(formatApproxDepthM(12.4)).toBe("≈\u00a012,4 m");
+  });
+});
+
+describe("formatWgs84", () => {
+  it("writes degrees north and east to four decimals with a decimal comma", () => {
+    expect(formatWgs84({ lat: 46.953612, lon: 6.85772 })).toBe("46,9536°\u00a0N 6,8577°\u00a0E");
   });
 });
 

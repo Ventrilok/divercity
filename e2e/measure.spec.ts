@@ -84,10 +84,12 @@ test("starts again on a third tap", async ({ page }) => {
   await expect(bar).toContainText(fr.measure.to);
 });
 
-test("ends with « Effacer la mesure » or Escape", async ({ page }) => {
+test("ends with « Effacer la mesure » or Escape", async ({ page }, testInfo) => {
   const bar = await openMeasure(page);
   const readout = page.getByRole("region", { name: fr.readout.label });
-  await expect(readout).toBeHidden();
+  // From 1024 px the readout stays beside the measure; narrower, the measure takes its place.
+  if (sizeOf(testInfo) === "desktop") await expect(readout).toBeVisible();
+  else await expect(readout).toBeHidden();
   await bar.getByRole("button", { name: fr.measure.finish }).click();
   await expect(bar).toBeHidden();
   await expect(page.getByRole("button", { name: fr.measure.start })).toBeVisible();
