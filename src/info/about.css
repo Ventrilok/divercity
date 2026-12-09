@@ -1,0 +1,159 @@
+/* A white page on the grey, a picture of the map on top, then the text in a column. */
+.about-page {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+/* A still capture of the map of Boudry plage, in the colours of the theme. */
+.about-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  min-height: 340px;
+  padding: 40px 48px;
+  background: var(--map-bg) url("/images/a-propos-clair.webp") center / cover no-repeat;
+}
+
+:root[data-theme="dark"] .about-hero {
+  background-image: url("/images/a-propos-sombre.webp");
+}
+
+.about-hero-credit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface-veil);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.about-hero-card {
+  max-width: 620px;
+  padding: 28px 32px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+
+.about-hero-card h2 {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+/* The titles take focus only so a screen reader starts there; they are not controls. */
+.about-page h2:focus,
+.about-page h3:focus {
+  outline: none;
+}
+
+.about-hero-card p {
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.about-body {
+  padding: 8px 48px 24px;
+}
+
+.about-page h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.about-steps {
+  padding: 36px 0;
+}
+
+.about-steps h3 {
+  margin-bottom: 18px;
+}
+
+.about-steps ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-steps li {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--surface-soft);
+}
+
+.about-step-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.about-step-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background: var(--inverse);
+  color: var(--on-inverse);
+}
+
+.about-step-number {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.about-steps h4 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.about-steps p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* On a phone the picture shrinks and the card spans it, the text with less margin. */
+@media (max-width: 599px) {
+  .about-hero {
+    min-height: 0;
+    padding: 150px 12px 12px;
+  }
+
+  .about-hero-card {
+    padding: 20px;
+  }
+
+  .about-hero-card h2 {
+    font-size: 26px;
+  }
+
+  .about-body {
+    padding: 0 16px 16px;
+  }
+
+  .about-steps {
+    padding: 28px 0;
+  }
+}

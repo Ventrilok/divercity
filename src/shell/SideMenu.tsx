@@ -1,5 +1,5 @@
 import { fr } from "../i18n/fr";
-import { SCREEN_PATHS, type Screen } from "../lib/routes";
+import { HOW_IT_WORKS_ANCHOR, SCREEN_PATHS, type Screen } from "../lib/routes";
 import { Icon } from "../ui/Icon";
 import "./side-menu.css";
 import { SideMenuEntry } from "./SideMenuEntry";
@@ -35,7 +35,7 @@ export function SideMenu({ screen, pinCount }: SideMenuProps) {
       </ul>
       <ul className="side-menu-list side-menu-foot">
         <SideMenuEntry
-          href={`${SCREEN_PATHS.about}#comment-ca-marche`}
+          href={`${SCREEN_PATHS.about}#${HOW_IT_WORKS_ANCHOR}`}
           icon="help"
           label={fr.menu.howToContribute}
           narrow={narrow}
