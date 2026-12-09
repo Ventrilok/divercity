@@ -34,6 +34,13 @@
   gap: 6px;
 }
 
+.pins-page-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+}
+
 .pins-page-summary {
   margin: 4px 0 0;
   color: var(--text-muted);

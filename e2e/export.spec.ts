@@ -3,7 +3,6 @@ import { fr } from "../src/i18n/fr";
 import { lv95ToWgs84 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openPanel } from "./panel";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -31,19 +30,18 @@ async function prepareShownHazard(
   const wreck = `Export épave ${stamp}`;
   await create({ name: hazard, type: "hazard" });
   await create({ name: wreck, type: "wreck" });
-  await page.goto("/");
-  await openPanel(page);
-  const panel = page.locator(".pins-panel");
-  await expect(panel.getByRole("button", { name: hazard })).toBeVisible();
-  // The types to show open from « Type », over the map.
+  // The export sits at the foot of the pins page and takes the pins its filter shows.
+  await page.goto("/boudry-plage/epingles");
+  const table = page.locator(".pins-table");
+  await expect(table.getByText(hazard, { exact: true })).toBeVisible();
   await page.getByRole("button", { name: new RegExp(`^${fr.filters.type}`) }).click();
   const types = page.locator(".type-filter-list");
   for (const [type, label] of Object.entries(fr.pinTypes)) {
     if (type !== "hazard") await types.getByRole("checkbox", { name: label }).uncheck();
   }
   await page.keyboard.press("Escape");
-  await expect(panel.getByRole("button", { name: wreck })).toHaveCount(0);
-  return { panel, hazard, wreck };
+  await expect(table.getByText(wreck, { exact: true })).toHaveCount(0);
+  return { panel: page.getByRole("main"), hazard, wreck };
 }
 
 test("exports the shown pins as CSV", async ({ browser, page, testPins }, testInfo) => {

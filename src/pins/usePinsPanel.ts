@@ -14,6 +14,7 @@ import {
 import { PIN_TYPES } from "./pin-types";
 import type { PinAddProps } from "./PinAdd";
 import type { PinsPanelProps } from "./PinsPanel";
+import type { MyDeletionsProps } from "./MyDeletions";
 import type { PinTypeFilterProps } from "./PinTypeFilter";
 import type { SheetActionsProps } from "./SheetActions";
 import { linkedPinId } from "./linked-pin";
@@ -50,6 +51,9 @@ export type PinsBoard = {
   add: PinAddProps | null;
   /** The types shown on the map and in the list. */
   filter: PinTypeFilterProps;
+  /** The pins page's export and, for a diver, the pins they deleted. */
+  siteId: string;
+  myDeletions: MyDeletionsProps;
   panel: PinsPanelProps;
   /** The pin the address names: one still waiting for the pins, else the open sheet, else the pin being edited. */
   linkedPinId: string | null;
@@ -148,8 +152,9 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
     add: addOf(userId, state, form !== null, actions),
     linkedPinId: linkedPinId(waitingPinId, state),
     filter: { types, allPins: pins, onChange: setTypes },
+    siteId,
+    myDeletions: { pins: deleted, disabled: restoring, onRestore },
     panel: {
-      siteId,
       load,
       visiblePins: shown,
       open: state.open,
@@ -165,7 +170,6 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
       sheetShare,
       onLastPinFocused: actions.lastPinFocused,
       onRetry: () => void reload(),
-      myDeletions: { pins: deleted, disabled: restoring, onRestore },
     },
   };
 }
