@@ -1,0 +1,6 @@
+# Every screen of the site has its own address, and the page draws the screen it finds there.
+# So an address with no file extension gets the page; a missing tile, font or script still answers 404.
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_URI} !\.[^/]+$
+RewriteRule ^ /index.html [L]
