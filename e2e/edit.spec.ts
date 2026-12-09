@@ -4,7 +4,7 @@ import { formatDay } from "../src/lib/format";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openPanel } from "./panel";
+import { openPinSheet } from "./panel";
 import { pseudonymOf } from "./pins-api";
 import {
   cardPosition,
@@ -23,13 +23,10 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-// Opens the sheet of the pin from the list, then its form.
+// Opens the sheet of the pin from the pins page, then its form.
 async function openForm(page: Page, name: string): Promise<void> {
-  await page.goto("/");
-  await openPanel(page);
-  const panel = page.locator(".pins-panel");
-  await panel.getByRole("button", { name }).click();
-  await panel.getByRole("button", { name: fr.pins.edit }).click();
+  await openPinSheet(page, name);
+  await page.locator(".pins-panel").getByRole("button", { name: fr.pins.edit }).click();
 }
 
 // Opening a pin centres the map on it, so the pins of the move tests start 200 m (about 60 px) from their

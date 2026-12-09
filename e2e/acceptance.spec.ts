@@ -1,7 +1,7 @@
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openPanel } from "./panel";
+import { openPinSheet } from "./panel";
 import { revisionsOf, userIdOf } from "./pins-api";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
@@ -26,10 +26,8 @@ test("keeps the previous version when a second diver edits a pin", async ({
   const second = await openAsDiver(browser, testInfo, "b");
   const { page } = second;
   try {
-    await page.goto("/");
-    await openPanel(page);
+    await openPinSheet(page, name);
     const panel = page.locator(".pins-panel");
-    await panel.getByRole("button", { name }).click();
     await panel.getByRole("button", { name: fr.pins.edit }).click();
     await page.getByLabel(fr.editor.note).fill("Version B");
     await page.getByRole("button", { name: fr.editor.save }).click();

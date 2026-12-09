@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openPanel } from "./panel";
+import { openPinSheet } from "./panel";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -50,9 +50,7 @@ test("rings « Modifier » and « Enregistrer » outside, and draws input border
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
-    await page.goto("/");
-    await openPanel(page);
-    await page.locator(".pins-panel").getByRole("button", { name }).click();
+    await openPinSheet(page, name);
     await expect(page.getByRole("heading", { level: 3, name })).toBeFocused();
     await tabTo(page, fr.pins.edit);
     await expectAccentRing(page, fr.pins.edit);

@@ -2,7 +2,7 @@ import type { Browser, Page, TestInfo } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { BACK_TO_LIST, openPanel } from "./panel";
+import { BACK_TO_LIST, openPanel, openPinSheet } from "./panel";
 import { confirmPlacement, formPosition, placementCard } from "./placement";
 import type { TestPin } from "./pins-api";
 import { dragMap, readLv95 } from "./pointer";
@@ -71,10 +71,8 @@ test("moves a pin from its sheet", async ({ browser, testPins }, testInfo) => {
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
-    await page.goto("/");
-    await openPanel(page);
+    await openPinSheet(page, name);
     const panel = panelOf(page);
-    await panel.getByRole("button", { name }).click();
     await panel.getByRole("button", { name: fr.pins.move }).click();
 
     await placementCard(page);
@@ -105,9 +103,7 @@ async function openSheetAsDiver(
   const preparer = await openAsDiver(browser, testInfo, "c");
   await testPins.create(preparer.token, { name, type: "wreck", at: STACK });
   const diver = await openAsDiver(browser, testInfo, "a");
-  await diver.page.goto("/");
-  await openPanel(diver.page);
-  await panelOf(diver.page).getByRole("button", { name }).click();
+  await openPinSheet(diver.page, name);
   return {
     page: diver.page,
     close: async () => {
