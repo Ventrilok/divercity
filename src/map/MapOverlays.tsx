@@ -4,8 +4,8 @@ import { MapControlSlot } from "./MapControlSlot";
 import { TapMarker } from "./TapMarker";
 import { PlacementCard } from "./PlacementCard";
 import { PlacementPin } from "./PlacementPin";
-import { DepthReadout } from "./DepthReadout";
 import { LayersButton } from "./LayersButton";
+import { MapFoot } from "./MapFoot";
 import { MapTopLeft } from "./MapTopLeft";
 import { MeasureBar } from "./MeasureBar";
 import { MeasureLine } from "./MeasureLine";
@@ -28,6 +28,7 @@ type Props = {
   onMeasureStart: () => void;
   addButton?: ReactNode;
   filters: ReactNode;
+  notice: ReactNode;
   /** How the last place shared from the menu went: it takes the place of the depth while it lasts. */
   shareStatus: ShareStatus;
 };
@@ -45,6 +46,7 @@ export function MapOverlays({
   onMeasureStart,
   addButton,
   filters,
+  notice,
   shareStatus,
 }: Props) {
   return (
@@ -55,7 +57,7 @@ export function MapOverlays({
       {!placing && <MeasureTool measure={measure} onMeasureStart={onMeasureStart} />}
       {addButton && <MapControlSlot>{addButton}</MapControlSlot>}
       <PlaceShareStatus status={shareStatus} />
-      {!placing && !measure.active && !shareStatus && <DepthReadout reading={reading} />}
+      {!placing && !measure.active && !shareStatus && <MapFoot notice={notice} reading={reading} />}
       {placing && (
         <>
           <PlacementPin />

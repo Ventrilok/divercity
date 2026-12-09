@@ -1,6 +1,4 @@
 import { fr } from "../i18n/fr";
-import { PanelNotice } from "./PanelNotice";
-import type { Notice } from "./panel-state";
 import { PinsPanelBody, type PinsPanelBodyProps } from "./PinsPanelBody";
 import { ShareAnnouncement } from "./ShareStatus";
 import "./pins.css";
@@ -8,11 +6,10 @@ import "./pins.css";
 export type PinsPanelProps = PinsPanelBodyProps & {
   open: boolean;
   userId: string | null | undefined;
-  notice: Notice | null;
   onToggle: () => void;
 };
 
-export function PinsPanel({ open, userId, notice, onToggle, ...body }: PinsPanelProps) {
+export function PinsPanel({ open, userId, onToggle, ...body }: PinsPanelProps) {
   return (
     <aside className="pins-panel" aria-label={fr.pins.title} data-open={open}>
       <button
@@ -30,7 +27,6 @@ export function PinsPanel({ open, userId, notice, onToggle, ...body }: PinsPanel
         <h2>{fr.pins.toggle(body.visiblePins.length)}</h2>
         {/* Nothing while the session is unknown: a signed-in diver must not see this text flash by. */}
         {userId === null && !body.form && <p>{fr.pins.signInToEdit}</p>}
-        <PanelNotice notice={notice} />
         <PinsPanelBody {...body} />
       </div>
     </aside>
