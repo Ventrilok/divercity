@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { AccountButton } from "./auth/AccountButton";
-import { AppHeader } from "./header/AppHeader";
 import { useScreen } from "./links/useScreen";
 import { readMapLink, type LinkedView } from "./lib/map-link";
 import { BOUDRY } from "./map/site";
@@ -8,6 +7,8 @@ import { PinAdd } from "./pins/PinAdd";
 import { usePinsPanel } from "./pins/usePinsPanel";
 import { MapScreen } from "./screens/MapScreen";
 import { PlainScreen } from "./screens/PlainScreen";
+import { AppHeader } from "./shell/AppHeader";
+import { MainNav } from "./shell/MainNav";
 import { ThemeButton } from "./theme/ThemeButton";
 import { useNarrowScreen } from "./useNarrowScreen";
 
@@ -25,6 +26,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
   return (
     <div className="app">
       <AppHeader
+        nav={<MainNav screen={screen} />}
         addButton={screen === "map" && !narrow ? add : null}
         theme={<ThemeButton />}
         account={<AccountButton linkExpired={linkExpired} passwordRecovery={passwordRecovery} />}

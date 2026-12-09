@@ -1,4 +1,5 @@
 export const frScreens = {
+  nav: { label: "Navigation principale" },
   pageTitle: (screen: string) => `${screen} · DiverCity`,
   screens: {
     titles: {
