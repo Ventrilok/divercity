@@ -14,14 +14,16 @@ export type PinSheetProps = {
   pin: Pin;
   /** The cross: the pin is no longer chosen. */
   onClose: () => void;
-  /** `null` for a visitor, who can neither edit, move nor delete. */
+  /** `null` for a visitor, who can neither edit, move nor delete, and while the session is unknown. */
   actions: SheetActionsProps | null;
+  /** A visitor is invited to sign in; not while the session is unknown, so a diver never sees it flash by. */
+  invite: boolean;
   onShare: () => void;
   /** How the last share of this pin went, from this sheet or from the pin's menu. */
   shareStatus: Status;
 };
 
-export function PinSheet({ pin, onClose, actions, onShare, shareStatus }: PinSheetProps) {
+export function PinSheet({ pin, onClose, actions, invite, onShare, shareStatus }: PinSheetProps) {
   const title = useRef<HTMLHeadingElement>(null);
 
   // On the map the sheet is put on the page after it is drawn: the title takes the keyboard on the next frame.
@@ -46,6 +48,7 @@ export function PinSheet({ pin, onClose, actions, onShare, shareStatus }: PinShe
         </div>
       )}
       <ShareStatus status={shareStatus} />
+      {invite && <p className="pin-invite">{fr.pins.signInToEdit}</p>}
     </article>
   );
 }

@@ -78,7 +78,8 @@
 }
 
 .pin-label,
-.pin-modified {
+.pin-modified,
+.pin-invite {
   font-size: 14px;
   color: var(--text-muted);
 }

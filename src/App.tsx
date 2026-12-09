@@ -66,7 +66,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
   const [link] = useState(() => readMapLink(window.location.search));
   const board = usePinsPanel(BOUDRY.id, link.pinId);
   const [view, setView] = useState<LinkedView | null>(null);
-  const { load } = board.panel;
+  const { load } = board;
   const pinCount = load.status === "loaded" ? load.pins.length : null;
   const { account, displayName, setDisplayName } = useAccount();
   const signedIn = account === undefined ? undefined : account !== null;

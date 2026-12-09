@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Pin, PinType } from "../data/pin-row";
 import type { Wgs84 } from "../lib/coords";
+import type { ShareStatus } from "../lib/share-or-copy";
 import type { Place } from "./draft";
 import { pinMarkers, type MarkerSpec } from "./markers";
 import { panelActions } from "./panel-actions";
@@ -25,11 +26,18 @@ import { useLinkedPin } from "./useLinkedPin";
 import { usePinDeletion } from "./usePinDeletion";
 import { usePinForm } from "./usePinForm";
 import { useShare, type PinShare } from "./useShare";
-import { usePins } from "./usePins";
+import { usePins, type PinsLoad } from "./usePins";
 import { useSessionUser } from "./useSessionUser";
 import { visiblePins } from "./visible-pins";
 
 export type PinsBoard = {
+  load: PinsLoad;
+  /** The pins the type filter shows. */
+  visiblePins: readonly Pin[];
+  /** A pin chosen, here or on the pins page: its sheet opens and the map comes to it. */
+  selectPin: (pin: Pin) => void;
+  /** How the last share of the chosen pin went, wherever its sheet shows. */
+  shareStatus: ShareStatus;
   markers: MarkerSpec[];
   focus: FocusRequest | null;
   /** The map has moved to `focus`. */
@@ -53,7 +61,7 @@ export type PinsBoard = {
   deselect: () => void;
   /** `null` unless a signed-in diver can start a placement: not while placing, not while a form is open. */
   add: PinAddProps | null;
-  /** The types shown on the map and in the list. */
+  /** The types shown on the map and on the pins page. */
   filter: PinTypeFilterProps;
   /** The pins page's export and, for a diver, the pins they deleted. */
   siteId: string;
@@ -83,25 +91,20 @@ function markersOf(
   return pinMarkers(shown, selectedId, draft, placing);
 }
 
-function sheetActionsOf(
-  pin: Pin,
-  actions: ReturnType<typeof panelActions>,
-  remove: SheetActionsProps["remove"],
-): SheetActionsProps {
-  return { onEdit: () => actions.edit(pin), onMove: () => actions.move(pin), remove };
-}
-
+/** The chosen pin's sheet: a visitor, `null`, is invited to sign in; while the session is unknown, neither. */
 function sheetOf(
   pin: Pin | null,
-  edit: SheetActionsProps | null,
-  onClose: () => void,
-  share: PinShare,
+  userId: string | null | undefined,
+  actions: ReturnType<typeof panelActions>,
+  { remove, share }: { remove: SheetActionsProps["remove"]; share: PinShare },
 ): PinSheetProps | null {
   if (!pin) return null;
+  const edit = { onEdit: () => actions.edit(pin), onMove: () => actions.move(pin), remove };
   return {
     pin,
-    onClose,
-    actions: edit,
+    onClose: actions.back,
+    actions: userId ? edit : null,
+    invite: userId === null,
     onShare: () => share.share(pin),
     shareStatus: share.status,
   };
@@ -160,9 +163,12 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
   const form = usePinForm(siteId, state, reload, setState);
   const sheetShare = useShare(sheetPin);
   const { remove, restoring, onRestore } = usePinDeletion(sheetPin, state, reload, setState);
-  const edit = userId && sheetPin ? sheetActionsOf(sheetPin, actions, remove) : null;
 
   return {
+    load,
+    visiblePins: shown,
+    selectPin: actions.select,
+    shareStatus: sheetShare.status,
     markers: markersOf(shown, sheetPin?.id ?? null, form?.editor ?? null, state.placing),
     focus: state.focus,
     focused: actions.focused,
@@ -185,15 +191,13 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
     panel: {
       load,
       visiblePins: shown,
-      open: state.open,
-      sheet: sheetOf(sheetPin, edit, actions.back, sheetShare),
-      form,
-      userId,
       lastPinId: state.lastPinId,
-      onToggle: actions.toggle,
       onSelect: actions.select,
-      shareStatus: sheetShare.status,
       onLastPinFocused: actions.lastPinFocused,
+      open: state.open,
+      onToggle: actions.toggle,
+      sheet: sheetOf(sheetPin, userId, actions, { remove, share: sheetShare }),
+      form,
     },
   };
 }

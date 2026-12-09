@@ -7,6 +7,7 @@ import { PinAdd } from "../pins/PinAdd";
 import { PinsNotice } from "../pins/PinsNotice";
 import { PinsPanel } from "../pins/PinsPanel";
 import { PinTypeFilter } from "../pins/PinTypeFilter";
+import { ShareAnnouncement } from "../pins/ShareStatus";
 import type { PinsBoard } from "../pins/usePinsPanel";
 import { sheetPlace } from "./sheet-place";
 import { useScreenTitle } from "./useScreenTitle";
@@ -20,12 +21,15 @@ type MapScreenProps = {
   onViewChange: (view: LinkedView) => void;
 };
 
+// « Modifier » and « Supprimer » in a pin's menu, for a signed-in diver only.
+const pinMenuOf = ({ editPin, askDeletePin }: PinsBoard) =>
+  editPin && askDeletePin && { onEdit: editPin, onAskDelete: askDeletePin };
+
 export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
   useAddressBar(view, board.linkedPinId);
   useScreenTitle(fr.site.name);
-  const failed = board.panel.load.status === "failed";
+  const failed = board.load.status === "failed";
   const retry = failed ? board.retry : null;
-  // Wider than a phone, the chosen pin's sheet is a card on the map, and the panel keeps the list.
   const place = sheetPlace(board.panel, useWideScreen());
   const heading = useRef<HTMLHeadingElement>(null);
   // Arriving by a link of the page just left, the keyboard lands on the map's title rather than nowhere; a sheet
@@ -53,10 +57,7 @@ export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
           placing={board.placing}
           onPlace={board.place}
           onPlaceStart={board.placeStart}
-          pinMenu={
-            board.editPin &&
-            board.askDeletePin && { onEdit: board.editPin, onAskDelete: board.askDeletePin }
-          }
+          pinMenu={pinMenuOf(board)}
           onPinShare={board.sharePin}
           onPlacingCancel={board.cancelPlacing}
           addButton={board.add && <PinAdd {...board.add} />}
@@ -71,6 +72,7 @@ export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
           onViewChange={onViewChange}
         />
       </div>
+      <ShareAnnouncement status={board.shareStatus} />
       <PinsPanel {...board.panel} sheet={place.panelSheet} />
     </div>
   );
