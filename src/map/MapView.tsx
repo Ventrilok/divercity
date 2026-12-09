@@ -14,6 +14,7 @@ import "./map.css";
 import "./tools.css";
 import "./setup";
 import { pressTolerance } from "./press-tolerance";
+import { AnchoredCard, type MapCard } from "./AnchoredCard";
 import { LocateControl } from "./LocateControl";
 import { MapMarkers, type MapMarker } from "./MapMarkers";
 import { MapMenu } from "./MapMenu";
@@ -56,6 +57,8 @@ type MapViewProps = {
   notice: ReactNode;
   /** A card at the foot of the map, in place of the depth; it gives way to a notice, a placement and a measure. */
   footCard: ReactNode;
+  /** A card held at its point, such as the chosen pin's sheet; it gives way to a placement. */
+  card: MapCard | null;
   /** The view a link named, or `null` for the default view of the site. */
   initialCamera: MapCamera | null;
   initialLayer: MapLayer;
@@ -79,8 +82,7 @@ const MAP_OPTIONS = {
 const pointOf = (event: MapMouseEvent) => ({ lat: event.lngLat.lat, lon: event.lngLat.lng });
 
 export function MapView(props: MapViewProps) {
-  const { markers, placing, onMeasureStart, onPlacingCancel } = props;
-  const { initialCamera, initialLayer, onViewChange } = props;
+  const { markers, placing, onMeasureStart, onPlacingCancel, initialLayer, onViewChange } = props;
   const mapRef = useRef<MapRef>(null);
   const [ready, setReady] = useState(false);
   const namesShown = useNamesShown(mapRef);
@@ -92,7 +94,7 @@ export function MapView(props: MapViewProps) {
   return (
     <MapLibreMap
       ref={mapRef}
-      initialViewState={initialViewState(initialCamera)}
+      initialViewState={initialViewState(props.initialCamera)}
       {...mapProps}
       {...MAP_OPTIONS}
       clickTolerance={pressTolerance(window.matchMedia("(pointer: coarse)").matches)}
@@ -108,6 +110,7 @@ export function MapView(props: MapViewProps) {
       <LocateControl />
       <MapMarkers markers={markers} onSelect={onSelect} namesShown={namesShown} />
       {menu.point && <MenuPoint point={menu.point} />}
+      {props.card && !placing && <AnchoredCard key={props.card.id} card={props.card} />}
       <MapOverlays
         layer={layer}
         onLayerChange={setLayer}

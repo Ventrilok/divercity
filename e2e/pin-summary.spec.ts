@@ -1,7 +1,7 @@
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { CLOSE_SHEET, sheetOf } from "./panel";
+import { cardOnMap, CLOSE_SHEET, sheetOf } from "./panel";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -15,7 +15,7 @@ test("shows a chosen pin's short card, then its whole sheet", async ({
   testPins,
 }, testInfo) => {
   const size = sizeOf(testInfo);
-  test.skip(size === "desktop", "From 1024 px the panel always shows the whole sheet");
+  test.skip(cardOnMap(size), "Wider than a phone, the whole sheet is a card on the map");
   const name = `Résumé ${size} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");
   const id = await testPins.create(diver.token, {

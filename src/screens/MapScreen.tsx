@@ -9,8 +9,8 @@ import { PinsPanel } from "../pins/PinsPanel";
 import { PinTypeFilter } from "../pins/PinTypeFilter";
 import type { PinsBoard } from "../pins/usePinsPanel";
 import { sheetPlace } from "./sheet-place";
-import { usePanelFolds } from "./usePanelFolds";
 import { useScreenTitle } from "./useScreenTitle";
+import { useWideScreen } from "./useWideScreen";
 
 type MapScreenProps = {
   board: PinsBoard;
@@ -25,7 +25,8 @@ export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
   useScreenTitle(fr.site.name);
   const failed = board.panel.load.status === "failed";
   const retry = failed ? board.retry : null;
-  const place = sheetPlace(board.panel, usePanelFolds());
+  // Wider than a phone, the chosen pin's sheet is a card on the map, and the panel keeps the list.
+  const place = sheetPlace(board.panel, useWideScreen());
   const heading = useRef<HTMLHeadingElement>(null);
   // Arriving by a link of the page just left, the keyboard lands on the map's title rather than nowhere; a sheet
   // opened on arrival keeps it.
@@ -62,6 +63,7 @@ export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
           filters={<PinTypeFilter {...board.filter} />}
           notice={(board.notice || failed) && <PinsNotice notice={board.notice} onRetry={retry} />}
           footCard={place.footCard}
+          card={place.mapCard}
           onMapTap={board.deselect}
           onMeasureStart={board.fold}
           initialCamera={start.camera}
