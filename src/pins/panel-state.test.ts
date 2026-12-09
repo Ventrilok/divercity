@@ -8,7 +8,6 @@ import {
   cancelPlacing,
   deselectPin,
   editDraft,
-  forgetLastPin,
   placed,
   saved,
   saveFailed,
@@ -42,7 +41,6 @@ describe("panel state", () => {
       view: { kind: "list" },
       open: false,
       focus: null,
-      lastPinId: null,
       addFocus: 0,
       moveFocus: 0,
       placing: null,
@@ -56,7 +54,6 @@ describe("panel state", () => {
       view: { kind: "sheet", pinId: "first", confirmingDelete: false },
       open: false,
       focus: { point: first.point, key: 1 },
-      lastPinId: "first",
       addFocus: 0,
       moveFocus: 0,
       placing: null,
@@ -73,19 +70,17 @@ describe("panel state", () => {
     expect(selectPin(once, first).focus).toEqual({ point: first.point, key: 2 });
   });
 
-  it("goes back to the list and remembers the last pin", () => {
+  it("lets the pin go", () => {
     const back = showList(selectPin(INITIAL_PANEL, first));
     expect(back.view).toEqual({ kind: "list" });
-    expect(back.lastPinId).toBe("first");
   });
 
-  it("deselects the pin of the sheet: the list, folded, and the row remembered", () => {
+  it("deselects the pin of the sheet, folded", () => {
     const noticed = { ...selectPin(INITIAL_PANEL, first), notice: "changed" as const };
     const deselected = deselectPin(noticed);
     expect(deselected.view).toEqual({ kind: "list" });
     expect(deselected.open).toBe(false);
     expect(deselected.notice).toBeNull();
-    expect(deselected.lastPinId).toBe("first");
   });
 
   it("leaves the list and the form as they are when the map is touched", () => {
@@ -210,7 +205,6 @@ describe("panel state", () => {
       expect(state.view).toEqual({ kind: "sheet", pinId: "first", confirmingDelete: false });
       expect(state.open).toBe(true);
       expect(state.focus).toEqual({ point: first.point, key: 1 });
-      expect(state.lastPinId).toBe("first");
       expect(state.notice).toBeNull();
     });
   });
@@ -218,11 +212,5 @@ describe("panel state", () => {
   it("forgets the request to focus the add button once it was applied", () => {
     const asked = cancelPlacing(startPlacing(INITIAL_PANEL, "new"));
     expect(addFocused(asked).addFocus).toBe(0);
-  });
-
-  it("forgets the last pin once the list has focused it", () => {
-    const back = showList(selectPin(INITIAL_PANEL, first));
-    expect(forgetLastPin(back).lastPinId).toBeNull();
-    expect(forgetLastPin(back).view).toEqual({ kind: "list" });
   });
 });

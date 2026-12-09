@@ -9,7 +9,6 @@ import {
   deselectPin,
   focused,
   foldPanel,
-  forgetLastPin,
   moveFromSheet,
   openEditor,
   placed,
@@ -41,6 +40,5 @@ export function panelActions(setState: Dispatch<SetStateAction<PanelState>>) {
     place: (place: Place) => setState((current) => placed(current, place)),
     addFocused: () => setState(addFocused),
     focused: () => setState(focused),
-    lastPinFocused: () => setState(forgetLastPin),
   };
 }
