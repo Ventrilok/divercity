@@ -125,17 +125,22 @@ test("refuses an invisible character and keeps the input", async ({ browser }, t
   }
 });
 
-test("starts the placement from the button outside the list", async ({ browser }, testInfo) => {
+test("starts the placement from the button on the map", async ({ browser }, testInfo) => {
   const size = sizeOf(testInfo);
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
     await page.goto("/");
-    // Below 600 px the button sits in the map's tools, from 600 px in the header.
-    const home = page.locator(size === "phone" ? ".maplibregl-ctrl-top-right" : ".app-header");
-    const add = home.getByRole("button", { name: fr.pins.add });
+    // An orange « + » at the foot of a phone's tools, a pill with its words left of them on a wider map.
+    const tools = page.locator(".maplibregl-ctrl-top-right");
+    const add = tools.getByRole("button", { name: fr.pins.add });
     await expect(add).toBeVisible();
-    expect(await add.boundingBox().then((box) => box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+    const box = await add.boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    expect(box?.width ?? 0)[size === "phone" ? "toBe" : "toBeGreaterThan"](44);
+    await expect(page.getByRole("banner").getByRole("button", { name: fr.pins.add })).toHaveCount(
+      0,
+    );
     await expect(
       page.locator(".pins-panel").getByRole("button", { name: fr.pins.add }),
     ).toHaveCount(0);

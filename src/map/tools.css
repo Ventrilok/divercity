@@ -137,11 +137,42 @@
   }
 }
 
-/* An orange plus in the map's tools stack. Same weight as MapLibre's hover rule, and later. */
+/* Orange in the map's tools. Same weight as MapLibre's hover rule, and later. */
 .maplibregl-ctrl-group button.pin-add-tool:not(:disabled),
 .maplibregl-ctrl-group button.pin-add-tool:not(:disabled):hover {
   background: var(--accent);
-  color: var(--text);
+  color: var(--on-accent);
+}
+
+/* Over a narrow map, a « + » at the foot of the column: its words stay for screen readers. */
+@container map (max-width: 599px) {
+  .pin-add-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Over a wide map, a pill with its words, left of the column's top. */
+@container map (min-width: 600px) {
+  .maplibregl-ctrl:has(> .pin-add-tool) {
+    position: absolute;
+    top: 0;
+    right: 54px;
+  }
+
+  .maplibregl-ctrl-group button.pin-add-tool {
+    gap: 8px;
+    width: auto;
+    padding: 0 18px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
 }
 
 /* Inter is wider than the map's former font: at 12 px the credit would reach the scale on a 360 px phone. */

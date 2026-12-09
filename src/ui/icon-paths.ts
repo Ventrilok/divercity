@@ -12,6 +12,7 @@ export const ICON_PATHS = {
   ],
   chevronDown: ["M5 8l5 5 5-5"],
   menu: ["M3 5h14M3 10h14M3 15h14"],
+  plus: ["M10 4v12M4 10h12"],
   person: ["M10 9a3.5 3.5 0 1 0 0-7a3.5 3.5 0 1 0 0 7z", "M3 18c.6-3.5 3.5-5.5 7-5.5s6.4 2 7 5.5"],
   map: ["M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2z", "M7 3v12", "M13 5v12"],
   list: ["M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01"],

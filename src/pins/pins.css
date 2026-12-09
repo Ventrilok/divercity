@@ -81,10 +81,6 @@
   cursor: pointer;
 }
 
-.pin-add {
-  flex: none;
-}
-
 /* Above the list, the sheet and the form alike. */
 .pin-notice {
   margin: 8px 0;

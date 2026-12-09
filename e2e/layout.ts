@@ -85,7 +85,7 @@ export async function expectInBanner(page: Page, control: Locator): Promise<void
   expect(box.height, at).toBeGreaterThanOrEqual(44);
 }
 
-// The add button leaves the header on the render after the resize: the check retries until it has.
+// The header settles on the render after the resize: the check retries until it has.
 export async function expectInBannerAtEverySize(page: Page, control: Locator): Promise<void> {
   for (const width of [page.viewportSize()?.width ?? 1280, 1024, 1023, 600, 599, 360]) {
     await page.setViewportSize({ width, height: 800 });
