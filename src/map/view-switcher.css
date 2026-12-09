@@ -1,7 +1,6 @@
 /* Over a wide map: a row of pills on a white pill. A popover's own look is undone for it. */
 .view-switcher {
-  position: absolute;
-  inset: 16px auto auto 16px;
+  position: static;
   display: flex;
   box-sizing: border-box;
   width: auto;
@@ -14,7 +13,6 @@
   background: var(--surface);
   box-shadow: var(--shadow-float);
   color: var(--text);
-  z-index: 1;
 }
 
 /* 44 px tall for the finger, the pill drawn 36 px inside it. */

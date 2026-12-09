@@ -14,6 +14,7 @@ import {
 import { PIN_TYPES } from "./pin-types";
 import type { PinAddProps } from "./PinAdd";
 import type { PinsPanelProps } from "./PinsPanel";
+import type { PinTypeFilterProps } from "./PinTypeFilter";
 import type { SheetActionsProps } from "./SheetActions";
 import { linkedPinId } from "./linked-pin";
 import { actOnPin, pinById } from "./menu-state";
@@ -47,6 +48,8 @@ export type PinsBoard = {
   deselect: () => void;
   /** `null` unless a signed-in diver can start a placement: not while placing, not while a form is open. */
   add: PinAddProps | null;
+  /** The types shown on the map and in the list. */
+  filter: PinTypeFilterProps;
   panel: PinsPanelProps;
   /** The pin the address names: one still waiting for the pins, else the open sheet, else the pin being edited. */
   linkedPinId: string | null;
@@ -144,12 +147,11 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
     deselect: actions.deselect,
     add: addOf(userId, state, form !== null, actions),
     linkedPinId: linkedPinId(waitingPinId, state),
+    filter: { types, allPins: pins, onChange: setTypes },
     panel: {
       siteId,
       load,
       visiblePins: shown,
-      types,
-      onTypesChange: setTypes,
       open: state.open,
       sheetPin,
       form,

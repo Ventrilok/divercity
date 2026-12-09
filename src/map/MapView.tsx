@@ -48,6 +48,8 @@ type MapViewProps = {
   onMeasureStart: () => void;
   /** A button for the tools stack, below the measure button; the owner decides when it shows. */
   addButton?: ReactNode;
+  /** Top left of the map, above the view choices. */
+  filters: ReactNode;
   /** The view a link named, or `null` for the default view of the site. */
   initialCamera: MapCamera | null;
   initialLayer: MapLayer;
@@ -105,6 +107,7 @@ export function MapView(props: MapViewProps) {
         measure={measure}
         onMeasureStart={onMeasureStart}
         addButton={props.addButton}
+        filters={props.filters}
         reading={reading}
         centreReading={centreReading}
         onPlaceAtCentre={placeAtCentre}

@@ -139,7 +139,13 @@ export const fr = {
       note: "note",
     },
   },
-  filters: { legend: "Types" },
+  filters: {
+    legend: "Types",
+    type: "Type",
+    all: "Tous",
+    none: "Aucun",
+    some: (count: number) => `${count} types`,
+  },
   export: {
     csv: "Exporter en CSV",
     geoJson: "Exporter en GeoJSON",

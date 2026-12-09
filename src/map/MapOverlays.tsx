@@ -6,6 +6,7 @@ import { PlacementCard } from "./PlacementCard";
 import { PlacementPin } from "./PlacementPin";
 import { DepthReadout } from "./DepthReadout";
 import { LayersButton } from "./LayersButton";
+import { MapTopLeft } from "./MapTopLeft";
 import { MeasureBar } from "./MeasureBar";
 import { MeasureLine } from "./MeasureLine";
 import { MeasureTool } from "./MeasureTool";
@@ -14,7 +15,6 @@ import type { Reading } from "./pointer-reading";
 import type { MapViewName } from "./style";
 import type { CentreReading } from "./useCentreReading";
 import type { useMeasure } from "./useMeasure";
-import { ViewSwitcher } from "./ViewSwitcher";
 
 type Props = {
   layer: MapViewName;
@@ -27,11 +27,12 @@ type Props = {
   onPlacingCancel: () => void;
   onMeasureStart: () => void;
   addButton?: ReactNode;
+  filters: ReactNode;
   /** How the last place shared from the menu went: it takes the place of the depth while it lasts. */
   shareStatus: ShareStatus;
 };
 
-/** The controls drawn over the map: the view switcher, the tools column and the bottom card. */
+/** The controls drawn over the map: the site, filters and views at the top left, the tools column, the bottom card. */
 export function MapOverlays({
   layer,
   onLayerChange,
@@ -43,12 +44,13 @@ export function MapOverlays({
   onPlacingCancel,
   onMeasureStart,
   addButton,
+  filters,
   shareStatus,
 }: Props) {
   return (
     <>
       <TapMarker reading={reading} />
-      <ViewSwitcher view={layer} onChange={onLayerChange} />
+      <MapTopLeft filters={filters} layer={layer} onLayerChange={onLayerChange} />
       <LayersButton />
       {!placing && <MeasureTool measure={measure} onMeasureStart={onMeasureStart} />}
       {addButton && <MapControlSlot>{addButton}</MapControlSlot>}

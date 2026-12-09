@@ -35,9 +35,13 @@ async function prepareShownHazard(
   await openPanel(page);
   const panel = page.locator(".pins-panel");
   await expect(panel.getByRole("button", { name: hazard })).toBeVisible();
+  // The types to show open from « Type », over the map.
+  await page.getByRole("button", { name: new RegExp(`^${fr.filters.type}`) }).click();
+  const types = page.locator(".type-filter-list");
   for (const [type, label] of Object.entries(fr.pinTypes)) {
-    if (type !== "hazard") await panel.getByRole("checkbox", { name: label }).uncheck();
+    if (type !== "hazard") await types.getByRole("checkbox", { name: label }).uncheck();
   }
+  await page.keyboard.press("Escape");
   await expect(panel.getByRole("button", { name: wreck })).toHaveCount(0);
   return { panel, hazard, wreck };
 }
