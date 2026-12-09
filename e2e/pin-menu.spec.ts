@@ -247,7 +247,7 @@ test("announces the copy of a pin's link from its sheet", async ({
   try {
     await markerOf(page, name).click();
     // The live region is there, empty, before the copy: one that appears with its text is not read out.
-    const status = page.locator(".pins-panel").getByRole("status");
+    const status = page.locator(".app-body > [role='status']");
     await expect(status).toHaveText("");
     await page.locator(".pin-sheet").getByRole("button", { name: fr.share.button }).click();
     await expect(status).toHaveText(fr.share.copied);
@@ -263,7 +263,7 @@ test("announces a pin shared from its menu", async ({ browser, testPins }, testI
     // No sheet is open yet, and the panel's live region is already there, empty. It stays above the sheet the
     // menu opens, so the answer that follows is read out: a region that appears with its text is not.
     await expect(page.locator(".pin-sheet")).toHaveCount(0);
-    const status = page.locator(".pins-panel").getByRole("status");
+    const status = page.locator(".app-body > [role='status']");
     await expect(status).toHaveText("");
     const menu = await openPinMenu(page, name);
     await menu.getByRole("menuitem", { name: fr.mapMenu.share }).click();

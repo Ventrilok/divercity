@@ -2,7 +2,7 @@ import type { Locator } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { chosenPinOf, CLOSE_SHEET, openPanel, openPinSheet, sheetOf } from "./panel";
+import { chosenPinOf, CLOSE_SHEET, openPinSheet, sheetOf } from "./panel";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -46,11 +46,9 @@ test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
       diver.page.locator(".map-area").getByRole("button", { name: new RegExp(name) }),
     ).toHaveCount(0);
 
-    await page.goto("/");
-    await openPanel(page);
-    await expect(page.getByText(fr.pins.signInToEdit)).toBeVisible();
-    await expect(page.getByText(fr.pins.loading)).toHaveCount(0);
-    await expect(page.locator(".pins-panel").getByRole("button", { name })).toHaveCount(0);
+    await page.goto("/boudry-plage/epingles");
+    await expect(page.locator(".pins-table")).toBeVisible();
+    await expect(page.locator(".pins-table tbody tr").filter({ hasText: name })).toHaveCount(0);
   } finally {
     await diver.close();
     await other.close();
@@ -122,13 +120,15 @@ test("keeps the pin when the diver changes their mind", async ({
     await expect(panel.getByRole("heading", { level: 3, name })).toBeVisible();
     await expect(panel.getByText(fr.deletion.confirm)).toHaveCount(0);
     await expect(panel.getByRole("button", { name: fr.pins.remove })).toBeFocused();
+    await expect(panel.getByText(fr.pins.signInToEdit)).toHaveCount(0);
     await panel.getByRole("button", CLOSE_SHEET).click();
     await expect(panel).toHaveCount(0);
 
-    // A visitor can open the sheet, but not delete from it.
+    // A visitor can open the sheet, but not delete from it: it invites them to sign in.
     await openPinSheet(page, name);
     const visitorPanel = sheetOf(page);
     await expect(visitorPanel.getByRole("heading", { level: 3, name })).toBeVisible();
+    await expect(visitorPanel.getByText(fr.pins.signInToEdit)).toBeVisible();
     await expect(visitorPanel.getByRole("button", { name: fr.pins.remove })).toHaveCount(0);
   } finally {
     await diver.close();

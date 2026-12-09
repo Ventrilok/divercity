@@ -333,7 +333,7 @@ test("goes back to the list when the form is cancelled", async ({ browser }, tes
 
 test("offers no placement to a visitor", async ({ page }) => {
   await page.goto("/");
-  await openPanel(page);
-  await expect(page.getByText(fr.pins.signInToEdit)).toBeVisible();
+  // The session is known once the header offers to sign in.
+  await expect(page.getByRole("link", { name: fr.auth.signIn })).toBeVisible();
   await expect(page.getByRole("button", { name: fr.pins.add })).toHaveCount(0);
 });

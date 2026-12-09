@@ -27,9 +27,9 @@ export function ShareStatus({ status }: { status: Status }) {
 }
 
 /**
- * The live region of a pin's share, kept above the sheet: the sheet is remade for each pin, and « Partager » from
- * the menu of another pin opens its sheet as the share starts. A region that appears with its text is often not
- * read out, so this one stays, empty without a status.
+ * The live region of a pin's share, kept on the map's screen outside the panel and the cards, which come and go: the
+ * sheet is remade for each pin, and « Partager » from the menu of another pin opens its sheet as the share starts. A
+ * region that appears with its text is often not read out, so this one stays, empty without a status.
  */
 export function ShareAnnouncement({ status }: { status: Status }) {
   return (
