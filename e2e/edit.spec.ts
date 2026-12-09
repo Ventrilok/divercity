@@ -26,7 +26,7 @@ test.beforeEach(async ({ request }) => {
 // Opens the sheet of the pin from the pins page, then its form.
 async function openForm(page: Page, name: string): Promise<void> {
   await openPinSheet(page, name);
-  await page.locator(".pins-panel").getByRole("button", { name: fr.pins.edit }).click();
+  await page.locator(".pin-sheet").getByRole("button", { name: fr.pins.edit }).click();
 }
 
 // Opening a pin centres the map on it, so the pins of the move tests start 200 m (about 60 px) from their
@@ -179,11 +179,12 @@ test("edits a pin and shows the new version", async ({ browser, request, testPin
     await page.getByLabel(fr.editor.note, { exact: true }).fill("Revue");
     await page.getByRole("button", { name: fr.editor.save }).click();
 
-    await expect(panel.getByRole("heading", { level: 3, name: renamed })).toBeFocused();
-    await expect(panel.getByText("Revue", { exact: true })).toBeVisible();
+    const sheet = page.locator(".pin-sheet");
+    await expect(sheet.getByRole("heading", { level: 3, name: renamed })).toBeFocused();
+    await expect(sheet.getByText("Revue", { exact: true })).toBeVisible();
     const author = await pseudonymOf(request, diver.token);
     await expect(
-      panel.getByText(fr.pins.modified(formatDay(new Date().toISOString()), author)),
+      sheet.getByText(fr.pins.modified(formatDay(new Date().toISOString()), author)),
     ).toBeVisible();
   } finally {
     await diver.close();
@@ -249,9 +250,7 @@ test("keeps a measured depth when moving", async ({ browser, testPins }, testInf
     await expect(page.getByRole("radio", { name: fr.editor.measured })).toBeChecked();
 
     await page.getByRole("button", { name: fr.editor.cancel }).click();
-    await expect(
-      page.locator(".pins-panel").getByRole("heading", { level: 3, name }),
-    ).toBeFocused();
+    await expect(page.locator(".pin-sheet").getByRole("heading", { level: 3, name })).toBeFocused();
   } finally {
     await diver.close();
     await preparer.close();

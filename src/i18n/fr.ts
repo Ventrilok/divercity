@@ -39,7 +39,7 @@ export const fr = {
   pins: {
     title: "Épingles",
     toggle: (count: number) => (count === 1 ? "1 épingle" : `${count} épingles`),
-    seeAll: (count: number) => (count === 1 ? "Voir l'épingle" : `Voir les ${count} épingles`),
+    close: "Fermer",
     move: "Déplacer",
     more: "Autres actions",
     depthLabel: "Profondeur",

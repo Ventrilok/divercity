@@ -15,6 +15,7 @@ import {
 import { PIN_TYPES } from "./pin-types";
 import type { PinAddProps } from "./PinAdd";
 import type { PinsPanelProps } from "./PinsPanel";
+import type { PinSheetProps } from "./PinSheet";
 import type { MyDeletionsProps } from "./MyDeletions";
 import type { PinTypeFilterProps } from "./PinTypeFilter";
 import type { SheetActionsProps } from "./SheetActions";
@@ -23,7 +24,7 @@ import { actOnPin, pinById } from "./menu-state";
 import { useLinkedPin } from "./useLinkedPin";
 import { usePinDeletion } from "./usePinDeletion";
 import { usePinForm } from "./usePinForm";
-import { useShare } from "./useShare";
+import { useShare, type PinShare } from "./useShare";
 import { usePins } from "./usePins";
 import { useSessionUser } from "./useSessionUser";
 import { visiblePins } from "./visible-pins";
@@ -90,6 +91,22 @@ function sheetActionsOf(
   return { onEdit: () => actions.edit(pin), onMove: () => actions.move(pin), remove };
 }
 
+function sheetOf(
+  pin: Pin | null,
+  edit: SheetActionsProps | null,
+  onClose: () => void,
+  share: PinShare,
+): PinSheetProps | null {
+  if (!pin) return null;
+  return {
+    pin,
+    onClose,
+    actions: edit,
+    onShare: () => share.share(pin),
+    shareStatus: share.status,
+  };
+}
+
 function addOf(
   userId: string | null | undefined,
   state: PanelState,
@@ -143,6 +160,7 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
   const form = usePinForm(siteId, state, reload, setState);
   const sheetShare = useShare(sheetPin);
   const { remove, restoring, onRestore } = usePinDeletion(sheetPin, state, reload, setState);
+  const edit = userId && sheetPin ? sheetActionsOf(sheetPin, actions, remove) : null;
 
   return {
     markers: markersOf(shown, sheetPin?.id ?? null, form?.editor ?? null, state.placing),
@@ -168,15 +186,13 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
       load,
       visiblePins: shown,
       open: state.open,
-      sheetPin,
+      sheet: sheetOf(sheetPin, edit, actions.back, sheetShare),
       form,
       userId,
       lastPinId: state.lastPinId,
       onToggle: actions.toggle,
       onSelect: actions.select,
-      onBack: actions.back,
-      sheetActions: userId && sheetPin ? sheetActionsOf(sheetPin, actions, remove) : null,
-      sheetShare,
+      shareStatus: sheetShare.status,
       onLastPinFocused: actions.lastPinFocused,
     },
   };

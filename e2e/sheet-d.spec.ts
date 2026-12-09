@@ -2,7 +2,7 @@ import type { Browser, Page, TestInfo } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { BACK_TO_LIST, openPanel, openPinSheet } from "./panel";
+import { openPanel, openPinSheet, sheetOf } from "./panel";
 import { confirmPlacement, formPosition, placementCard } from "./placement";
 import type { TestPin } from "./pins-api";
 import { dragMap, readLv95 } from "./pointer";
@@ -51,7 +51,7 @@ test("marks depths read from the map", async ({ browser, page, testPins }, testI
     expect(await sign.evaluate((e) => getComputedStyle(e).fontFamily)).toContain("JetBrains Mono");
 
     await panel.getByRole("button", { name: names.none }).click();
-    const sheet = panel.locator(".pin-sheet");
+    const sheet = sheetOf(page);
     await expect(sheet.getByText(fr.pins.noDepth)).toBeVisible();
     // The type name is text, not the pin's colour: Repère's yellow on white is too pale to read.
     const typeColor = await sheet.locator(".pin-type").evaluate((e) => getComputedStyle(e).color);
@@ -72,8 +72,7 @@ test("moves a pin from its sheet", async ({ browser, testPins }, testInfo) => {
   const { page } = diver;
   try {
     await openPinSheet(page, name);
-    const panel = panelOf(page);
-    await panel.getByRole("button", { name: fr.pins.move }).click();
+    await sheetOf(page).getByRole("button", { name: fr.pins.move }).click();
 
     await placementCard(page);
     await dragMap(page, 40, 0);
@@ -113,11 +112,10 @@ async function openSheetAsDiver(
   };
 }
 
-test("hides delete behind more on a phone", async ({ browser, testPins }, testInfo) => {
-  test.skip(sizeOf(testInfo) !== "phone", "Below 600 px only");
+test("hides delete behind more", async ({ browser, testPins }, testInfo) => {
   const { page, close } = await openSheetAsDiver(browser, testInfo, testPins, "Plus");
   try {
-    const sheet = panelOf(page).locator(".pin-sheet");
+    const sheet = sheetOf(page);
     const more = sheet.getByRole("button", { name: fr.pins.more });
     await expect(sheet.getByRole("button", { name: fr.pins.remove })).toBeHidden();
     await expect(more).toHaveAttribute("aria-expanded", "false");
@@ -132,40 +130,5 @@ test("hides delete behind more on a phone", async ({ browser, testPins }, testIn
     await expect(sheet.getByRole("button", { name: fr.pins.remove })).toBeVisible();
   } finally {
     await close();
-  }
-});
-
-test("shows delete beside edit from 600 px", async ({ browser, testPins }, testInfo) => {
-  test.skip(sizeOf(testInfo) === "phone", "600 px and more only");
-  const { page, close } = await openSheetAsDiver(browser, testInfo, testPins, "Beside");
-  try {
-    const sheet = panelOf(page).locator(".pin-sheet");
-    await expect(sheet.getByRole("button", { name: fr.pins.remove })).toBeVisible();
-    const more = sheet.locator(".pin-more");
-    await expect(more).toHaveCount(1);
-    await expect(more).toBeHidden();
-    await expect(sheet.getByRole("button", { name: fr.share.button })).toBeVisible();
-  } finally {
-    await close();
-  }
-});
-
-test("goes back to every pin", async ({ browser, page, testPins }, testInfo) => {
-  const name = `Retour ${sizeOf(testInfo)} ${Date.now()}`;
-  const preparer = await openAsDiver(browser, testInfo, "c");
-  await testPins.create(preparer.token, { name, type: "wreck", at: STACK });
-  try {
-    await page.goto("/");
-    await openPanel(page);
-    const panel = panelOf(page);
-    await expect(panel.getByRole("button", { name })).toBeVisible();
-    const count = await panel.locator(".pin-list li").count();
-    await panel.getByRole("button", { name }).click();
-    const back = panel.getByRole("button", { name: BACK_TO_LIST });
-    await expect(back).toHaveText(fr.pins.seeAll(count));
-    await back.click();
-    await expect(panel.locator(".pin-list li")).toHaveCount(count);
-  } finally {
-    await preparer.close();
   }
 });
