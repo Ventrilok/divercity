@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mapBox, pointAt, screenPosition } from "./pointer";
+import { mapBox, pointAt, screenPosition, tapInView, viewAt, viewLink } from "./pointer";
 import { DEPTH_POINTS } from "./spots";
 import { expectBoudryTilesServed } from "./tiles";
 
@@ -42,9 +42,12 @@ test("shows no depth on land", async ({ page }) => {
   await expect(readoutOf(page)).toContainText("Profondeur —");
 });
 
+// Opened on the point itself: at the initial view it sits close to the top of a phone's map, under the view buttons.
 test("shows no depth north of the surveyed area", async ({ page }) => {
-  await openReadyMap(page);
-  await pointAt(page, NORTH);
+  const at = viewAt(NORTH, 14);
+  await page.goto(viewLink(at));
+  await page.waitForLoadState("networkidle");
+  await tapInView(page, NORTH, at);
   await expect(readoutOf(page)).toContainText("Profondeur —");
 });
 

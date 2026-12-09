@@ -1,21 +1,20 @@
 import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
-import { openAsDiver, sizeOf } from "./divers";
+import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test } from "./fixtures";
 import { mapBox, screenPosition } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { SPOTS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
-// The touch lands this far south of the pin: spots.ts keeps that water free of other pins.
-const BARE_SOUTH_M = 400;
-
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
 // Opening a pin eases the map to it: waits until the marker sits at the map's horizontal centre, then touches bare water.
-async function touchBareWater(page: Page, spot: { e: number; n: number }): Promise<void> {
+// The touch lands on water that spots.ts keeps free of other pins.
+async function touchBareWater(page: Page, size: Size): Promise<void> {
+  const spot = SPOTS.deselect[size];
   const map = await mapBox(page);
   const marker = page.locator(".map-area .pin-marker[data-selected='true']");
   await expect
@@ -24,7 +23,7 @@ async function touchBareWater(page: Page, spot: { e: number; n: number }): Promi
       return box ? Math.abs(box.x + box.width / 2 - (map.x + map.width / 2)) : 99;
     })
     .toBeLessThan(3);
-  const bare = screenPosition({ e: spot.e, n: spot.n - BARE_SOUTH_M }, map, spot);
+  const bare = screenPosition(SPOTS.deselectBare[size], map, spot);
   await page.mouse.click(bare.x, bare.y);
 }
 
@@ -49,7 +48,7 @@ test("deselects a pin when the map is touched elsewhere", async ({
     await expect(marker).toHaveAttribute("data-selected", "true");
     await expect(page).toHaveURL(new RegExp(`pin=${id}`));
 
-    await touchBareWater(page, SPOTS.deselect[size]);
+    await touchBareWater(page, size);
     await expect(page.getByRole("heading", { level: 3, name })).toHaveCount(0);
     await expect(marker).toHaveAttribute("data-selected", "false");
     await expect(page).not.toHaveURL(/pin=/);
@@ -78,7 +77,7 @@ test("keeps the form open when the map is touched", async ({ browser, testPins }
     await page.locator(".pins-panel").getByRole("button", { name: fr.pins.edit }).click();
     await expect(page.locator(".pin-editor")).toBeVisible();
 
-    await touchBareWater(page, SPOTS.deselect[size]);
+    await touchBareWater(page, size);
     // The touch started a reading: the form must still be there once its depth is shown.
     await expect(page.locator(".depth-readout .depth-readout-value")).toBeVisible();
     await expect(page.locator(".pin-editor")).toBeVisible();
@@ -105,7 +104,7 @@ test("keeps the sheet while measuring and closes it once the measure is off", as
 
     const measureButton = page.getByRole("button", { name: fr.measure.start });
     await measureButton.click();
-    await touchBareWater(page, SPOTS.deselect[size]);
+    await touchBareWater(page, size);
     await expect(page.getByRole("region", { name: fr.measure.label })).toContainText(fr.measure.to);
     await expect(marker).toHaveAttribute("data-selected", "true");
     const heading = page.getByRole("heading", { level: 3, name });
@@ -134,7 +133,7 @@ test("keeps the sheet while measuring and closes it once the measure is off", as
         })
         .toBe(true);
     }
-    await touchBareWater(page, SPOTS.deselect[size]);
+    await touchBareWater(page, size);
     await expect(marker).toHaveAttribute("data-selected", "false");
     await expect(page.getByRole("heading", { level: 3, name })).toHaveCount(0);
   } finally {
