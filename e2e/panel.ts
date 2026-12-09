@@ -13,11 +13,22 @@ export async function openPanel(page: Page): Promise<void> {
 export async function openPinSheet(page: Page, name: string): Promise<void> {
   await page.goto("/boudry-plage/epingles");
   await page.getByRole("link", { name: fr.pinsPage.seeOnMapNamed(name), exact: true }).click();
+  await showWholeSheet(page, name);
+}
+
+/** Below 1024 px a pin chosen on the map shows a short card at its foot: « Voir la fiche » unfolds the whole sheet. */
+export async function showWholeSheet(page: Page, name: string): Promise<void> {
+  await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
+  const open = page.getByRole("button", { name: fr.pins.openSheet });
+  if (await open.isVisible()) await open.click();
   await expect(sheetOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
 }
 
 /** The chosen pin's sheet. */
 export const sheetOf = (page: Page) => page.locator(".pin-sheet");
+
+/** The chosen pin's sheet, or below 1024 px its short card at the foot of the map while the panel is folded. */
+export const chosenPinOf = (page: Page) => page.locator(".pin-sheet, .pin-summary");
 
 /** The cross that closes the sheet. */
 export const CLOSE_SHEET = { name: fr.pins.close, exact: true };

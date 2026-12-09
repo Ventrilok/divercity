@@ -51,10 +51,10 @@ describe("panel state", () => {
     });
   });
 
-  it("opens the sheet and the panel, and asks to centre on the pin", () => {
+  it("opens the sheet, leaves the panel as it was, and asks to centre on the pin", () => {
     expect(selectPin(INITIAL_PANEL, first)).toEqual({
       view: { kind: "sheet", pinId: "first", confirmingDelete: false },
-      open: true,
+      open: false,
       focus: { point: first.point, key: 1 },
       lastPinId: "first",
       addFocus: 0,
@@ -63,6 +63,7 @@ describe("panel state", () => {
       reopen: true,
       notice: null,
     });
+    expect(selectPin({ ...INITIAL_PANEL, open: true }, first).open).toBe(true);
   });
 
   it("numbers each centring request so a repeated pin is requested again", () => {
@@ -72,7 +73,7 @@ describe("panel state", () => {
   });
 
   it("goes back to the list and remembers the last pin", () => {
-    const back = showList(selectPin(INITIAL_PANEL, first));
+    const back = showList(selectPin({ ...INITIAL_PANEL, open: true }, first));
     expect(back.view).toEqual({ kind: "list" });
     expect(back.lastPinId).toBe("first");
     expect(back.open).toBe(true);

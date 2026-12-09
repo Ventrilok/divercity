@@ -1,0 +1,75 @@
+/* On a phone, the chosen pin at the foot of the map, above the scale and the swisstopo credit. */
+.pin-summary {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 40px;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.pin-summary h3 {
+  margin: 2px 0 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.pin-summary h3:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.pin-summary p {
+  margin: 0;
+}
+
+.pin-summary-depth {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.pin-summary-depth .number {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.pin-summary-depth [data-source] {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pin-summary-depth [data-source="measured"] {
+  color: var(--success);
+}
+
+.pin-summary-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pin-summary-actions > button {
+  border-radius: 22px;
+}
+
+.pin-summary-actions > :first-child {
+  flex: 1;
+}
+
+.button-secondary.pin-summary-share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}

@@ -3,6 +3,7 @@ import { fr } from "../src/i18n/fr";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
+import { chosenPinOf } from "./panel";
 import { confirmPlacement, startPlacement } from "./placement";
 import { holdFinger, mapBox, screenPositionInView, viewAt, viewLink } from "./pointer";
 import type { TestPin } from "./pins-api";
@@ -129,7 +130,7 @@ test("keeps a short tap on a pin", async ({ browser, testPins }, testInfo) => {
     const marker = markerOf(page, name);
     await (testInfo.project.use.hasTouch ? marker.tap() : marker.click());
 
-    await expect(page.locator(".pin-sheet").getByRole("heading", { name })).toBeVisible();
+    await expect(chosenPinOf(page).getByRole("heading", { name })).toBeVisible();
     await expect(page.getByRole("menu")).toHaveCount(0);
   } finally {
     await diver.close();
@@ -195,7 +196,7 @@ test("keeps an open form", async ({ browser, testPins }, testInfo) => {
     await page.reload();
     await expectReadyAsDiver(page);
     await markerOf(page, other).click();
-    await page.locator(".pin-sheet").getByRole("button", { name: fr.pins.edit }).click();
+    await chosenPinOf(page).getByRole("button", { name: fr.pins.edit }).click();
     await expect(page.getByLabel(fr.editor.name, { exact: true })).toHaveValue(other);
     for (const item of [fr.pins.edit, fr.mapMenu.share]) {
       await foldPanel(page);
@@ -220,7 +221,7 @@ test("shares a pin from the menu", async ({ browser, testPins }, testInfo) => {
     const menu = await openPinMenu(page, name);
     await menu.getByRole("menuitem", { name: fr.mapMenu.share }).click();
 
-    const sheet = page.locator(".pin-sheet");
+    const sheet = chosenPinOf(page);
     await expect(sheet.getByRole("heading", { name })).toBeVisible();
     const link = `${String(testInfo.project.use.baseURL)}/boudry-plage?pin=${id}`;
     if (mouse) {
@@ -268,7 +269,7 @@ test("announces a pin shared from its menu", async ({ browser, testPins }, testI
     await menu.getByRole("menuitem", { name: fr.mapMenu.share }).click();
 
     await expect(status).toHaveText(fr.share.copied);
-    await expect(page.locator(".pin-sheet").getByText(fr.share.copied)).toBeVisible();
+    await expect(chosenPinOf(page).getByText(fr.share.copied)).toBeVisible();
   } finally {
     await diver.close();
   }

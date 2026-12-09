@@ -2,7 +2,7 @@ import type { Locator } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { CLOSE_SHEET, openPanel, openPinSheet, sheetOf } from "./panel";
+import { chosenPinOf, CLOSE_SHEET, openPanel, openPinSheet, sheetOf } from "./panel";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -83,7 +83,7 @@ test("brings a deleted pin back", async ({ browser, page, testPins }, testInfo) 
 
     // The restored pin opens on the map, as a pin chosen from the list does.
     await entry.getByRole("button", { name: fr.deletion.restoreNamed(name) }).click();
-    await expect(panel.getByRole("heading", { level: 3, name })).toBeFocused();
+    await expect(chosenPinOf(diver.page).getByRole("heading", { level: 3, name })).toBeFocused();
     // The reread after the restore: the pin is no longer offered under "Mes suppressions".
     await diver.page.goBack();
     await expect(diver.page.locator(".pins-table").getByText(name, { exact: true })).toBeVisible();

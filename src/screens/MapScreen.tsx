@@ -8,6 +8,8 @@ import { PinsNotice } from "../pins/PinsNotice";
 import { PinsPanel } from "../pins/PinsPanel";
 import { PinTypeFilter } from "../pins/PinTypeFilter";
 import type { PinsBoard } from "../pins/usePinsPanel";
+import { sheetPlace } from "./sheet-place";
+import { usePanelFolds } from "./usePanelFolds";
 import { useScreenTitle } from "./useScreenTitle";
 
 type MapScreenProps = {
@@ -23,6 +25,7 @@ export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
   useScreenTitle(fr.site.name);
   const failed = board.panel.load.status === "failed";
   const retry = failed ? board.retry : null;
+  const place = sheetPlace(board.panel, usePanelFolds());
   const heading = useRef<HTMLHeadingElement>(null);
   // Arriving by a link of the page just left, the keyboard lands on the map's title rather than nowhere; a sheet
   // opened on arrival keeps it.
@@ -58,6 +61,7 @@ export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
           addButton={board.add && <PinAdd {...board.add} />}
           filters={<PinTypeFilter {...board.filter} />}
           notice={(board.notice || failed) && <PinsNotice notice={board.notice} onRetry={retry} />}
+          footCard={place.footCard}
           onMapTap={board.deselect}
           onMeasureStart={board.fold}
           initialCamera={start.camera}
@@ -65,7 +69,7 @@ export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
           onViewChange={onViewChange}
         />
       </div>
-      <PinsPanel {...board.panel} />
+      <PinsPanel {...board.panel} sheet={place.panelSheet} />
     </div>
   );
 }

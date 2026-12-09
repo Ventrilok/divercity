@@ -3,7 +3,7 @@ import { wgs84ToLv95, lv95ToWgs84 } from "../src/lib/coords";
 import { formatDay, formatLv95 } from "../src/lib/format";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { CLOSE_SHEET, openPanel, sheetOf } from "./panel";
+import { chosenPinOf, CLOSE_SHEET, openPanel, sheetOf } from "./panel";
 import { pseudonymOf } from "./pins-api";
 import { mapBox } from "./pointer";
 import { SPOTS, STACK } from "./spots";
@@ -80,7 +80,7 @@ test("opens the sheet from the map and centres the map on the pin", async ({
       .locator(".map-area")
       .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
     await marker.click();
-    await expect(sheetOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
+    await expect(chosenPinOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
     await expect
       .poll(async () => {
         const box = await marker.boundingBox();

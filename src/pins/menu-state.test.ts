@@ -54,7 +54,7 @@ describe("« Partager » in a pin's menu", () => {
   it("opens the pin's sheet, with the map brought to the pin", () => {
     const state = openFromMenu(INITIAL_PANEL, wreck);
     expect(state.view).toEqual({ kind: "sheet", pinId: "wreck", confirmingDelete: false });
-    expect(state.open).toBe(true);
+    expect(state.open).toBe(false);
     expect(state.focus?.point).toEqual(wreck.point);
   });
 

@@ -63,10 +63,10 @@ describe("a deletion that went through", () => {
 });
 
 describe("a pin put back online", () => {
-  it("opens its sheet, centred on the map, with the panel open", () => {
+  it("opens its sheet, centred on the map, as a tap on its pin does", () => {
     const state = restored(INITIAL_PANEL, pin);
     expect(state.view).toEqual({ kind: "sheet", pinId: "wreck", confirmingDelete: false });
-    expect(state.open).toBe(true);
+    expect(state.open).toBe(false);
     expect(state.focus?.point).toEqual(pin.point);
   });
 

@@ -61,13 +61,13 @@ export function askToFinishEditing(state: PanelState): PanelState {
   return { ...state, notice: "finishEditing", open: state.open || state.placing === null };
 }
 
+/** The panel stays as it was: folded, the map shows the pin's short card; unfolded, the sheet replaces the list. */
 export function selectPin(state: PanelState, pin: Pin): PanelState {
   // A form in progress is never replaced by a sheet.
   if (state.view.kind === "editor") return askToFinishEditing(state);
   return {
     ...state,
     view: { kind: "sheet", pinId: pin.id, confirmingDelete: false },
-    open: true,
     focus: { point: pin.point, key: (state.focus?.key ?? 0) + 1 },
     lastPinId: pin.id,
     placing: null,
