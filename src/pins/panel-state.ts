@@ -170,6 +170,11 @@ export function saved(state: PanelState, pin: Pin): PanelState {
   return selectPin({ ...state, view: { kind: "list" } }, pin);
 }
 
+/** The map has moved to the focus request: a later return to the map keeps the view the diver leaves. */
+export function focused(state: PanelState): PanelState {
+  return state.focus ? { ...state, focus: null } : state;
+}
+
 // "Add a pin" has taken the keyboard back: a later remount must not do it again.
 export function addFocused(state: PanelState): PanelState {
   return { ...state, addFocus: 0 };

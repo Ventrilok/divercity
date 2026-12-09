@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { foldPanel, INITIAL_PANEL } from "./panel-state";
+import { focused, foldPanel, INITIAL_PANEL } from "./panel-state";
 
 describe("folding the panel", () => {
   it("folds an open panel and keeps what it shows", () => {
@@ -10,5 +10,13 @@ describe("folding the panel", () => {
   it("leaves a folded panel as it is", () => {
     const folded = { ...INITIAL_PANEL, open: false };
     expect(foldPanel(folded)).toEqual(folded);
+  });
+});
+
+describe("the map's focus request", () => {
+  it("is cleared once the map has moved, so a return to the map keeps its view", () => {
+    const asked = { ...INITIAL_PANEL, focus: { point: { lat: 46.95, lon: 6.87 }, key: 3 } };
+    expect(focused(asked).focus).toBeNull();
+    expect(focused(INITIAL_PANEL)).toBe(INITIAL_PANEL);
   });
 });

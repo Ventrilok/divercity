@@ -36,7 +36,7 @@ type Address = { pathname: string; search: string; hash: string };
  * sent before the screens had addresses. Null for any other address.
  */
 export function homeRedirect({ pathname, search, hash }: Address): string | null {
-  return pathname === "/" ? SCREEN_PATHS.map + search + hash : null;
+  return pathname === "/" || pathname === "/index.html" ? SCREEN_PATHS.map + search + hash : null;
 }
 
 /** The sign-in page, with the page to come back to once signed in. */
