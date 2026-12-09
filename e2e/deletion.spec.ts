@@ -123,7 +123,7 @@ test("keeps the pin when the diver changes their mind", async ({
     await expect(panel.getByText(fr.deletion.confirm)).toHaveCount(0);
     await expect(panel.getByRole("button", { name: fr.pins.remove })).toBeFocused();
     await panel.getByRole("button", CLOSE_SHEET).click();
-    await expect(diver.page.locator(".pins-panel").getByRole("button", { name })).toBeVisible();
+    await expect(panel).toHaveCount(0);
 
     // A visitor can open the sheet, but not delete from it.
     await openPinSheet(page, name);

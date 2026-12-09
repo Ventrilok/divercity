@@ -2,8 +2,9 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { lv95ToWgs84 } from "../src/lib/coords";
-import { viewAt, viewLink } from "./pointer";
+import { cardLiftPx } from "../src/map/card-lift";
+import { cardOnMap } from "./panel";
+import { mapBox, viewAt, viewLink } from "./pointer";
 import { MEASURE, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -103,7 +104,8 @@ test("centres the map on the pin it opens, from wherever the map was left", asyn
   page,
   testPins,
 }, testInfo) => {
-  const name = `Centre ${sizeOf(testInfo)} ${Date.now()}`;
+  const size = sizeOf(testInfo);
+  const name = `Centre ${size} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");
   try {
     await testPins.create(diver.token, { name, type: "wreck", at: STACK });
@@ -115,15 +117,22 @@ test("centres the map on the pin it opens, from wherever the map was left", asyn
       dispatchEvent(new PopStateEvent("popstate"));
     });
     await page.getByRole("link", { name: fr.pinsPage.seeOnMapNamed(name), exact: true }).click();
-    const pin = lv95ToWgs84(STACK);
+    const marker = page
+      .locator(".map-area")
+      .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
     await expect
-      .poll(() => {
-        const at = new URL(page.url()).searchParams;
-        const lat = Number(at.get("lat"));
-        const lon = Number(at.get("lon"));
-        return Math.abs(lat - pin.lat) < 0.0002 && Math.abs(lon - pin.lon) < 0.0002;
+      .poll(async () => {
+        const box = await marker.boundingBox();
+        const map = await mapBox(page);
+        if (!box) return Number.POSITIVE_INFINITY;
+        // The tip sits in the middle of the map, lifted when the pin's card hangs under it.
+        const lift = cardOnMap(size) ? cardLiftPx(map.height) : 0;
+        return Math.max(
+          Math.abs(box.x + box.width / 2 - (map.x + map.width / 2)),
+          Math.abs(box.y + box.height - (map.y + map.height / 2 - lift)),
+        );
       })
-      .toBe(true);
+      .toBeLessThanOrEqual(2);
   } finally {
     await diver.close();
   }

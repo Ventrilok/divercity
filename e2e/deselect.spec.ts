@@ -12,8 +12,9 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-// Opening a pin eases the map to it: waits until the marker sits at the map's horizontal centre, then touches bare water.
-// The touch lands on water that spots.ts keeps free of other pins.
+// Opening a pin eases the map to it: waits until the marker sits at the map's horizontal centre, then touches bare water
+// where it lies from the pin, wherever the pin's card has lifted it. The touch lands on water that spots.ts keeps
+// free of other pins.
 async function touchBareWater(page: Page, size: Size): Promise<void> {
   const spot = SPOTS.deselect[size];
   const map = await mapBox(page);
@@ -24,8 +25,12 @@ async function touchBareWater(page: Page, size: Size): Promise<void> {
       return box ? Math.abs(box.x + box.width / 2 - (map.x + map.width / 2)) : 99;
     })
     .toBeLessThan(3);
+  const box = await marker.boundingBox();
+  if (!box) throw new Error("The chosen marker has no box");
   const bare = screenPosition(SPOTS.deselectBare[size], map, spot);
-  await page.mouse.click(bare.x, bare.y);
+  const tip = { x: box.x + box.width / 2, y: box.y + box.height };
+  const centre = { x: map.x + map.width / 2, y: map.y + map.height / 2 };
+  await page.mouse.click(tip.x + bare.x - centre.x, tip.y + bare.y - centre.y);
 }
 
 test("deselects a pin when the map is touched elsewhere", async ({
@@ -109,8 +114,9 @@ test("keeps the sheet while measuring and closes it once the measure is off", as
     await expect(page.getByRole("region", { name: fr.measure.label })).toContainText(fr.measure.to);
     await expect(marker).toHaveAttribute("data-selected", "true");
     const heading = page.getByRole("heading", { level: 3, name });
-    // Below 1024 px the pin's short card leaves the foot of the map to the measure; wider, the panel keeps the sheet.
-    if (size !== "desktop") await expect(heading).toBeHidden();
+    // On a phone the pin's short card leaves the foot of the map to the measure; wider, the sheet is a card on
+    // the map, and it stays.
+    if (size === "phone") await expect(heading).toBeHidden();
     else await expect(heading).toBeVisible();
 
     await measureButton.click();

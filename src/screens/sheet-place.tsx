@@ -6,7 +6,11 @@ import { PinSummary } from "../pins/PinSummary";
 import type { PinsPanelProps } from "../pins/PinsPanel";
 import { sheetCard } from "./sheet-card";
 
-type SheetPlace = { panelSheet: PinSheetProps | null; footCard: ReactNode; mapCard: MapCard | null };
+type SheetPlace = {
+  panelSheet: PinSheetProps | null;
+  footCard: ReactNode;
+  mapCard: MapCard | null;
+};
 
 /**
  * Where the chosen pin's sheet shows. Wider than a phone, as a card held at the pin, the panel keeping the list. On a
