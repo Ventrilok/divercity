@@ -1,22 +1,12 @@
+import type { ReactNode } from "react";
 import { fr } from "../i18n/fr";
 
-export function SignInLinks({
-  onForgot,
-  onSignUp,
-}: {
-  onForgot: () => void;
-  onSignUp: () => void;
-}) {
+export function SignInLinks({ forgot, signUp }: { forgot: ReactNode; signUp: ReactNode }) {
   return (
     <>
-      <button type="button" className="auth-switch" onClick={onForgot}>
-        {fr.auth.forgot}
-      </button>
+      {forgot}
       <p>
-        {fr.auth.noAccount}{" "}
-        <button type="button" className="auth-switch" onClick={onSignUp}>
-          {fr.auth.createAccount}
-        </button>
+        {fr.auth.noAccount} {signUp}
       </p>
     </>
   );

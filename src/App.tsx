@@ -8,11 +8,13 @@ import { usePinsPanel } from "./pins/usePinsPanel";
 import { MapScreen } from "./screens/MapScreen";
 import { PinsScreen } from "./screens/PinsScreen";
 import { AboutScreen } from "./screens/AboutScreen";
+import { AuthScreen } from "./screens/AuthScreen";
 import { ContactScreen } from "./screens/ContactScreen";
 import { PlainScreen } from "./screens/PlainScreen";
 import { AppHeader } from "./shell/AppHeader";
 import { MainNav } from "./shell/MainNav";
 import { PhoneMenu } from "./shell/PhoneMenu";
+import { SignInLink } from "./shell/SignInLink";
 import { SideMenu } from "./shell/SideMenu";
 import { TabBar } from "./shell/TabBar";
 import { ThemeButton } from "./theme/ThemeButton";
@@ -24,10 +26,15 @@ type AppProps = { linkExpired: boolean; passwordRecovery: boolean };
 // sign-in screens do not.
 const IN_APP: ReadonlySet<Screen | null> = new Set<Screen>(["map", "pins", "profile"]);
 
-type CurrentScreenProps = { screen: Screen | null; map: ReactNode; pins: ReactNode };
+type CurrentScreenProps = {
+  screen: Screen | null;
+  map: ReactNode;
+  pins: ReactNode;
+  linkExpired: boolean;
+};
 
 /** The screen the address names; the map and the pins come ready, as they share the pins and the view. */
-function CurrentScreen({ screen, map, pins }: CurrentScreenProps) {
+function CurrentScreen({ screen, map, pins, linkExpired }: CurrentScreenProps) {
   switch (screen) {
     case "map":
       return map;
@@ -37,6 +44,10 @@ function CurrentScreen({ screen, map, pins }: CurrentScreenProps) {
       return <AboutScreen />;
     case "contact":
       return <ContactScreen />;
+    case "signIn":
+    case "signUp":
+    case "forgotPassword":
+      return <AuthScreen page={screen} linkExpired={linkExpired} />;
     default:
       return <PlainScreen key={screen} screen={screen} />;
   }
@@ -57,7 +68,12 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
         nav={<MainNav screen={screen} />}
         theme={<ThemeButton />}
         phoneMenu={<PhoneMenu screen={screen} theme={<ThemeChoices />} />}
-        account={<AccountButton linkExpired={linkExpired} passwordRecovery={passwordRecovery} />}
+        account={
+          <AccountButton
+            passwordRecovery={passwordRecovery}
+            signInLink={<SignInLink screen={screen} />}
+          />
+        }
       />
       <div className="app-main">
         {IN_APP.has(screen) && <SideMenu screen={screen} pinCount={pinCount} />}
@@ -65,6 +81,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
           screen={screen}
           map={<MapScreen board={board} link={link} view={view} onViewChange={setView} />}
           pins={<PinsScreen board={board} />}
+          linkExpired={linkExpired}
         />
       </div>
       {IN_APP.has(screen) && <TabBar screen={screen} pinCount={pinCount} />}

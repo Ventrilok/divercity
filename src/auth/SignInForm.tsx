@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { fr } from "../i18n/fr";
 import { ResendButton } from "./ResendButton";
 import { SignInFields } from "./SignInFields";
@@ -16,13 +16,13 @@ const PROBLEMS: Partial<Record<SignInStatus, string>> = {
 };
 
 type SignInFormProps = {
-  onClose: () => void;
   message: string | null;
-  onSignUp: () => void;
-  onForgot: () => void;
+  /** The links to the other account pages: the screen makes them, as it knows the addresses. */
+  forgotLink: ReactNode;
+  signUpLink: ReactNode;
 };
 
-export function SignInForm({ onClose, message, onSignUp, onForgot }: SignInFormProps) {
+export function SignInForm({ message, forgotLink, signUpLink }: SignInFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [token, setToken] = useState<string | null>(null);
@@ -45,7 +45,9 @@ export function SignInForm({ onClose, message, onSignUp, onForgot }: SignInFormP
 
   return (
     <form onSubmit={signIn}>
-      <h2 id="auth-title">{fr.auth.title}</h2>
+      <h2 id="auth-title" tabIndex={-1}>
+        {fr.auth.title}
+      </h2>
       {message && <p role="alert">{message}</p>}
       <SignInFields email={email} password={password} onEmail={setEmail} onPassword={setPassword} />
       <div role="group" aria-label={fr.auth.captcha}>
@@ -62,10 +64,7 @@ export function SignInForm({ onClose, message, onSignUp, onForgot }: SignInFormP
         />
       )}
       {status === "resent" && <p role="status">{fr.auth.resent(unconfirmedEmail)}</p>}
-      <SignInLinks onForgot={onForgot} onSignUp={onSignUp} />
-      <button type="button" className="button-secondary" onClick={onClose}>
-        {fr.auth.close}
-      </button>
+      <SignInLinks forgot={forgotLink} signUp={signUpLink} />
     </form>
   );
 }

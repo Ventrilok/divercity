@@ -22,3 +22,9 @@ export function navigate(href: string): void {
   window.history.pushState(null, "", href);
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
+
+/** Opens another screen in place of this one: the back button then skips the one left. */
+export function replaceScreen(href: string): void {
+  window.history.replaceState(null, "", href);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+}

@@ -69,7 +69,6 @@ test("rings « Modifier » and « Enregistrer » outside, and draws input border
 });
 
 test("draws the sign-in e-mail field with a dark border", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Se connecter" }).click();
-  expect(await borderOf(page, ".sign-in-dialog input")).toBe(SECOND_GREY);
+  await page.goto("/connexion");
+  expect(await borderOf(page, ".auth-page input")).toBe(SECOND_GREY);
 });

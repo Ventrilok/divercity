@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { fr } from "../src/i18n/fr";
 import { newDiver, openAsDiver } from "./divers";
 import { signUp } from "./session";
 import { expectSupabaseRunning } from "./supabase";
@@ -63,8 +64,8 @@ test("fits a 360 px phone", async ({ page }, testInfo) => {
 
 test("signs in from the header", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("banner").getByRole("button", { name: "Se connecter" }).click();
-  await expect(page.getByRole("dialog", { name: "Connexion" })).toBeVisible();
+  await page.getByRole("banner").getByRole("link", { name: fr.auth.signIn }).click();
+  await expect(page.getByRole("heading", { name: fr.auth.title })).toBeFocused();
 });
 
 test("cuts a long pseudonym with an ellipsis from 768 px", async ({ page }, testInfo) => {

@@ -1,14 +1,13 @@
 import { fr } from "../i18n/fr";
-import { Icon } from "../ui/Icon";
 import { initials } from "./initials";
 
-type AccountOpenerProps = { signedIn: boolean; displayName: string | null; onOpen: () => void };
+type AccountOpenerProps = { displayName: string | null; onOpen: () => void };
 
-// The header button: « Se connecter » for a visitor, the pseudonym for a signed-in diver.
-export function AccountOpener({ signedIn, displayName, onOpen }: AccountOpenerProps) {
+// The header button of a signed-in diver: the pseudonym, behind its initials on a phone.
+export function AccountOpener({ displayName, onOpen }: AccountOpenerProps) {
   // Until the pseudonym is read, or if it cannot be, the button still has a name.
   const label = displayName ?? fr.account.title;
-  return signedIn ? (
+  return (
     <button
       type="button"
       className="account-button"
@@ -18,12 +17,6 @@ export function AccountOpener({ signedIn, displayName, onOpen }: AccountOpenerPr
       onClick={onOpen}
     >
       <span className="account-name">{label}</span>
-    </button>
-  ) : (
-    // Below 768 px a person stands for « Se connecter », which stays the button's name.
-    <button type="button" className="account-button button-secondary" onClick={onOpen}>
-      <Icon name="person" className="account-person" />
-      <span className="account-sign-in">{fr.auth.signIn}</span>
     </button>
   );
 }

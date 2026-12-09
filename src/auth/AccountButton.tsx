@@ -1,19 +1,20 @@
-import { useState } from "react";
-import { fr } from "../i18n/fr";
+import { useState, type ReactNode } from "react";
 import { AccountDialog } from "./AccountDialog";
 import "./auth.css";
 import { AccountOpener } from "./AccountOpener";
 import { NewPasswordDialog } from "./NewPasswordDialog";
-import { SignInDialog } from "./SignInDialog";
 import { useAccount } from "./useAccount";
 
-type AccountButtonProps = { linkExpired: boolean; passwordRecovery: boolean };
+type AccountButtonProps = {
+  passwordRecovery: boolean;
+  /** « Se connecter », a link to the sign-in page: the shell makes it, as it knows the addresses. */
+  signInLink: ReactNode;
+};
 
-// The sign-in window opens at once when the page was reached through an expired link; the new-password window
-// opens once the reset link has signed the diver in.
-export function AccountButton({ linkExpired, passwordRecovery }: AccountButtonProps) {
+// The new-password window opens once the reset link has signed the diver in.
+export function AccountButton({ passwordRecovery, signInLink }: AccountButtonProps) {
   const { account, displayName, setDisplayName } = useAccount();
-  const [dialogOpen, setDialogOpen] = useState(linkExpired);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [recoveryOpen, setRecoveryOpen] = useState(passwordRecovery);
   const close = () => setDialogOpen(false);
 
@@ -27,18 +28,8 @@ export function AccountButton({ linkExpired, passwordRecovery }: AccountButtonPr
 
   return (
     <>
-      {account !== undefined && (
-        <AccountOpener
-          signedIn={account !== null}
-          displayName={displayName}
-          onOpen={() => setDialogOpen(true)}
-        />
-      )}
-      <SignInDialog
-        open={dialogOpen && !account}
-        onClose={close}
-        message={linkExpired ? fr.auth.linkExpired : null}
-      />
+      {account === null && signInLink}
+      {account && <AccountOpener displayName={displayName} onOpen={() => setDialogOpen(true)} />}
       <NewPasswordDialog open={recoveryOpen && !!account} onClose={() => setRecoveryOpen(false)} />
       {account && (
         <AccountDialog

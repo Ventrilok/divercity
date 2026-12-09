@@ -63,7 +63,7 @@ test("answers an address that already has an account exactly like a new one", as
   const other = await context.newPage();
   const second = { ...first, displayName: newDiver(`dup2-${testInfo.project.name}`).displayName };
   await fillSignUp(other, second);
-  await expect(other.locator("dialog [role=status]")).toHaveText(fr.signUp.sent(first.email));
+  await expect(other.locator("main [role=status]")).toHaveText(fr.signUp.sent(first.email));
   await context.close();
 
   const { url, publishableKey } = supabaseEnv();
@@ -74,11 +74,12 @@ test("answers an address that already has an account exactly like a new one", as
   expect(await response.json()).toEqual([]);
 });
 
-test("moves focus to the title of the screen it switches to", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: fr.auth.signIn }).click();
-  await page.getByRole("button", { name: fr.auth.createAccount }).click();
+test("moves focus to the title of the page it switches to", async ({ page }) => {
+  await page.goto("/connexion");
+  await page.getByRole("link", { name: fr.auth.createAccount }).click();
+  await expect(page).toHaveURL(/\/inscription$/);
   await expect(page.getByRole("heading", { name: fr.signUp.title })).toBeFocused();
-  await page.getByRole("dialog").getByRole("button", { name: fr.signUp.signIn }).click();
+  await page.getByRole("main").getByRole("link", { name: fr.signUp.signIn }).click();
+  await expect(page).toHaveURL(/\/connexion$/);
   await expect(page.getByRole("heading", { name: fr.auth.title })).toBeFocused();
 });
