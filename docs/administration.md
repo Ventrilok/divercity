@@ -82,6 +82,8 @@ Contrôles à faire sur le projet Supabase hébergé avant d'ouvrir les inscript
   journal d'audit du compte. Les règles RLS de `auth.audit_log_entries` peuvent rendre cette purge sans effet,
   sans erreur : le vérifier.
 - `lower('ÉLODIE')` donne `élodie` en ligne comme en local (unicité sans tenir compte des majuscules).
+- `normalize('Ｍarin', nfkc)` donne `Marin` en ligne comme en local (unicité sans tenir compte des variantes de
+  lettres).
 - Un profil refusé par la base à l'inscription se lit toujours « Ce pseudonyme n'a pas pu être enregistré ».
 
 **Réglages Authentification**

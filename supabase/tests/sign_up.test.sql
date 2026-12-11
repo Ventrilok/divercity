@@ -1,5 +1,5 @@
 begin;
-select plan(14);
+select plan(16);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('11111111-1111-1111-1111-111111111111', 'a@example.test', '{"display_name": "Marin"}'),
@@ -14,10 +14,14 @@ select throws_ok($$insert into auth.users (id, email, raw_user_meta_data) values
 select is((select count(*) from auth.users where email = 'c@example.test'), 0::bigint,
   'a refused sign-up leaves no account');
 select throws_ok($$insert into auth.users (id, email, raw_user_meta_data) values
+  ('55555555-5555-5555-5555-555555555555', 'e@example.test', '{"display_name": "\uFF2Darin"}')$$,
+  '23505', null, 'a sign-up cannot take a pseudonym that differs only by look-alike letters');
+select throws_ok($$insert into auth.users (id, email, raw_user_meta_data) values
   ('44444444-4444-4444-4444-444444444444', 'd@example.test', '{"display_name": " Corail"}')$$,
   '23514', null, 'a sign-up with an invalid pseudonym is refused');
 set local role anon;
 select ok(public.display_name_taken('mARIN'), 'a visitor learns a pseudonym is taken, whatever its capitals');
+select ok(public.display_name_taken(E'\uFF2Darin'), 'a visitor learns a pseudonym is taken, whatever its look-alike letters');
 select ok(not public.display_name_taken('Corail'), 'a free pseudonym is reported free');
 reset role;
 select function_returns('public', 'display_name_taken', array['text'], 'boolean',
