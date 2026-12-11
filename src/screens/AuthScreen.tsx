@@ -30,6 +30,12 @@ export function AuthScreen({ page, linkExpired, pinCount }: AuthScreenProps) {
       {text}
     </Link>
   );
+  // A new tab, so the form keeps what the diver typed.
+  const rules = (target: "terms" | "privacy") => (
+    <a href={SCREEN_PATHS[target]} target="_blank" rel="noopener">
+      {fr.signUp.legal[target]}
+    </a>
+  );
   return (
     <AuthPage pinCount={pinCount}>
       {page === "signIn" && (
@@ -39,7 +45,19 @@ export function AuthScreen({ page, linkExpired, pinCount }: AuthScreenProps) {
           signUpLink={to("signUp", fr.auth.createAccount)}
         />
       )}
-      {page === "signUp" && <SignUpForm signInLink={to("signIn", fr.signUp.signIn)} />}
+      {page === "signUp" && (
+        <SignUpForm
+          signInLink={to("signIn", fr.signUp.signIn)}
+          legal={
+            <>
+              {fr.signUp.legal.start}
+              {rules("terms")}
+              {fr.signUp.legal.and}
+              {rules("privacy")}.
+            </>
+          }
+        />
+      )}
       {page === "forgotPassword" && (
         <ForgotPasswordForm signInLink={to("signIn", fr.forgot.back)} />
       )}

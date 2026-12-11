@@ -11,6 +11,7 @@ export const frScreens = {
       contact: "Contact",
       about: "À propos",
       privacy: "Confidentialité",
+      terms: "Conditions d'utilisation",
     },
     notFound: {
       title: "Page introuvable",

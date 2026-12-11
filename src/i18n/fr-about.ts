@@ -1,5 +1,5 @@
 /** A page of the site that prose links to. */
-export type ProsePage = "contact" | "privacy";
+export type ProsePage = "contact" | "privacy" | "terms";
 
 /**
  * A piece of prose: plain text, text in bold, a link to a page of the site, to its source code or elsewhere,
@@ -69,6 +69,19 @@ const sites: Section = {
   ],
 };
 
+const rules: Section = {
+  title: "Règles et confidentialité",
+  body: [
+    [
+      "Ce que DiverCity fait de vos données est expliqué dans la ",
+      { link: "politique de confidentialité", to: "privacy" },
+      ", les règles de la carte dans les ",
+      { link: "conditions d’utilisation", to: "terms" },
+      ".",
+    ],
+  ],
+};
+
 export const frAbout = {
   about: {
     title: "Une carte de plongée tenue par les plongeurs",
@@ -90,6 +103,6 @@ export const frAbout = {
         },
       },
     },
-    sections: [data, care, team, sites],
+    sections: [data, care, team, sites, rules],
   },
 };

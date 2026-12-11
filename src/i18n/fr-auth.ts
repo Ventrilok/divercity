@@ -41,6 +41,12 @@ export const frAuth = {
     nameRefused: "Ce pseudonyme n'a pas pu être enregistré. Choisissez-en un autre.",
     weakPassword: "Mot de passe trop court\u00a0: 8 caractères au moins.",
     failed: "Création impossible. Réessayez dans un moment.",
+    legal: {
+      start: "En créant un compte, vous acceptez les ",
+      terms: "conditions d'utilisation",
+      and: " et la ",
+      privacy: "politique de confidentialité",
+    },
     haveAccount: "Déjà un compte\u00a0?",
     signIn: "Se connecter",
   },

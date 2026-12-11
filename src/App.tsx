@@ -14,6 +14,7 @@ import { ContactScreen } from "./screens/ContactScreen";
 import { PlainScreen } from "./screens/PlainScreen";
 import { PrivacyScreen } from "./screens/PrivacyScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
+import { TermsScreen } from "./screens/TermsScreen";
 import { AppHeader } from "./shell/AppHeader";
 import { MainNav } from "./shell/MainNav";
 import { PhoneMenu } from "./shell/PhoneMenu";
@@ -26,8 +27,8 @@ import { ThemeChoices } from "./theme/ThemeChoices";
 
 type AppProps = { linkExpired: boolean; passwordRecovery: boolean };
 
-// The screens of the application itself carry the side menu, or the tabs on a phone; Contact, À propos, the
-// privacy policy and the sign-in screens do not.
+// The screens of the application itself carry the side menu, or the tabs on a phone; Contact, À propos, the rules
+// and the sign-in screens do not.
 const IN_APP: ReadonlySet<Screen | null> = new Set<Screen>(["map", "pins", "profile"]);
 
 type CurrentScreenProps = {
@@ -44,6 +45,7 @@ const PAGES: Partial<Record<Screen, () => ReactNode>> = {
   about: AboutScreen,
   contact: ContactScreen,
   privacy: PrivacyScreen,
+  terms: TermsScreen,
 };
 
 /** The screen the address names; the map, the pins and the profile come ready, as they share state with the header. */

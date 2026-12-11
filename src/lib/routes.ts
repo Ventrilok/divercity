@@ -9,6 +9,7 @@ export const SCREEN_PATHS = {
   contact: "/contact",
   about: "/a-propos",
   privacy: "/confidentialite",
+  terms: "/conditions-utilisation",
 } as const;
 
 /** The part of À propos that tells how to contribute, as the menu links to it. */

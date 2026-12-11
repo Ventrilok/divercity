@@ -19,8 +19,14 @@ const PROBLEMS: Partial<Record<SignUpStatus, string>> = {
 // These are the pseudonym's: their message sits under that field.
 const NAME_PROBLEMS: SignUpStatus[] = ["taken", "invalid", "name-refused"];
 
-/** The link to sign in instead: the screen makes it, as it knows the addresses. */
-export function SignUpForm({ signInLink }: { signInLink: ReactNode }) {
+type SignUpFormProps = {
+  /** The link to sign in instead: the screen makes it, as it knows the addresses. */
+  signInLink: ReactNode;
+  /** The sentence that sends to the terms of use and the privacy policy, with its links. */
+  legal: ReactNode;
+};
+
+export function SignUpForm({ signInLink, legal }: SignUpFormProps) {
   const [account, setAccount] = useState<NewAccount>({ displayName: "", email: "", password: "" });
   const [token, setToken] = useState<string | null>(null);
   // A token works once: a new widget is mounted after each send.
@@ -53,6 +59,7 @@ export function SignUpForm({ signInLink }: { signInLink: ReactNode }) {
       <div role="group" aria-label={fr.auth.captcha}>
         <Turnstile key={widgetRun} siteKey={SITE_KEY} onToken={setToken} />
       </div>
+      <p>{legal}</p>
       <button type="submit" className="button-primary" disabled={sendOff}>
         {busy ? fr.signUp.submitting : fr.signUp.submit}
       </button>
