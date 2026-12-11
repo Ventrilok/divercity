@@ -1,6 +1,215 @@
-<p>Ouvrez ce lien pour choisir un nouveau mot de passe :</p>
-<p><a href="{{ .ConfirmationURL }}">Choisir un nouveau mot de passe</a></p>
-<p>
-  Ce lien ne sert qu'une fois et expire au bout d'une heure. Si vous n'avez rien demandé, ignorez ce
-  message : votre mot de passe ne change pas.
-</p>
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>Choisissez un nouveau mot de passe</title>
+  </head>
+  <body style="margin: 0; padding: 0; background: #eceef0">
+    <!-- The line a mail app shows under the subject, before the message is opened. -->
+    <div style="display: none; max-height: 0; overflow: hidden">
+      Le lien pour changer le mot de passe de votre compte DiverCity.
+    </div>
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      style="background: #eceef0"
+    >
+      <tr>
+        <td align="center" style="padding: 32px 16px">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="max-width: 560px; background: #ffffff; border-radius: 16px"
+          >
+            <tr>
+              <td
+                style="
+                  padding: 28px 32px 0 32px;
+                  font-family:
+                    Inter,
+                    -apple-system,
+                    &quot;Segoe UI&quot;,
+                    Helvetica,
+                    Arial,
+                    sans-serif;
+                  font-size: 18px;
+                  line-height: 24px;
+                  font-weight: 700;
+                  color: #111111;
+                "
+              >
+                DiverCity
+              </td>
+            </tr>
+            <!-- The map's water colours, shallow to deep: the site's mark, drawn without an image. -->
+            <tr>
+              <td style="padding: 12px 32px 0 32px">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td
+                      height="6"
+                      style="height: 6px; background: #c6e0ec; font-size: 0; line-height: 0"
+                    >
+                      &nbsp;
+                    </td>
+                    <td
+                      height="6"
+                      style="height: 6px; background: #b3d5e6; font-size: 0; line-height: 0"
+                    >
+                      &nbsp;
+                    </td>
+                    <td
+                      height="6"
+                      style="height: 6px; background: #9dc8de; font-size: 0; line-height: 0"
+                    >
+                      &nbsp;
+                    </td>
+                    <td
+                      height="6"
+                      style="height: 6px; background: #88bad5; font-size: 0; line-height: 0"
+                    >
+                      &nbsp;
+                    </td>
+                    <td
+                      height="6"
+                      style="height: 6px; background: #74abcb; font-size: 0; line-height: 0"
+                    >
+                      &nbsp;
+                    </td>
+                    <td
+                      height="6"
+                      style="height: 6px; background: #629dc0; font-size: 0; line-height: 0"
+                    >
+                      &nbsp;
+                    </td>
+                    <td
+                      height="6"
+                      style="height: 6px; background: #538fb5; font-size: 0; line-height: 0"
+                    >
+                      &nbsp;
+                    </td>
+                    <td
+                      height="6"
+                      style="height: 6px; background: #4480a8; font-size: 0; line-height: 0"
+                    >
+                      &nbsp;
+                    </td>
+                    <td
+                      height="6"
+                      style="height: 6px; background: #37719a; font-size: 0; line-height: 0"
+                    >
+                      &nbsp;
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 28px 32px 0 32px;
+                  font-family:
+                    Inter,
+                    -apple-system,
+                    &quot;Segoe UI&quot;,
+                    Helvetica,
+                    Arial,
+                    sans-serif;
+                  color: #111111;
+                "
+              >
+                <h1
+                  style="margin: 0 0 12px 0; font-size: 22px; line-height: 28px; font-weight: 700"
+                >
+                  Choisissez un nouveau mot de passe
+                </h1>
+                <p style="margin: 0; font-size: 15px; line-height: 23px">
+                  Vous avez demandé à changer le mot de passe de votre compte DiverCity.
+                </p>
+              </td>
+            </tr>
+            <!-- The only link before the footer: the tests open the first link of the message. -->
+            <tr>
+              <td style="padding: 24px 32px 0 32px">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="background: #ff7a1a; border-radius: 22px">
+                      <a
+                        href="{{ .ConfirmationURL }}"
+                        style="
+                          display: inline-block;
+                          padding: 12px 24px;
+                          font-family:
+                            Inter,
+                            -apple-system,
+                            &quot;Segoe UI&quot;,
+                            Helvetica,
+                            Arial,
+                            sans-serif;
+                          font-size: 15px;
+                          line-height: 20px;
+                          font-weight: 600;
+                          color: #111111;
+                          text-decoration: none;
+                          border-radius: 22px;
+                        "
+                        >Choisir un nouveau mot de passe</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 24px 32px 28px 32px;
+                  font-family:
+                    Inter,
+                    -apple-system,
+                    &quot;Segoe UI&quot;,
+                    Helvetica,
+                    Arial,
+                    sans-serif;
+                  font-size: 13px;
+                  line-height: 20px;
+                  color: #555555;
+                "
+              >
+                Ce lien ne sert qu'une fois et expire au bout d'une heure. Si vous n'avez rien
+                demandé, ignorez ce message&nbsp;: votre mot de passe ne change pas.
+              </td>
+            </tr>
+          </table>
+          <p
+            style="
+              margin: 16px 0 0 0;
+              font-family:
+                Inter,
+                -apple-system,
+                &quot;Segoe UI&quot;,
+                Helvetica,
+                Arial,
+                sans-serif;
+              font-size: 12px;
+              line-height: 18px;
+              color: #555555;
+            "
+          >
+            DiverCity, la carte collaborative des sites de plongée&nbsp;:
+            <a href="https://divercity.me" style="color: #555555">divercity.me</a>
+          </p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
