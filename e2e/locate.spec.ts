@@ -5,6 +5,7 @@ import { sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { mapBox, viewAt, viewLink } from "./pointer";
 import { MEASURE, SPOTS } from "./spots";
+import { chooseView } from "./views";
 
 type Permission = "granted" | "unset" | "denied";
 
@@ -84,6 +85,21 @@ test("centres once on the diver without writing the address, then follows his ow
   await page.locator("canvas.maplibregl-canvas").focus();
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => page.url()).not.toBe(addressBefore);
+  await page.context().close();
+});
+
+test("keeps the diver's position out of the address when the view changes next", async ({
+  browser,
+}, testInfo) => {
+  const at = viewAt(MEASURE.centre, 17);
+  const page = await openMap(browser, testInfo, "granted", viewLink(at));
+  await locateButton(page).click();
+  await expect.poll(() => distanceFromCentre(page)).toBeLessThanOrEqual(10);
+  await chooseView(page, fr.views.aerial);
+  await expect.poll(() => new URL(page.url()).searchParams.get("view")).toBe("aerial");
+  const address = new URL(page.url()).searchParams;
+  expect(address.get("lat")).toBe(at.centre.lat.toFixed(5));
+  expect(address.get("lon")).toBe(at.centre.lon.toFixed(5));
   await page.context().close();
 });
 

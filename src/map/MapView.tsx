@@ -21,7 +21,7 @@ import { MapMenu } from "./MapMenu";
 import { MenuPoint } from "./MenuPoint";
 import { MapOverlays } from "./MapOverlays";
 import { MAX_ZOOM } from "../lib/zoom";
-import { BOUDRY, MIN_ZOOM } from "./site";
+import { MIN_ZOOM } from "./site";
 import { type MapFocus } from "./useMapFocus";
 import { useMapWiring } from "./useMapWiring";
 import { type MapPlace } from "./usePlacement";
@@ -66,11 +66,6 @@ type MapViewProps = {
   onViewChange: (view: LinkedView) => void;
 };
 
-function initialViewState(camera: MapCamera | null) {
-  const { lat, lon, zoom } = camera ?? { ...BOUDRY.center, zoom: BOUDRY.zoom };
-  return { longitude: lon, latitude: lat, zoom };
-}
-
 const MAP_OPTIONS = {
   minZoom: MIN_ZOOM,
   maxZoom: MAX_ZOOM,
@@ -82,11 +77,11 @@ const MAP_OPTIONS = {
 const pointOf = (event: MapMouseEvent) => ({ lat: event.lngLat.lat, lon: event.lngLat.lng });
 
 export function MapView(props: MapViewProps) {
-  const { markers, placing, onMeasureStart, onPlacingCancel, initialLayer, onViewChange } = props;
+  const { markers, placing, onMeasureStart, onPlacingCancel } = props;
   const mapRef = useRef<MapRef>(null);
   const [ready, setReady] = useState(false);
   const namesShown = useNamesShown(mapRef);
-  const { layer, setLayer, mapProps } = useReportedView(mapRef, initialLayer, onViewChange);
+  const { layer, setLayer, mapProps } = useReportedView(props);
   const { measure, reading, readAt, centreReading, placeAtCentre, pointMenu, onSelect, onClick } =
     useMapWiring(mapRef, props, layer, ready);
   const { menu } = pointMenu;
@@ -94,7 +89,6 @@ export function MapView(props: MapViewProps) {
   return (
     <MapLibreMap
       ref={mapRef}
-      initialViewState={initialViewState(props.initialCamera)}
       {...mapProps}
       {...MAP_OPTIONS}
       clickTolerance={pressTolerance(window.matchMedia("(pointer: coarse)").matches)}

@@ -1,20 +1,31 @@
-import { useMemo, useState, type RefObject } from "react";
-import type { MapRef, ViewStateChangeEvent } from "react-map-gl/maplibre";
-import type { LinkedView, MapLayer } from "../lib/map-link";
+import { useMemo, useRef, useState } from "react";
+import type { ViewStateChangeEvent } from "react-map-gl/maplibre";
+import type { LinkedView, MapCamera, MapLayer } from "../lib/map-link";
 import { useMapPalette } from "./map-palette";
 import { isSilentMove } from "./silent-move";
+import { BOUDRY } from "./site";
 import { mapStyle } from "./style";
+
+const SITE_CAMERA: MapCamera = { ...BOUDRY.center, zoom: BOUDRY.zoom };
 
 /**
  * Holds the chosen basemap and tells the owner of the address which view the map shows after each change.
- * `mapProps` are the map's style and move handler, to spread on the map.
+ * `mapProps` are the map's style, first view and move handler, to spread on the map.
  */
-export function useReportedView(
-  mapRef: RefObject<MapRef | null>,
-  initialLayer: MapLayer,
-  onViewChange: (view: LinkedView) => void,
-) {
+export function useReportedView({
+  initialCamera,
+  initialLayer,
+  onViewChange,
+}: {
+  /** The view a link named, or `null` for the default view of the site. */
+  initialCamera: MapCamera | null;
+  initialLayer: MapLayer;
+  onViewChange: (view: LinkedView) => void;
+}) {
   const [layer, setLayerState] = useState<MapLayer>(initialLayer);
+  const [start] = useState(initialCamera ?? SITE_CAMERA);
+  // The last view the diver chose: the map's own centre may be the diver's position after the position button.
+  const camera = useRef(start);
   const palette = useMapPalette();
   // Rebuilt only when the layer or the colours change: a new object at each render would make the map
   // recompute its style.
@@ -22,18 +33,17 @@ export function useReportedView(
 
   const setLayer = (next: MapLayer) => {
     setLayerState(next);
-    const map = mapRef.current;
-    if (!map) return;
-    const { lat, lng } = map.getCenter();
-    onViewChange({ lat, lon: lng, zoom: map.getZoom(), layer: next });
+    onViewChange({ ...camera.current, layer: next });
   };
 
   const onMoveEnd = (event: ViewStateChangeEvent) => {
     // The position button moves the map to where the diver is: that place must not reach the address.
     if (isSilentMove(event)) return;
     const { latitude, longitude, zoom } = event.viewState;
-    onViewChange({ lat: latitude, lon: longitude, zoom, layer });
+    camera.current = { lat: latitude, lon: longitude, zoom };
+    onViewChange({ ...camera.current, layer });
   };
 
-  return { layer, setLayer, mapProps: { mapStyle: style, onMoveEnd } };
+  const initialViewState = { longitude: start.lon, latitude: start.lat, zoom: start.zoom };
+  return { layer, setLayer, mapProps: { mapStyle: style, onMoveEnd, initialViewState } };
 }
