@@ -1,6 +1,18 @@
+RewriteEngine On
+
+# Sign-in forms must never travel in clear: every plain HTTP request moves to HTTPS.
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
 # Every screen of the site has its own address, and the page draws the screen it finds there.
 # So an address with no file extension gets the page; a missing tile, font or script still answers 404.
-RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_URI} !\.[^/]+$
 RewriteRule ^ /index.html [L]
+
+# Text travels compressed. Map tiles never do: the map reads them in parts, and the host answers a compressed
+# request with the whole file instead.
+AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+<FilesMatch "\.pmtiles$">
+  SetEnv no-gzip 1
+</FilesMatch>
