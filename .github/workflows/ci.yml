@@ -97,7 +97,8 @@ jobs:
         with:
           version: 3.4.0
       - run: supabase link --project-ref ${{ vars.SUPABASE_PROJECT_REF }}
-      - run: supabase db push
+      # The CLI aims at the local stack unless told otherwise, and asks before changing a hosted database.
+      - run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes
       - run: npm ci
       - run: npm run build
         env:
