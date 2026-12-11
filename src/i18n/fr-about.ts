@@ -1,10 +1,20 @@
-/** A piece of prose: plain text, text in bold, or a link to the contact page or to the site's source code. */
+/** A page of the site that prose links to. */
+export type ProsePage = "contact" | "privacy";
+
+/**
+ * A piece of prose: plain text, text in bold, a link to a page of the site, to its source code or elsewhere,
+ * or the contact address.
+ */
 export type Prose = readonly (
-  string | { strong: string } | { link: string; to: "contact" | "code" }
+  | string
+  | { strong: string }
+  | { link: string; to: ProsePage | "code" }
+  | { link: string; url: string }
+  | { contactAddress: true }
 )[];
 
 /** A section of the page; `warning` draws its text in the caution box. */
-type Section = { title: string; body: readonly Prose[]; warning?: boolean };
+export type Section = { title: string; body: readonly Prose[]; warning?: boolean };
 
 const data: Section = {
   title: "D’où viennent les données",

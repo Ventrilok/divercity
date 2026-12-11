@@ -1,0 +1,39 @@
+/* A white page on the grey: the title, a line on what the page holds, then its sections. */
+.legal-page {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 48px;
+  overflow: auto;
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.legal-page h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* The title takes focus only so a screen reader starts there; it is not a control. */
+.legal-page h2:focus {
+  outline: none;
+}
+
+.legal-intro {
+  margin: 8px 0 22px;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+@media (max-width: 599px) {
+  .legal-page {
+    padding: 24px 16px;
+  }
+
+  .legal-page h2 {
+    font-size: 26px;
+  }
+}

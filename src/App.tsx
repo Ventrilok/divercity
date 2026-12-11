@@ -12,6 +12,7 @@ import { AboutScreen } from "./screens/AboutScreen";
 import { AuthScreen } from "./screens/AuthScreen";
 import { ContactScreen } from "./screens/ContactScreen";
 import { PlainScreen } from "./screens/PlainScreen";
+import { PrivacyScreen } from "./screens/PrivacyScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
 import { AppHeader } from "./shell/AppHeader";
 import { MainNav } from "./shell/MainNav";
@@ -25,8 +26,8 @@ import { ThemeChoices } from "./theme/ThemeChoices";
 
 type AppProps = { linkExpired: boolean; passwordRecovery: boolean };
 
-// The screens of the application itself carry the side menu, or the tabs on a phone; Contact, À propos and the
-// sign-in screens do not.
+// The screens of the application itself carry the side menu, or the tabs on a phone; Contact, À propos, the
+// privacy policy and the sign-in screens do not.
 const IN_APP: ReadonlySet<Screen | null> = new Set<Screen>(["map", "pins", "profile"]);
 
 type CurrentScreenProps = {
@@ -38,17 +39,22 @@ type CurrentScreenProps = {
   pinCount: number | null;
 };
 
+// The site's own pages, which need nothing from the application.
+const PAGES: Partial<Record<Screen, () => ReactNode>> = {
+  about: AboutScreen,
+  contact: ContactScreen,
+  privacy: PrivacyScreen,
+};
+
 /** The screen the address names; the map, the pins and the profile come ready, as they share state with the header. */
 function CurrentScreen({ screen, map, pins, profile, linkExpired, pinCount }: CurrentScreenProps) {
+  const Page = screen === null ? undefined : PAGES[screen];
+  if (Page) return <Page />;
   switch (screen) {
     case "map":
       return map;
     case "pins":
       return pins;
-    case "about":
-      return <AboutScreen />;
-    case "contact":
-      return <ContactScreen />;
     case "signIn":
     case "signUp":
     case "forgotPassword":
