@@ -65,8 +65,11 @@ jobs:
       - run: supabase start
       # The local stack's keys are the same on every machine: the example file points the site at it.
       - run: cp .env.example .env.local
-      # Map tiles stay out of Git: the scenarios read the ones attached to the tiles-boudry release.
-      - run: gh release download tiles-boudry --dir public/tiles/boudry
-        env:
-          GH_TOKEN: ${{ github.token }}
+      # Map tiles stay out of Git: the scenarios read the ones divercity.me serves.
+      - run: |
+          mkdir -p public/tiles/boudry
+          for file in depth.pmtiles isobaths.pmtiles; do
+            curl --fail --silent --show-error --location --output "public/tiles/boudry/$file" \
+              "https://divercity.me/tiles/boudry/$file"
+          done
       - run: npm run e2e
