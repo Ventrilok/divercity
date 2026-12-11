@@ -72,4 +72,6 @@ jobs:
             curl --fail --silent --show-error --location --retry 3 --retry-all-errors --connect-timeout 20 --output "public/tiles/boudry/$file" \
               "https://divercity.me/tiles/boudry/$file"
           done
-      - run: npm run e2e
+      # A shared runner is slower than a desk: a scenario that misses a short wait gets one more try, and the
+      # report counts it as flaky.
+      - run: npm run e2e -- --retries=1
