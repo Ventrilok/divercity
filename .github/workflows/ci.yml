@@ -109,9 +109,10 @@ jobs:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
           DEPLOY_TARGET: ${{ vars.DEPLOY_TARGET }}
-        # Map tiles are sent by hand and the host's certificate check lives in .well-known: both are kept.
+        # Kept on the host: map tiles, sent by hand; its certificate check; its maintenance page and PHP settings.
         run: |
           mkdir -p ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          rsync -rz --delete --exclude /tiles/ --exclude /.well-known/ -e "ssh -i ~/.ssh/deploy" dist/ "$DEPLOY_TARGET/"
+          rsync -rz --delete --exclude /tiles/ --exclude /.well-known/ --exclude /.infomaniak-maintenance.html --exclude /.user.ini \
+            -e "ssh -i ~/.ssh/deploy" dist/ "$DEPLOY_TARGET/"
