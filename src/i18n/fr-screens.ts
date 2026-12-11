@@ -10,6 +10,7 @@ export const frScreens = {
       profile: "Profil",
       contact: "Contact",
       about: "À propos",
+      privacy: "Confidentialité",
     },
     notFound: {
       title: "Page introuvable",

@@ -11,6 +11,7 @@ describe("screenAt", () => {
     ["/profil", "profile"],
     ["/contact", "contact"],
     ["/a-propos", "about"],
+    ["/confidentialite", "privacy"],
   ])("finds the screen at %s", (path, screen) => {
     expect(screenAt(path)).toBe(screen);
   });

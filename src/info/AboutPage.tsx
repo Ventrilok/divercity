@@ -4,16 +4,16 @@ import { Icon } from "../ui/Icon";
 import "./about-sections.css";
 import "./about.css";
 import { AboutSteps } from "./AboutSteps";
-import { ProseText, type ContactLink } from "./ProseText";
+import { ProseText, type PageLink } from "./ProseText";
 
 type Props = {
   /** The screen focuses the title on arrival. */
   heading: RefObject<HTMLHeadingElement | null>;
-  contactLink: ContactLink;
+  pageLink: PageLink;
 };
 
 /** What DiverCity is, how to take part, where the data comes from and who runs it, under a picture of the map. */
-export function AboutPage({ heading, contactLink }: Props) {
+export function AboutPage({ heading, pageLink }: Props) {
   const { about } = fr;
   return (
     <main className="about-page">
@@ -37,7 +37,7 @@ export function AboutPage({ heading, contactLink }: Props) {
               {section.warning && <Icon name="warning" />}
               <div>
                 {section.body.map((prose, index) => (
-                  <ProseText key={index} prose={prose} contactLink={contactLink} />
+                  <ProseText key={index} prose={prose} pageLink={pageLink} />
                 ))}
               </div>
             </div>

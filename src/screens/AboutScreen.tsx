@@ -17,7 +17,7 @@ export function AboutScreen() {
   return (
     <AboutPage
       heading={heading}
-      contactLink={(text) => <Link href={SCREEN_PATHS.contact}>{text}</Link>}
+      pageLink={(page, text) => <Link href={SCREEN_PATHS[page]}>{text}</Link>}
     />
   );
 }

@@ -2,6 +2,7 @@
 import { frAbout } from "./fr-about";
 import { frAuth } from "./fr-auth";
 import { frContact } from "./fr-contact";
+import { frLegal } from "./fr-legal";
 import { frPinsPage } from "./fr-pins-page";
 import { frScreens } from "./fr-screens";
 import { frShell } from "./fr-shell";
@@ -33,6 +34,7 @@ export const fr = {
   ...frAuth,
   ...frContact,
   ...frAbout,
+  ...frLegal,
   ...frPinsPage,
   ...frScreens,
   ...frShell,
