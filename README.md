@@ -31,8 +31,8 @@ npm run check   # lint, types, tests, formatage
 Pour le test de bout en bout, installer une fois le navigateur de Playwright avec
 `npx playwright install chromium`, puis lancer `npm run e2e`, pile locale lancée. Il construit le site, le sert
 sur le port 4173 et le teste sur téléphone, tablette et ordinateur. Sans les tuiles, il échoue et indique de
-lancer le pipeline ; sans la pile locale, il indique de lancer `supabase start`. Il tourne en local uniquement ;
-il passera dans la CI à l'étape 7.
+lancer le pipeline ; sans la pile locale, il indique de lancer `supabase start`. La vérification GitHub le lance
+aussi, avec les tuiles servies par divercity.me.
 Il inscrit trois plongeurs par taille d'écran (neuf par lancement) puis les connecte par mot de passe ; leurs
 sessions et leurs identifiants sont gardés dans `e2e/.auth/`. Les épingles créées par les tests sont supprimées à
 la fin de chaque test, même après un délai dépassé, et chaque lancement commence par supprimer les épingles de

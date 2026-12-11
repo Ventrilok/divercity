@@ -175,9 +175,10 @@
   }
 }
 
-/* Inter is wider than the map's former font: at 12 px the credit would reach the scale on a 360 px phone. */
+/* Inter is wider than the map's former font: at 11 px the credit reaches the scale on a 360 px phone where the
+   browser rounds each letter to whole pixels, as Chrome on Linux does. */
 @container map (max-width: 399px) {
   .maplibregl-ctrl-attrib {
-    font-size: 11px;
+    font-size: 10px;
   }
 }

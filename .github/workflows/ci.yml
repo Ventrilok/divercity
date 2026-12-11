@@ -47,3 +47,31 @@ jobs:
           version: 3.4.0
       - run: supabase db start
       - run: supabase test db
+
+  e2e:
+    name: End-to-end scenarios
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: supabase start
+      # The local stack's keys are the same on every machine: the example file points the site at it.
+      - run: cp .env.example .env.local
+      # Map tiles stay out of Git: the scenarios read the ones divercity.me serves.
+      - run: |
+          mkdir -p public/tiles/boudry
+          for file in depth.pmtiles isobaths.pmtiles; do
+            curl --fail --silent --show-error --location --retry 3 --retry-all-errors --connect-timeout 20 --output "public/tiles/boudry/$file" \
+              "https://divercity.me/tiles/boudry/$file"
+          done
+      # A shared runner is slower than a desk: a scenario that misses a short wait gets one more try, and the
+      # report counts it as flaky.
+      - run: npm run e2e -- --retries=1
