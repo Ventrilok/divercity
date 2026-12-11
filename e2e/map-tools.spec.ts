@@ -146,6 +146,10 @@ test("keeps the scale clear of the credit on a narrow phone", async ({ page }, t
       await page.goto(viewLink({ ...viewAt(MEASURE.centre, zoom), zoom }));
       const scale = page.locator(".maplibregl-ctrl-scale");
       await expect(scale).toBeVisible();
+      // Measured in the site's own font: before it loads, the wider fallback font puts the credit on the scale.
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
       await page.waitForTimeout(300);
       const a = await scale.boundingBox();
       const b = await page.locator(".maplibregl-ctrl-attrib").boundingBox();

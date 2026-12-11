@@ -44,7 +44,8 @@ test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
     ).toHaveCount(0);
 
     await page.goto("/boudry-plage/epingles");
-    await expect(page.locator(".pins-table")).toBeVisible();
+    // A fresh database may hold no other pin: the page then says so instead of showing the table.
+    await expect(page.locator(".pins-table").or(page.getByText(fr.pins.empty))).toBeVisible();
     await expect(page.locator(".pins-table tbody tr").filter({ hasText: name })).toHaveCount(0);
   } finally {
     await diver.close();
@@ -72,7 +73,8 @@ test("brings a deleted pin back", async ({ browser, page, testPins }, testInfo) 
 
     // A visitor sees neither the pin nor "Mes suppressions".
     await page.goto("/boudry-plage/epingles");
-    await expect(page.locator(".pins-table")).toBeVisible();
+    // A fresh database may hold no other pin: the page then says so instead of showing the table.
+    await expect(page.locator(".pins-table").or(page.getByText(fr.pins.empty))).toBeVisible();
     await expect(page.getByText(name, { exact: true })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: fr.deletion.myDeletions })).toHaveCount(0);
 
