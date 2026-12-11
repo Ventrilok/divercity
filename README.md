@@ -54,12 +54,12 @@ Prérequis : Docker et la CLI Supabase 3.4.0.
 ## Se connecter en local
 
 Pile locale lancée et `.env.local` en place : `npm run dev`, bouton « Se connecter », puis « Créer un compte » :
-pseudonyme (2 à 30 caractères, unique sans tenir compte des majuscules), adresse e-mail et mot de passe (8
-caractères au moins). La vérification anti-robot utilise la clé de test de Cloudflare, qui réussit toujours. Le lien
-de confirmation n'est pas envoyé : il arrive dans Mailpit (`http://127.0.0.1:54324`). Une fois ouvert, le plongeur
-est connecté et son pseudonyme remplace le bouton ; ensuite, adresse et mot de passe suffisent. Un clic sur le
-pseudonyme ouvre « Mon compte » : on y change de pseudonyme et on se déconnecte. Un lien expiré ou déjà utilisé
-ouvre la fenêtre de connexion avec une explication.
+pseudonyme (2 à 30 caractères, unique sans tenir compte des majuscules ni des variantes de lettres comme « Ｍ » pleine
+largeur), adresse e-mail et mot de passe (8 caractères au moins). La vérification anti-robot utilise la clé de test
+de Cloudflare, qui réussit toujours. Le lien de confirmation n'est pas envoyé : il arrive dans Mailpit
+(`http://127.0.0.1:54324`). Une fois ouvert, le plongeur est connecté et son pseudonyme remplace le bouton ; ensuite,
+adresse et mot de passe suffisent. Un clic sur le pseudonyme ouvre « Mon compte » : on y change de pseudonyme et on
+se déconnecte. Un lien expiré ou déjà utilisé ouvre la fenêtre de connexion avec une explication.
 
 « Mot de passe oublié ? », sous le formulaire de connexion, envoie par e-mail (Mailpit en local) un lien à usage
 unique : l'ouvrir connecte le plongeur et ouvre « Nouveau mot de passe ». Un compte créé avant les mots de passe,

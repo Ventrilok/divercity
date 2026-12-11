@@ -207,7 +207,8 @@ Authentification :
 - Limite d'écriture : 60 modifications d'épingle par compte en 10 minutes. Elle est vérifiée à chaque requête :
   une requête qui ferait dépasser les 60 est refusée en entier, sans qu'aucune de ses modifications soit gardée.
 - Le plongeur choisit son pseudonyme à l'inscription et peut le changer dans « Mon compte ». Il est unique, sans
-  tenir compte des majuscules ; les noms qui commencent par « divers- » sont réservés aux comptes supprimés.
+  tenir compte des majuscules ni des variantes de lettres (« Ｍarin » pleine largeur vaut « Marin ») ; les noms
+  qui commencent par « divers- » sont réservés aux comptes supprimés.
 - « Supprimer mon compte » efface l'adresse, le mot de passe et les sessions. Le profil reste, renommé « divers-N »
   (un numéro par compte supprimé) : épingles et historique gardent leur auteur sans plus désigner personne, et
   aucune ligne d'historique n'est ajoutée. Une fonction de la base supprime le compte de la session qui l'appelle,
