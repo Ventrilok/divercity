@@ -1,6 +1,7 @@
 import type { Section } from "./fr-about";
 
 const UPDATED = "Mise à jour le 11\u00a0décembre 2026.";
+const CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/deed.fr";
 const PFPDT = "https://www.edoeb.admin.ch/fr";
 
 const privacy: readonly Section[] = [
@@ -106,9 +107,69 @@ const privacy: readonly Section[] = [
   },
 ];
 
+const terms: readonly Section[] = [
+  {
+    title: "Une carte tenue comme un wiki",
+    body: [
+      [
+        "Tout plongeur inscrit peut créer, modifier, déplacer ou supprimer n’importe quelle épingle. Chaque changement est gardé avec son auteur et sa date, et une épingle supprimée peut être remise en ligne.",
+      ],
+      [
+        "L’administrateur peut rétablir une version précédente d’une épingle et bloquer un compte qui abîme la carte.",
+      ],
+    ],
+  },
+  {
+    title: "Ce que vous publiez",
+    body: [
+      [
+        "Publiez ce que vous avez vu ou mesuré vous-même, ou ce que vous avez le droit de partager. Rien d’illégal ni d’injurieux, et aucune information sur d’autres personnes.",
+      ],
+      [
+        "Les épingles sont publiées sous la licence ",
+        { link: "Creative Commons BY-SA 4.0", url: CC_BY_SA },
+        "\u00a0: chacun peut les réutiliser, même hors de DiverCity, en citant DiverCity et ses contributeurs et en partageant ses ajouts sous la même licence. En publiant, vous acceptez que votre contribution soit diffusée ainsi, signée de votre pseudonyme.",
+      ],
+    ],
+  },
+  {
+    title: "Prudence",
+    body: [
+      [
+        "Les positions et les profondeurs sont indicatives. Elles viennent d’un modèle ou de plongeurs comme vous, et peuvent être fausses ou dépassées. Elles ne remplacent ni la préparation de votre plongée, ni la connaissance du site, ni votre formation.",
+      ],
+      [
+        "Vous plongez sous votre propre responsabilité. Dans la mesure permise par la loi, DiverCity ne répond pas des suites d’une plongée préparée avec la carte.",
+      ],
+    ],
+    warning: true,
+  },
+  {
+    title: "Données de la carte",
+    body: [
+      [
+        "Fonds de carte, photos aériennes et isobathes\u00a0: Source\u00a0: Office fédéral de topographie swisstopo (swissBATHY3D, SWISSIMAGE, carte nationale).",
+      ],
+    ],
+  },
+  {
+    title: "Le service",
+    body: [
+      [
+        "DiverCity est un projet bénévole, sans garantie de disponibilité. Ces règles peuvent changer\u00a0; la date de leur dernière mise à jour figure en haut de la page. Elles relèvent du droit suisse.",
+      ],
+      ["Une question\u00a0? ", { link: "Écrivez-nous", to: "contact" }, "."],
+    ],
+  },
+];
+
 export const frLegal = {
   privacy: {
     intro: `Ce que DiverCity sait de vous, pourquoi, et ce que vous pouvez en faire. ${UPDATED}`,
     sections: privacy,
+  },
+  terms: {
+    intro: `Les règles de DiverCity, en clair. En créant un compte, vous les acceptez. ${UPDATED}`,
+    sections: terms,
   },
 };

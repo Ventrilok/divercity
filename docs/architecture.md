@@ -247,6 +247,7 @@ workflows planifiés après 60 jours sans activité dans le dépôt et prévient
 | Inscriptions | Ouvertes, adresse confirmée par e-mail, avec CAPTCHA ; écritures limitées à 60 par compte en 10 minutes |
 | Vandalisme et erreurs | Historique complet, suppression réversible, restauration par l'administrateur |
 | Épingles sensibles | Aucune restriction dans le MVP. Un champ `visibility` s'ajoutera au premier cas |
+| Licence des épingles | CC BY-SA 4.0, annoncée dans les conditions d'utilisation acceptées à l'inscription |
 | Sauvegarde | Export SQL hebdomadaire par la CLI |
 | Pages légales | Politique de confidentialité conforme à la nLPD, conditions d'utilisation, mention que les données sont indicatives et ne remplacent pas la planification d'une plongée |
 | Sources | La mention « Source : Office fédéral de topographie swisstopo » figure en permanence sur la carte |
@@ -262,12 +263,11 @@ Une étape correspond à une branche et à une demande de fusion. Le résultat v
 | 3. Supabase | Projet à Zurich, migrations, RLS, déclencheur d'historique, inscription par lien magique avec CAPTCHA (remplacée le 6 décembre par adresse et mot de passe) | Lecture anonyme possible, écriture anonyme refusée |
 | 4. Épingles | Création, édition, déplacement, suppression réversible, liste, filtres, export | Un second compte modifie une épingle, la version précédente est dans l'historique |
 | 5. Outils de repérage | Lien direct vers une épingle ou une vue, distance et cap entre deux points, position GPS | Un lien reçu par message ouvre la carte sur l'épingle ; la distance mesurée correspond à celle de map.geo.admin.ch |
-| 6. Pages légales | Politique de confidentialité, conditions d'utilisation, mention des sources | Pages en ligne, liées depuis la carte |
+| 6. Pages légales | Politique de confidentialité, conditions d'utilisation, mention des sources | Pages en ligne, liées depuis « À propos » et le formulaire d'inscription |
 | 7. Finition | Mise en ligne sur divercity.me, GitHub Actions pour le déploiement et la requête quotidienne anti-pause, test de bout en bout sur trois tailles d'écran, sauvegarde hebdomadaire | Site en ligne, déploiement sur fusion, test vert sur téléphone, tablette et ordinateur |
 
 ## Décisions ouvertes
 
-- Licence des contributions des plongeurs (par exemple CC BY-SA ou ODbL).
 - Valeur exacte du niveau de référence du lac de Neuchâtel chez swisstopo, à reporter dans `sites.lake_level_m`.
   La valeur provisoire est 429.3 m.
 - Licence du code de ce dépôt.
