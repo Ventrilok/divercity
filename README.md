@@ -80,7 +80,22 @@ en bout lisent ce fichier.
 - `VITE_TURNSTILE_SITE_KEY` : clé de site du contrôle anti-robot Cloudflare Turnstile (en local, la clé de test
   `1x00000000000000000000AA`).
 
-Le fichier d'exemple contient les valeurs de la pile locale. L'étape 7 fournit les valeurs en ligne.
+Le fichier d'exemple contient les valeurs de la pile locale.
+
+## Mise en ligne
+
+Chaque fusion sur `main` part en ligne une fois toutes les vérifications vertes : la vérification GitHub envoie
+d'abord les migrations à la base Supabase en ligne, puis compile le site avec les valeurs en ligne et l'envoie sur
+l'hébergement Infomaniak. Les fichiers de carte (`tiles/`) s'envoient à la main et ne sont jamais effacés par cet
+envoi. Une requête de lecture quotidienne empêche la mise en pause du projet Supabase gratuit.
+
+Réglages du dépôt GitHub (Settings, Secrets and variables, Actions) :
+
+- Variables, publiques : `SUPABASE_PROJECT_REF` (identifiant du projet en ligne), `SUPABASE_PUBLISHABLE_KEY`,
+  `TURNSTILE_SITE_KEY`, `DEPLOY_TARGET` (`utilisateur@serveur:dossier-du-site`), `DEPLOY_KNOWN_HOSTS` (empreinte
+  du serveur, donnée par `ssh-keyscan`).
+- Secrets : `SUPABASE_ACCESS_TOKEN` (jeton personnel Supabase), `SUPABASE_DB_PASSWORD` (mot de passe de la base en
+  ligne), `DEPLOY_SSH_KEY` (clé privée réservée au déploiement ; sa clé publique est autorisée sur l'hébergement).
 
 ## Sources des données
 
