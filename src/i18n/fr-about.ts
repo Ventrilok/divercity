@@ -47,7 +47,6 @@ const care: Section = {
 const team: Section = {
   title: "Qui est derrière",
   body: [
-    ["[QUELQUES LIGNES SUR VOUS\u00a0: plongeur, pourquoi ce projet, depuis quand.]"],
     [
       "Le site est hébergé en Suisse chez Infomaniak. Son code est public sur ",
       { link: "GitHub", to: "code" },
