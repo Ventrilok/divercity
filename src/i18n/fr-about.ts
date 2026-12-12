@@ -103,5 +103,7 @@ export const frAbout = {
       },
     },
     sections: [data, care, team, sites, rules],
+    /** Before the number of the version the site was built from. */
+    version: "Version",
   },
 };
