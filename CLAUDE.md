@@ -65,11 +65,14 @@ schema or the scope.
 - Propose a short plan and wait for approval before writing code.
 - Keep pull requests under 400 changed lines. Beyond that, split.
 - The MVP scope is frozen. An out-of-scope idea is noted in the pull request, not coded.
+- When the owner asks for a release, prepare a draft GitHub release pinned to a commit of `main`, with notes in French for
+  divers (« Nouveautés », « Correctifs »). Never publish a release and never push a tag: only the owner publishes.
 
 ## Sensitive points
 
 - SQL migrations and RLS rules are reviewed line by line by the owner. Explain each rule in the pull request.
-- A merge into `main` deploys the site and pushes migrations to the hosted database, with no further approval.
+- Publishing a GitHub release deploys the site and pushes migrations to the hosted database. A merge into `main` puts
+  nothing online.
 - No secrets in the repository: no `service_role` key, no SFTP access, no `.env` file.
 - Raw bathymetric data and PMTiles files do not go into Git.
 - The credit "Source : Office fédéral de topographie swisstopo" stays visible on the map.

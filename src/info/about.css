@@ -66,6 +66,12 @@
   padding: 8px 48px 24px;
 }
 
+.about-version {
+  margin: 24px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
 .about-page h3 {
   margin: 0;
   font-size: 20px;
