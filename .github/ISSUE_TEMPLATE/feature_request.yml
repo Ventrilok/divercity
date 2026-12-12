@@ -1,0 +1,24 @@
+name: Suggest an improvement
+description: An idea that would make DiverCity more useful to you.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public and stays public. Never write your e-mail address, your password or other personal details.
+        Every idea is read and noted, but not every idea will be built. Fill in what you can and leave the rest empty.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: A concrete example
+      description: A dive site, a dive, and what you would see on screen.
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it would help

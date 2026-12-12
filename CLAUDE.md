@@ -65,6 +65,9 @@ schema or the scope.
 - Propose a short plan and wait for approval before writing code.
 - Keep pull requests under 400 changed lines. Beyond that, split.
 - The MVP scope is frozen. An out-of-scope idea is noted in the pull request, not coded.
+- An issue opened with `gh issue create` skips the forms in `.github/ISSUE_TEMPLATE/`: write its body with the form's
+  field labels as `###` headings, in the same order, leave out empty fields, and add the form's label (`bug` or
+  `enhancement`). Write it for a diver, not a developer: what happens on screen, not which file.
 - When the owner asks for a release, prepare a draft GitHub release pinned to a commit of `main`, with notes in French for
   divers (« Nouveautés », « Correctifs »). Never publish a release and never push a tag: only the owner publishes.
 
