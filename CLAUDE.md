@@ -76,6 +76,6 @@ schema or the scope.
 
 ## Language
 
-- Code, identifiers, comments and commit messages: English.
+- Code, identifiers, comments, commit messages, GitHub issues and pull requests: English.
 - Interface text: French, always in `src/i18n/`, never hard-coded in a component.
 - Repository documentation: French, except this file.
