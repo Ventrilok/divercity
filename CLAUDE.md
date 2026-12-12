@@ -22,6 +22,7 @@ l'architecture, au schéma de données ou au périmètre.
 - `src/auth/` : inscription, connexion, session.
 - `src/links/` : adresse de la page : écran courant, liens entre écrans, vue de la carte. N'importe que `src/lib/`.
 - `src/shell/` : barre du haut, menu de gauche, onglets du téléphone. Prend ses liens dans `src/links/`.
+- `src/info/` : pages « À propos », « Contact » et « Mentions légales ».
 - `src/screens/` : un fichier mince par écran. Seul dossier, avec `App.tsx`, qui assemble plusieurs fonctionnalités.
 - `src/i18n/` : textes de l'interface, un fichier par langue.
 - `src/theme/` : couleurs de la charte (`tokens.css`, seule source des couleurs), thème clair ou sombre.
@@ -35,6 +36,14 @@ l'architecture, au schéma de données ou au périmètre.
 - `npm run check` : lint, types, tests et formatage. À lancer avant de dire qu'une tâche est finie.
 - `npm run lint`, `npm run typecheck`, `npm run test`, `npm run format`.
 - `pytest pipeline` : tests du pipeline Python.
+- `npm run dev` : site en local. Il lui faut `.env.local` (copie de `.env.example`), la pile Supabase locale et les
+  tuiles dans `public/tiles/boudry/` (voir `README.md`).
+- Un seul test : `npx vitest run <fichier>` ou `npx vitest run -t "<nom>"`.
+- `npm run e2e` : Playwright sur téléphone, tablette et ordinateur, pile locale et tuiles en place. Un seul fichier :
+  `npx playwright test e2e/<fichier>.spec.ts`, une seule taille : `--project=phone`. Ne jamais lancer deux `e2e` en
+  même temps : chacun supprime les épingles de test restantes.
+- Base locale : `supabase start`, `supabase db reset` après toute modification de migration, `supabase test db` pour
+  les tests SQL de `supabase/tests/`, puis `npm run db:types` pour régénérer les types TypeScript.
 
 ## Principes
 
@@ -48,7 +57,7 @@ l'architecture, au schéma de données ou au périmètre.
 
 ## Méthode de travail
 
-- Une étape du plan (`docs/architecture.md`, « Étapes de réalisation ») correspond à une branche et à une demande de fusion.
+- Une amélioration ou une correction correspond à une branche et à une demande de fusion.
 - Propose un plan court et attends la validation avant d'écrire du code.
 - Garde les demandes de fusion sous 400 lignes modifiées. Au-delà, découpe.
 - Le périmètre du MVP est figé. Une idée hors périmètre se note dans la demande de fusion, elle ne se code pas.
@@ -56,6 +65,7 @@ l'architecture, au schéma de données ou au périmètre.
 ## Points sensibles
 
 - Les migrations SQL et les règles RLS sont relues ligne à ligne par le propriétaire. Explique chaque règle dans la demande de fusion.
+- Une fusion dans `main` déploie le site et pousse les migrations vers la base hébergée, sans autre validation.
 - Aucun secret dans le dépôt : ni clé `service_role`, ni accès SFTP, ni fichier `.env`.
 - Les données bathymétriques brutes et les fichiers PMTiles ne vont pas dans Git.
 - La mention « Source : Office fédéral de topographie swisstopo » reste visible sur la carte.
