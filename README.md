@@ -84,9 +84,18 @@ Le fichier d'exemple contient les valeurs de la pile locale.
 
 ## Mise en ligne
 
-Chaque fusion sur `main` part en ligne une fois toutes les vérifications vertes : la vérification GitHub envoie
-d'abord les migrations à la base Supabase en ligne, puis compile le site avec les valeurs en ligne et l'envoie sur
-l'hébergement Infomaniak. Les fichiers de carte (`tiles/`) s'envoient à la main et ne sont jamais effacés par cet
+Une fusion sur `main` ne met rien en ligne. Le site part en ligne quand le propriétaire publie une version sur GitHub :
+
+1. Claude prépare un brouillon de version fixé sur un commit de `main`, numéroté `vMAJEUR.MINEUR.CORRECTIF` (un
+   correctif augmente le dernier chiffre, une nouveauté le deuxième), avec des notes en français pour les plongeurs
+   (« Nouveautés », « Correctifs »).
+2. Le propriétaire relit les notes, les corrige si besoin et clique « Publish release ».
+3. La publication rejoue toutes les vérifications sur ce commit, compile le site avec les valeurs en ligne et le
+   numéro de version (affiché sur « À propos »), envoie les migrations à la base Supabase en ligne, puis envoie le site
+   sur l'hébergement Infomaniak.
+
+Après un échec passager (scénario instable, envoi interrompu), « Re-run jobs » relance la même version. Une version
+plus ancienne que la dernière publiée refuse de partir, pour ne pas faire revenir le site en arrière. Les fichiers de carte (`tiles/`) s'envoient à la main et ne sont jamais effacés par cet
 envoi. Une requête de lecture quotidienne empêche la mise en pause du projet Supabase gratuit.
 
 Réglages du dépôt GitHub (Settings, Secrets and variables, Actions) :
