@@ -23,6 +23,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
       - run: npm run format:check
+      - run: bash .github/scripts/touches-site.test.sh
 
   pipeline:
     name: Pipeline tests
@@ -53,20 +54,42 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+        with:
+          # The pull request's merge commit and its base: enough to list what the pull request changes.
+          fetch-depth: 2
+      # A pull request that only changes documentation or instructions skips the scenarios, and the check still
+      # reports green so the merge is not blocked. Anything else, and every other event, runs them.
+      - id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != pull_request ] || git diff --no-renames --name-only HEAD^1 HEAD | bash .github/scripts/touches-site.sh; then
+            echo site=true >> "$GITHUB_OUTPUT"
+          else
+            echo site=false >> "$GITHUB_OUTPUT"
+            echo "::notice::Documentation only: end-to-end scenarios skipped"
+          fi
+      - if: steps.scope.outputs.site == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - uses: supabase/setup-cli@v1
+      - if: steps.scope.outputs.site == 'true'
+        uses: supabase/setup-cli@v1
         with:
           version: 3.4.0
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: supabase start
+      - if: steps.scope.outputs.site == 'true'
+        run: npm ci
+      - if: steps.scope.outputs.site == 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.scope.outputs.site == 'true'
+        run: supabase start
       # The local stack's keys are the same on every machine: the example file points the site at it.
-      - run: cp .env.example .env.local
+      - if: steps.scope.outputs.site == 'true'
+        run: cp .env.example .env.local
       # Map tiles stay out of Git: the scenarios read the ones divercity.me serves.
-      - run: |
+      - if: steps.scope.outputs.site == 'true'
+        run: |
           mkdir -p public/tiles/boudry
           for file in depth.pmtiles isobaths.pmtiles; do
             curl --fail --silent --show-error --location --retry 3 --retry-all-errors --connect-timeout 20 --output "public/tiles/boudry/$file" \
@@ -74,7 +97,8 @@ jobs:
           done
       # A shared runner is slower than a desk: a scenario that misses a short wait gets one more try, and the
       # report counts it as flaky.
-      - run: npm run e2e -- --retries=1
+      - if: steps.scope.outputs.site == 'true'
+        run: npm run e2e -- --retries=1
 
   # Every merge on main goes online once all checks pass: the database first, as the new site may need it.
   deploy:
