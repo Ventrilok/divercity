@@ -52,9 +52,14 @@ l'architecture, au schéma de données ou au périmètre.
 - Propose un plan court et attends la validation avant d'écrire du code.
 - Garde les demandes de fusion sous 400 lignes modifiées. Au-delà, découpe.
 - Le périmètre du MVP est figé. Une idée hors périmètre se note dans la demande de fusion, elle ne se code pas.
+- Quand le propriétaire demande une version, prépare un brouillon de version GitHub fixé sur un commit de `main`, avec des
+  notes en français pour les plongeurs (« Nouveautés », « Correctifs »). Ne publie jamais une version et ne pousse jamais
+  d'étiquette : seul le propriétaire publie.
 
 ## Points sensibles
 
+- La publication d'une version GitHub met le site en ligne et pousse les migrations vers la base en ligne. Une fusion sur
+  `main` ne met rien en ligne.
 - Les migrations SQL et les règles RLS sont relues ligne à ligne par le propriétaire. Explique chaque règle dans la demande de fusion.
 - Aucun secret dans le dépôt : ni clé `service_role`, ni accès SFTP, ni fichier `.env`.
 - Les données bathymétriques brutes et les fichiers PMTiles ne vont pas dans Git.

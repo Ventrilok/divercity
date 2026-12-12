@@ -5,12 +5,16 @@ import "./about-sections.css";
 import "./about.css";
 import { AboutSteps } from "./AboutSteps";
 import { ProseText, type PageLink } from "./ProseText";
+import { releaseOf } from "./release";
 
 type Props = {
   /** The screen focuses the title on arrival. */
   heading: RefObject<HTMLHeadingElement | null>;
   pageLink: PageLink;
 };
+
+/** Set only when the site is built from a published release. */
+const RELEASE = releaseOf(import.meta.env["VITE_RELEASE_TAG"]);
 
 /** What DiverCity is, how to take part, where the data comes from and who runs it, under a picture of the map. */
 export function AboutPage({ heading, pageLink }: Props) {
@@ -43,6 +47,11 @@ export function AboutPage({ heading, pageLink }: Props) {
             </div>
           </section>
         ))}
+        {RELEASE && (
+          <p className="about-version">
+            {about.version} <a href={RELEASE.url}>{RELEASE.number}</a>
+          </p>
+        )}
       </div>
     </main>
   );

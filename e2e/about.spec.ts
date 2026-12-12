@@ -19,6 +19,8 @@ test("tells what DiverCity is, how to take part and where the data comes from", 
     "href",
     /^https:\/\/github\.com\/[^/]+\/divercity$/,
   );
+  // The scenarios build the site outside a release: no version to show.
+  await expect(page.locator(".about-version")).toHaveCount(0);
   await page.getByRole("link", { name: "Proposez-le" }).click();
   await expect(page).toHaveURL(/\/contact$/);
 });

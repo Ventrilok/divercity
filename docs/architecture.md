@@ -227,7 +227,7 @@ Le schéma et les règles vivent dans le dépôt, en migrations SQL appliquées 
 | Site (HTML, JS, CSS) | Hébergement web Infomaniak | Dossier `dist/` produit par Vite, envoyé par SFTP ou rsync sur SSH |
 | Fichiers PMTiles | Même hébergement, dossier `tiles/` | Envoyés à la main après chaque génération |
 | Base, authentification | Supabase, projet en région Zurich | Migrations SQL appliquées avec la CLI |
-| Code source | Dépôt GitHub | GitHub Actions compile et déploie à chaque fusion sur `main` |
+| Code source | Dépôt GitHub | GitHub Actions compile et déploie à chaque publication de version |
 
 À vérifier sur l'hébergement avant l'étape 7 :
 
