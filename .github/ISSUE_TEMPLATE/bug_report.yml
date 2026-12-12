@@ -1,0 +1,55 @@
+name: Something does not work
+description: A screen, a button or the map in DiverCity does not behave as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public and stays public. Never write your e-mail address, your password or other personal details.
+        Crop or blur screenshots. Fill in what you can and leave the rest empty.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong
+      description: In a sentence or two. Quote any message the site showed. You can drop a screenshot here.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      placeholder: |
+        1. Open the map
+        2. Tap a pin
+        3. …
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      description: Copy the address from your browser. It brings back the same map view and the same open pin.
+      placeholder: https://divercity.me/boudry-plage?…
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Phone
+        - Tablet
+        - Computer
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      placeholder: Safari, Chrome, Firefox…
+  - type: dropdown
+    id: impact
+    attributes:
+      label: How much it gets in your way
+      options:
+        - Blocking — I cannot do what I came for
+        - Annoying — I found a way around it
+        - Minor detail
