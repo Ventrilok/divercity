@@ -61,7 +61,7 @@ schema or the scope.
 
 ## Way of working
 
-- One improvement or fix is one branch and one pull request.
+- One improvement or fix is one branch and one pull request. Never commit or push directly to `main`: every change reaches it through a pull request.
 - Propose a short plan and wait for approval before writing code.
 - Keep pull requests under 400 changed lines. Beyond that, split.
 - The MVP scope is frozen. An out-of-scope idea is noted in the pull request, not coded.
