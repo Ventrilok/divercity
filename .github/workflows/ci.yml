@@ -49,9 +49,14 @@ jobs:
       - run: supabase db start
       - run: supabase test db
 
+  # One machine per screen size, each with its own local stack: the sizes never share test accounts or pins.
   e2e:
-    name: End-to-end scenarios
+    name: End-to-end scenarios on ${{ matrix.size }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [phone, tablet, desktop]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -98,13 +103,24 @@ jobs:
       # A shared runner is slower than a desk: a scenario that misses a short wait gets one more try, and the
       # report counts it as flaky.
       - if: steps.scope.outputs.site == 'true'
-        run: npm run e2e -- --retries=1
+        run: npm run e2e -- --retries=1 --project=${{ matrix.size }}
+
+  # The name branch protection requires: green only when every size passed or skipped its scenarios.
+  e2e-result:
+    name: End-to-end scenarios
+    needs: e2e
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULT: ${{ needs.e2e.result }}
+        run: test "$RESULT" = success
 
   # Every merge on main goes online once all checks pass: the database first, as the new site may need it.
   deploy:
     name: Deploy to divercity.me
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [web, pipeline, database, e2e]
+    needs: [web, pipeline, database, e2e-result]
     runs-on: ubuntu-latest
     # Two merges in a row deploy one after the other, never at the same time.
     concurrency: deploy
