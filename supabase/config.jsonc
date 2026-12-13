@@ -29,7 +29,7 @@
           "content_path": "./supabase/templates/recovery.html",
         },
         "confirmation": {
-          "subject": "Confirmez votre adresse pour DiverCity",
+          "subject": "Votre code pour DiverCity",
           "content_path": "./supabase/templates/confirmation.html",
         },
       },

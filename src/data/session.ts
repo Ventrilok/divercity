@@ -60,6 +60,19 @@ export async function resendConfirmation(
   }
 }
 
+// A right code confirms the address and signs the diver in.
+export async function verifyEmailCode(
+  email: string,
+  code: string,
+): Promise<"verified" | AuthFailure> {
+  try {
+    const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+    return error ? authFailure(error) : "verified";
+  } catch {
+    return "failed";
+  }
+}
+
 export type NewAccount = { displayName: string; email: string; password: string };
 
 // The pseudonym travels with the sign-up and is read once, when the database creates the profile.

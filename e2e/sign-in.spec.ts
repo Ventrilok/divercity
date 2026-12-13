@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { expectInBanner, expectInBannerAtEverySize } from "./layout";
 import { fr } from "../src/i18n/fr";
 import { newDiver, openAsDiver, readDiver, sizeOf, TEST_PASSWORD } from "./divers";
-import { emailLinkFor } from "./mailpit";
-import { fillSignIn, fillSignUp, signIn } from "./session";
+import { emailCountTo } from "./mailpit";
+import { enterCode, fillSignIn, fillSignUp, signIn } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
@@ -39,7 +39,7 @@ test("gives the same message for an unknown address and a wrong password", async
   }
 });
 
-test("sends a new confirmation link to an address not yet confirmed", async ({
+test("sends a code to an address not yet confirmed and welcomes the diver once it is typed", async ({
   page,
 }, testInfo) => {
   const diver = newDiver(`conf-${testInfo.project.name}`);
@@ -48,10 +48,16 @@ test("sends a new confirmation link to an address not yet confirmed", async ({
   await expect(page.getByRole("alert")).toHaveText(fr.auth.notConfirmed);
   const resend = page.getByRole("button", { name: fr.auth.resend });
   await expect(resend).toBeEnabled({ timeout: 20_000 });
+  const sent = await emailCountTo(diver.email);
   await resend.click();
-  await expect(page.locator("main [role=status]")).toHaveText(fr.auth.resent(diver.email));
+  await expect(page.getByRole("heading", { name: fr.code.title })).toBeFocused();
+  await expect.poll(() => emailCountTo(diver.email)).toBe(sent + 1);
 
-  await page.goto(await emailLinkFor(diver.email));
+  await enterCode(page, diver.email);
+  await expect(
+    page.getByRole("heading", { name: fr.welcome.title(diver.displayName) }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: fr.welcome.explore }).click();
   await expect(page.locator(".account-button")).toHaveText(diver.displayName);
 });
 

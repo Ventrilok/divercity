@@ -98,6 +98,10 @@ Contrôles à faire sur le projet Supabase hébergé avant d'ouvrir les inscript
   (`#access_token=…`).
 - CAPTCHA exigé aussi sur `/resend`.
 - L'e-mail du lien magique reste le modèle anglais par défaut de Supabase : plus personne ne le reçoit.
+- E-mail de confirmation (« Confirm signup ») : il contient un code, plus de lien. Coller
+  `supabase/templates/confirmation.html` et le sujet « Votre code pour DiverCity » dans le tableau de bord au moment
+  de publier la version qui l'introduit (pas avant : l'ancien site attend un lien ; pas après : le nouveau attend un
+  code). Longueur du code (« Email OTP length ») : 6 chiffres attendus, le site accepte de 6 à 10.
 
 **Envoi des e-mails**
 

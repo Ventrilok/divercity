@@ -1,28 +1,44 @@
 import { expect, test } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { diverStateFile, newDiver, readDiverSession, sizeOf } from "./divers";
-import { emailLinkFor } from "./mailpit";
 import { pseudonymOf } from "./pins-api";
-import { fillSignUp, signUp, submitSignUp } from "./session";
+import { enterCode, fillSignUp, signUp, submitSignUp } from "./session";
 import { expectSupabaseRunning, supabaseEnv } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-test("creates an account with its pseudonym, active once the e-mail link is opened", async ({
+test("creates an account with its pseudonym, active once the e-mailed code is typed", async ({
   page,
 }, testInfo) => {
   const diver = newDiver(`up-${testInfo.project.name}`);
-  await fillSignUp(page, diver);
+  await submitSignUp(page, diver, { path: "/inscription?retour=%2Fboudry-plage" });
+  await expect(page.getByRole("heading", { name: fr.code.title })).toBeFocused();
   await expect(page.locator(".account-button")).toHaveText(fr.auth.signIn);
-  // The new captcha widget has time to give a token; the button stays off all the same: pressing again would
-  // send nothing new and say the same.
-  await page.waitForTimeout(4_000);
-  await expect(page.getByRole("button", { name: fr.signUp.submit })).toBeDisabled();
 
-  await page.goto(await emailLinkFor(diver.email));
+  await enterCode(page, diver.email);
+  await expect(
+    page.getByRole("heading", { name: fr.welcome.title(diver.displayName) }),
+  ).toBeFocused();
   await expect(page.locator(".account-button")).toHaveText(diver.displayName);
+  await page.getByRole("button", { name: fr.welcome.explore }).click();
+  await expect(page).toHaveURL(/\/boudry-plage/);
+});
+
+test("refuses a wrong code and goes back to the filled form to change the address", async ({
+  page,
+}, testInfo) => {
+  const diver = newDiver(`code-${testInfo.project.name}`);
+  await fillSignUp(page, diver);
+  await page.getByLabel(fr.code.label).fill("000000");
+  await page.getByRole("button", { name: fr.code.submit }).click();
+  await expect(page.getByRole("alert")).toHaveText(fr.code.wrong);
+  await expect(page.getByLabel(fr.code.label)).toHaveAttribute("aria-invalid", "true");
+
+  await page.getByRole("button", { name: fr.signUp.changeEmail }).click();
+  await expect(page.getByRole("heading", { name: fr.signUp.title })).toBeFocused();
+  await expect(page.getByLabel(fr.signUp.displayName)).toHaveValue(diver.displayName);
 });
 
 test("refuses a pseudonym already taken, whatever its capitals, before sending anything", async ({
@@ -66,6 +82,10 @@ test("refuses an address that already has an account and offers sign-in or a new
   await submitSignUp(other, second);
   const message = other.getByRole("alert");
   await expect(message).toContainText(fr.signUp.exists);
+  // The message sits under the address field, which takes focus.
+  const email = other.getByLabel(fr.signUp.email);
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAccessibleDescription(new RegExp(fr.signUp.exists));
   await expect(message.getByRole("link", { name: fr.signUp.signIn })).toHaveAttribute(
     "href",
     /^\/connexion/,
@@ -90,7 +110,9 @@ test("refuses two different passwords before sending anything", async ({ page },
     if (sent.url().includes("/auth/v1/signup")) signUpRequests.push(sent.url());
   });
 
-  await submitSignUp(page, newDiver(`mismatch-${testInfo.project.name}`), "another-password");
+  await submitSignUp(page, newDiver(`mismatch-${testInfo.project.name}`), {
+    passwordAgain: "another-password",
+  });
   const field = page.getByLabel(fr.signUp.passwordAgain);
   await expect(field).toBeFocused();
   await expect(field).toHaveAttribute("aria-invalid", "true");

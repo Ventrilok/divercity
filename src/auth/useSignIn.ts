@@ -10,6 +10,8 @@ export function useSignIn(): {
   unconfirmedEmail: string;
   submit: (email: string, password: string, captchaToken: string) => Promise<void>;
   resend: (email: string, captchaToken: string) => Promise<void>;
+  /** From the code step back to the sign-in form. */
+  back: () => void;
 } {
   const [status, setStatus] = useState<SignInStatus>("idle");
   const [unconfirmedEmail, setUnconfirmedEmail] = useState("");
@@ -28,5 +30,5 @@ export function useSignIn(): {
     setStatus(result === "sent" ? "resent" : result);
   }
 
-  return { status, unconfirmedEmail, submit, resend };
+  return { status, unconfirmedEmail, submit, resend, back: () => setStatus("idle") };
 }

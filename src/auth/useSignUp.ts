@@ -16,15 +16,20 @@ export type SignUpStatus =
   | "name-refused"
   | AuthFailure;
 
+/** What the sign-up form holds: the new account, and the password typed a second time. */
+export type SignUpValues = NewAccount & { passwordAgain: string };
+
 export function useSignUp(): {
   status: SignUpStatus;
   sentTo: string;
-  submit: (account: NewAccount, passwordAgain: string, captchaToken: string) => Promise<void>;
+  submit: (values: SignUpValues, captchaToken: string) => Promise<void>;
+  /** Back to the filled form, to change the address. */
+  edit: () => void;
 } {
   const [status, setStatus] = useState<SignUpStatus>("idle");
   const [sentTo, setSentTo] = useState("");
 
-  async function submit(account: NewAccount, passwordAgain: string, captchaToken: string) {
+  async function submit({ passwordAgain, ...account }: SignUpValues, captchaToken: string) {
     if (account.password !== passwordAgain) return setStatus("mismatch");
     const displayName = account.displayName.trim();
     if (displayNameProblem(displayName)) return setStatus("invalid");
@@ -36,5 +41,5 @@ export function useSignUp(): {
     setStatus(await signUp({ ...account, displayName }, captchaToken));
   }
 
-  return { status, sentTo, submit };
+  return { status, sentTo, submit, edit: () => setStatus("idle") };
 }

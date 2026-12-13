@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { fr } from "../i18n/fr";
+import { StepTitle } from "./StepTitle";
 import { Turnstile } from "./Turnstile";
 import { useForgotPassword } from "./useForgotPassword";
 
@@ -25,9 +26,7 @@ export function ForgotPasswordForm({ signInLink }: ForgotPasswordFormProps) {
 
   return (
     <form onSubmit={(event) => void send(event)}>
-      <h2 id="auth-title" tabIndex={-1}>
-        {fr.forgot.title}
-      </h2>
+      <StepTitle>{fr.forgot.title}</StepTitle>
       <p>{fr.forgot.intro}</p>
       <label htmlFor="forgot-email">{fr.forgot.email}</label>
       <input

@@ -14,9 +14,8 @@ export const frAuth = {
     submitting: "Connexion…",
     wrongCredentials: "Adresse e-mail ou mot de passe incorrect.",
     notConfirmed:
-      "Cette adresse n'est pas encore confirmée\u00a0: ouvrez le lien reçu par e-mail à l'inscription.",
-    resend: "Renvoyer l'e-mail de confirmation",
-    resent: (email: string) => `Nouveau lien envoyé à ${email}.`,
+      "Cette adresse n'est pas encore confirmée\u00a0: recevez un code par e-mail pour l'activer.",
+    resend: "Recevoir un code",
     failed: "Connexion impossible. Réessayez dans un moment.",
     captcha: "Vérification anti-robot",
     limited: "Trop d'essais. Réessayez dans quelques minutes.",
@@ -39,8 +38,6 @@ export const frAuth = {
     exists: "Cette adresse a déjà un compte.",
     submit: "Créer le compte",
     submitting: "Création…",
-    sent: (email: string) =>
-      `Presque fini\u00a0: si ${email} n'a pas encore de compte, un lien de confirmation vient d'y être envoyé. Ouvrez-le pour activer votre compte.`,
     nameRefused: "Ce pseudonyme n'a pas pu être enregistré. Choisissez-en un autre.",
     weakPassword: "Mot de passe trop court\u00a0: 8 caractères au moins.",
     failed: "Création impossible. Réessayez dans un moment.",
@@ -52,6 +49,24 @@ export const frAuth = {
     },
     haveAccount: "Déjà un compte\u00a0?",
     signIn: "Se connecter",
+    changeEmail: "Changer d'adresse",
+  },
+  code: {
+    title: "Vérifiez vos e-mails",
+    sent: (email: string) =>
+      `Un code vient d'être envoyé à ${email}. Saisissez-le ci-dessous\u00a0: il expire au bout d'une heure.`,
+    label: "Code reçu par e-mail",
+    submit: "Valider",
+    checking: "Vérification…",
+    wrong: "Ce code est faux ou a expiré. Vérifiez-le, ou demandez-en un nouveau.",
+    resend: "Renvoyer le code",
+    resent: (email: string) => `Nouveau code envoyé à ${email}.`,
+    failed: "Vérification impossible. Réessayez dans un moment.",
+  },
+  welcome: {
+    title: (name: string | null) => `Bienvenue sur DiverCity${name ? `, ${name}` : ""}\u00a0!`,
+    text: "Votre compte est actif. Vous pouvez maintenant ajouter et modifier des épingles sur la carte.",
+    explore: "Explorer la carte",
   },
   forgot: {
     title: "Mot de passe oublié",
