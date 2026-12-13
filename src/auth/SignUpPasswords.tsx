@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { fr } from "../i18n/fr";
 
 type SignUpPasswordsProps = {
@@ -10,6 +11,11 @@ type SignUpPasswordsProps = {
 
 export function SignUpPasswords(props: SignUpPasswordsProps) {
   const { password, onPassword, passwordAgain, onPasswordAgain, problem } = props;
+  const again = useRef<HTMLInputElement>(null);
+  // The refused field takes focus: the page scrolls to its message and a screen reader reads it.
+  useEffect(() => {
+    if (problem) again.current?.focus();
+  }, [problem]);
   return (
     <>
       <label htmlFor="sign-up-password">{fr.signUp.password}</label>
@@ -27,6 +33,7 @@ export function SignUpPasswords(props: SignUpPasswordsProps) {
       <label htmlFor="sign-up-password-again">{fr.signUp.passwordAgain}</label>
       <input
         id="sign-up-password-again"
+        ref={again}
         type="password"
         required
         autoComplete="new-password"

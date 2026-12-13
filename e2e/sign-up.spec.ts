@@ -41,6 +41,7 @@ test("refuses a pseudonym already taken, whatever its capitals, before sending a
   await submitSignUp(page, diver);
   await expect(page.getByText(fr.account.taken)).toBeVisible();
   const field = page.getByLabel(fr.signUp.displayName);
+  await expect(field).toBeFocused();
   await expect(field).toHaveAttribute("aria-invalid", "true");
   await expect(field).toHaveAccessibleDescription(new RegExp(fr.account.taken));
   // The message sits right under the pseudonym field, above the e-mail field.
@@ -91,6 +92,7 @@ test("refuses two different passwords before sending anything", async ({ page },
 
   await submitSignUp(page, newDiver(`mismatch-${testInfo.project.name}`), "another-password");
   const field = page.getByLabel(fr.signUp.passwordAgain);
+  await expect(field).toBeFocused();
   await expect(field).toHaveAttribute("aria-invalid", "true");
   await expect(field).toHaveAccessibleDescription(fr.signUp.passwordMismatch);
   expect(signUpRequests).toHaveLength(0);
