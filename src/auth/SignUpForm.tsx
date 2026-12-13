@@ -30,6 +30,17 @@ const FIELD_OF: Partial<Record<SignUpStatus, keyof SignUpValues>> = {
   mismatch: "passwordAgain",
 };
 
+// The refusal on one line, the ways out on the next.
+function existsMessage(signInLink: ReactNode, forgotLink: ReactNode) {
+  return (
+    <>
+      {fr.signUp.exists}
+      <br />
+      {signInLink} · {forgotLink}
+    </>
+  );
+}
+
 type SignUpFormProps = {
   /** The links to sign in or get a new password instead: the screen makes them, as it knows the addresses. */
   signInLink: ReactNode;
@@ -49,13 +60,7 @@ export function SignUpForm({ signInLink, forgotLink, legal, onVerify }: SignUpFo
   const busy = status === "checking" || status === "sending";
   const refusedField = FIELD_OF[status] ?? null;
   const problem =
-    status === "exists" ? (
-      <>
-        {fr.signUp.exists} {signInLink} · {forgotLink}
-      </>
-    ) : (
-      (PROBLEMS[status] ?? null)
-    );
+    status === "exists" ? existsMessage(signInLink, forgotLink) : (PROBLEMS[status] ?? null);
 
   async function send(event: FormEvent) {
     event.preventDefault();
