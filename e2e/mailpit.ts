@@ -22,17 +22,30 @@ export async function emailCountTo(email: string): Promise<number> {
   return search.messages.length;
 }
 
-// Waits for the newest e-mail to the address and returns the first link it contains.
-export async function emailLinkFor(email: string): Promise<string> {
+// Waits for the newest e-mail to the address and returns what `pick` finds in it.
+async function readNewest(email: string, pick: (html: string) => string | null): Promise<string> {
   const deadline = Date.now() + WAIT_MS;
   while (Date.now() < deadline) {
     const id = await findMessageId(email);
     if (id) {
       const message: Message = await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json();
-      const link = /href="([^"]+)"/.exec(message.HTML)?.[1];
-      if (link) return link.replaceAll("&amp;", "&");
+      const found = pick(message.HTML);
+      if (found) return found;
     }
     await new Promise((resolve) => setTimeout(resolve, POLL_MS));
   }
   throw new Error(`No e-mail for ${email} in Mailpit (${MAILPIT}) after ${WAIT_MS} ms`);
+}
+
+// The first link of the newest e-mail to the address.
+export function emailLinkFor(email: string): Promise<string> {
+  return readNewest(
+    email,
+    (html) => /href="([^"]+)"/.exec(html)?.[1]?.replaceAll("&amp;", "&") ?? null,
+  );
+}
+
+// The code of the newest e-mail to the address: its only run of digits between two tags.
+export function emailCodeFor(email: string): Promise<string> {
+  return readNewest(email, (html) => />\s*(\d{6,10})\s*</.exec(html)?.[1] ?? null);
 }

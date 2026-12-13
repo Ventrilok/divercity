@@ -15,6 +15,10 @@ describe("authFailure", () => {
     expect(authFailure({ code: "same_password", status: 422 })).toBe("same-password");
   });
 
+  it("tells a wrong or expired e-mail code", () => {
+    expect(authFailure({ code: "otp_expired", status: 403 })).toBe("wrong-code");
+  });
+
   it("tells a rate limit", () => {
     expect(authFailure({ code: "over_request_rate_limit", status: 429 })).toBe("limited");
     expect(authFailure({ code: "over_email_send_rate_limit", status: 429 })).toBe("limited");

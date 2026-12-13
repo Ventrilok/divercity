@@ -1,10 +1,11 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import type { NewAccount } from "../data/session";
 import { fr } from "../i18n/fr";
+import { StepTitle } from "./StepTitle";
+import { CodeForm } from "./CodeForm";
 import { SignUpFields } from "./SignUpFields";
 import { SignUpMessage } from "./SignUpMessage";
 import { Turnstile } from "./Turnstile";
-import { useSignUp, type SignUpStatus } from "./useSignUp";
+import { useSignUp, type SignUpStatus, type SignUpValues } from "./useSignUp";
 
 const SITE_KEY = import.meta.env["VITE_TURNSTILE_SITE_KEY"] ?? "";
 
@@ -17,6 +18,8 @@ const PROBLEMS: Partial<Record<SignUpStatus, string>> = {
   limited: fr.auth.limited,
   failed: fr.signUp.failed,
 };
+
+const EMPTY: SignUpValues = { displayName: "", email: "", password: "", passwordAgain: "" };
 
 // These are the pseudonym's: their message sits under that field.
 const NAME_PROBLEMS: SignUpStatus[] = ["taken", "invalid", "name-refused"];
@@ -35,49 +38,48 @@ type SignUpFormProps = {
   forgotLink: ReactNode;
   /** The sentence that sends to the terms of use and the privacy policy, with its links. */
   legal: ReactNode;
+  /** Called just before the e-mailed code is checked: a right one signs the diver in. */
+  onVerify: () => void;
 };
 
-export function SignUpForm({ signInLink, forgotLink, legal }: SignUpFormProps) {
-  const [account, setAccount] = useState<NewAccount>({ displayName: "", email: "", password: "" });
-  const [passwordAgain, setPasswordAgain] = useState("");
+export function SignUpForm({ signInLink, forgotLink, legal, onVerify }: SignUpFormProps) {
+  const [values, setValues] = useState(EMPTY);
   const [token, setToken] = useState<string | null>(null);
   // A token works once: a new widget is mounted after each send.
   const [widgetRun, setWidgetRun] = useState(0);
-  const { status, sentTo, submit } = useSignUp();
+  const { status, sentTo, submit, edit } = useSignUp();
   const busy = status === "checking" || status === "sending";
-  // Once sent, the form waits to be reopened: pressing again would send nothing new.
-  const sendOff = !token || busy || status === "sent";
   const problems = problemsOf(status);
 
   async function send(event: FormEvent) {
     event.preventDefault();
     if (!token) return;
-    await submit(account, passwordAgain, token);
+    await submit(values, token);
     setToken(null);
     setWidgetRun((run) => run + 1);
   }
 
+  if (status === "sent")
+    return (
+      <CodeForm email={sentTo} onVerify={onVerify} backText={fr.signUp.changeEmail} onBack={edit} />
+    );
+
   return (
     <form onSubmit={(event) => void send(event)}>
-      <h2 id="auth-title" tabIndex={-1}>
-        {fr.signUp.title}
-      </h2>
+      <StepTitle>{fr.signUp.title}</StepTitle>
       <SignUpFields
-        values={account}
-        onChange={setAccount}
+        values={values}
+        onChange={setValues}
         nameProblem={problems.name}
-        passwordAgain={passwordAgain}
-        onPasswordAgain={setPasswordAgain}
         passwordProblem={problems.password}
       />
       <div role="group" aria-label={fr.auth.captcha}>
         <Turnstile key={widgetRun} siteKey={SITE_KEY} onToken={setToken} />
       </div>
       <p>{legal}</p>
-      <button type="submit" className="button-primary" disabled={sendOff}>
+      <button type="submit" className="button-primary" disabled={!token || busy}>
         {busy ? fr.signUp.submitting : fr.signUp.submit}
       </button>
-      {status === "sent" && <p role="status">{fr.signUp.sent(sentTo)}</p>}
       <SignUpMessage
         problem={problems.form}
         exists={status === "exists"}

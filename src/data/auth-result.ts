@@ -1,5 +1,11 @@
 export type AuthFailure =
-  "wrong-credentials" | "not-confirmed" | "same-password" | "weak-password" | "limited" | "failed";
+  | "wrong-credentials"
+  | "not-confirmed"
+  | "wrong-code"
+  | "same-password"
+  | "weak-password"
+  | "limited"
+  | "failed";
 
 export function authFailure(error: {
   code?: string | undefined;
@@ -7,6 +13,8 @@ export function authFailure(error: {
 }): AuthFailure {
   if (error.code === "invalid_credentials") return "wrong-credentials";
   if (error.code === "email_not_confirmed") return "not-confirmed";
+  // The server gives one answer for a mistyped code and an expired one.
+  if (error.code === "otp_expired") return "wrong-code";
   if (error.code === "same_password") return "same-password";
   if (error.code === "weak_password") return "weak-password";
   if (error.status === 429 || error.code?.startsWith("over_")) return "limited";

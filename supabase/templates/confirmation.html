@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <meta name="supported-color-schemes" content="light" />
-    <title>Confirmez votre adresse</title>
+    <title>Votre code DiverCity</title>
   </head>
   <body style="margin: 0; padding: 0; background: #eceef0">
     <!-- The line a mail app shows under the subject, before the message is opened. -->
     <div style="display: none; max-height: 0; overflow: hidden">
-      Un clic pour activer votre compte DiverCity.
+      Votre code pour activer votre compte DiverCity.
     </div>
     <table
       role="presentation"
@@ -133,41 +133,25 @@
                   Confirmez votre adresse
                 </h1>
                 <p style="margin: 0; font-size: 15px; line-height: 23px">
-                  Bienvenue sur DiverCity. Il reste une étape pour activer votre compte&nbsp;:
-                  confirmer cette adresse e-mail.
+                  Bienvenue sur DiverCity. Pour activer votre compte, saisissez ce code sur la page
+                  d'inscription&nbsp;:
                 </p>
               </td>
             </tr>
-            <!-- The only link before the footer: the tests open the first link of the message. -->
+            <!-- The tests read the code as the only run of digits between two tags. -->
             <tr>
-              <td style="padding: 24px 32px 0 32px">
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                  <tr>
-                    <td style="background: #ff7a1a; border-radius: 22px">
-                      <a
-                        href="{{ .ConfirmationURL }}"
-                        style="
-                          display: inline-block;
-                          padding: 12px 24px;
-                          font-family:
-                            Inter,
-                            -apple-system,
-                            &quot;Segoe UI&quot;,
-                            Helvetica,
-                            Arial,
-                            sans-serif;
-                          font-size: 15px;
-                          line-height: 20px;
-                          font-weight: 600;
-                          color: #111111;
-                          text-decoration: none;
-                          border-radius: 22px;
-                        "
-                        >Confirmer mon adresse</a
-                      >
-                    </td>
-                  </tr>
-                </table>
+              <td
+                style="
+                  padding: 24px 32px 0 32px;
+                  font-family: &quot;SF Mono&quot;, Menlo, Consolas, monospace;
+                  font-size: 32px;
+                  line-height: 40px;
+                  font-weight: 700;
+                  letter-spacing: 8px;
+                  color: #111111;
+                "
+              >
+                {{ .Token }}
               </td>
             </tr>
             <tr>
@@ -186,7 +170,7 @@
                   color: #555555;
                 "
               >
-                Ce lien ne sert qu'une fois et expire au bout d'une heure. Si vous n'avez pas créé
+                Ce code ne sert qu'une fois et expire au bout d'une heure. Si vous n'avez pas créé
                 de compte sur DiverCity, ignorez ce message.
               </td>
             </tr>

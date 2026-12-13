@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { tokenOf, type Diver } from "./divers";
-import { emailLinkFor } from "./mailpit";
+import { emailCodeFor } from "./mailpit";
 
 // Opens the sign-in page, fills the address and the password, waits for the captcha and submits.
 export async function fillSignIn(page: Page, diver: Diver): Promise<void> {
@@ -18,13 +18,15 @@ export async function signIn(page: Page, diver: Diver): Promise<void> {
   await expect(page.locator(".account-button")).toHaveText(diver.displayName);
 }
 
+type SignUpOptions = { passwordAgain?: string; path?: string };
+
 // Opens the sign-up page, fills it, waits for the captcha and presses « Créer le compte ».
 export async function submitSignUp(
   page: Page,
   diver: Diver,
-  passwordAgain = diver.password,
+  { passwordAgain = diver.password, path = "/inscription" }: SignUpOptions = {},
 ): Promise<void> {
-  await page.goto("/inscription");
+  await page.goto(path);
   await page.getByLabel(fr.signUp.displayName).fill(diver.displayName);
   await page.getByLabel(fr.signUp.email).fill(diver.email);
   await page.getByLabel(fr.signUp.password, { exact: true }).fill(diver.password);
@@ -36,13 +38,20 @@ export async function submitSignUp(
 
 export async function fillSignUp(page: Page, diver: Diver): Promise<void> {
   await submitSignUp(page, diver);
-  await expect(page.getByText(fr.signUp.sent(diver.email))).toBeVisible();
+  await expect(page.getByText(fr.code.sent(diver.email))).toBeVisible();
 }
 
-// Signs up, then opens the confirmation link: the diver ends up signed in under the chosen pseudonym.
+// Types the code e-mailed to the address and presses « Valider ».
+export async function enterCode(page: Page, email: string): Promise<void> {
+  await page.getByLabel(fr.code.label).fill(await emailCodeFor(email));
+  await page.getByRole("button", { name: fr.code.submit }).click();
+}
+
+// Signs up, types the e-mailed code, and leaves the welcome: the diver ends up signed in under the pseudonym.
 export async function signUp(page: Page, diver: Diver): Promise<void> {
   await fillSignUp(page, diver);
-  await page.goto(await emailLinkFor(diver.email));
+  await enterCode(page, diver.email);
+  await page.getByRole("button", { name: fr.welcome.explore }).click();
   await expect(page.locator(".account-button")).toHaveText(diver.displayName);
 }
 

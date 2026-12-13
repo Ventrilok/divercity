@@ -1,18 +1,20 @@
-import type { NewAccount } from "../data/session";
 import { fr } from "../i18n/fr";
 import { SignUpPasswords } from "./SignUpPasswords";
+import type { SignUpValues } from "./useSignUp";
 
 type SignUpFieldsProps = {
-  values: NewAccount;
-  onChange: (values: NewAccount) => void;
+  values: SignUpValues;
+  onChange: (values: SignUpValues) => void;
   nameProblem: string | null;
-  passwordAgain: string;
-  onPasswordAgain: (passwordAgain: string) => void;
   passwordProblem: string | null;
 };
 
-export function SignUpFields(props: SignUpFieldsProps) {
-  const { values, onChange, nameProblem, passwordAgain, onPasswordAgain, passwordProblem } = props;
+export function SignUpFields({
+  values,
+  onChange,
+  nameProblem,
+  passwordProblem,
+}: SignUpFieldsProps) {
   return (
     <>
       <label htmlFor="sign-up-display-name">{fr.signUp.displayName}</label>
@@ -45,8 +47,8 @@ export function SignUpFields(props: SignUpFieldsProps) {
       <SignUpPasswords
         password={values.password}
         onPassword={(password) => onChange({ ...values, password })}
-        passwordAgain={passwordAgain}
-        onPasswordAgain={onPasswordAgain}
+        passwordAgain={values.passwordAgain}
+        onPasswordAgain={(passwordAgain) => onChange({ ...values, passwordAgain })}
         problem={passwordProblem}
       />
     </>

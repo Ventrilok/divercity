@@ -25,7 +25,8 @@
   max-width: 400px;
 }
 
-.auth-page form {
+.auth-page form,
+.auth-page .auth-welcome {
   display: flex;
   flex-direction: column;
   gap: 16px;

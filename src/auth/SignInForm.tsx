@@ -1,5 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { fr } from "../i18n/fr";
+import { StepTitle } from "./StepTitle";
+import { CodeForm } from "./CodeForm";
 import { ResendButton } from "./ResendButton";
 import { SignInFields } from "./SignInFields";
 import { SignInLinks } from "./SignInLinks";
@@ -20,16 +22,17 @@ type SignInFormProps = {
   /** The links to the other account pages: the screen makes them, as it knows the addresses. */
   forgotLink: ReactNode;
   signUpLink: ReactNode;
+  /** Called just before the e-mailed code is checked: a right one signs the diver in. */
+  onVerify: () => void;
 };
 
-export function SignInForm({ message, forgotLink, signUpLink }: SignInFormProps) {
+export function SignInForm({ message, forgotLink, signUpLink, onVerify }: SignInFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [token, setToken] = useState<string | null>(null);
   // A token works once: a new widget is mounted after each send.
   const [widgetRun, setWidgetRun] = useState(0);
-  const { status, unconfirmedEmail, submit, resend } = useSignIn();
-  const problem = PROBLEMS[status] ?? null;
+  const { status, unconfirmedEmail, submit, resend, back } = useSignIn();
 
   async function used(send: (captchaToken: string) => Promise<void>) {
     if (!token) return;
@@ -43,11 +46,19 @@ export function SignInForm({ message, forgotLink, signUpLink }: SignInFormProps)
     void used((captchaToken) => submit(email, password, captchaToken));
   }
 
+  if (status === "resent")
+    return (
+      <CodeForm
+        email={unconfirmedEmail}
+        onVerify={onVerify}
+        backText={fr.forgot.back}
+        onBack={back}
+      />
+    );
+
   return (
     <form onSubmit={signIn}>
-      <h2 id="auth-title" tabIndex={-1}>
-        {fr.auth.title}
-      </h2>
+      <StepTitle>{fr.auth.title}</StepTitle>
       {message && <p role="alert">{message}</p>}
       <SignInFields email={email} password={password} onEmail={setEmail} onPassword={setPassword} />
       <div role="group" aria-label={fr.auth.captcha}>
@@ -56,14 +67,14 @@ export function SignInForm({ message, forgotLink, signUpLink }: SignInFormProps)
       <button type="submit" className="button-primary" disabled={!token || status === "sending"}>
         {status === "sending" ? fr.auth.submitting : fr.auth.submit}
       </button>
-      {problem && <p role="alert">{problem}</p>}
+      {PROBLEMS[status] && <p role="alert">{PROBLEMS[status]}</p>}
       {status === "not-confirmed" && (
         <ResendButton
           ready={token !== null}
           onResend={() => void used((captchaToken) => resend(unconfirmedEmail, captchaToken))}
+          text={fr.auth.resend}
         />
       )}
-      {status === "resent" && <p role="status">{fr.auth.resent(unconfirmedEmail)}</p>}
       <SignInLinks forgot={forgotLink} signUp={signUpLink} />
     </form>
   );
