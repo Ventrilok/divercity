@@ -82,6 +82,10 @@ test("refuses an address that already has an account and offers sign-in or a new
   await submitSignUp(other, second);
   const message = other.getByRole("alert");
   await expect(message).toContainText(fr.signUp.exists);
+  // The message sits under the address field, which takes focus.
+  const email = other.getByLabel(fr.signUp.email);
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAccessibleDescription(new RegExp(fr.signUp.exists));
   await expect(message.getByRole("link", { name: fr.signUp.signIn })).toHaveAttribute(
     "href",
     /^\/connexion/,

@@ -3,7 +3,6 @@ import { fr } from "../i18n/fr";
 import { StepTitle } from "./StepTitle";
 import { CodeForm } from "./CodeForm";
 import { SignUpFields } from "./SignUpFields";
-import { SignUpMessage } from "./SignUpMessage";
 import { Turnstile } from "./Turnstile";
 import { useSignUp, type SignUpStatus, type SignUpValues } from "./useSignUp";
 
@@ -21,16 +20,15 @@ const PROBLEMS: Partial<Record<SignUpStatus, string>> = {
 
 const EMPTY: SignUpValues = { displayName: "", email: "", password: "", passwordAgain: "" };
 
-// These are the pseudonym's: their message sits under that field.
-const NAME_PROBLEMS: SignUpStatus[] = ["taken", "invalid", "name-refused"];
-
-// Each message sits under what it is about: the pseudonym, the password confirmation, or the whole form.
-function problemsOf(status: SignUpStatus) {
-  const problem = PROBLEMS[status] ?? null;
-  if (NAME_PROBLEMS.includes(status)) return { name: problem, password: null, form: null };
-  if (status === "mismatch") return { name: null, password: problem, form: null };
-  return { name: null, password: null, form: problem };
-}
+// The field each refusal is about: its message sits under it. Others sit under the button.
+const FIELD_OF: Partial<Record<SignUpStatus, keyof SignUpValues>> = {
+  taken: "displayName",
+  invalid: "displayName",
+  "name-refused": "displayName",
+  exists: "email",
+  "weak-password": "password",
+  mismatch: "passwordAgain",
+};
 
 type SignUpFormProps = {
   /** The links to sign in or get a new password instead: the screen makes them, as it knows the addresses. */
@@ -49,7 +47,15 @@ export function SignUpForm({ signInLink, forgotLink, legal, onVerify }: SignUpFo
   const [widgetRun, setWidgetRun] = useState(0);
   const { status, sentTo, submit, edit } = useSignUp();
   const busy = status === "checking" || status === "sending";
-  const problems = problemsOf(status);
+  const refusedField = FIELD_OF[status] ?? null;
+  const problem =
+    status === "exists" ? (
+      <>
+        {fr.signUp.exists} {signInLink} · {forgotLink}
+      </>
+    ) : (
+      (PROBLEMS[status] ?? null)
+    );
 
   async function send(event: FormEvent) {
     event.preventDefault();
@@ -70,8 +76,8 @@ export function SignUpForm({ signInLink, forgotLink, legal, onVerify }: SignUpFo
       <SignUpFields
         values={values}
         onChange={setValues}
-        nameProblem={problems.name}
-        passwordProblem={problems.password}
+        refusedField={refusedField}
+        problem={problem}
       />
       <div role="group" aria-label={fr.auth.captcha}>
         <Turnstile key={widgetRun} siteKey={SITE_KEY} onToken={setToken} />
@@ -80,12 +86,7 @@ export function SignUpForm({ signInLink, forgotLink, legal, onVerify }: SignUpFo
       <button type="submit" className="button-primary" disabled={!token || busy}>
         {busy ? fr.signUp.submitting : fr.signUp.submit}
       </button>
-      <SignUpMessage
-        problem={problems.form}
-        exists={status === "exists"}
-        signInLink={signInLink}
-        forgotLink={forgotLink}
-      />
+      {!refusedField && problem && <p role="alert">{problem}</p>}
       <p>
         {fr.signUp.haveAccount} {signInLink}
       </p>

@@ -1,62 +1,56 @@
-import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import { fr } from "../i18n/fr";
-import { SignUpPasswords } from "./SignUpPasswords";
+import { SignUpField } from "./SignUpField";
 import type { SignUpValues } from "./useSignUp";
 
 type SignUpFieldsProps = {
   values: SignUpValues;
   onChange: (values: SignUpValues) => void;
-  nameProblem: string | null;
-  passwordProblem: string | null;
+  /** The field the last send was refused for, and why. */
+  refusedField: keyof SignUpValues | null;
+  problem: ReactNode;
 };
 
-export function SignUpFields({
-  values,
-  onChange,
-  nameProblem,
-  passwordProblem,
-}: SignUpFieldsProps) {
-  const name = useRef<HTMLInputElement>(null);
-  // The refused field takes focus: the page scrolls to its message and a screen reader reads it.
-  useEffect(() => {
-    if (nameProblem) name.current?.focus();
-  }, [nameProblem]);
+export function SignUpFields({ values, onChange, refusedField, problem }: SignUpFieldsProps) {
+  // The props every field shares: its value, its changes, and the refusal when it is the one refused.
+  const bind = (name: keyof SignUpValues) => ({
+    value: values[name],
+    onChange: (event: { target: { value: string } }) =>
+      onChange({ ...values, [name]: event.target.value }),
+    problem: refusedField === name ? problem : null,
+  });
   return (
     <>
-      <label htmlFor="sign-up-display-name">{fr.signUp.displayName}</label>
-      <input
+      <SignUpField
         id="sign-up-display-name"
-        ref={name}
-        required
+        label={fr.signUp.displayName}
+        hint={fr.signUp.displayNameHint}
         autoComplete="nickname"
-        aria-describedby={nameProblem ? "sign-up-name-hint sign-up-message" : "sign-up-name-hint"}
-        aria-invalid={nameProblem !== null}
-        value={values.displayName}
-        onChange={(event) => onChange({ ...values, displayName: event.target.value })}
+        {...bind("displayName")}
       />
-      <p id="sign-up-name-hint">{fr.signUp.displayNameHint}</p>
-      {nameProblem && (
-        <p id="sign-up-message" role="alert">
-          {nameProblem}
-        </p>
-      )}
-      <label htmlFor="sign-up-email">{fr.signUp.email}</label>
-      <input
+      <SignUpField
         id="sign-up-email"
+        label={fr.signUp.email}
+        hint={fr.signUp.emailHint}
         type="email"
-        required
         autoComplete="email"
-        aria-describedby="sign-up-email-hint"
-        value={values.email}
-        onChange={(event) => onChange({ ...values, email: event.target.value })}
+        {...bind("email")}
       />
-      <p id="sign-up-email-hint">{fr.signUp.emailHint}</p>
-      <SignUpPasswords
-        password={values.password}
-        onPassword={(password) => onChange({ ...values, password })}
-        passwordAgain={values.passwordAgain}
-        onPasswordAgain={(passwordAgain) => onChange({ ...values, passwordAgain })}
-        problem={passwordProblem}
+      <SignUpField
+        id="sign-up-password"
+        label={fr.signUp.password}
+        hint={fr.signUp.passwordHint}
+        type="password"
+        minLength={8}
+        autoComplete="new-password"
+        {...bind("password")}
+      />
+      <SignUpField
+        id="sign-up-password-again"
+        label={fr.signUp.passwordAgain}
+        type="password"
+        autoComplete="new-password"
+        {...bind("passwordAgain")}
       />
     </>
   );
