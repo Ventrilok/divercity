@@ -1,14 +1,15 @@
-# Whole Lake Neuchâtel and dive sites — Implementation Plan
+# Whole lakes and dive sites — Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** The map covers all of Lake Neuchâtel; pins belong to dive sites (a name and one entry point) that any
+**Goal:** The map covers all of Lake Neuchâtel and any lake added as data only; pins belong to dive sites (a name and one entry point) that any
 diver can create, rename, move and delete.
 
 **Architecture:** The pipeline smooths and contours the lake in blocks so it fits in memory. The `sites` table is
 split into `lakes` (level, bounds, tiles, read-only) and `sites` (name, entry point, wiki-editable with history and
-a write limit, like pins). The front end loads every pin and site of one lake, draws sites as named markers, and
-the pin form chooses the site, nearest first.
+a write limit, like pins). The front end reads the lakes from the database and adds one
+pair of map sources per lake (PMTiles only fetch what is in view), loads every pin and site at once, draws sites as
+named markers, and the pin form chooses the site, nearest first.
 
 **Tech Stack:** Python (numpy, contourpy, tippecanoe), Postgres/PostGIS with pgTAP, React 19, react-map-gl,
 supabase-js, Vitest, Playwright.
@@ -20,6 +21,9 @@ supabase-js, Vitest, Playwright.
 - Five PRs, each targeting `main` (never stacked), each < 400 changed lines. One branch per PR.
 - Lake id `neuchatel`, name « Lac de Neuchâtel », level `429.30`, LV95 bounds `2538000 1181000 2572000 1211000`,
   tiles at `/tiles/neuchatel/`. Raw tiles are in `data/lacneuchatel/` (312 files).
+- Adding a lake needs no code: its tiles under `/tiles/<id>/` and one `lakes` row. A site's `lake_id` is computed by
+  the database from its entry point (the smallest lake whose bounds cover it); clients never send it.
+- Map title and side menu: `fr.map.title = "Carte des lacs"`.
 - Site « Boudry plage » keeps id `boudry`; entry point `46.952388, 6.873768` (today's map centre, provisional).
 - Nearest-site radius `NEAR_SITE_M = 1000`. Site write limit: 60 per 10 minutes, counted in `site_revisions`.
 - Site name: 1 to 80 characters, same trimmed/printable rules as pin names, unique per lake on
@@ -90,16 +94,18 @@ supabase-js, Vitest, Playwright.
   `PT429` limited.
 
 Migration, in order:
-- [ ] `lakes` created from the `sites` row (RLS: everyone selects, nobody writes). Columns `lake`,
-  `lake_level_m`, `bounds`, `tiles_url` dropped from `sites`; `lake_id` (FK, not null, not updatable), `entry`
-  (not empty, set for `boudry`), authorship and dates added.
+- [ ] `lakes` created from the `sites` row (RLS: everyone selects, nobody writes); `bounds` becomes the whole-lake
+  rectangle, `tiles_url` `/tiles/neuchatel`. Columns `lake`, `lake_level_m`, `bounds`, `tiles_url` dropped from
+  `sites`; `lake_id` (FK, not null, set by `stamp_site`, granted to nobody), `entry` (not empty, set for
+  `boudry`), authorship and dates added.
 - [ ] `is_clean_name` holds the trimmed and printable rules now in `pins` and `profiles`; their constraints, and the
   new `sites_name_clean`, call it. `sites_name_length` 1–80.
 - [ ] Unique index `sites_name_unique` on `(lake_id, <folded name>)` where `deleted_at is null`.
-- [ ] Grants: insert `(lake_id, name, entry)`, update `(name, entry, deleted_at)` to `authenticated`. Policies:
+- [ ] Grants: insert `(name, entry)`, update `(name, entry, deleted_at)` to `authenticated`. Policies:
   visitors read live sites, divers read all, divers create, divers edit live sites.
 - [ ] `stamp_site` (before insert or update of `name, entry, deleted_at`): stamps authorship and dates as
-  `stamp_pin` does; refuses an entry not covered by its lake's bounds (`23514`); refuses any change to a deleted
+  `stamp_pin` does; sets `lake_id` to the smallest lake whose bounds cover the entry, and refuses an entry outside
+  every lake (`23514`); refuses any change to a deleted
   site from a session (`42501`); on deletion, refuses when a live pin uses the site (`23503`).
 - [ ] `record_site_revision`, `limit_site_writes` (60 / 10 min on `site_revisions`), and a `serialize` trigger on
   `sites` that reuses `serialize_pin_writes()`.
@@ -108,10 +114,12 @@ Migration, in order:
 
 Tests (pgTAP), each a named assertion:
 - [ ] `lakes`: visitor and diver read `neuchatel` with its four values; nobody inserts, updates, deletes.
-- [ ] `sites`: `boudry` is on `neuchatel` with its entry; a diver creates « Vaumarcus »; « boudry PLAGE » and
+- [ ] `sites`: `boudry` is on `neuchatel` with its entry; a diver creates « Vaumarcus » and it lands on
+  `neuchatel` without sending a lake; « boudry PLAGE » and
   « Boudry plâge » throw `23505`; an entry at Zurich (8.54, 47.37) throws `23514`; a visitor cannot create; a
-  diver renames and moves a live site; deleting `boudry` (has pins) throws `23503`; deleting an empty site works
-  and a later rename throws `42501`; `lake_id` cannot be updated.
+  diver renames and moves a live site; with a second lake inserted by the test, moving an entry into it moves the
+  site to that lake; deleting `boudry` (has pins) throws `23503`; deleting an empty site works
+  and a later rename throws `42501`; a diver cannot write `lake_id`.
 - [ ] `site_revisions`: create, rename and delete each add one line with the right action and author; the 61st
   site change in 10 minutes throws `PT429`.
 - [ ] `pins`: a diver moves a pin to another live site; a pin created on a deleted site throws `23503`; restoring a
@@ -120,33 +128,42 @@ Tests (pgTAP), each a named assertion:
   does not read `sites` yet).
 - [ ] Commit, push, PR with one paragraph per rule.
 
-## PR 3 — `feature/whole-lake-map`
+## PR 3 — `feature/lakes-map`
 
-### Task 3: Map on the lake's tiles
+### Task 3: One pair of sources per lake
 
-**Files:** modify `src/map/site.ts` (→ `LAKE = { id: "neuchatel", tilesPath: "/tiles/neuchatel" }` and
-`START = { center, zoom: 14 }`), rename `src/map/boudry-depth.ts` → `lake-depth.ts` (`readLakeDepth`) and its four
-importers, `useReportedView.ts`, `src/i18n/fr.ts` (`site` → `lake: { name: "Lac de Neuchâtel" }`),
-`src/shell/SideMenuSite.tsx`, `src/map/MapTopLeft.tsx`, `src/screens/MapScreen.tsx`, `src/pins/PinsPage.tsx`,
-`src/auth/AuthPage.tsx`, `e2e/tiles.ts` (`expectLakeTilesServed`), `.github/workflows/ci.yml` (fetch
-`/tiles/neuchatel/`), `README.md`.
+**Files:** create `src/data/lakes-repository.ts`, `src/map/lake-depth.ts` (replaces `boudry-depth.ts`); modify
+`src/map/site.ts` (keeps `START`, `MIN_ZOOM`, `TILES_MAX_ZOOM`; `tilesUrl` removed), `depth-layers.ts`,
+`isobath-layers.ts`, `style.ts` (+ `style.test.ts`), `useReportedView.ts`, `MapView.tsx`, the four users of
+`readBoudryDepth`, `src/screens/MapScreen.tsx`, `src/App.tsx`, `src/i18n/fr.ts` (`site` → `map.title`),
+`src/shell/SideMenuSite.tsx`, `src/map/MapTopLeft.tsx`, `src/pins/PinsPage.tsx`, `src/auth/AuthPage.tsx`,
+`e2e/tiles.ts` (`expectLakeTilesServed`), `.github/workflows/ci.yml` (fetch `/tiles/neuchatel/`), `README.md`.
 
-- [ ] e2e `depth.spec.ts`: new test "reads the depth off Vaumarcus": the depth readout shows a number at a point in
-  the water off Vaumarcus, outside the old Boudry bounds (pick it on the built map, write it in the test).
-- [ ] Implement; the side menu shows the lake name alone; `SCREEN_PATHS` unchanged.
+**Interfaces:**
+- Produces: `LakeTiles = { id: string; name: string; tilesUrl: string }`; `listLakes(): Promise<LakeTiles[] |
+  null>`; `mapStyle(view, origin, palette, lakes: readonly LakeTiles[])` with sources `depth-<id>` and
+  `isobaths-<id>`, all depth layers before all isobath layers; `registerLakes(lakes, origin)` and
+  `readDepth(point: Wgs84): Promise<number | null>` in `lake-depth.ts` (one archive and one depth reader per lake;
+  the lake is the one whose PMTiles header bounds cover the point; none → `null`). `MapView` takes
+  `lakes: readonly LakeTiles[]`.
+- [ ] Test `style.test.ts`: two lakes → four lake sources with their URLs, and every `depth-colours-*` layer comes
+  before the first `isobaths-*` layer; no lakes → only the basemap.
+- [ ] e2e `depth.spec.ts`: "reads the depth off Vaumarcus": a number at a point in the water off Vaumarcus, outside
+  the old Boudry bounds (pick it on the built map, write it in the test).
+- [ ] `App` loads the lakes once; until they arrive the map shows the basemap alone.
 - [ ] `npm run check`, `npx playwright test e2e/depth.spec.ts e2e/map.spec.ts` → pass.
 
-### Task 4: Every pin of the lake, with its site
+### Task 4: Every pin, with its site
 
 **Files:** modify `src/data/pin-row.ts`, `src/data/pins-repository.ts`, `src/data/write-result.ts` (+ test),
 `src/pins/usePins.ts`, `src/pins/usePinsPanel.ts`, `src/App.tsx`, `e2e/pins-api.ts`.
 
 **Interfaces:**
-- Produces: `Pin.siteId: string`; `PinFields.siteId: string`; `listPins(lakeId)` and
-  `listMyDeletedPins(lakeId, userId)` filter through `sites!inner(lake_id)`; `createPin(fields)` (site in the
-  fields); `WriteFailure` gains `"taken"` (`23505`) and `"in-use"` (`23503`).
+- Produces: `Pin.siteId: string`; `PinFields.siteId: string`; `listPins()` and `listMyDeletedPins(userId)` without
+  a site filter; `createPin(fields)` (site in the fields); `WriteFailure` gains `"taken"` (`23505`) and `"in-use"`
+  (`23503`).
 - [ ] Test `write-result.test.ts`: `23505` → `taken`, `23503` → `in-use`.
-- [ ] Until Task 7, new pins get `siteId: "boudry"` in `newDraft`; the board takes `LAKE.id`.
+- [ ] Until Task 6, new pins get `siteId: "boudry"` in `newDraft`; the board no longer takes a site id.
 - [ ] `npm run check`, full `npm run e2e` once → pass. Commit, push, PR.
 
 ## PR 4 — `feature/sites-on-map`
@@ -159,10 +176,10 @@ importers, `useReportedView.ts`, `src/i18n/fr.ts` (`site` → `lake: { name: "La
 `src/App.tsx`.
 
 **Interfaces:**
-- Produces: `Site = { id: string; name: string; entry: Wgs84; updatedAt: string }`; `listSites(lakeId):
-  Promise<Site[] | null>` (live only, by name); `createSite(lakeId, name, entry): Promise<WriteResult>`;
+- Produces: `Site = { id: string; lakeId: string; name: string; entry: Wgs84; updatedAt: string }`;
+  `listSites(): Promise<Site[] | null>` (live only, by name); `createSite(name, entry): Promise<WriteResult>`;
   `renameSite(site, name)`, `moveSite(site, entry)`, `removeSite(site)`: `Promise<WriteResult>`, guarded on
-  `updated_at` like `guardedUpdate`. `useSites(lakeId): { sites: readonly Site[]; reload: () => Promise<Site[] |
+  `updated_at` like `guardedUpdate`. `useSites(): { sites: readonly Site[]; reload: () => Promise<Site[] |
   null> }`.
 - `MapView` gains `siteMarkers: ReactNode` (rendered inside the map) and `onPick: ((point: Wgs84) => void) | null`:
   when set, a map tap calls it and nothing else. `SiteCard` takes `pinCount: number`, which `MapScreen` counts
@@ -190,19 +207,30 @@ importers, `useReportedView.ts`, `src/i18n/fr.ts` (`site` → `lake: { name: "La
 - [ ] Tests `nearest-sites.test.ts`: order by distance; equal distance → alphabetical (« Alpha » before « Bêta »).
 - [ ] Tests `draft.test.ts`: nearest site at 900 m preselected; nearest at 1100 m → `{ kind: "new", name: "" }`;
   no site → new; `draftFromPin` keeps the pin's site.
-- [ ] `usePinForm.save`: with a new site, `createSite(LAKE.id, name, draft.point)` first; once saved, the draft
+- [ ] `usePinForm.save`: with a new site, `createSite(name, draft.point)` first; once saved, the draft
   becomes `{ kind: "existing", id }` and sites reload, so a failed pin write retried does not create it again.
 - [ ] e2e: a pin placed far from any site offers « Nouveau site », saves both, and the site shows on the map; a pin
   near Boudry gets « Boudry plage »; a taken name shows `fr.sites.taken` and keeps the form.
 
-### Task 7: Site filter on the pins page
+### Task 7: Lake and site filters on the pins page
 
-**Files:** create `src/pins/SiteFilter.tsx`; modify `src/pins/PinsPage.tsx`, `src/screens/PinsScreen.tsx`,
+**Files:** create `src/pins/PlaceFilters.tsx`; modify `src/pins/PinsPage.tsx`, `src/screens/PinsScreen.tsx`,
 `e2e/pins-page.spec.ts`.
 
 - [ ] e2e: choosing « Boudry plage » hides a pin of another site; export holds only the shown pins.
-- [ ] A `<select>` « Tous les sites » plus every site by name, local to the page; the table and export use it.
+- [ ] Two `<select>`: « Tous les lacs » plus every lake, then « Tous les sites » plus the sites of the chosen lake,
+  by name; local to the page; the table and export use them. `PinsScreen` passes lakes and sites as plain data.
 - [ ] `npm run check`, full `npm run e2e` once → pass. Commit, push, PR.
+
+## Local trial — lakes of Zug and Thun (not shipped)
+
+### Task 8: Add two lakes as data only
+
+- [ ] Build `data/zugersee` and `data/thunersee` into `public/tiles/zug/` and `public/tiles/thoune/` (bounds from
+  the tile names, levels to look up at swisstopo, approximate values accepted and noted).
+- [ ] Insert both `lakes` rows in the local database with `psql` (no migration), reload the site.
+- [ ] Check without changing code: both lakes draw, the depth reads on each, a site and a pin can be created on
+  each, the pins page filters by lake. Report what failed, if anything; screenshots for the owner.
 
 ## Release
 
