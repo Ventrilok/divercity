@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { fr } from "../i18n/fr";
 import { SignUpPasswords } from "./SignUpPasswords";
 import type { SignUpValues } from "./useSignUp";
@@ -15,11 +16,17 @@ export function SignUpFields({
   nameProblem,
   passwordProblem,
 }: SignUpFieldsProps) {
+  const name = useRef<HTMLInputElement>(null);
+  // The refused field takes focus: the page scrolls to its message and a screen reader reads it.
+  useEffect(() => {
+    if (nameProblem) name.current?.focus();
+  }, [nameProblem]);
   return (
     <>
       <label htmlFor="sign-up-display-name">{fr.signUp.displayName}</label>
       <input
         id="sign-up-display-name"
+        ref={name}
         required
         autoComplete="nickname"
         aria-describedby={nameProblem ? "sign-up-name-hint sign-up-message" : "sign-up-name-hint"}
