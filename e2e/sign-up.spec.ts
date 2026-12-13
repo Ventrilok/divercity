@@ -41,6 +41,7 @@ test("refuses a pseudonym already taken, whatever its capitals, before sending a
   await submitSignUp(page, diver);
   await expect(page.getByText(fr.account.taken)).toBeVisible();
   const field = page.getByLabel(fr.signUp.displayName);
+  await expect(field).toBeFocused();
   await expect(field).toHaveAttribute("aria-invalid", "true");
   await expect(field).toHaveAccessibleDescription(new RegExp(fr.account.taken));
   // The message sits right under the pseudonym field, above the e-mail field.
@@ -51,7 +52,7 @@ test("refuses a pseudonym already taken, whatever its capitals, before sending a
   expect(signUpRequests).toHaveLength(0);
 });
 
-test("answers an address that already has an account exactly like a new one", async ({
+test("refuses an address that already has an account and offers sign-in or a new password", async ({
   page,
   browser,
   request,
@@ -62,8 +63,17 @@ test("answers an address that already has an account exactly like a new one", as
   const context = await browser.newContext(testInfo.project.use);
   const other = await context.newPage();
   const second = { ...first, displayName: newDiver(`dup2-${testInfo.project.name}`).displayName };
-  await fillSignUp(other, second);
-  await expect(other.locator("main [role=status]")).toHaveText(fr.signUp.sent(first.email));
+  await submitSignUp(other, second);
+  const message = other.getByRole("alert");
+  await expect(message).toContainText(fr.signUp.exists);
+  await expect(message.getByRole("link", { name: fr.signUp.signIn })).toHaveAttribute(
+    "href",
+    /^\/connexion/,
+  );
+  await expect(message.getByRole("link", { name: fr.auth.forgot })).toHaveAttribute(
+    "href",
+    /^\/mot-de-passe-oublie/,
+  );
   await context.close();
 
   const { url, publishableKey } = supabaseEnv();
@@ -72,6 +82,20 @@ test("answers an address that already has an account exactly like a new one", as
     { headers: { apikey: publishableKey } },
   );
   expect(await response.json()).toEqual([]);
+});
+
+test("refuses two different passwords before sending anything", async ({ page }, testInfo) => {
+  const signUpRequests: string[] = [];
+  page.on("request", (sent) => {
+    if (sent.url().includes("/auth/v1/signup")) signUpRequests.push(sent.url());
+  });
+
+  await submitSignUp(page, newDiver(`mismatch-${testInfo.project.name}`), "another-password");
+  const field = page.getByLabel(fr.signUp.passwordAgain);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  await expect(field).toHaveAccessibleDescription(fr.signUp.passwordMismatch);
+  expect(signUpRequests).toHaveLength(0);
 });
 
 test("moves focus to the title of the page it switches to", async ({ page }) => {

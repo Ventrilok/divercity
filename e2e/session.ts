@@ -19,11 +19,16 @@ export async function signIn(page: Page, diver: Diver): Promise<void> {
 }
 
 // Opens the sign-up page, fills it, waits for the captcha and presses « Créer le compte ».
-export async function submitSignUp(page: Page, diver: Diver): Promise<void> {
+export async function submitSignUp(
+  page: Page,
+  diver: Diver,
+  passwordAgain = diver.password,
+): Promise<void> {
   await page.goto("/inscription");
   await page.getByLabel(fr.signUp.displayName).fill(diver.displayName);
   await page.getByLabel(fr.signUp.email).fill(diver.email);
-  await page.getByLabel(fr.signUp.password).fill(diver.password);
+  await page.getByLabel(fr.signUp.password, { exact: true }).fill(diver.password);
+  await page.getByLabel(fr.signUp.passwordAgain).fill(passwordAgain);
   const send = page.getByRole("button", { name: fr.signUp.submit });
   await expect(send).toBeEnabled({ timeout: 20_000 });
   await send.click();

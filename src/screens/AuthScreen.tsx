@@ -48,6 +48,7 @@ export function AuthScreen({ page, linkExpired, pinCount }: AuthScreenProps) {
       {page === "signUp" && (
         <SignUpForm
           signInLink={to("signIn", fr.signUp.signIn)}
+          forgotLink={to("forgotPassword", fr.auth.forgot)}
           legal={
             <>
               {fr.signUp.legal.start}
