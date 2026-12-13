@@ -104,7 +104,8 @@ Contrôles à faire sur le projet Supabase hébergé avant d'ouvrir les inscript
 - Brancher un SMTP avant d'ouvrir les inscriptions : sans lui, une adresse inconnue reçoit une erreur et une
   adresse connue « envoyé », ce qui révèle quelles adresses ont un compte.
 - Le plafond horaire d'e-mails : une fois atteint, « Mot de passe oublié » répond « envoyé ».
-- Réponse en ligne à une inscription sur une adresse déjà confirmée (200 ou 422) : le site répond « envoyé » dans
-  les deux cas.
+- Réponse en ligne à une inscription sur une adresse déjà confirmée (200 sans identité, ou 422) : le site répond
+  « Cette adresse a déjà un compte » dans les deux cas. Choix du propriétaire (2026-12-13) : n'importe qui peut
+  ainsi savoir si une adresse a un compte.
 - Les antivirus et filtres de messagerie (Outlook) peuvent ouvrir un lien à usage unique avant le plongeur : si
   des plongeurs signalent des liens expirés, c'est la première piste.

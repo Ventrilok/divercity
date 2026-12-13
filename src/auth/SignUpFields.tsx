@@ -1,13 +1,18 @@
 import type { NewAccount } from "../data/session";
 import { fr } from "../i18n/fr";
+import { SignUpPasswords } from "./SignUpPasswords";
 
 type SignUpFieldsProps = {
   values: NewAccount;
   onChange: (values: NewAccount) => void;
   nameProblem: string | null;
+  passwordAgain: string;
+  onPasswordAgain: (passwordAgain: string) => void;
+  passwordProblem: string | null;
 };
 
-export function SignUpFields({ values, onChange, nameProblem }: SignUpFieldsProps) {
+export function SignUpFields(props: SignUpFieldsProps) {
+  const { values, onChange, nameProblem, passwordAgain, onPasswordAgain, passwordProblem } = props;
   return (
     <>
       <label htmlFor="sign-up-display-name">{fr.signUp.displayName}</label>
@@ -37,18 +42,13 @@ export function SignUpFields({ values, onChange, nameProblem }: SignUpFieldsProp
         onChange={(event) => onChange({ ...values, email: event.target.value })}
       />
       <p id="sign-up-email-hint">{fr.signUp.emailHint}</p>
-      <label htmlFor="sign-up-password">{fr.signUp.password}</label>
-      <input
-        id="sign-up-password"
-        type="password"
-        required
-        minLength={8}
-        autoComplete="new-password"
-        aria-describedby="sign-up-password-hint"
-        value={values.password}
-        onChange={(event) => onChange({ ...values, password: event.target.value })}
+      <SignUpPasswords
+        password={values.password}
+        onPassword={(password) => onChange({ ...values, password })}
+        passwordAgain={passwordAgain}
+        onPasswordAgain={onPasswordAgain}
+        problem={passwordProblem}
       />
-      <p id="sign-up-password-hint">{fr.signUp.passwordHint}</p>
     </>
   );
 }

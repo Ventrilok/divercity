@@ -66,9 +66,9 @@ export type NewAccount = { displayName: string; email: string; password: string 
 export async function signUp(
   account: NewAccount,
   captchaToken: string,
-): Promise<"sent" | "name-refused" | AuthFailure> {
+): Promise<"sent" | "exists" | "name-refused" | AuthFailure> {
   try {
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: account.email,
       password: account.password,
       options: {
@@ -77,8 +77,11 @@ export async function signUp(
         emailRedirectTo: window.location.origin + "/",
       },
     });
-    // A known address gets the same answer as a new one: the site never says which addresses have an account.
-    if (!error || error.code === "user_already_exists") return "sent";
+    // The owner chose to tell a known address apart. The local stack refuses it; the hosted one answers with a user
+    // that has no identity, to hide it from callers that do not look.
+    if (error?.code === "user_already_exists" || data.user?.identities?.length === 0)
+      return "exists";
+    if (!error) return "sent";
     // The profile insert is the only database write of a sign-up: when it is refused, the pseudonym is the cause.
     return isNewUserRefusal(error) ? "name-refused" : authFailure(error);
   } catch {
