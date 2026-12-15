@@ -22,12 +22,14 @@ supabase-js, Vitest, Playwright.
 - Lake id `neuchatel`, name « Lac de Neuchâtel », level `429.30`, LV95 bounds `2538000 1181000 2572000 1211000`,
   tiles at `/tiles/neuchatel/`. Raw tiles are in `data/lacneuchatel/` (312 files).
 - Adding a lake needs no code: its tiles under `/tiles/<id>/` and one `lakes` row. A site's `lake_id` is computed by
-  the database from its entry point (the smallest lake whose bounds cover it); clients never send it.
+  the database from its entry point (the smallest lake whose bounds cover it), or null when no lake covers it (river,
+  lake without tiles); clients never send it.
 - Map title and side menu: `fr.map.title = "Carte des lacs"`.
 - Site « Boudry plage » keeps id `boudry`; entry point `46.952388, 6.873768` (today's map centre, provisional).
-- Nearest-site radius `NEAR_SITE_M = 1000`. Site write limit: 60 per 10 minutes, counted in `site_revisions`.
+- Nearest-site radius `NEAR_SITE_M = 1000`. The database enforces it: a live pin lies within 1000 m of its site's entry
+  (issue 174). Site write limit: 60 per 10 minutes, counted in `site_revisions`.
 - Site name: 1 to 80 characters, same trimmed/printable rules as pin names, unique per lake on
-  `lower(regexp_replace(normalize(name, nfkd), '[̀-ͯ]', '', 'g'))` among live sites.
+  `lower(regexp_replace(normalize(name, nfkd), '[̀-ͯ]', '', 'g'))` among live sites; sites without a lake are one group (`nulls not distinct`).
 - Interface text in `src/i18n/` only. Files ≤ 200 lines, functions ≤ 50. No new dependency.
 - Every migration rule is explained in its PR for the owner's line-by-line review.
 - `src/sites/` is a new feature folder: it does not import `src/pins/` and vice versa; `App.tsx` and
@@ -96,37 +98,43 @@ supabase-js, Vitest, Playwright.
 Migration, in order:
 - [ ] `lakes` created from the `sites` row (RLS: everyone selects, nobody writes); `bounds` becomes the whole-lake
   rectangle, `tiles_url` `/tiles/neuchatel`. Columns `lake`, `lake_level_m`, `bounds`, `tiles_url` dropped from
-  `sites`; `lake_id` (FK, not null, set by `stamp_site`, granted to nobody), `entry` (not empty, set for
+  `sites`; `lake_id` (FK, nullable, set by `stamp_site`, granted to nobody), `entry` (not empty, set for
   `boudry`), authorship and dates added.
 - [ ] `is_clean_name` holds the trimmed and printable rules now in `pins` and `profiles`; their constraints, and the
   new `sites_name_clean`, call it. `sites_name_length` 1–80.
-- [ ] Unique index `sites_name_unique` on `(lake_id, <folded name>)` where `deleted_at is null`.
+- [ ] Unique index `sites_name_unique` on `(lake_id, <folded name>)` `nulls not distinct` where `deleted_at is null`.
 - [ ] Grants: insert `(name, entry)`, update `(name, entry, deleted_at)` to `authenticated`. Policies:
   visitors read live sites, divers read all, divers create, divers edit live sites.
 - [ ] `stamp_site` (before insert or update of `name, entry, deleted_at`): stamps authorship and dates as
-  `stamp_pin` does; sets `lake_id` to the smallest lake whose bounds cover the entry, and refuses an entry outside
-  every lake (`23514`); refuses any change to a deleted
+  `stamp_pin` does; sets `lake_id` to the smallest lake whose bounds cover the entry, or null outside every lake;
+  refuses moving the entry when a live pin of the site would lie more than 1000 m away (`23514`, message with the
+  count); refuses any change to a deleted
   site from a session (`42501`); on deletion, refuses when a live pin uses the site (`23503`).
 - [ ] `record_site_revision`, `limit_site_writes` (60 / 10 min on `site_revisions`), and a `serialize` trigger on
   `sites` that reuses `serialize_pin_writes()`.
 - [ ] `stamp_pin` replaced: locks the pin's site row `for share` and refuses (`23503`) a live pin on a deleted site.
+  It also refuses (`23514`) a live pin more than 1000 m from its site's entry, on insert and on a change of `geom`
+  or `site_id`.
   The four pin triggers are recreated with `site_id` in their column lists; `grant update (site_id)`.
 
 Tests (pgTAP), each a named assertion:
 - [ ] `lakes`: visitor and diver read `neuchatel` with its four values; nobody inserts, updates, deletes.
 - [ ] `sites`: `boudry` is on `neuchatel` with its entry; a diver creates « Vaumarcus » and it lands on
   `neuchatel` without sending a lake; « boudry PLAGE » and
-  « Boudry plâge » throw `23505`; an entry at Zurich (8.54, 47.37) throws `23514`; a visitor cannot create; a
+  « Boudry plâge » throw `23505`; an entry at Zurich (8.54, 47.37) creates a site with no lake; two sites without a lake cannot share a name
+  (`23505`); moving `boudry`'s entry 2 km away throws `23514`; a visitor cannot create; a
   diver renames and moves a live site; with a second lake inserted by the test, moving an entry into it moves the
   site to that lake; deleting `boudry` (has pins) throws `23503`; deleting an empty site works
   and a later rename throws `42501`; a diver cannot write `lake_id`.
 - [ ] `site_revisions`: create, rename and delete each add one line with the right action and author; the 61st
   site change in 10 minutes throws `PT429`.
-- [ ] `pins`: a diver moves a pin to another live site; a pin created on a deleted site throws `23503`; restoring a
+- [ ] `pins`: a diver moves a pin to another live site; a pin 1.5 km from its site's entry throws `23514`, on
+  creation and on a move; moving a pin to a site 2 km away throws `23514`; a pin created on a deleted site throws `23503`; restoring a
   pin whose site was deleted throws `23503`.
 - [ ] `supabase db reset`, `supabase test db` → all pass; `npm run db:types`; `npm run check` → pass (the front end
   does not read `sites` yet).
-- [ ] Commit, push, PR with one paragraph per rule.
+- [ ] Commit, push, PR with one paragraph per rule. The PR gives the owner a read-only SQL query listing the hosted pins more than
+  1000 m from Boudry plage's entry, to run before the release.
 
 ## PR 3 — `feature/lakes-map`
 
@@ -205,6 +213,7 @@ Tests (pgTAP), each a named assertion:
   (distance, then `fr` collator on name); `NEAR_SITE_M = 1000`. Draft gains
   `site: { kind: "existing"; id: string } | { kind: "new"; name: string }`; `newDraft(place, sites)`.
 - [ ] Tests `nearest-sites.test.ts`: order by distance; equal distance → alphabetical (« Alpha » before « Bêta »).
+  `sitesNear` keeps only sites within `NEAR_SITE_M`; the site field lists those plus « Nouveau site ».
 - [ ] Tests `draft.test.ts`: nearest site at 900 m preselected; nearest at 1100 m → `{ kind: "new", name: "" }`;
   no site → new; `draftFromPin` keeps the pin's site.
 - [ ] `usePinForm.save`: with a new site, `createSite(name, draft.point)` first; once saved, the draft
@@ -218,7 +227,7 @@ Tests (pgTAP), each a named assertion:
 `e2e/pins-page.spec.ts`.
 
 - [ ] e2e: choosing « Boudry plage » hides a pin of another site; export holds only the shown pins.
-- [ ] Two `<select>`: « Tous les lacs » plus every lake, then « Tous les sites » plus the sites of the chosen lake,
+- [ ] Two `<select>`: « Tous les lacs » plus every lake, plus « Autres plans d'eau » (sites without a lake), then « Tous les sites » plus the sites of the chosen lake,
   by name; local to the page; the table and export use them. `PinsScreen` passes lakes and sites as plain data.
 - [ ] `npm run check`, full `npm run e2e` once → pass. Commit, push, PR.
 

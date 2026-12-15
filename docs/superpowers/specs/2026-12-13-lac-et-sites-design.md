@@ -13,11 +13,13 @@ une barre de recherche et d'autres lacs (données du Léman, de Thoune, de Zoug 
 - Un **lac** porte la carte : niveau de référence, emprise et fichiers de carte. Les plongeurs ne le modifient pas.
   Ajouter un lac ne demande que des données : préparer ses fichiers, les envoyer sur l'hébergement, ajouter sa
   ligne en base. Aucun code.
-- Un **site** est un nom et un seul point d'entrée, sans frontière, sur un lac. Son nom est unique sur le lac, sans
-  tenir compte des majuscules, des accents ni des lettres d'apparence identique.
+- Un **site** est un nom et un seul point d'entrée, sans frontière. Il peut être sur un lac, sur un lac sans carte ou
+  sur une rivière. Son nom est unique sur son lac, sans tenir compte des majuscules, des accents ni des lettres
+  d'apparence identique ; les sites sans lac forment un seul ensemble pour cette règle.
 - Une **épingle** appartient à un seul site.
-- Le lac d'un site est celui qui couvre son point d'entrée, calculé par la base. Un point d'entrée hors de tout lac
-  est refusé.
+- Le lac d'un site est celui dont la carte couvre son point d'entrée, calculé par la base. Hors de tout lac connu
+  (rivière, lac sans carte), le site n'a pas de lac : la profondeur n'y est pas lue sur la carte, elle se saisit à la
+  main ou reste vide.
 - La fiche actuelle « Boudry plage » donne le lac « Lac de Neuchâtel » et le site « Boudry plage ». Les épingles
   restent rattachées à Boudry.
 
@@ -41,7 +43,8 @@ Tout plongeur inscrit peut, comme pour les épingles :
 - créer un site ;
 - toucher le nom d'un site pour ouvrir sa fiche : nom, nombre d'épingles ;
 - renommer le site ;
-- déplacer son point d'entrée : après « Déplacer », le prochain toucher sur la carte donne le nouveau point ;
+- déplacer son point d'entrée : après « Déplacer », le prochain toucher sur la carte donne le nouveau point. Le
+  déplacement est refusé si une épingle du site se retrouverait à plus de 1 km, avec le nombre d'épingles concernées ;
 - supprimer le site, seulement s'il n'a aucune épingle en ligne. La suppression est définitive pour les plongeurs.
 
 Chaque création, modification et suppression laisse une ligne d'historique, comme pour les épingles, et compte dans
@@ -49,8 +52,10 @@ une limite de 60 changements de sites par 10 minutes.
 
 ## Épingle et site
 
-- Le formulaire de l'épingle gagne un champ « Site ». La liste est triée du plus proche au plus loin de l'épingle,
-  puis par ordre alphabétique à distance égale.
+- Une épingle est à 1 km au plus du point d'entrée de son site. La base refuse une épingle plus éloignée, à la
+  pose comme au déplacement : pas d'épingle isolée sans site proche, même sans carte de profondeur (issue 174).
+- Le formulaire de l'épingle gagne un champ « Site ». Il propose les sites à 1 km au plus de l'épingle, du plus
+  proche au plus loin, puis par ordre alphabétique à distance égale, et « Nouveau site ».
 - À la pose : le site le plus proche à moins de 1 km est présélectionné. Si aucun site n'est à moins de 1 km,
   « Nouveau site » est présélectionné, avec un champ pour son nom. Son point d'entrée est d'abord la position de
   l'épingle, et se corrige depuis la fiche du site.
@@ -59,7 +64,8 @@ une limite de 60 changements de sites par 10 minutes.
 
 ## Liste des épingles
 
-Elle montre toutes les épingles, avec deux nouveaux filtres : par lac et par site (« Tous » par défaut). L'export
+Elle montre toutes les épingles, avec deux nouveaux filtres : par lac et par site (« Tous » par défaut). Le filtre
+de lac propose aussi « Autres plans d'eau » pour les sites sans lac. L'export
 suit les filtres, comme aujourd'hui.
 
 ## Préparation des cartes
@@ -70,10 +76,12 @@ Estimation : 100 à 200 Mo.
 
 ## Mise en ligne
 
-1. Le propriétaire envoie les fichiers du lac dans le nouveau dossier de l'hébergement. Cela ne change rien en ligne,
+1. Le propriétaire vérifie que les épingles déjà en ligne sont toutes à 1 km au plus du point d'entrée de
+   Boudry plage (requête fournie dans la demande de fusion de la base). Sinon, le point d'entrée est corrigé avant.
+2. Le propriétaire envoie les fichiers du lac dans le nouveau dossier de l'hébergement. Cela ne change rien en ligne,
    et les vérifications automatiques en ont besoin dès la demande de fusion de la carte.
-2. Il publie la version : la base passe au modèle lac et site, et le site lit les fichiers du lac.
-3. Les fichiers de Boudry restent sur l'hébergement jusqu'à ce que le propriétaire les retire.
+3. Il publie la version : la base passe au modèle lac et site, et le site lit les fichiers du lac.
+4. Les fichiers de Boudry restent sur l'hébergement jusqu'à ce que le propriétaire les retire.
 
 ## Essai local
 
