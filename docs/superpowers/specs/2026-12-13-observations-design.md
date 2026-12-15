@@ -1,6 +1,6 @@
 # Observations d'épingles : « Je l'ai vue »
 
-En cours de validation par le propriétaire, 2026-12-13.
+Validée par le propriétaire le 2026-12-15 (refinement du backlog), découpée en user stories dans l’epic #193.
 
 ## Pourquoi
 
