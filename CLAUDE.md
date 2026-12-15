@@ -84,4 +84,4 @@ schema or the scope.
 
 - Code, identifiers, comments, commit messages, GitHub issues and pull requests: English.
 - Interface text: French, always in `src/i18n/`, never hard-coded in a component.
-- Repository documentation: French, except this file.
+- Repository documentation: English, like the code. New specs, plans and docs are written in English.
