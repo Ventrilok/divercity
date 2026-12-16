@@ -3,6 +3,7 @@ import type { Pin, PinFields } from "../data/pin-row";
 import { createPin, updatePin } from "../data/pins-repository";
 import type { Site } from "../data/site-row";
 import { fieldsFromDraft } from "./draft";
+import { formEdited } from "./form-edited";
 import {
   cancelEditor,
   cancelMove,
@@ -17,6 +18,7 @@ import {
   type PanelState,
 } from "./panel-state";
 import type { PinEditorProps } from "./PinEditor";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 /** Every live site, and how to read them again once the pin's site turns out deleted. */
 export type FormSites = { sites: readonly Site[]; reload: () => Promise<Site[] | null> };
@@ -31,6 +33,8 @@ export function usePinForm(
   sites: FormSites,
 ): PinEditorProps | null {
   const [saving, setSaving] = useState(false);
+  // Not while saving: the save ends on the pin's sheet, with nothing left to lose.
+  useLeaveWarning(state.view.kind === "editor" && !saving && formEdited(state.view.editor));
   if (state.view.kind !== "editor") return null;
   const { editor } = state.view;
 
