@@ -11,9 +11,9 @@ from coords import lv95_to_wgs84
 from swissbathy import ATTRIBUTION, Bounds
 
 # Depth rank -> first zoom at which the line is drawn.
-MIN_ZOOM_BY_RANK = {10: 12, 5: 14, 1: 15}
+MIN_ZOOM_BY_RANK = {10: 10, 5: 14, 1: 15}
 COORDINATE_DECIMALS = 7
-MIN_ZOOM = 12
+MIN_ZOOM = 10
 MAX_ZOOM = 16
 
 

@@ -67,9 +67,9 @@ def test_depth_file_gives_back_the_depth_at_every_zoom(tmp_path: Path) -> None:
 
     with output.open("r+b") as file:
         reader = Reader(MmapSource(file))
-        assert (reader.header()["min_zoom"], reader.header()["max_zoom"]) == (12, 16)
+        assert (reader.header()["min_zoom"], reader.header()["max_zoom"]) == (9, 16)
         assert reader.metadata()["attribution"] == ATTRIBUTION
-        for zoom in range(12, 17):
+        for zoom in range(9, 17):
             rgb, x, y, row, col = pixel_at(reader, zoom, lon_deg[0], lat_deg[0])
             x_m, y_m = pixel_centers(zoom, x, y)
             e_m, _ = web_mercator_to_lv95(x_m[row, col], y_m[row, col])

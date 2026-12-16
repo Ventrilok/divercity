@@ -1,5 +1,8 @@
+from pathlib import Path
+
 import numpy as np
-from isobaths import isobath_lines, rank, to_features
+from isobaths import isobath_lines, rank, to_features, write_isobaths_pmtiles
+from pmtiles.reader import MmapSource, Reader
 from swissbathy import Bounds
 
 LAKE_M = 429.3
@@ -53,3 +56,22 @@ def test_isobath_lines_place_a_bed_deepening_southwards_by_northing() -> None:
     three_m = [points for depth, points in lines if depth == 3]
     assert len(three_m) == 1
     assert np.allclose(three_m[0][:, 1], BOUNDS.north - 40.0, atol=1e-6)
+
+
+def test_to_features_show_ten_metre_lines_from_zoom_10_and_others_later() -> None:
+    line = np.array([[2556760.0, 1199900.0], [2556760.0, 1199910.0]])
+
+    features = to_features([(10, line), (5, line), (1, line)])
+
+    assert [f["tippecanoe"]["minzoom"] for f in features] == [10, 14, 15]
+
+
+def test_isobaths_file_spans_zooms_10_to_16(tmp_path: Path) -> None:
+    line = np.array([[2556760.0, 1199900.0], [2557760.0, 1200900.0]])
+    output = tmp_path / "isobaths.pmtiles"
+
+    write_isobaths_pmtiles(to_features([(10, line)]), output)
+
+    with output.open("r+b") as file:
+        header = Reader(MmapSource(file)).header()
+    assert (header["min_zoom"], header["max_zoom"]) == (10, 16)
