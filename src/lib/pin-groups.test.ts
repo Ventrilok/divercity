@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lv95ToWgs84 } from "./coords";
-import { groupByScreen, zoomToSplit } from "./pin-groups";
+import { groupByScreen, UNGROUPED_FROM_ZOOM, zoomToSplit } from "./pin-groups";
 
 const RADIUS_PX = 26;
 const pin = (id: string, e: number, n: number, selected = false) => ({
@@ -14,6 +14,7 @@ describe("groupByScreen", () => {
   const b = pin("b", 2_557_010, 1_200_000);
 
   it("groups two pins 10 m apart at zoom 14, not at zoom 19", () => {
+    expect(UNGROUPED_FROM_ZOOM).toBe(17);
     expect(groupByScreen([a, b], 14, RADIUS_PX)).toEqual({
       singles: [],
       groups: [{ point: expect.anything(), members: [a, b] }],
@@ -26,8 +27,10 @@ describe("groupByScreen", () => {
     expect(groupByScreen([a, chosen], 14, RADIUS_PX)).toEqual({ singles: [a, chosen], groups: [] });
   });
 
-  it("groups nothing at the closest zoom, even pins on the same spot", () => {
-    expect(groupByScreen([a, { ...a, id: "a2" }], 20, RADIUS_PX).groups).toEqual([]);
+  it("groups nothing from zoom 17, even pins on the same spot", () => {
+    const twins = [a, { ...a, id: "a2" }];
+    expect(groupByScreen(twins, 16.9, RADIUS_PX).groups).toHaveLength(1);
+    expect(groupByScreen(twins, 17, RADIUS_PX).groups).toEqual([]);
   });
 
   it("puts a group at the mean of its pins", () => {
@@ -42,18 +45,18 @@ describe("zoomToSplit", () => {
   it("gives a zoom where the group's pins all stand alone", () => {
     const members = [
       pin("a", 2_557_000, 1_200_000),
-      pin("b", 2_557_010, 1_200_000),
-      pin("c", 2_557_004, 1_200_030),
+      pin("b", 2_557_030, 1_200_000),
+      pin("c", 2_557_012, 1_200_090),
     ];
     const zoom = zoomToSplit(members, 14, RADIUS_PX);
-    expect(zoom).toBeLessThan(20);
+    expect(zoom).toBeLessThan(UNGROUPED_FROM_ZOOM);
     expect(groupByScreen(members, zoom, RADIUS_PX).groups).toEqual([]);
     // Just enough: a little less and some still overlap.
     expect(groupByScreen(members, zoom - 0.2, RADIUS_PX).groups).not.toEqual([]);
   });
 
-  it("stops at the closest zoom for pins on the same spot", () => {
+  it("stops at zoom 17 for pins that would come apart only closer in", () => {
     const a = pin("a", 2_557_000, 1_200_000);
-    expect(zoomToSplit([a, { ...a, id: "a2" }], 14, RADIUS_PX)).toBe(20);
+    expect(zoomToSplit([a, { ...a, id: "a2" }], 14, RADIUS_PX)).toBe(UNGROUPED_FROM_ZOOM);
   });
 });

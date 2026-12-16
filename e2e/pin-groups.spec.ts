@@ -15,7 +15,7 @@ const GROUP_SPOTS: Record<Size, Lv95> = {
   tablet: { e: 2_566_000, n: 1_198_000 },
   desktop: { e: 2_567_000, n: 1_198_000 },
 };
-// A few metres apart: one group at zoom 15, apart from about zoom 18.5.
+// A few metres apart: one group at zoom 15, apart from zoom 17, where nothing groups.
 const APART_M = 4;
 
 test.beforeEach(async ({ request }) => {
