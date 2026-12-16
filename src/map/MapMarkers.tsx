@@ -1,5 +1,7 @@
 import { Marker } from "react-map-gl/maplibre";
+import { fr } from "../i18n/fr";
 import type { PinIcon } from "../lib/pin-look";
+import { PinPreview } from "./PinPreview";
 import { PinShape } from "./PinShape";
 
 export type MapMarker = {
@@ -9,7 +11,10 @@ export type MapMarker = {
   icon: PinIcon;
   name: string;
   label: string;
-  details: string;
+  kind: string;
+  depth: string | null;
+  depthSource: string | null;
+  note: string;
   selected: boolean;
 };
 
@@ -22,7 +27,7 @@ type MapMarkersProps = {
 };
 
 export function MapMarkers({ markers, onSelect, namesShown, inert }: MapMarkersProps) {
-  return markers.map(({ id, point, color, icon, name, label, details, selected }) => (
+  return markers.map(({ id, point, color, icon, name, label, selected, ...preview }) => (
     <Marker
       key={id}
       anchor="bottom"
@@ -42,17 +47,17 @@ export function MapMarkers({ markers, onSelect, namesShown, inert }: MapMarkersP
         inert={inert}
         aria-label={label}
         // A screen reader hears the depth too, which the preview shows.
-        aria-describedby={`pin-preview-${id}`}
+        aria-describedby={`pin-depth-${id}`}
         data-selected={selected}
         // A press on the marker asks for the menu of its pin rather than of the map under it.
         data-pin-id={id}
       >
         <PinShape color={color} icon={icon} selected={selected} />
         {(selected || namesShown) && <span className="pin-marker-name">{name}</span>}
-        <span className="pin-marker-preview">
-          <span className="pin-marker-preview-name">{name}</span>
-          <span id={`pin-preview-${id}`}>{details}</span>
+        <span id={`pin-depth-${id}`} className="visually-hidden">
+          {preview.kind} · {preview.depth ?? fr.pins.noDepth}
         </span>
+        <PinPreview color={color} icon={icon} name={name} {...preview} />
       </button>
     </Marker>
   ));

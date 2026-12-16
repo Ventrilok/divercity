@@ -138,76 +138,25 @@
 }
 
 /* No box: a halo in the surface colour keeps the name readable on the bathymetry and on the photo. */
-.pin-marker-name,
-.pin-marker-preview {
+.pin-marker-name {
   position: absolute;
+  bottom: 5px;
+  left: calc(50% + 13px);
   box-sizing: border-box;
+  max-width: 160px;
+  overflow: hidden;
   padding: 3px 4px;
   color: var(--text);
   font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
   text-shadow:
     0 0 3px var(--surface),
     0 0 3px var(--surface),
     0 0 2px var(--surface),
     0 0 2px var(--surface);
   white-space: nowrap;
-}
-
-.pin-marker-name {
-  bottom: 5px;
-  left: calc(50% + 13px);
-  max-width: 160px;
-  overflow: hidden;
-  font-weight: 600;
-  text-align: left;
-  text-overflow: ellipsis;
-}
-
-/* Above the drop: the name, then the type and the depth. Never in the way of the pointer or of a click. */
-.pin-marker-preview {
-  bottom: 100%;
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 240px;
-  transform: translateX(-50%);
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.pin-marker-preview > span {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.pin-marker-preview-name {
-  font-weight: 600;
-}
-
-/* A touch screen has no hover: a tap only chooses the pin. */
-@media (hover: hover) {
-  .pin-marker:hover .pin-marker-preview {
-    visibility: visible;
-    transition: visibility 0s 1s;
-  }
-}
-
-.pin-marker:focus-visible .pin-marker-preview {
-  visibility: visible;
-}
-
-/* The pin under the pointer or the keyboard comes above its neighbours, so none covers its preview. Over the inline
-   z-index the markers carry. */
-.maplibregl-marker:has(> .pin-marker:hover),
-.maplibregl-marker:has(> .pin-marker:focus-visible) {
-  z-index: 2 !important;
-}
-
-/* The chosen pin's card is open and says more. */
-.pin-marker[data-selected="true"] .pin-marker-preview {
-  display: none;
 }
 
 .pin-marker:focus-visible {

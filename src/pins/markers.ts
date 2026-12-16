@@ -1,6 +1,7 @@
 import type { Pin, PinType } from "../data/pin-row";
 import type { Wgs84 } from "../lib/coords";
 import type { PinIcon } from "../lib/pin-look";
+import { fr } from "../i18n/fr";
 import { depthText } from "../ui/depth-text";
 import { PIN_COLORS, PIN_ICONS, PIN_TYPE_LABELS } from "./pin-types";
 
@@ -11,8 +12,11 @@ export type MarkerSpec = {
   icon: PinIcon;
   name: string;
   label: string;
-  /** The second line of the preview: the type, then the depth as the pin's sheet writes it. */
-  details: string;
+  /** What the preview shows, as the pin's sheet writes it: the type, the depth and where it comes from, the note. */
+  kind: string;
+  depth: string | null;
+  depthSource: string | null;
+  note: string;
   selected: boolean;
 };
 
@@ -42,7 +46,11 @@ export function pinMarkers(
       icon: PIN_ICONS[pin.type],
       name: pin.name,
       label: `${pin.name}, ${PIN_TYPE_LABELS[pin.type]}`,
-      details: `${PIN_TYPE_LABELS[pin.type]} · ${depthText(pin)}`,
+      kind: PIN_TYPE_LABELS[pin.type],
+      depth: pin.depthM === null ? null : depthText(pin),
+      depthSource:
+        pin.depthM === null || !pin.depthSource ? null : fr.depthSources[pin.depthSource],
+      note: pin.note,
       selected: edited || pin.id === selectedId,
     };
   });

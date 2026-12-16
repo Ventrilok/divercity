@@ -7,6 +7,7 @@ import { SPOTS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
 const DETAILS = `${fr.pinTypes.wreck} · 12,5 m`;
+const NOTE = "Coque retournée, hélice à l'est.";
 
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
@@ -34,6 +35,7 @@ test("previews a pin when the pointer rests on it or the keyboard reaches it", a
     at,
     depthM: 12.5,
     depthSource: "measured",
+    note: NOTE,
   });
   try {
     await page.goto(viewLink(viewAt(at, PREVIEW_ZOOM)));
@@ -45,8 +47,9 @@ test("previews a pin when the pointer rests on it or the keyboard reaches it", a
     await marker.hover();
     await expect(preview).toBeHidden();
     await expect(preview).toBeVisible({ timeout: 2_000 });
-    await expect(preview).toContainText(name);
-    await expect(preview).toContainText(DETAILS);
+    for (const text of [fr.pinTypes.wreck, name, "12,5", fr.depthSources.measured, NOTE]) {
+      await expect(preview).toContainText(text);
+    }
     await page.mouse.move(0, 0);
     await expect(preview).toBeHidden();
 

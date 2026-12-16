@@ -26,17 +26,31 @@ describe("pinMarkers", () => {
         icon: "anchor",
         name: "Épave du Lac",
         label: "Épave du Lac, Épave",
-        details: "Épave · Profondeur non renseignée",
+        kind: "Épave",
+        depth: null,
+        depthSource: null,
+        note: "",
         selected: false,
       },
     ]);
   });
 
-  it("gives the depth after the type, as the pin's sheet writes it", () => {
+  it("gives the depth and where it comes from, as the pin's sheet writes them", () => {
     const measured: Pin = { ...wreck, depthM: 12.5, depthSource: "measured" };
     const read: Pin = { ...wreck, depthM: 12.5, depthSource: "model" };
-    expect(pinMarkers([measured], null, null, null)[0]?.details).toBe("Épave · 12,5 m");
-    expect(pinMarkers([read], null, null, null)[0]?.details).toBe("Épave · ≈\u00a012,5 m");
+    expect(pinMarkers([measured], null, null, null)[0]).toMatchObject({
+      depth: "12,5 m",
+      depthSource: "mesurée en plongée",
+    });
+    expect(pinMarkers([read], null, null, null)[0]).toMatchObject({
+      depth: "≈\u00a012,5 m",
+      depthSource: "lue sur la carte",
+    });
+  });
+
+  it("carries the pin's note for the preview", () => {
+    const noted: Pin = { ...wreck, note: "Coque retournée" };
+    expect(pinMarkers([noted], null, null, null)[0]?.note).toBe("Coque retournée");
   });
 
   it("marks the chosen pin", () => {
