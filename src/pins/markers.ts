@@ -5,6 +5,7 @@ import { PIN_COLORS, PIN_ICONS, PIN_TYPE_LABELS } from "./pin-types";
 
 export type MarkerSpec = {
   id: string;
+  siteId: string;
   point: Wgs84;
   color: string;
   icon: PinIcon;
@@ -34,6 +35,7 @@ export function pinMarkers(
     const edited = draft !== null && pin.id === draft.pinId;
     return {
       id: pin.id,
+      siteId: pin.siteId,
       point: edited ? draft.point : pin.point,
       color: PIN_COLORS[pin.type],
       icon: PIN_ICONS[pin.type],

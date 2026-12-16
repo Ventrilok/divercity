@@ -4,6 +4,7 @@ import { PinShape } from "./PinShape";
 
 export type MapMarker = {
   id: string;
+  siteId: string;
   point: { lat: number; lon: number };
   color: string;
   icon: PinIcon;

@@ -21,6 +21,7 @@ describe("pinMarkers", () => {
     expect(pinMarkers([wreck], null, null, null)).toEqual([
       {
         id: "p1",
+        siteId: "boudry",
         point: wreck.point,
         color: "var(--pin-epave)",
         icon: "anchor",
