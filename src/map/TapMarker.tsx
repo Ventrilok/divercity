@@ -1,5 +1,5 @@
 import { Marker } from "react-map-gl/maplibre";
-import type { Reading } from "./pointer-reading";
+import type { Reading } from "./useDepthReading";
 
 /** The dot where a tap on the map was read. */
 export function TapMarker({ reading }: { reading: Reading | null }) {

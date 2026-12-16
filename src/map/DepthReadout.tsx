@@ -1,7 +1,7 @@
 import { fr } from "../i18n/fr";
 import { formatDepthM } from "../lib/format";
 import { formatPosition } from "../lib/position-format";
-import type { Reading } from "./pointer-reading";
+import type { Reading } from "./useDepthReading";
 
 /** The depth under the pointer, then where it is: in WGS 84 decimal. */
 export function DepthReadout({ reading }: { reading: Reading | null }) {

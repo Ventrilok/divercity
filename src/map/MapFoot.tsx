@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { DepthReadout } from "./DepthReadout";
-import type { Reading } from "./pointer-reading";
+import type { Reading } from "./useDepthReading";
 
 type Props = { notice: ReactNode; card: ReactNode; reading: Reading | null };
 

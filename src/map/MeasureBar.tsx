@@ -5,7 +5,7 @@ import type { Measurement } from "../lib/measure";
 import type { BottomReading } from "./useMeasure";
 import { DepthReadout } from "./DepthReadout";
 import type { MeasurePoints } from "./measure-points";
-import type { Reading } from "./pointer-reading";
+import type { Reading } from "./useDepthReading";
 import { NumberText } from "./NumberText";
 import "./measure.css";
 
