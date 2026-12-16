@@ -22,13 +22,21 @@ export type PinSheetProps = {
   actions: PinSheetActions | null;
   /** A visitor is invited to sign in; not while the session is unknown, so a diver never sees it flash by. */
   invite: boolean;
+  /** « Mesurer depuis ici », for everyone: a measure starts at the pin, as from its menu. */
+  onMeasure: () => void;
   onShare: () => void;
   /** How the last share of this pin went, from this sheet or from the pin's menu. */
   shareStatus: Status;
 };
 
-export function PinSheet({ pin, onClose, actions, invite, onShare, shareStatus }: PinSheetProps) {
+export function PinSheet(props: PinSheetProps) {
+  const { pin, onClose, actions, invite, onShare, shareStatus } = props;
   const title = useRef<HTMLHeadingElement>(null);
+  const measure = (
+    <button type="button" className="pin-measure button-secondary" onClick={props.onMeasure}>
+      {fr.mapMenu.measureFrom}
+    </button>
+  );
 
   // On the map the sheet is put on the page after it is drawn: the title takes the keyboard on the next frame.
   useEffect(() => {
@@ -47,6 +55,7 @@ export function PinSheet({ pin, onClose, actions, invite, onShare, shareStatus }
           onEdit={actions.onEdit}
           remove={actions.remove}
           question={fr.deletion.confirm}
+          before={measure}
         >
           <button type="button" className="pin-move-pin button-secondary" onClick={actions.onMove}>
             <Icon name="move" />
@@ -56,6 +65,7 @@ export function PinSheet({ pin, onClose, actions, invite, onShare, shareStatus }
         </SheetActions>
       ) : (
         <div className="pin-actions">
+          {measure}
           <ShareButton onShare={onShare} />
         </div>
       )}

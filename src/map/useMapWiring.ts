@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { useEffect, type RefObject } from "react";
 import type { MapMouseEvent, MapRef } from "react-map-gl/maplibre";
 import type { Wgs84 } from "../lib/coords";
 import type { MapLayer } from "../lib/map-link";
@@ -22,6 +22,8 @@ type Wiring = {
   onPlaceStart: ((point: Wgs84) => void) | null;
   onMapTap: () => void;
   onMeasureStart: () => void;
+  measureFrom: Wgs84 | null;
+  onMeasuredFrom: () => void;
   pinMenu: PinMenu | null;
   onPinShare: (id: string) => void;
   card: MapCard | null;
@@ -54,6 +56,13 @@ export function useMapWiring(
     pinMenu,
     onPinShare,
   });
+  const { measureFrom, onMeasuredFrom } = wiring;
+  useEffect(() => {
+    if (!measureFrom) return;
+    pointMenu.measureFrom(measureFrom);
+    onMeasuredFrom();
+    // Only a new request starts a measure: the menu's actions change at each render.
+  }, [measureFrom]);
   const select = useMarkerSelect(markers, measure, onMarkerSelect);
   // The click a browser may send at the end of a long press on a pin, while it is still held, is not a tap.
   const onSelect = (id: string) => !pointMenu.isHeld() && select(id);

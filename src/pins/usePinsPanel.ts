@@ -62,6 +62,9 @@ export type PinsBoard = {
   askDeletePin: ((id: string) => void) | null;
   /** « Partager » in a pin's menu, for everyone. A pin gone meanwhile is left alone. */
   sharePin: (id: string) => void;
+  /** A point the chosen pin's sheet asked to measure from; the map starts the measure, then calls `measured`. */
+  measureFrom: Wgs84 | null;
+  measured: () => void;
   /** Folds the panel so the whole map can be touched. */
   fold: () => void;
   /** Another form is in progress, such as a site's: the diver is asked to finish it first. */
@@ -99,12 +102,18 @@ function markersOf(
   return pinMarkers(shown, selectedId, draft, placing);
 }
 
+type SheetControls = {
+  remove: PinSheetActions["remove"];
+  share: PinShare;
+  askMeasure: (point: Wgs84) => void;
+};
+
 /** The chosen pin's sheet: a visitor, `null`, is invited to sign in; while the session is unknown, neither. */
 function sheetOf(
   pin: Pin | null,
   userId: string | null | undefined,
   actions: ReturnType<typeof panelActions>,
-  { remove, share }: { remove: PinSheetActions["remove"]; share: PinShare },
+  { remove, share, askMeasure }: SheetControls,
 ): PinSheetProps | null {
   if (!pin) return null;
   const edit = { onEdit: () => actions.edit(pin), onMove: () => actions.move(pin), remove };
@@ -113,6 +122,7 @@ function sheetOf(
     onClose: actions.back,
     actions: userId ? edit : null,
     invite: userId === null,
+    onMeasure: () => askMeasure(pin.point),
     onShare: () => share.share(pin),
     shareStatus: share.status,
   };
@@ -162,6 +172,7 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
   const userId = useSessionUser();
   const { load, deleted, reload } = usePins(userId);
   const [state, setState] = useState(INITIAL_PANEL);
+  const [measureFrom, askMeasure] = useState<Wgs84 | null>(null);
   const [types, setTypes] = useState<ReadonlySet<PinType>>(() => new Set(PIN_TYPES));
   const actions = panelActions(setState);
   const waitingPinId = useLinkedPin(requestedPinId, load, setState);
@@ -186,6 +197,8 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
     placeStart: userId ? actions.startPlacingAt : null,
     ...pinMenuOf(userId, pins, actions),
     sharePin: sharePinOf(pins, form !== null, actions, sheetShare.share),
+    measureFrom,
+    measured: () => askMeasure(null),
     fold: actions.fold,
     askToFinish: actions.askToFinish,
     deselect: actions.deselect,
@@ -201,7 +214,7 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
     panel: {
       open: state.open,
       onToggle: actions.toggle,
-      sheet: sheetOf(sheetPin, userId, actions, { remove, share: sheetShare }),
+      sheet: sheetOf(sheetPin, userId, actions, { remove, share: sheetShare, askMeasure }),
       form,
     },
   };

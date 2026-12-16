@@ -48,6 +48,10 @@ type MapViewProps = {
   onMapTap: () => void;
   /** Called when the diver starts measuring, so the owner can clear the map of what covers it. */
   onMeasureStart: () => void;
+  /** A point to measure from, such as a pin's from its sheet: the map starts the measure once, as from the menu. */
+  measureFrom: Wgs84 | null;
+  /** The measure asked by `measureFrom` has started: the owner clears the request. */
+  onMeasuredFrom: () => void;
   /** A button for the tools stack, below the measure button; the owner decides when it shows. */
   addButton?: ReactNode;
   /** Top left of the map, above the view choices. */

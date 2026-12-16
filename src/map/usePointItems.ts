@@ -63,5 +63,5 @@ export function usePointItems(mapRef: RefObject<MapRef | null>, actions: PointAc
       { label: fr.mapMenu.sharePlace, onChoose: () => share(point) },
     ];
   };
-  return { itemsFor, shareStatus, clearShare: () => setShareStatus(null) };
+  return { itemsFor, measureFrom, shareStatus, clearShare: () => setShareStatus(null) };
 }
