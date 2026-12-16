@@ -1,0 +1,133 @@
+/* A card above the drop, its arrow on the drop: type and name, then depth. Never in the way of the pointer or of a
+   click. */
+.pin-marker-preview {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 300px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  transform: translateX(calc(-50% + var(--preview-shift, 0px)));
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* The arrow: a square turned a quarter, half of it out of the card, with the card's border on its two outer sides. */
+.pin-marker-preview::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: calc(50% - 6px - var(--preview-shift, 0px));
+  width: 12px;
+  height: 12px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+
+/* No room above the drop: the card hangs below it, its arrow on top. */
+.pin-marker-preview[data-below="true"] {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
+
+.pin-marker-preview[data-below="true"]::after {
+  top: -7px;
+  bottom: auto;
+  transform: rotate(225deg);
+}
+
+.pin-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pin-preview-tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-inner);
+}
+
+.pin-preview-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pin-preview-kind {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pin-preview-name {
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pin-preview-depth {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-inner);
+}
+
+.pin-preview-value {
+  flex: none;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.pin-preview-value small {
+  font-size: 14px;
+}
+
+/* A touch screen has no hover: a tap only chooses the pin. */
+@media (hover: hover) {
+  .pin-marker:hover .pin-marker-preview {
+    visibility: visible;
+    transition: visibility 0s 1s;
+  }
+}
+
+.pin-marker:focus-visible .pin-marker-preview {
+  visibility: visible;
+}
+
+/* The pin under the pointer or the keyboard comes above its neighbours, so none covers its preview. Over the inline
+   z-index the markers carry. */
+.maplibregl-marker:has(> .pin-marker:hover),
+.maplibregl-marker:has(> .pin-marker:focus-visible) {
+  z-index: 2 !important;
+}
+
+/* The chosen pin's card is open and says more. */
+.pin-marker[data-selected="true"] .pin-marker-preview {
+  display: none;
+}
