@@ -41,7 +41,7 @@ schema or the scope.
 - `npm run lint`, `npm run typecheck`, `npm run test`, `npm run format`.
 - `pytest pipeline`: Python pipeline tests.
 - `npm run dev`: local site. Needs `.env.local` (copy of `.env.example`), the local Supabase stack and the tiles in
-  `public/tiles/boudry/` (see `README.md`).
+  `public/tiles/neuchatel/` (see `README.md`).
 - Single test: `npx vitest run <file>` or `npx vitest run -t "<name>"`.
 - `npm run e2e`: Playwright on phone, tablet and desktop, with the local stack and tiles in place. Single file:
   `npx playwright test e2e/<file>.spec.ts`, single screen size: `--project=phone`. Never run two `e2e` at the same
