@@ -1,13 +1,24 @@
-import type { Page } from "@playwright/test";
+import type { Download, Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
-import { openAsDiver, sizeOf } from "./divers";
+import type { Lv95 } from "../src/lib/coords";
+import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test } from "./fixtures";
 import { cardLiftPx } from "../src/map/card-lift";
 import { cardOnMap } from "./panel";
 import { placementForm, settledPosition } from "./placement";
 import { mapBox, viewAt, viewLink } from "./pointer";
-import { MEASURE, STACK } from "./spots";
+import { MEASURE, STACK, TEST_SITE } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
+
+// ignoreBOM keeps the byte-order mark in the text.
+async function readDownload(download: Download): Promise<string> {
+  const decoder = new TextDecoder("utf-8", { ignoreBOM: true });
+  let text = "";
+  for await (const chunk of await download.createReadStream()) {
+    text += decoder.decode(chunk, { stream: true });
+  }
+  return text + decoder.decode();
+}
 
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
@@ -170,4 +181,68 @@ test("offers no new pin to a visitor", async ({ page }) => {
   await page.goto("/boudry-plage/epingles");
   await expect(page.getByRole("heading", { name: fr.screens.titles.pins })).toBeVisible();
   await expect(page.getByRole("button", { name: fr.pins.add })).toHaveCount(0);
+});
+
+// Open water south-east of Boudry, one entry point per screen size as the sizes run at the same time.
+const OTHER_SITES = {
+  phone: { e: 2_559_000, n: 1_194_000 },
+  tablet: { e: 2_560_000, n: 1_194_000 },
+  desktop: { e: 2_561_000, n: 1_194_000 },
+} satisfies Record<Size, Lv95>;
+
+// The site is listed first so it is removed after its pins.
+test("narrows the pins and the export to the chosen site", async ({
+  browser,
+  page,
+  testSites,
+  testPins,
+}, testInfo) => {
+  const size = sizeOf(testInfo);
+  const stamp = `Lieu ${size} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "b");
+  try {
+    const hereSite = `Sur place ${stamp}`;
+    const hereId = await testSites.create(diver.token, { name: hereSite, at: TEST_SITE });
+    const otherSite = `Autre ${stamp}`;
+    const siteId = await testSites.create(diver.token, { name: otherSite, at: OTHER_SITES[size] });
+    await testPins.create(diver.token, {
+      name: `Ici ${stamp}`,
+      type: "wreck",
+      at: STACK,
+      siteId: hereId,
+    });
+    await testPins.create(diver.token, {
+      name: `Là ${stamp}`,
+      type: "wreck",
+      at: OTHER_SITES[size],
+      siteId,
+    });
+    await page.goto("/boudry-plage/epingles");
+    const here = rowsWith(page, `Ici ${stamp}`);
+    const there = rowsWith(page, `Là ${stamp}`);
+    await expect(here).toHaveCount(1);
+    await expect(there).toHaveCount(1);
+
+    // The lakes come first; the site list holds every site until a lake is chosen.
+    const lake = page.locator("label", { hasText: fr.pinsPage.lake }).locator("select");
+    const site = page.locator("label", { hasText: fr.pinsPage.site }).locator("select");
+    await expect(lake.locator("option").first()).toHaveText(fr.pinsPage.allLakes);
+    await expect(site.locator("option").first()).toHaveText(fr.pinsPage.allSites);
+
+    await site.selectOption({ label: hereSite });
+    await expect(there).toHaveCount(0);
+    await expect(here).toHaveCount(1);
+
+    const downloading = page.waitForEvent("download");
+    await page.getByRole("button", { name: fr.export.csv }).click();
+    const text = await readDownload(await downloading);
+    expect(text).toContain(`Ici ${stamp}`);
+    expect(text).not.toContain(`Là ${stamp}`);
+
+    // Another lake would hide every pin of this site: choosing a lake brings « Tous les sites » back.
+    await lake.selectOption({ index: 1 });
+    await expect(site).toHaveValue("");
+  } finally {
+    await diver.close();
+  }
 });

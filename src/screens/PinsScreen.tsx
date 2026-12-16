@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import type { Pin } from "../data/pin-row";
+import type { Site } from "../data/site-row";
 import { fr } from "../i18n/fr";
+import type { LakeTiles } from "../lib/lake-tiles";
 import { SCREEN_PATHS } from "../lib/routes";
 import { Link } from "../links/Link";
 import { navigate } from "../links/useScreen";
@@ -9,7 +11,9 @@ import type { PinsBoard } from "../pins/usePinsPanel";
 import { Icon } from "../ui/Icon";
 import { useScreenTitle } from "./useScreenTitle";
 
-export function PinsScreen({ board }: { board: PinsBoard }) {
+type Props = { board: PinsBoard; lakes: readonly LakeTiles[]; sites: readonly Site[] };
+
+export function PinsScreen({ board, lakes, sites }: Props) {
   useScreenTitle(fr.screens.titles.pins);
   const heading = useRef<HTMLHeadingElement>(null);
   // A screen reader starts reading the new screen at its title.
@@ -32,6 +36,8 @@ export function PinsScreen({ board }: { board: PinsBoard }) {
       load={load}
       visiblePins={visiblePins}
       filter={board.filter}
+      lakes={lakes}
+      sites={sites}
       onRetry={board.retry}
       heading={heading}
       seeOnMap={seeOnMap}

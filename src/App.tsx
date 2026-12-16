@@ -137,7 +137,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
               onViewChange={setView}
             />
           }
-          pins={<PinsScreen board={board} />}
+          pins={<PinsScreen board={board} lakes={lakes} sites={sites.sites} />}
           profile={
             <ProfileScreen account={account} displayName={displayName} onRenamed={setDisplayName} />
           }
