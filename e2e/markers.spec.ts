@@ -162,7 +162,7 @@ test("draws each pin with its type icon", async ({ browser, page, testPins }, te
     await expect(marker).toBeVisible();
     // The drop in the colour of the type, and the white icon on it.
     const fills = await marker
-      .locator("svg path")
+      .locator(".pin-marker-shape path")
       .evaluateAll((paths) => paths.map((path) => getComputedStyle(path).fill));
     expect(fills).toEqual(["rgb(192, 57, 43)", "rgb(255, 255, 255)"]);
   } finally {
