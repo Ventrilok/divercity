@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
+import { viewAt, viewLink } from "./pointer";
 import { SPOTS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -10,6 +11,9 @@ const DETAILS = `${fr.pinTypes.wreck} · 12,5 m`;
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
+
+// Close in on the pin: further out it may fold into a group with the divers' own pins.
+const PREVIEW_ZOOM = 18;
 
 const markerOf = (page: Page, name: string) =>
   page.locator(".map-area").getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
@@ -32,7 +36,7 @@ test("previews a pin when the pointer rests on it or the keyboard reaches it", a
     depthSource: "measured",
   });
   try {
-    await page.goto("/");
+    await page.goto(viewLink(viewAt(at, PREVIEW_ZOOM)));
     const marker = markerOf(page, name);
     const preview = marker.locator(".pin-marker-preview");
     await expect(marker).toHaveAccessibleDescription(DETAILS);
@@ -83,7 +87,7 @@ test("shows no preview on a tap, which opens the pin", async ({
     depthSource: "measured",
   });
   try {
-    await page.goto("/");
+    await page.goto(viewLink(viewAt(at, PREVIEW_ZOOM)));
     const marker = markerOf(page, name);
     await marker.tap();
     await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
