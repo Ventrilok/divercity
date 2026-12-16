@@ -1,0 +1,144 @@
+import { useState } from "react";
+import type { Pin } from "../data/pin-row";
+import { fr } from "../i18n/fr";
+import type { LakeTiles } from "../lib/lake-tiles";
+import { SiteMarkers } from "../map/SiteMarkers";
+import type { MapFollow } from "../map/useCentreReading";
+import type { PanelContent } from "../pins/PinsPanel";
+import type { PinsBoard } from "../pins/usePinsPanel";
+import { useSitePanel, type SitePanel } from "../sites/useSitePanel";
+import type { SitesState } from "../sites/useSites";
+import { AddMenu } from "../ui/AddMenu";
+import { siteFormContent, siteSheetOf } from "./site-panel-content";
+import { siteSheetPlace } from "./site-sheet-place";
+import { useSiteView, type SiteView } from "./useSiteView";
+import { useWideScreen } from "./useWideScreen";
+
+const NO_PINS: readonly Pin[] = [];
+
+/**
+ * What follows the map: a pin's point first, else a site's entry. A moved site's entry first slides under the mark.
+ */
+function followOf(board: PinsBoard, panel: SitePanel): MapFollow | null {
+  const pin = board.placing && board.place;
+  if (pin) return { mark: "pin", onMove: pin };
+  const { onFollow, site, state } = panel;
+  if (!onFollow) return null;
+  const from = state.form?.isNew ? undefined : site?.entry;
+  return { mark: "entry", onMove: ({ point }) => onFollow(point), from };
+}
+
+/** A pin shown, its sheet or its form, closes the site's sheet: the panel holds one or the other. */
+function useCloseOnPin(board: PinsBoard, panel: SitePanel): void {
+  const pinShown = board.panel.form !== null || board.panel.sheet !== null;
+  const [pinWasShown, setPinWasShown] = useState(pinShown);
+  if (pinShown !== pinWasShown) {
+    setPinWasShown(pinShown);
+    if (pinShown) panel.close();
+  }
+}
+
+/**
+ * « + Ajouter », for a diver and while no form is open: « Une épingle » or « Un site ». The keyboard comes back to it
+ * when a new pin's or site's form is given up.
+ */
+function addButtonOf(board: PinsBoard, view: SiteView, formOpen: boolean) {
+  const pin = board.add;
+  if (!pin || formOpen) return null;
+  const choices = [
+    { label: fr.add.pin, onChoose: pin.onAdd },
+    { label: fr.add.site, onChoose: view.add },
+  ];
+  const onFocused = () => {
+    pin.onFocused();
+    view.setAddFocus(false);
+  };
+  return (
+    <AddMenu
+      choices={choices}
+      takeFocus={pin.focusKey !== 0 || view.takeAddFocus}
+      onFocused={onFocused}
+    />
+  );
+}
+
+/** The sites' labels, « + Ajouter » and what a tap does, as the map takes them. */
+function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView) {
+  const formOpen = panel.state.form !== null;
+  return {
+    siteMarkers: (
+      <SiteMarkers
+        sites={panel.sites}
+        inert={followOf(board, panel) !== null}
+        onSelect={(id: string) => {
+          if (formOpen || board.panel.form) return board.askToFinish();
+          const site = panel.sites.find((candidate) => candidate.id === id);
+          if (site) view.choose(site);
+        }}
+      />
+    ),
+    addButton: addButtonOf(board, view, formOpen),
+    onMapTap: () => {
+      board.deselect();
+      panel.close();
+    },
+    onMarkerSelect: (id: string) => {
+      if (formOpen) return board.askToFinish();
+      panel.close();
+      board.selectMarker(id);
+    },
+  };
+}
+
+/**
+ * The sites' labels, « + Ajouter », and the site's sheet and form, as a pin's: the sheet where a pin's shows, the form
+ * in the panel. Choosing a site closes a pin's sheet and a pin shown closes the site's sheet; a form in progress, a
+ * pin's or a site's, is never replaced: the diver is asked to finish it first. A tap on the map closes both sheets.
+ * `focus` is the pins' request to move the map, or the site's.
+ */
+export function useSitesOnMap(
+  board: PinsBoard,
+  sites: SitesState,
+  signedIn: boolean | undefined,
+  lakes: readonly LakeTiles[],
+) {
+  const panel = useSitePanel(sites);
+  const view = useSiteView(board, panel);
+  const wide = useWideScreen();
+  useCloseOnPin(board, panel);
+  const pins = board.load.status === "loaded" ? board.load.pins : NO_PINS;
+  const form = siteFormContent(panel, { pins, goTo: view.goTo, onCancel: view.cancel });
+  const sheet = siteSheetOf(panel, { pins, lakes, signedIn, onEdit: view.edit });
+  const fold = { open: !view.folded, onOpen: () => view.setFolded(false) };
+  const place = siteSheetPlace(sheet, wide, fold);
+  const shown =
+    form ?? (sheet && place.panelSheet && { title: sheet.site.name, content: place.panelSheet });
+  // A pin's form comes first; it cannot open while a site's is open.
+  const panelContent: PanelContent | null =
+    shown && !board.panel.form
+      ? {
+          ...shown,
+          label: fr.sites.panelLabel,
+          open: fold.open,
+          onToggle: () => view.setFolded(fold.open),
+        }
+      : null;
+  return {
+    follow: followOf(board, panel),
+    mapProps: mapPropsOf(board, panel, view),
+    panel: panelContent,
+    card: place.mapCard,
+    footCard: place.footCard,
+    /** A site's form is open: no pin can be started meanwhile. */
+    formOpen: form !== null,
+    onMeasureStart: () => {
+      board.fold();
+      view.setFolded(true);
+    },
+    focus: view.focus ?? board.focus,
+    focused: () => {
+      board.focused();
+      view.clearFocus();
+    },
+  };
+}

@@ -16,9 +16,11 @@ type MapMarkersProps = {
   markers: readonly MapMarker[];
   onSelect: (id: string) => void;
   namesShown: boolean;
+  /** While a point follows the map: the markers stay in sight, but the keyboard passes them by. */
+  inert: boolean;
 };
 
-export function MapMarkers({ markers, onSelect, namesShown }: MapMarkersProps) {
+export function MapMarkers({ markers, onSelect, namesShown, inert }: MapMarkersProps) {
   return markers.map(({ id, point, color, icon, name, label, selected }) => (
     <Marker
       key={id}
@@ -36,6 +38,7 @@ export function MapMarkers({ markers, onSelect, namesShown }: MapMarkersProps) {
       <button
         type="button"
         className="pin-marker"
+        inert={inert}
         aria-label={label}
         data-selected={selected}
         // A press on the marker asks for the menu of its pin rather than of the map under it.

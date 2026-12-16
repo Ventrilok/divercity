@@ -4,6 +4,7 @@ import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { openPinSheet } from "./panel";
 import { removePinAs, updatePinAs } from "./pins-api";
+import { addButtonOf } from "./placement";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -69,7 +70,7 @@ test("keeps the input of a pin deleted meanwhile", async ({
     await expect(page.getByRole("button", { name: fr.editor.save })).toBeDisabled();
 
     await page.getByRole("button", { name: fr.editor.cancel }).click();
-    await expect(page.getByRole("button", { name: fr.pins.add })).toBeFocused();
+    await expect(addButtonOf(page)).toBeFocused();
   } finally {
     await diver.close();
     await other.close();

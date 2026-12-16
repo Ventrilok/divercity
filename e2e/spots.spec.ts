@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Lv95 } from "../src/lib/coords";
+import { SITE_RADIUS_M } from "../src/lib/nearest-sites";
 import {
   DEPTH_POINTS,
   LONG_PRESS_SPOTS,
@@ -9,6 +10,8 @@ import {
   SPOTS,
   STACK,
   STATUS_B,
+  TEST_SITE,
+  TYPED_SPOTS,
 } from "./spots";
 
 const SIZES = ["phone", "tablet", "desktop"] as const;
@@ -34,6 +37,7 @@ for (const size of SIZES) {
   touches[`marker bare.${size}`] = { e: marker[size].e, n: 1_200_500 };
   touches[`long press.${size}`] = LONG_PRESS_SPOTS[size];
   pins[`pin menu.${size}`] = PIN_MENU_SPOTS[size];
+  pins[`typed.${size}`] = TYPED_SPOTS.pin[size];
 }
 for (const [name, point] of Object.entries(DEPTH_POINTS)) touches[`depth.${name}`] = point;
 
@@ -56,5 +60,14 @@ test("keeps every test pin 200 m from every other pin and touch", () => {
     // Nothing clicks the second pin: its marker only must not cover another.
     const min = a.startsWith("names+") || b.startsWith("names+") ? 150 : MIN_APART_M;
     expect(apartM(pa, pb), `${a} and ${b}`).toBeGreaterThanOrEqual(min);
+  }
+});
+
+// The pins with a test site of their own lie elsewhere; every other one goes on a site at TEST_SITE.
+const ownSite = /^(pinP|pinQ|pin menu|typed)/;
+
+test("keeps every pin without a site of its own within 1 km of the test site", () => {
+  for (const [name, point] of Object.entries(pins).filter(([name]) => !ownSite.test(name))) {
+    expect(apartM(point, TEST_SITE), name).toBeLessThanOrEqual(SITE_RADIUS_M);
   }
 });

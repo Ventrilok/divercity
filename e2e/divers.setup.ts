@@ -1,9 +1,10 @@
 import { test as setup } from "@playwright/test";
 import { diverStateFile, newDiver, saveDiver, readDiverSession, sizeOf, type Role } from "./divers";
 import { removeStaleTestPins } from "./pins-api";
+import { removeStaleTestSites } from "./sites-api";
 import { signUp } from "./session";
 
-for (const role of ["a", "b", "c"] satisfies Role[]) {
+for (const role of ["a", "b", "c", "d", "e"] satisfies Role[]) {
   setup(`signs in diver ${role}`, async ({ browser }, testInfo) => {
     const size = sizeOf(testInfo);
     const file = diverStateFile(size, role);
@@ -18,9 +19,10 @@ for (const role of ["a", "b", "c"] satisfies Role[]) {
   });
 }
 
-setup("removes leftover test pins", async ({ request }, testInfo) => {
+setup("removes leftover test pins and sites", async ({ request }, testInfo) => {
   const size = sizeOf(testInfo);
   const session = await readDiverSession(diverStateFile(size, "a"));
   if (!session) throw new Error("No session for diver a: sign-in must run first");
   await removeStaleTestPins(request, session.token, size);
+  await removeStaleTestSites(request, session.token, size);
 });

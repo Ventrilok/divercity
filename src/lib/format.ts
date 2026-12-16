@@ -1,5 +1,3 @@
-import type { Lv95, Wgs84 } from "./coords";
-
 export function formatDepthM(depthM: number): string {
   return `${depthM.toFixed(1).replace(".", ",")} m`;
 }
@@ -22,20 +20,6 @@ export function formatDistanceM(distanceM: number): string {
 
 export function formatBearingDeg(bearingDeg: number): string {
   return `${Math.round(bearingDeg) % 360}°`;
-}
-
-export function formatLv95(point: Lv95): string {
-  return `${formatMetres(point.e)}, ${formatMetres(point.n)}`;
-}
-
-// Four decimals: about ten metres, as fine as a depth read under the pointer.
-function formatDegrees(valueDeg: number): string {
-  return `${valueDeg.toFixed(4).replace(".", ",")}°`;
-}
-
-/** Degrees north and east: every lake of the map lies in both. */
-export function formatWgs84({ lat, lon }: Wgs84): string {
-  return `${formatDegrees(lat)}\u00a0N ${formatDegrees(lon)}\u00a0E`;
 }
 
 const dayFormat = new Intl.DateTimeFormat("fr-CH", {

@@ -4,7 +4,7 @@ import { fr } from "../i18n/fr";
 import type { Wgs84 } from "../lib/coords";
 import { placeLink, type MapLayer } from "../lib/map-link";
 import { shareOrCopy, type ShareStatus } from "../lib/share-or-copy";
-import type { MenuItem } from "./MapMenu";
+import type { MenuItem } from "../ui/menu-focus";
 import type { MenuTarget } from "./useMapMenu";
 
 /** What a pin's menu does with the pin, for a signed-in diver. */

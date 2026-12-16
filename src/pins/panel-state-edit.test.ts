@@ -5,6 +5,7 @@ import { INITIAL_PANEL, cancelEditor, openEditor, selectPin } from "./panel-stat
 
 const pin: Pin = {
   id: "wreck",
+  siteId: "boudry",
   name: "Épave",
   type: "wreck",
   point: { lat: 46.9, lon: 6.8 },
@@ -28,6 +29,7 @@ describe("editing an existing pin", () => {
         draft: draftFromPin(pin),
         failure: null,
         conflict: null,
+        siteChosen: false,
       },
     });
     expect(form.open).toBe(true);

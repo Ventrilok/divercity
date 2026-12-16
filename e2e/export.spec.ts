@@ -45,7 +45,7 @@ async function prepareShownHazard(
 }
 
 test("exports the shown pins as CSV", async ({ browser, page, testPins }, testInfo) => {
-  const diver = await openAsDiver(browser, testInfo, "c");
+  const diver = await openAsDiver(browser, testInfo, "e");
   try {
     const { panel, hazard, wreck } = await prepareShownHazard(
       page,
@@ -63,7 +63,7 @@ test("exports the shown pins as CSV", async ({ browser, page, testPins }, testIn
     const downloading = page.waitForEvent("download");
     await panel.getByRole("button", { name: fr.export.csv }).click();
     const download = await downloading;
-    expect(download.suggestedFilename()).toMatch(/^divercity-boudry-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(download.suggestedFilename()).toMatch(/^divercity-pins-\d{4}-\d{2}-\d{2}\.csv$/);
     const text = await readDownload(download);
     expect(text.startsWith("﻿nom;type;profondeur_m;")).toBe(true);
     const lines = text.split("\r\n");
@@ -78,7 +78,7 @@ test("exports the shown pins as CSV", async ({ browser, page, testPins }, testIn
 });
 
 test("exports the shown pins as GeoJSON", async ({ browser, page, testPins }, testInfo) => {
-  const diver = await openAsDiver(browser, testInfo, "c");
+  const diver = await openAsDiver(browser, testInfo, "e");
   try {
     const { panel, hazard, wreck } = await prepareShownHazard(
       page,

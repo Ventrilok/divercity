@@ -11,11 +11,8 @@ function toLoad(pins: Pin[] | null): PinsLoad {
   return pins ? { status: "loaded", pins } : { status: "failed" };
 }
 
-/** The pins of the site, and the ones the signed-in diver deleted (none for a visitor or an unread session). */
-export function usePins(
-  siteId: string,
-  userId: string | null | undefined,
-): {
+/** Every pin, and the ones the signed-in diver deleted (none for a visitor or an unread session). */
+export function usePins(userId: string | null | undefined): {
   load: PinsLoad;
   deleted: readonly Pin[];
   /** Loads both lists again; resolves to the live pins, or null when the database cannot be read. */
@@ -26,33 +23,30 @@ export function usePins(
 
   useEffect(() => {
     let current = true;
-    void listPins(siteId).then((pins) => {
+    void listPins().then((pins) => {
       if (current) setLoad(toLoad(pins));
     });
     return () => {
       current = false;
     };
-  }, [siteId]);
+  }, []);
 
   useEffect(() => {
     if (!userId) return;
     let current = true;
-    void listMyDeletedPins(siteId, userId).then((pins) => {
+    void listMyDeletedPins(userId).then((pins) => {
       if (current && pins) setDeleted(pins);
     });
     return () => {
       current = false;
     };
-  }, [siteId, userId]);
+  }, [userId]);
 
   const reload = useCallback(async () => {
-    const [pins, mine] = await Promise.all([
-      listPins(siteId),
-      userId ? listMyDeletedPins(siteId, userId) : null,
-    ]);
+    const [pins, mine] = await Promise.all([listPins(), userId ? listMyDeletedPins(userId) : null]);
     setLoad(toLoad(pins));
     if (mine) setDeleted(mine);
     return pins;
-  }, [siteId, userId]);
+  }, [userId]);
   return { load, deleted: userId ? deleted : NONE, reload };
 }

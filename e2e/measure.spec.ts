@@ -3,9 +3,10 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { expectClearAtEverySize } from "./layout";
-import { confirmPlacement, startPlacement } from "./placement";
+import { openPinSheet } from "./panel";
+import { chooseAdd } from "./placement";
 import { longPressAt, mapBox, screenPositionInView, tapInView, viewAt, viewLink } from "./pointer";
-import { MEASURE, MEASURE_PINS } from "./spots";
+import { MEASURE, MEASURE_PINS, STACK } from "./spots";
 import { expectReadyAsDiver } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -61,7 +62,7 @@ test("places nothing on a long press while measuring", async ({ browser }, testI
     await longPressAt(page, MEASURE.a, { at: AT });
 
     await page.waitForTimeout(500);
-    await expect(page.getByRole("region", { name: fr.placement.label })).toHaveCount(0);
+    await expect(page.locator(".pin-editor")).toHaveCount(0);
     await expect(page.getByRole("menu")).toHaveCount(0);
     await expect(page.locator(".menu-point")).toHaveCount(0);
     await expect(bar).toBeVisible();
@@ -101,14 +102,15 @@ test("ends with « Effacer la mesure » or Escape", async ({ page }, testInfo) =
   await expect(bar).toBeHidden();
 });
 
-test("ends when a pin placement starts", async ({ browser }, testInfo) => {
+test("ends when a new pin's form opens", async ({ browser }, testInfo) => {
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
     const bar = await openMeasure(page);
-    await page.getByRole("button", { name: fr.pins.add }).click();
-    await expect(page.getByRole("region", { name: fr.placement.label })).toBeVisible();
+    await chooseAdd(page, fr.add.pin);
+    await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toBeVisible();
     await expect(bar).toBeHidden();
+    await expect(page.getByRole("button", { name: fr.measure.start })).toHaveCount(0);
   } finally {
     await diver.close();
   }
@@ -169,6 +171,8 @@ test("measures along the bottom and gives the depths at both ends", async ({ pag
 test("measures from one pin to another with the keyboard", async ({
   browser,
   page,
+  // Before the pins, so the site is removed after them.
+  testSites,
   testPins,
 }, testInfo) => {
   test.skip(sizeOf(testInfo) !== "desktop", "The keyboard is for computers");
@@ -178,8 +182,13 @@ test("measures from one pin to another with the keyboard", async ({
   const nameQ = `Mesure Q ${size} ${stamp}`;
   const diver = await openAsDiver(browser, testInfo, "b");
   try {
-    await testPins.create(diver.token, { name: nameP, type: "wreck", at: MEASURE_PINS.p });
-    await testPins.create(diver.token, { name: nameQ, type: "wreck", at: MEASURE_PINS.q });
+    const { p, q } = MEASURE_PINS;
+    const siteId = await testSites.create(diver.token, {
+      name: `Mesure ${size} ${stamp}`,
+      at: { e: (p.e + q.e) / 2, n: p.n + 300 },
+    });
+    await testPins.create(diver.token, { name: nameP, type: "wreck", at: p, siteId });
+    await testPins.create(diver.token, { name: nameQ, type: "wreck", at: q, siteId });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: fr.measure.start }).click();
@@ -199,14 +208,15 @@ test("measures from one pin to another with the keyboard", async ({
   }
 });
 
-test("folds the panel while measuring", async ({ browser }, testInfo) => {
+test("folds the panel of a form while measuring", async ({ browser, testPins }, testInfo) => {
+  const name = `Pli mesure ${sizeOf(testInfo)} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
-    await page.goto(viewLink(AT));
-    await expectReadyAsDiver(page);
-    await startPlacement(page);
-    await confirmPlacement(page);
+    await testPins.create(diver.token, { name, type: "wreck", at: STACK });
+    await openPinSheet(page, name);
+    await page.locator(".pin-sheet").getByRole("button", { name: fr.pins.edit }).click();
+    await expect(page.getByRole("heading", { name: fr.editor.editTitle })).toBeVisible();
     // From 1024 px the panel is always shown, folded or not: the fold shows on phone and tablet only.
     const panel = page.locator(".pins-panel");
     await expect(panel).toHaveAttribute("data-open", "true");

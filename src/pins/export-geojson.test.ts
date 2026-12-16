@@ -5,6 +5,7 @@ import { pinsGeoJson } from "./export-geojson";
 
 const PIN: Pin = {
   id: "p1",
+  siteId: "boudry",
   name: '=Épave; "la grande"',
   type: "wreck",
   point: { lat: 46.952388, lon: 6.873768 },

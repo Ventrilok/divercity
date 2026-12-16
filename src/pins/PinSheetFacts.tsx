@@ -1,10 +1,9 @@
 import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
-import { wgs84ToLv95 } from "../lib/coords";
-import { formatLv95 } from "../lib/format";
-import { depthText } from "./depth-text";
+import { depthText } from "../ui/depth-text";
+import { PositionFact } from "../ui/PositionFact";
 
-/** The two boxes of the sheet: the depth with where it comes from, and the position. */
+/** The two boxes of the sheet: the depth with where it comes from, and the position in the format chosen. */
 export function PinSheetFacts({ pin }: { pin: Pin }) {
   return (
     <div className="pin-facts">
@@ -17,10 +16,7 @@ export function PinSheetFacts({ pin }: { pin: Pin }) {
           <span className="pin-fact-source">{fr.depthSources[pin.depthSource]}</span>
         )}
       </div>
-      <div className="pin-fact">
-        <span className="pin-label">{fr.pins.position}</span>
-        <span className="pin-fact-position number">{formatLv95(wgs84ToLv95(pin.point))}</span>
-      </div>
+      <PositionFact point={pin.point} />
     </div>
   );
 }

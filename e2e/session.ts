@@ -57,7 +57,7 @@ export async function signUp(page: Page, diver: Diver): Promise<void> {
 
 // A page opened as a prepared diver is ready to be pressed once the account shows and the map has stopped loading.
 export async function expectReadyAsDiver(page: Page): Promise<void> {
-  await expect(page.locator(".account-button")).toHaveText(/^[abc]-(phone|tablet|desktop)-\d+$/);
+  await expect(page.locator(".account-button")).toHaveText(/^[a-e]-(phone|tablet|desktop)-\d+$/);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
   await page.waitForLoadState("networkidle");
 }

@@ -3,7 +3,7 @@ import { lv95ToWgs84, type Lv95 } from "../src/lib/coords";
 import { expect, test } from "./fixtures";
 import { openAsDiver, sizeOf } from "./divers";
 import { removePinAs } from "./pins-api";
-import { mapBox, screenPosition } from "./pointer";
+import { expectNoDiversPinAt, mapBox, screenPosition } from "./pointer";
 import { SPOTS, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -17,7 +17,7 @@ test.beforeEach(async ({ request }) => {
 test("shows each pin where it was placed", async ({ browser, page, testPins }, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Marqueur ${size} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "d");
   await testPins.create(diver.token, {
     name,
     type: "wreck",
@@ -42,7 +42,7 @@ test("hides deleted pins", async ({ browser, page, request, testPins }, testInfo
   const stamp = Date.now();
   const kept = `Gardée ${size} ${stamp}`;
   const gone = `Supprimée ${size} ${stamp}`;
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "d");
   try {
     await testPins.create(diver.token, { name: kept, type: "wreck", at: STACK });
     const goneId = await testPins.create(diver.token, { name: gone, type: "wreck", at: STACK });
@@ -65,7 +65,7 @@ test("draws the chosen pin above a pin placed on it", async ({
   const stamp = Date.now();
   const nameA = `Paire A ${size} ${stamp}`;
   const nameB = `Paire B ${size} ${stamp}`;
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "d");
   for (const name of [nameA, nameB]) {
     await testPins.create(diver.token, { name, type: "wreck", at: SPOTS.label[size] });
   }
@@ -113,7 +113,7 @@ test("selects a pin without reading the depth there", async ({
 }, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Choisie ${size} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "d");
   await testPins.create(diver.token, {
     name,
     type: "wreck",
@@ -125,6 +125,7 @@ test("selects a pin without reading the depth there", async ({
     // Control: a click on bare map does show the reading marker, so the absence checked below means something.
     const map = await mapBox(page);
     const bare = screenPosition({ e: SPOTS.marker[size].e, n: BARE_N }, map);
+    await expectNoDiversPinAt(page, bare);
     await page.mouse.click(bare.x, bare.y);
     const tapMarker = page.locator(".tap-marker");
     await expect(tapMarker).toHaveCount(1);

@@ -3,7 +3,7 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test } from "./fixtures";
 import { chosenPinOf } from "./panel";
-import { mapBox, screenPosition } from "./pointer";
+import { expectNoDiversPinAt, mapBox, screenPosition } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { SPOTS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
@@ -30,7 +30,9 @@ async function touchBareWater(page: Page, size: Size): Promise<void> {
   const bare = screenPosition(SPOTS.deselectBare[size], map, spot);
   const tip = { x: box.x + box.width / 2, y: box.y + box.height };
   const centre = { x: map.x + map.width / 2, y: map.y + map.height / 2 };
-  await page.mouse.click(tip.x + bare.x - centre.x, tip.y + bare.y - centre.y);
+  const touch = { x: tip.x + bare.x - centre.x, y: tip.y + bare.y - centre.y };
+  await expectNoDiversPinAt(page, touch);
+  await page.mouse.click(touch.x, touch.y);
 }
 
 test("deselects a pin when the map is touched elsewhere", async ({
@@ -40,7 +42,7 @@ test("deselects a pin when the map is touched elsewhere", async ({
 }, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Deselect ${size} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "c");
+  const diver = await openAsDiver(browser, testInfo, "e");
   try {
     const id = await testPins.create(diver.token, {
       name,
@@ -67,7 +69,7 @@ test("deselects a pin when the map is touched elsewhere", async ({
 test("keeps the form open when the map is touched", async ({ browser, testPins }, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Deselect form ${size} ${Date.now()}`;
-  const author = await openAsDiver(browser, testInfo, "c");
+  const author = await openAsDiver(browser, testInfo, "e");
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
@@ -98,7 +100,7 @@ test("keeps the sheet while measuring and closes it once the measure is off", as
 }, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Deselect mesure ${size} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "c");
+  const diver = await openAsDiver(browser, testInfo, "e");
   try {
     await testPins.create(diver.token, { name, type: "wreck", at: SPOTS.deselect[size] });
     await page.goto("/");

@@ -1,11 +1,12 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { Pin } from "../data/pin-row";
+import type { Site } from "../data/site-row";
 import type { Wgs84 } from "../lib/coords";
 import type { Place } from "./draft";
 import { askDeleteFromMenu, editFromMenu, openFromMenu } from "./menu-state";
 import {
   addFocused,
-  cancelPlacing,
+  askToFinishEditing,
   deselectPin,
   focused,
   foldPanel,
@@ -25,6 +26,7 @@ export function panelActions(setState: Dispatch<SetStateAction<PanelState>>) {
   return {
     toggle: () => setState(togglePanel),
     fold: () => setState(foldPanel),
+    askToFinish: () => setState(askToFinishEditing),
     deselect: () => setState(deselectPin),
     back: () => setState(showList),
     select: (pin: Pin) => setState((current) => selectPin(current, pin)),
@@ -36,8 +38,8 @@ export function panelActions(setState: Dispatch<SetStateAction<PanelState>>) {
     openFromMenu: (pin: Pin | undefined) => setState((current) => openFromMenu(current, pin)),
     startPlacing: () => setState((current) => startPlacing(current, "new")),
     startPlacingAt: (point: Wgs84) => setState((current) => startPlacingAt(current, point)),
-    cancelPlacing: () => setState(cancelPlacing),
-    place: (place: Place) => setState((current) => placed(current, place)),
+    place: (place: Place, sites: readonly Site[]) =>
+      setState((current) => placed(current, place, sites)),
     addFocused: () => setState(addFocused),
     focused: () => setState(focused),
   };

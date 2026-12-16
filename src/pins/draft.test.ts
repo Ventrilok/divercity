@@ -1,12 +1,25 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
-import { depthEdited, draftFromPin, fieldsFromDraft, movedDraft, newDraft } from "./draft";
+import type { Site } from "../data/site-row";
+import { lv95ToWgs84, wgs84ToLv95 } from "../lib/coords";
+import { depthEdited, draftFromPin, fieldsFromDraft, newDraft } from "./draft";
 
 const point = { lat: 46.95, lon: 6.87 };
+const at = wgs84ToLv95(point);
+const siteNorth = (id: string, northM: number): Site => ({
+  id,
+  lakeId: "neuchatel",
+  name: id,
+  entry: lv95ToWgs84({ e: at.e, n: at.n + northM }),
+  updatedAt: "2026-12-13T08:00:00+00:00",
+  description: "",
+  authorName: null,
+});
 
 describe("newDraft", () => {
   it("starts empty, with the model depth rounded to a tenth", () => {
-    expect(newDraft({ point, depthM: 12.345 })).toEqual({
+    expect(newDraft({ point, depthM: 12.345 }, [])).toEqual({
+      site: null,
       name: "",
       type: "",
       point,
@@ -17,26 +30,40 @@ describe("newDraft", () => {
   });
 
   it("has no depth and no source when the model has no depth there", () => {
-    const draft = newDraft({ point, depthM: null });
+    const draft = newDraft({ point, depthM: null }, []);
     expect(draft.depthText).toBe("");
     expect(draft.depthSource).toBeNull();
   });
 
   it("drops a depth that rounds below a tenth", () => {
-    const draft = newDraft({ point, depthM: 0.04 });
+    const draft = newDraft({ point, depthM: 0.04 }, []);
     expect(draft.depthText).toBe("");
     expect(draft.depthSource).toBeNull();
   });
 
   it("keeps a depth that rounds up to a tenth", () => {
-    const draft = newDraft({ point, depthM: 0.06 });
+    const draft = newDraft({ point, depthM: 0.06 }, []);
     expect(draft.depthText).toBe("0,1");
     expect(draft.depthSource).toBe("model");
+  });
+
+  it("chooses the nearest site at 900 m", () => {
+    const sites = [siteNorth("far", 1500), siteNorth("near", 900)];
+    expect(newDraft({ point, depthM: null }, sites).site).toBe("near");
+  });
+
+  it("chooses no site when the nearest is more than 1 km away", () => {
+    const sites = [siteNorth("farther", 7000), siteNorth("nearest", 1010)];
+    expect(newDraft({ point, depthM: null }, sites).site).toBeNull();
+  });
+
+  it("chooses no site when there is none", () => {
+    expect(newDraft({ point, depthM: null }, []).site).toBeNull();
   });
 });
 
 describe("depthEdited", () => {
-  const draft = newDraft({ point, depthM: 12.3 });
+  const draft = newDraft({ point, depthM: 12.3 }, []);
 
   it("marks a typed depth as measured", () => {
     expect(depthEdited(draft, "21.4")).toEqual({
@@ -52,7 +79,11 @@ describe("depthEdited", () => {
 });
 
 describe("fieldsFromDraft", () => {
-  const filled = { ...newDraft({ point, depthM: null }), name: "Épave", type: "wreck" as const };
+  const filled = {
+    ...newDraft({ point, depthM: null }, [siteNorth("boudry", 0)]),
+    name: "Épave",
+    type: "wreck" as const,
+  };
 
   it("trims the name", () => {
     expect(fieldsFromDraft({ ...filled, name: "  Épave  " })?.name).toBe("Épave");
@@ -77,35 +108,16 @@ describe("fieldsFromDraft", () => {
   it("gives nothing without a type", () => {
     expect(fieldsFromDraft({ ...filled, type: "" })).toBeNull();
   });
-});
 
-describe("movedDraft", () => {
-  const elsewhere = { lat: 46.96, lon: 6.88 };
-  const typed = { ...newDraft({ point, depthM: 5 }), name: "Épave", type: "wreck" as const };
-
-  it("reads the model depth again at the new point", () => {
-    const moved = movedDraft(typed, { point: elsewhere, depthM: 30.04 });
-    expect(moved).toEqual({ ...typed, point: elsewhere, depthText: "30,0", depthSource: "model" });
-  });
-
-  it("leaves no depth when the model has none at the new point", () => {
-    const moved = movedDraft(typed, { point: elsewhere, depthM: null });
-    expect(moved.depthText).toBe("");
-    expect(moved.depthSource).toBeNull();
-  });
-
-  it("keeps a measured depth and its source", () => {
-    const measured = depthEdited(typed, "12,5");
-    expect(movedDraft(measured, { point: elsewhere, depthM: 30 })).toEqual({
-      ...measured,
-      point: elsewhere,
-    });
+  it("gives nothing without a site", () => {
+    expect(fieldsFromDraft({ ...filled, site: null })).toBeNull();
   });
 });
 
 describe("draftFromPin", () => {
   const pin: Pin = {
     id: "wreck",
+    siteId: "boudry",
     name: "Épave",
     type: "wreck",
     point,
@@ -118,6 +130,7 @@ describe("draftFromPin", () => {
 
   it("copies the pin, writing the depth with a comma", () => {
     expect(draftFromPin(pin)).toEqual({
+      site: "boudry",
       name: "Épave",
       type: "wreck",
       point,
@@ -125,6 +138,10 @@ describe("draftFromPin", () => {
       depthSource: "measured",
       note: "Bouée",
     });
+  });
+
+  it("keeps the pin's site", () => {
+    expect(fieldsFromDraft(draftFromPin(pin))?.siteId).toBe("boudry");
   });
 
   it("gives an empty depth text for a pin without depth", () => {

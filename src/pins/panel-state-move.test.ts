@@ -1,24 +1,25 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
-import { draftFromPin, movedDraft } from "./draft";
+import { draftFromPin, movedDraft, restoredDraft } from "./draft";
 import {
   INITIAL_PANEL,
   cancelEditor,
-  cancelPlacing,
+  cancelMove,
   editDraft,
-  moveFocused,
   moveFromSheet,
   openEditor,
   placed,
   saveFailed,
   saveStarted,
   selectPin,
+  showList,
   startPlacing,
   type PanelState,
 } from "./panel-state";
 
 const pin: Pin = {
   id: "wreck",
+  siteId: "boudry",
   name: "Épave",
   type: "wreck",
   point: { lat: 46.9, lon: 6.8 },
@@ -39,9 +40,9 @@ describe("moving a pin", () => {
   const form = editDraft(openEditor(selectPin(INITIAL_PANEL, pin), pin), typed);
   const moving = startPlacing(form, "move");
 
-  it("folds the panel and keeps the form with what was typed", () => {
+  it("keeps the form open with what was typed", () => {
     expect(moving.placing).toBe("move");
-    expect(moving.open).toBe(false);
+    expect(moving.open).toBe(true);
     expect(moving.view).toEqual(form.view);
   });
 
@@ -54,51 +55,83 @@ describe("moving a pin", () => {
     expect(startPlacing(form, "new").focus).toBe(form.focus);
   });
 
-  it("puts the form back at the new point, keeping the typed fields and the base", () => {
-    const state = placed(moving, place);
+  it("moves the point with the map, keeping the typed fields, the site and the base", () => {
+    const state = placed(moving, place, []);
     expect(editorOf(state)?.draft).toEqual(movedDraft(typed, place));
     expect(editorOf(state)?.draft.name).toBe("Épave typed");
+    expect(editorOf(state)?.draft.site).toBe("boudry");
     expect(editorOf(state)?.base).toBe(pin);
+    expect(state.placing).toBe("move");
+  });
+
+  it("leaves the point alone when the map moves before « Déplacer »", () => {
+    expect(placed(form, place, [])).toBe(form);
+  });
+});
+
+describe("« Annuler le déplacement »", () => {
+  const typed = { ...draftFromPin(pin), name: "Épave typed" };
+  const moved = placed(
+    startPlacing(editDraft(openEditor(INITIAL_PANEL, pin), typed), "move"),
+    place,
+    [],
+  );
+  const state = cancelMove(moved);
+
+  it("puts the pin's point and depth back, keeping what was typed", () => {
+    const draft = editorOf(moved)?.draft ?? typed;
+    expect(editorOf(state)?.draft).toEqual(restoredDraft(draft, pin));
+    expect(editorOf(state)?.draft.point).toEqual(pin.point);
+    expect(editorOf(state)?.draft.name).toBe("Épave typed");
+  });
+
+  it("stops the point following the map and keeps the form open", () => {
     expect(state.placing).toBeNull();
     expect(state.open).toBe(true);
+    expect(placed(state, place, [])).toBe(state);
+  });
+});
+
+describe("a moved pin's form that gives way to the list", () => {
+  const moving = startPlacing(openEditor(INITIAL_PANEL, pin), "move");
+
+  it("stops following the map and opens no new pin's form on the next move", () => {
+    const listed = showList(moving);
+    expect(listed.placing).toBeNull();
+    expect(placed(listed, place, [])).toBe(listed);
   });
 
-  it("asks for the focus on the move button, not on the add button, once placed", () => {
-    const state = placed(moving, place);
-    expect(state.moveFocus).toBe(form.moveFocus + 1);
-    expect(state.addFocus).toBe(form.addFocus);
-  });
-
-  it("gives the form back unchanged, with the focus on the move button, when cancelled", () => {
-    const state = cancelPlacing(moving);
-    expect(state.view).toEqual(form.view);
-    expect(state.open).toBe(true);
-    expect(state.placing).toBeNull();
-    expect(state.moveFocus).toBe(form.moveFocus + 1);
-    expect(state.addFocus).toBe(form.addFocus);
-  });
-
-  it("forgets the request once the move button has the focus", () => {
-    expect(moveFocused(placed(moving, place)).moveFocus).toBe(0);
+  it("never turns a move into a new pin, whatever the panel shows", () => {
+    const stale: PanelState = { ...moving, view: { kind: "list" } };
+    expect(placed(stale, place, [])).toBe(stale);
   });
 });
 
 describe("a form cancelled during a move", () => {
-  it("ends the placement of a new pin", () => {
-    const form = placed(INITIAL_PANEL, place);
-    expect(cancelEditor(startPlacing(form, "move")).placing).toBeNull();
+  it("ends the move and gives the sheet back", () => {
+    const moving = startPlacing(openEditor(selectPin(INITIAL_PANEL, pin), pin), "move");
+    const state = cancelEditor(placed(moving, place, []));
+    expect(state.placing).toBeNull();
+    expect(state.view).toEqual({ kind: "sheet", pinId: pin.id, confirmingDelete: false });
   });
 });
 
-describe("a failure shown before a move or a save", () => {
+describe("a failure shown before a save", () => {
   const failed = saveFailed(openEditor(selectPin(INITIAL_PANEL, pin), pin), "failed");
-
-  it("is gone once the pin is placed again", () => {
-    expect(editorOf(placed(startPlacing(failed, "move"), place))?.failure).toBeNull();
-  });
 
   it("is gone when a new save starts, so a repeated failure shows up afresh", () => {
     expect(editorOf(saveStarted(failed))?.failure).toBeNull();
+  });
+
+  it("is gone once the pin is placed again", () => {
+    expect(editorOf(placed(startPlacing(failed, "move"), place, []))?.failure).toBeNull();
+  });
+
+  it("stays while a new pin's point stays, and is gone once it moves", () => {
+    const refused = saveFailed(placed(startPlacing(INITIAL_PANEL, "new"), place, []), "refused");
+    expect(editorOf(placed(refused, place, []))?.failure).toBe("refused");
+    const elsewhere = { point: { lat: 46.96, lon: 6.88 }, depthM: 12 };
+    expect(editorOf(placed(refused, elsewhere, []))?.failure).toBeNull();
   });
 });
 
@@ -106,21 +139,14 @@ describe("a move started from the sheet", () => {
   const sheet = selectPin(INITIAL_PANEL, pin);
   const moving = moveFromSheet(sheet, pin);
 
-  it("opens the form of that pin and starts the placement, with the panel folded", () => {
+  it("opens the form of that pin with its point following the map", () => {
     expect(moving.view.kind).toBe("editor");
     expect(editorOf(moving)?.pinId).toBe(pin.id);
     expect(moving.placing).toBe("move");
-    expect(moving.open).toBe(false);
+    expect(moving.open).toBe(true);
   });
 
   it("centres the map on the pin", () => {
     expect(moving.focus?.point).toEqual(pin.point);
-  });
-
-  it("returns to the form, not the sheet, when cancelled", () => {
-    const state = cancelPlacing(moving);
-    expect(state.view.kind).toBe("editor");
-    expect(state.placing).toBeNull();
-    expect(state.open).toBe(true);
   });
 });

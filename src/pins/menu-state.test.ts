@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Pin } from "../data/pin-row";
 import { actOnPin, askDeleteFromMenu, editFromMenu, openFromMenu } from "./menu-state";
-import { INITIAL_PANEL, openEditor, placed } from "./panel-state";
+import { INITIAL_PANEL, openEditor, placed, startPlacing } from "./panel-state";
 
 const pinNamed = (id: string, lat: number): Pin => ({
   id,
+  siteId: "boudry",
   name: id,
   type: "wreck",
   point: { lat, lon: 6.8 },
@@ -17,7 +18,11 @@ const pinNamed = (id: string, lat: number): Pin => ({
 const wreck = pinNamed("wreck", 46.9);
 const buoy = pinNamed("buoy", 46.95);
 const buoyForm = openEditor(INITIAL_PANEL, buoy);
-const newPinForm = placed(INITIAL_PANEL, { point: { lat: 46.95, lon: 6.87 }, depthM: null });
+const newPinForm = placed(
+  startPlacing(INITIAL_PANEL, "new"),
+  { point: { lat: 46.95, lon: 6.87 }, depthM: null },
+  [],
+);
 const NO_PIN = undefined;
 
 describe("« Modifier » in a pin's menu", () => {

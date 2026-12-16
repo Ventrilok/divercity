@@ -1,0 +1,79 @@
+import { useEffect, useRef } from "react";
+import type { Failure } from "../data/write-result";
+import { fr } from "../i18n/fr";
+import type { Wgs84 } from "../lib/coords";
+import { PositionField } from "../ui/PositionField";
+import type { SiteDraft, SiteForm as Form } from "./site-panel-state";
+import { siteFailureText } from "./site-failures";
+import { SiteTextFields } from "./SiteTextFields";
+import "../ui/editor.css";
+import "../ui/sheet.css";
+
+export type SiteFormProps = {
+  form: Form;
+  /** A save is under way. */
+  busy: boolean;
+  failure: Failure | null;
+  /** The site's live pins that would lie more than 1 km from the entry under the mark: the save is blocked. */
+  strandedPins: number;
+  onChange: (draft: SiteDraft) => void;
+  onSave: () => void;
+  onCancel: () => void;
+  /** For an existing site: « Déplacer » and « Annuler le déplacement ». */
+  onStartMove: () => void;
+  onCancelMove: () => void;
+  /** A position typed while the entry follows the map: the map brings it under the mark. */
+  onPoint: (point: Wgs84) => void;
+};
+
+/** A site's form, laid out as a pin's: its name, its description and its entry point. */
+export function SiteForm(props: SiteFormProps) {
+  const { form, busy, failure, onChange, onSave, onCancel } = props;
+  const { draft, isNew, following } = form;
+  const title = useRef<HTMLHeadingElement>(null);
+  const move = isNew ? null : { onStart: props.onStartMove, onCancel: props.onCancelMove };
+
+  useEffect(() => {
+    title.current?.focus();
+  }, []);
+
+  return (
+    <form
+      className="pin-editor site-form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave();
+      }}
+    >
+      <h3 ref={title} tabIndex={-1}>
+        {isNew ? fr.sites.newTitle : fr.sites.editTitle}
+      </h3>
+      <SiteTextFields draft={draft} onChange={onChange} />
+      {draft.entry && (
+        <PositionField
+          point={draft.entry}
+          hint={isNew ? fr.sites.addPrompt : fr.sites.movePrompt}
+          following={following}
+          move={move}
+          onPoint={props.onPoint}
+          problem={props.strandedPins > 0 ? fr.sites.stranded(props.strandedPins) : null}
+        />
+      )}
+      {failure && <p role="alert">{siteFailureText(failure)}</p>}
+      {/* While a save is under way both buttons are off: a cancel then would race the reload. */}
+      <div className="pin-actions">
+        <button type="submit" className="pin-save button-primary" disabled={busy}>
+          {fr.sites.save}
+        </button>
+        <button
+          type="button"
+          className="pin-cancel button-secondary"
+          disabled={busy}
+          onClick={onCancel}
+        >
+          {fr.sites.cancel}
+        </button>
+      </div>
+    </form>
+  );
+}

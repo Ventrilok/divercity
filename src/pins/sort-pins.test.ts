@@ -4,6 +4,7 @@ import { sortPins } from "./sort-pins";
 
 const pin = (name: string, updatedAt: string, depthM: number | null): Pin => ({
   id: name,
+  siteId: "boudry",
   name,
   type: "wreck",
   point: { lat: 46.95, lon: 6.87 },

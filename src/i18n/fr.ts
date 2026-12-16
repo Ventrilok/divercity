@@ -4,20 +4,23 @@ import { frAuth } from "./fr-auth";
 import { frContact } from "./fr-contact";
 import { frLegal } from "./fr-legal";
 import { frPinsPage } from "./fr-pins-page";
+import { frPosition } from "./fr-position";
 import { frScreens } from "./fr-screens";
 import { frShell } from "./fr-shell";
+import { frSites } from "./fr-sites";
 
 export const fr = {
   attribution: "Source\u00a0: Office fédéral de topographie swisstopo",
   readout: {
     label: "Lecture de la profondeur",
     depth: "Profondeur",
-    coordinates: "LV95",
     noDepth: "—",
     hint: "Survolez ou touchez la carte pour lire la profondeur.",
   },
   appName: "DiverCity",
   map: { title: "Carte des lacs" },
+  // « + Ajouter » in the map's tools, and the choices of its menu.
+  add: { button: "Ajouter", pin: "Une épingle", site: "Un site" },
   language: { button: "FR", label: "Langue\u00a0: FR", french: "Français" },
   theme: {
     label: (current: string) => `Thème\u00a0: ${current}`,
@@ -36,8 +39,10 @@ export const fr = {
   ...frAbout,
   ...frLegal,
   ...frPinsPage,
+  ...frPosition,
   ...frScreens,
   ...frShell,
+  ...frSites,
   pins: {
     title: "Épingles",
     close: "Fermer",
@@ -56,7 +61,6 @@ export const fr = {
     remove: "Supprimer",
     signInToEdit: "Connectez-vous pour ajouter ou modifier des épingles.",
     finishEditing: "Enregistrez ou annulez d'abord la saisie en cours.",
-    position: "Position (LV95)",
     modified: (day: string, author: string | null) =>
       author ? `Modifiée le ${day} par ${author}` : `Modifiée le ${day}`,
   },
@@ -77,6 +81,11 @@ export const fr = {
     removed:
       "Épingle supprimée. Vous pouvez la remettre en ligne depuis «\u00a0Mes suppressions\u00a0».",
     changed: "Cette épingle a changé entre-temps. Vérifiez-la avant de recommencer.",
+    siteGone:
+      "Le site de cette épingle a été supprimé\u00a0: elle ne peut pas être remise en ligne.",
+    // Its site's entry moved more than 1 km away while the pin was deleted.
+    tooFar:
+      "Le point d'entrée de son site est maintenant à plus de 1\u00a0km de cette épingle\u00a0: elle ne peut pas être remise en ligne.",
   },
   // The menu a right click or a long press opens on the map or on a pin.
   mapMenu: {
@@ -87,12 +96,6 @@ export const fr = {
     share: "Partager",
     // The title handed to the system share sheet with the link of a place.
     shareTitle: "DiverCity",
-  },
-  placement: {
-    label: "Pose d'une épingle",
-    prompt: "Faites glisser la carte pour amener la pointe au bon endroit.",
-    confirm: "Valider ici",
-    cancel: "Annuler",
   },
   measure: {
     start: "Mesurer",
@@ -114,10 +117,11 @@ export const fr = {
   editor: {
     newTitle: "Nouvelle épingle",
     editTitle: "Modifier l'épingle",
-    position: "Position (LV95)",
     move: "Déplacer",
+    moveCancel: "Annuler le déplacement",
+    // While the point follows the map, under the pin fixed at its centre.
+    follow: "Faites glisser la carte pour amener la pointe au bon endroit.",
     cancel: "Annuler",
-    draftMarker: "Nouvelle épingle",
     name: "Nom",
     type: "Type",
     chooseType: "Choisir un type",
@@ -127,12 +131,22 @@ export const fr = {
     model: "Lue sur la carte",
     measured: "Mesurée en plongée",
     note: "Note",
+    site: "Site",
+    chooseSite: "Choisir un site",
+    noSite:
+      "Aucun site à moins de 1\u00a0km. Fermez le formulaire, puis «\u00a0+ Ajouter\u00a0» › «\u00a0Un site\u00a0».",
+    // The pin's site lies more than 1 km away, as after the pin moved: the database would refuse it.
+    siteTooFar:
+      "Ce site est à plus de 1\u00a0km de l'épingle\u00a0: déplacez l'épingle ou choisissez un site plus proche.",
+    // The pin's site while the list of sites does not hold it (not read yet, or created by someone since).
+    currentSite: "Site actuel",
     save: "Enregistrer",
     refused:
-      "Vérifiez le nom (1 à 80 caractères, sans caractère invisible) et la note (2 000 caractères au plus).",
+      "Vérifiez le nom (1 à 80 caractères, sans caractère invisible), la note (2 000 caractères au plus) et que l'épingle est à moins de 1\u00a0km de son site.",
     limited: "Trop de modifications en peu de temps. Réessayez dans quelques minutes.",
     signedOut: "Votre session a expiré. Reconnectez-vous, puis enregistrez à nouveau.",
     failed: "Enregistrement impossible. Réessayez dans un moment.",
+    siteGone: "Ce site a été supprimé entre-temps. Choisissez-en un autre.",
     changed: (fields: string) =>
       `Quelqu'un a modifié cette épingle pendant que vous l'éditiez${fields ? ` (${fields})` : ""}. Votre saisie est gardée\u00a0: «\u00a0Enregistrer\u00a0» remplacera sa version, «\u00a0Annuler\u00a0» affichera la sienne.`,
     deletedMeanwhile:

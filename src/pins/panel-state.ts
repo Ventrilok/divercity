@@ -1,11 +1,24 @@
 import type { Pin } from "../data/pin-row";
+import type { Site } from "../data/site-row";
 import type { WriteFailure } from "../data/write-result";
 import type { Wgs84 } from "../lib/coords";
 import { changedFields, type PinField } from "./changed-fields";
-import { draftFromPin, movedDraft, newDraft, type PinDraft, type Place } from "./draft";
+import {
+  depthAwaited,
+  draftFromPin,
+  followedDraft,
+  movedDraft,
+  newDraft,
+  restoredDraft,
+  type PinDraft,
+  type Place,
+} from "./draft";
 
-/** A request to centre the map on a point; a new key makes a repeated point count as a new request. */
-export type FocusRequest = { point: Wgs84; key: number };
+/**
+ * A request to centre the map on a point; a new key makes a repeated point count as a new request. `instant` moves
+ * the map at once, with no easing.
+ */
+export type FocusRequest = { point: Wgs84; key: number; instant?: boolean };
 /** Someone else changed the pin (`fields` may be empty: only its date moved) or deleted it. */
 export type Conflict = { kind: "changed"; fields: PinField[] } | { kind: "deleted" };
 export type Editor = {
@@ -16,6 +29,8 @@ export type Editor = {
   failure: WriteFailure | null;
   /** Why the last save found the pin changed; it stays until the next save or cancel. */
   conflict: Conflict | null;
+  /** The diver chose the site: a new pin's site no longer follows its point. */
+  siteChosen: boolean;
 };
 export type PanelView =
   | { kind: "list" }
@@ -23,18 +38,23 @@ export type PanelView =
   | { kind: "editor"; editor: Editor };
 /** What the panel tells the diver, above whichever view is open. */
 export type Notice =
-  "finishEditing" | "removed" | "changed" | "limited" | "signed-out" | "failed" | "missing";
+  | "finishEditing"
+  | "removed"
+  | "changed"
+  | "siteGone"
+  | "tooFar"
+  | "limited"
+  | "signed-out"
+  | "failed"
+  | "missing";
 export type PanelState = {
   view: PanelView;
   open: boolean;
   focus: FocusRequest | null;
-  /** A pending request to focus "Add a pin" (0 when none): after leaving placement or a form, focus returns there. */
+  /** A pending request to focus "Add a pin" (0 when none): after leaving a new pin's form, focus returns there. */
   addFocus: number;
-  /** Same for the "Move" button of the form, after a move is placed or cancelled. */
-  moveFocus: number;
+  /** The form's point follows the map, under the mark at its centre: a new pin's, or a pin's after « Déplacer ». */
   placing: "new" | "move" | null;
-  /** Whether cancelling the placement shows the panel again: a press from a folded list must not unfold it. */
-  reopen: boolean;
   notice: Notice | null;
 };
 
@@ -43,9 +63,7 @@ export const INITIAL_PANEL: PanelState = {
   open: false,
   focus: null,
   addFocus: 0,
-  moveFocus: 0,
   placing: null,
-  reopen: true,
   notice: null,
 };
 
@@ -55,8 +73,8 @@ export function togglePanel(state: PanelState): PanelState {
 
 /** A form in progress is never replaced: the diver is asked to finish it first. */
 export function askToFinishEditing(state: PanelState): PanelState {
-  // Folded, the panel would hide the request; during a move it stays folded so the map stays whole.
-  return { ...state, notice: "finishEditing", open: state.open || state.placing === null };
+  // Folded, the panel would hide the request.
+  return { ...state, notice: "finishEditing", open: true };
 }
 
 /** Unfolded on a sheet, the panel shows the new one; otherwise it folds, and on a phone the map shows its card. */
@@ -87,27 +105,22 @@ export function foldPanel(state: PanelState): PanelState {
   return { ...state, open: false };
 }
 
-/** A move starts with the map centred on the pin's draft point, so the fixed pin sits on it; a new pin starts where the map is. */
+/**
+ * The form shows while its point follows the map: a new pin's from where the map is, a moved pin's from its own
+ * point, on which the map centres.
+ */
 export function startPlacing(state: PanelState, purpose: "new" | "move"): PanelState {
-  const started = { ...state, placing: purpose, open: false, reopen: true, notice: null };
+  const started = { ...state, placing: purpose, open: true, notice: null };
   if (purpose === "new" || state.view.kind !== "editor") return started;
   const point = state.view.editor.draft.point;
   return { ...started, focus: { point, key: (state.focus?.key ?? 0) + 1 } };
 }
 
-/** « Ajouter une épingle » in a point's menu: the map centres on the point so the fixed pin sits on it. An open form is never replaced. */
+/** « Ajouter une épingle » in a point's menu: the map centres on the point, under the mark. An open form is never replaced. */
 export function startPlacingAt(state: PanelState, point: Wgs84): PanelState {
   if (state.view.kind === "editor") return { ...state, notice: "finishEditing", open: true };
   const focus = { point, key: (state.focus?.key ?? 0) + 1 };
-  return { ...startPlacing(state, "new"), focus, reopen: state.open };
-}
-
-// The placement ends and the screen is as it was; the keyboard goes back to the control that started it, if shown.
-export function cancelPlacing(state: PanelState): PanelState {
-  const ended = { ...state, placing: null, open: state.reopen };
-  if (!state.reopen) return ended;
-  if (state.placing === "move") return { ...ended, moveFocus: state.moveFocus + 1 };
-  return { ...ended, addFocus: state.addFocus + 1 };
+  return { ...startPlacing(state, "new"), focus };
 }
 
 function withEditor(state: PanelState, change: (editor: Editor) => Editor): PanelState {
@@ -115,27 +128,61 @@ function withEditor(state: PanelState, change: (editor: Editor) => Editor): Pane
   return { ...state, view: { kind: "editor", editor: change(state.view.editor) } };
 }
 
-export function placed(state: PanelState, place: Place): PanelState {
-  if (state.placing === "move") {
-    const moved = withEditor(state, (editor) => ({
-      ...editor,
-      draft: movedDraft(editor.draft, place),
+/**
+ * The point under the mark: the first opens a new pin's form, on the site nearest the point; then the point and the
+ * model depth follow the map, and a new pin's site too until the diver chooses one. Once the form is closed, or
+ * before « Déplacer », the map moves alone.
+ */
+export function placed(state: PanelState, place: Place, sites: readonly Site[]): PanelState {
+  const { placing } = state;
+  if (placing === null) return state;
+  if (state.view.kind !== "editor") {
+    // Only a new pin's form opens here: a move has its form already.
+    if (placing === "move") return state;
+    const editor: Editor = {
+      pinId: null,
+      base: null,
+      draft: newDraft(place, sites),
       failure: null,
-    }));
-    return { ...moved, placing: null, open: true, moveFocus: state.moveFocus + 1 };
+      conflict: null,
+      siteChosen: false,
+    };
+    return { ...state, view: { kind: "editor", editor } };
   }
-  const editor: Editor = {
-    pinId: null,
-    base: null,
-    draft: newDraft(place),
-    failure: null,
-    conflict: null,
-  };
-  return { ...state, view: { kind: "editor", editor }, placing: null, open: true, notice: null };
+  return withEditor(state, (editor) => {
+    // A failure belongs to the point it was refused at; its depth arriving later is the same point.
+    const { lat, lon } = editor.draft.point;
+    const failure = lat === place.point.lat && lon === place.point.lon ? editor.failure : null;
+    if (placing === "move") return { ...editor, draft: movedDraft(editor.draft, place), failure };
+    const followed = followedDraft(editor.draft, place, editor.siteChosen ? null : sites);
+    return { ...editor, draft: followed, failure };
+  });
+}
+
+/**
+ * A position typed in the form while its point follows the map: the point takes it at once, and the site as for a
+ * drag, so a save straight after has it; the map jumps there with no easing, so nothing reports a point on the way,
+ * and then reads the depth. A model depth stays empty until that read: it belonged to the old point.
+ */
+export function pointTyped(state: PanelState, point: Wgs84, sites: readonly Site[]): PanelState {
+  if (state.placing === null) return state;
+  const focus = { point, key: (state.focus?.key ?? 0) + 1, instant: true };
+  const moved = placed({ ...state, focus }, { point, depthM: undefined }, sites);
+  return withEditor(moved, (editor) => ({ ...editor, draft: depthAwaited(editor.draft) }));
+}
+
+/** « Annuler le déplacement »: the point stops following the map and goes back to where the pin is. */
+export function cancelMove(state: PanelState): PanelState {
+  return withEditor({ ...state, placing: null }, (editor) =>
+    editor.base ? { ...editor, draft: restoredDraft(editor.draft, editor.base) } : editor,
+  );
 }
 
 export function editDraft(state: PanelState, draft: PinDraft): PanelState {
-  return withEditor(state, (editor) => ({ ...editor, draft, failure: null }));
+  return withEditor(state, (editor) => {
+    const siteChosen = editor.siteChosen || draft.site !== editor.draft.site;
+    return { ...editor, draft, failure: null, siteChosen };
+  });
 }
 
 /** A save starts: the last failure goes, so a failure that repeats is announced afresh. The conflict stays until the outcome. */
@@ -178,11 +225,6 @@ export function addFocused(state: PanelState): PanelState {
   return { ...state, addFocus: 0 };
 }
 
-// "Move" has taken the keyboard back: a later remount must not do it again.
-export function moveFocused(state: PanelState): PanelState {
-  return { ...state, moveFocus: 0 };
-}
-
 export function openEditor(state: PanelState, pin: Pin): PanelState {
   const editor: Editor = {
     pinId: pin.id,
@@ -190,11 +232,12 @@ export function openEditor(state: PanelState, pin: Pin): PanelState {
     draft: draftFromPin(pin),
     failure: null,
     conflict: null,
+    siteChosen: false,
   };
   return { ...state, view: { kind: "editor", editor }, open: true, placing: null, notice: null };
 }
 
-/** "Move" on the sheet: the form opens behind the placement, so cancelling it returns to the form. */
+/** "Move" on the sheet: the form opens with its point following the map. */
 export function moveFromSheet(state: PanelState, pin: Pin): PanelState {
   return startPlacing(openEditor(state, pin), "move");
 }
@@ -213,8 +256,9 @@ export function cancelEditor(state: PanelState): PanelState {
   };
 }
 
+/** The list, in place of a sheet or a form: a form's point no longer follows the map. */
 export function showList(state: PanelState): PanelState {
-  return { ...state, view: { kind: "list" }, notice: null };
+  return { ...state, view: { kind: "list" }, placing: null, notice: null };
 }
 
 export function shownPin(state: PanelState, pins: readonly Pin[]): Pin | null {

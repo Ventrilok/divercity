@@ -1,0 +1,15 @@
+/* The lake under the site's name, in small type. */
+.site-sheet-lake,
+.site-sheet-count {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.site-sheet .site-sheet-lake {
+  margin: 2px 0 0;
+}
+
+.site-sheet [role="alert"] {
+  color: var(--danger);
+  font-weight: 600;
+}

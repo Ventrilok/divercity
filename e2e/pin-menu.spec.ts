@@ -4,7 +4,6 @@ import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { chosenPinOf } from "./panel";
-import { confirmPlacement, startPlacement } from "./placement";
 import { holdFinger, mapBox, screenPositionInView, viewAt, viewLink } from "./pointer";
 import type { TestPin } from "./pins-api";
 import { expectReadyAsDiver } from "./session";
@@ -16,7 +15,10 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-type TestPins = { create: (token: string, pin: TestPin) => Promise<string> };
+type Made = {
+  testSites: { create: (token: string, site: { name: string; at: Lv95 }) => Promise<string> };
+  testPins: { create: (token: string, pin: TestPin) => Promise<string> };
+};
 
 const ZOOM = 17;
 const PIN_ITEMS = [fr.pins.edit, fr.pins.remove, fr.mapMenu.measureFrom, fr.mapMenu.share];
@@ -28,23 +30,28 @@ const markerOf = (page: Page, name: string) =>
     .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}`, exact: true });
 const north = (spot: Lv95, metres: number): Lv95 => ({ e: spot.e, n: spot.n + metres });
 
-// A diver's pin at the spot, and the map opened on it at zoom 17, where no other test's pin shows. `prepare`
-// runs before the page opens.
+// A diver's pin at the spot, on its own site 600 m away, and the map opened on it at zoom 17, where no other test's
+// pin or site shows. `prepare` runs before the page opens.
 async function openOnPin(
   browser: Browser,
   testInfo: TestInfo,
-  testPins: TestPins,
+  { testSites, testPins }: Made,
   prepare?: (page: Page) => Promise<void>,
 ) {
-  const spot = PIN_MENU_SPOTS[sizeOf(testInfo)];
-  const name = `Menu ${sizeOf(testInfo)} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "a");
-  const id = await testPins.create(diver.token, { name, type: "wreck", at: spot });
+  const size = sizeOf(testInfo);
+  const spot = PIN_MENU_SPOTS[size];
+  const name = `Menu ${size} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "d");
+  const siteId = await testSites.create(diver.token, {
+    name,
+    at: north(spot, size === "desktop" ? -600 : 600),
+  });
+  const id = await testPins.create(diver.token, { name, type: "wreck", at: spot, siteId });
   await prepare?.(diver.page);
   await diver.page.goto(viewLink(viewAt(spot, ZOOM)));
   await expectReadyAsDiver(diver.page);
   await expect(markerOf(diver.page, name)).toBeVisible();
-  return { diver, page: diver.page, name, spot, id };
+  return { diver, page: diver.page, name, spot, id, siteId };
 }
 
 // A right click with a mouse, a long press on a touch screen, on the drop of the marker once the map is still:
@@ -104,8 +111,8 @@ function nextContextMenuPrevented(page: Page): Promise<boolean> {
   );
 }
 
-test("opens only the pin menu on a pin", async ({ browser, testPins }, testInfo) => {
-  const { diver, page, name } = await openOnPin(browser, testInfo, testPins);
+test("opens only the pin menu on a pin", async ({ browser, testSites, testPins }, testInfo) => {
+  const { diver, page, name } = await openOnPin(browser, testInfo, { testSites, testPins });
   try {
     // The emulated finger sends the page no contextmenu of its own: the browser's menu is checked with the mouse.
     const mouse = !testInfo.project.use.hasTouch;
@@ -123,8 +130,8 @@ test("opens only the pin menu on a pin", async ({ browser, testPins }, testInfo)
   }
 });
 
-test("keeps a short tap on a pin", async ({ browser, testPins }, testInfo) => {
-  const { diver, page, name } = await openOnPin(browser, testInfo, testPins);
+test("keeps a short tap on a pin", async ({ browser, testSites, testPins }, testInfo) => {
+  const { diver, page, name } = await openOnPin(browser, testInfo, { testSites, testPins });
   try {
     // A finger's tap goes through the touch events that start a long press; a click would not.
     const marker = markerOf(page, name);
@@ -137,8 +144,8 @@ test("keeps a short tap on a pin", async ({ browser, testPins }, testInfo) => {
   }
 });
 
-test("edits from the menu", async ({ browser, testPins }, testInfo) => {
-  const { diver, page, name } = await openOnPin(browser, testInfo, testPins);
+test("edits from the menu", async ({ browser, testSites, testPins }, testInfo) => {
+  const { diver, page, name } = await openOnPin(browser, testInfo, { testSites, testPins });
   try {
     const menu = await openPinMenu(page, name);
     await menu.getByRole("menuitem", { name: fr.pins.edit }).click();
@@ -151,8 +158,8 @@ test("edits from the menu", async ({ browser, testPins }, testInfo) => {
   }
 });
 
-test("asks before deleting from the menu", async ({ browser, testPins }, testInfo) => {
-  const { diver, page, name } = await openOnPin(browser, testInfo, testPins);
+test("asks before deleting from the menu", async ({ browser, testSites, testPins }, testInfo) => {
+  const { diver, page, name } = await openOnPin(browser, testInfo, { testSites, testPins });
   try {
     const menu = await openPinMenu(page, name);
     await menu.getByRole("menuitem", { name: fr.pins.remove }).click();
@@ -168,8 +175,8 @@ test("asks before deleting from the menu", async ({ browser, testPins }, testInf
   }
 });
 
-test("measures from a pin", async ({ browser, testPins }, testInfo) => {
-  const { diver, page, name, spot } = await openOnPin(browser, testInfo, testPins);
+test("measures from a pin", async ({ browser, testSites, testPins }, testInfo) => {
+  const { diver, page, name, spot } = await openOnPin(browser, testInfo, { testSites, testPins });
   try {
     const menu = await openPinMenu(page, name);
     await menu.getByRole("menuitem", { name: fr.mapMenu.measureFrom }).click();
@@ -187,12 +194,14 @@ test("measures from a pin", async ({ browser, testPins }, testInfo) => {
   }
 });
 
-test("keeps an open form", async ({ browser, testPins }, testInfo) => {
-  const opened = await openOnPin(browser, testInfo, testPins, (page) => catchShare(page, false));
-  const { diver, page, name, spot } = opened;
+test("keeps an open form", async ({ browser, testSites, testPins }, testInfo) => {
+  const opened = await openOnPin(browser, testInfo, { testSites, testPins }, (page) =>
+    catchShare(page, false),
+  );
+  const { diver, page, name, spot, siteId } = opened;
   try {
     const other = `Autre ${name}`;
-    await testPins.create(diver.token, { name: other, type: "wreck", at: north(spot, 40) });
+    await testPins.create(diver.token, { name: other, type: "wreck", at: north(spot, 40), siteId });
     await page.reload();
     await expectReadyAsDiver(page);
     await markerOf(page, other).click();
@@ -213,9 +222,11 @@ test("keeps an open form", async ({ browser, testPins }, testInfo) => {
   }
 });
 
-test("shares a pin from the menu", async ({ browser, testPins }, testInfo) => {
+test("shares a pin from the menu", async ({ browser, testSites, testPins }, testInfo) => {
   const mouse = !testInfo.project.use.hasTouch;
-  const opened = await openOnPin(browser, testInfo, testPins, (page) => catchShare(page, mouse));
+  const opened = await openOnPin(browser, testInfo, { testSites, testPins }, (page) =>
+    catchShare(page, mouse),
+  );
   const { diver, page, name, id } = opened;
   try {
     const menu = await openPinMenu(page, name);
@@ -239,10 +250,14 @@ test("shares a pin from the menu", async ({ browser, testPins }, testInfo) => {
 
 test("announces the copy of a pin's link from its sheet", async ({
   browser,
+  // Before the pins, so the site is removed after them.
+  testSites,
   testPins,
 }, testInfo) => {
   test.skip(Boolean(testInfo.project.use.hasTouch), "The copy confirmation is the desktop path");
-  const opened = await openOnPin(browser, testInfo, testPins, (page) => catchShare(page, true));
+  const opened = await openOnPin(browser, testInfo, { testSites, testPins }, (page) =>
+    catchShare(page, true),
+  );
   const { diver, page, name } = opened;
   try {
     await markerOf(page, name).click();
@@ -256,8 +271,10 @@ test("announces the copy of a pin's link from its sheet", async ({
   }
 });
 
-test("announces a pin shared from its menu", async ({ browser, testPins }, testInfo) => {
-  const opened = await openOnPin(browser, testInfo, testPins, (page) => catchShare(page, true));
+test("announces a pin shared from its menu", async ({ browser, testSites, testPins }, testInfo) => {
+  const opened = await openOnPin(browser, testInfo, { testSites, testPins }, (page) =>
+    catchShare(page, true),
+  );
   const { diver, page, name } = opened;
   try {
     // No sheet is open yet, and the panel's live region is already there, empty. It stays above the sheet the
@@ -275,38 +292,13 @@ test("announces a pin shared from its menu", async ({ browser, testPins }, testI
   }
 });
 
-test("keeps a new pin's form from the menu of its marker", async ({ browser }, testInfo) => {
-  const diver = await openAsDiver(browser, testInfo, "a");
-  const { page } = diver;
-  try {
-    await catchShare(page, false);
-    await page.goto(viewLink(viewAt(PIN_MENU_SPOTS[sizeOf(testInfo)], ZOOM)));
-    await expectReadyAsDiver(page);
-    await startPlacement(page);
-    await confirmPlacement(page);
-    const nameField = page.getByLabel(fr.editor.name, { exact: true });
-    await nameField.fill("Brouillon");
-    const draft = page
-      .locator(".map-area")
-      .getByRole("button", { name: fr.editor.draftMarker, exact: true });
-
-    for (const item of [fr.mapMenu.share, fr.pins.edit, fr.pins.remove]) {
-      await foldPanel(page);
-      await pressPin(page, draft);
-      await pinMenu(page, fr.editor.draftMarker).getByRole("menuitem", { name: item }).click();
-
-      await expect(page.getByText(fr.pins.finishEditing)).toBeVisible();
-      await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toBeVisible();
-      await expect(nameField).toHaveValue("Brouillon");
-    }
-    expect(await page.evaluate(() => Reflect.get(window, "shared"))).toBeUndefined();
-  } finally {
-    await diver.close();
-  }
-});
-
-test("shows a visitor only measure and share", async ({ browser, page, testPins }, testInfo) => {
-  const { diver, name, spot } = await openOnPin(browser, testInfo, testPins);
+test("shows a visitor only measure and share", async ({
+  browser,
+  page,
+  testSites,
+  testPins,
+}, testInfo) => {
+  const { diver, name, spot } = await openOnPin(browser, testInfo, { testSites, testPins });
   try {
     await page.goto(viewLink(viewAt(spot, ZOOM)));
     await expect(markerOf(page, name)).toBeVisible();

@@ -15,21 +15,33 @@
   display: block;
 }
 
-.placement-card p {
-  margin: 0 0 4px;
-}
-
-.placement-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.placement-actions button {
-  flex: 1;
-}
-
-/* The markers let the drag through to the map, so the map can be slid from over a pin. */
-.map-area:has(.placement-card) .maplibregl-marker {
+/* The markers let the drag and the tap through to the map, so the map can be slid from over a pin. */
+.map-area:has(.placement-pin, .site-pick-centre) .maplibregl-marker {
   pointer-events: none;
+}
+
+/* The mark of a site's entry at the centre of the map: a ring around a dot, light around dark. */
+.site-pick-centre {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    inset 0 0 0 2px var(--surface);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.site-pick-centre::after {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--text);
+  content: "";
 }

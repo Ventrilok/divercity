@@ -29,7 +29,7 @@
   order: 4;
 }
 
-.maplibregl-ctrl:has(> .pin-add-tool) {
+.maplibregl-ctrl:has(> .add-menu) {
   order: 5;
 }
 
@@ -137,16 +137,48 @@
   }
 }
 
-/* Orange in the map's tools. Same weight as MapLibre's hover rule, and later. */
-.maplibregl-ctrl-group button.pin-add-tool:not(:disabled),
-.maplibregl-ctrl-group button.pin-add-tool:not(:disabled):hover {
+/* « + Ajouter », orange in the map's tools, round whether its menu is open or not. Same weight as MapLibre's
+   hover rule, and later. */
+.maplibregl-ctrl-group button.add-tool:not(:disabled),
+.maplibregl-ctrl-group button.add-tool:not(:disabled):hover {
+  border-radius: 22px;
   background: var(--accent);
   color: var(--on-accent);
 }
 
+/* Its menu hangs below it, its right edge under the button's. */
+.add-menu {
+  position: relative;
+}
+
+.add-menu .map-menu {
+  top: calc(100% + 8px);
+  right: 0;
+}
+
+/* Its choices look as the point menu's, not as the round buttons of the tools. */
+.maplibregl-ctrl-group .map-menu .map-menu-item {
+  justify-content: flex-start;
+  width: auto;
+  height: auto;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.maplibregl-ctrl-group .map-menu .map-menu-item:not(:disabled):hover {
+  background: var(--surface-soft);
+}
+
+.maplibregl-ctrl-group .map-menu .map-menu-item:not(:disabled):focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
 /* Over a narrow map, a « + » at the foot of the column: its words stay for screen readers. */
 @container map (max-width: 599px) {
-  .pin-add-label {
+  .add-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -158,13 +190,13 @@
 
 /* Over a wide map, a pill with its words, left of the column's top. */
 @container map (min-width: 600px) {
-  .maplibregl-ctrl:has(> .pin-add-tool) {
+  .maplibregl-ctrl:has(> .add-menu) {
     position: absolute;
     top: 0;
     right: 54px;
   }
 
-  .maplibregl-ctrl-group button.pin-add-tool {
+  .maplibregl-ctrl-group button.add-tool {
     gap: 8px;
     width: auto;
     padding: 0 18px;
@@ -181,4 +213,9 @@
   .maplibregl-ctrl-attrib {
     font-size: 10px;
   }
+}
+
+/* « + Ajouter »'s open menu stays above a card held at its point, as the point menu does. */
+.maplibregl-ctrl-top-right:has(.add-menu .map-menu) {
+  z-index: 3;
 }

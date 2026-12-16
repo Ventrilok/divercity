@@ -3,10 +3,10 @@ import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
 import type { ShareStatus as Status } from "../lib/share-or-copy";
 import { Icon } from "../ui/Icon";
-import { depthText } from "./depth-text";
+import { depthText } from "../ui/depth-text";
 import { PinHead } from "./PinHead";
 import { ShareStatus } from "./ShareStatus";
-import "./pin-summary.css";
+import "../ui/summary.css";
 
 export type PinSummaryProps = {
   pin: Pin;

@@ -5,6 +5,7 @@ import { countByType, sortedByName, visiblePins } from "./visible-pins";
 function pinNamed(name: string, type: PinType = "wreck"): Pin {
   return {
     id: name,
+    siteId: "boudry",
     name,
     type,
     point: { lat: 46.9, lon: 6.8 },

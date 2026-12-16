@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
 import { newDraft } from "./draft";
 import {
-  cancelPlacing,
+  cancelEditor,
   INITIAL_PANEL,
   openEditor,
   placed,
@@ -13,6 +13,7 @@ import {
 
 const pin: Pin = {
   id: "wreck",
+  siteId: "boudry",
   name: "Épave",
   type: "wreck",
   point: { lat: 46.9, lon: 6.8 },
@@ -25,7 +26,14 @@ const pin: Pin = {
 const place = { point: { lat: 46.95, lon: 6.87 }, depthM: 12.3 };
 const newForm = {
   kind: "editor",
-  editor: { pinId: null, base: null, draft: newDraft(place), failure: null, conflict: null },
+  editor: {
+    pinId: null,
+    base: null,
+    draft: newDraft(place, []),
+    failure: null,
+    conflict: null,
+    siteChosen: false,
+  },
 };
 
 describe("a pressed point", () => {
@@ -34,7 +42,7 @@ describe("a pressed point", () => {
   it("starts a new pin at a pressed point and centres the map there", () => {
     const state = startPlacingAt(INITIAL_PANEL, point);
     expect(state.placing).toBe("new");
-    expect(state.open).toBe(false);
+    expect(state.open).toBe(true);
     expect(state.focus).toEqual({ point, key: 1 });
   });
 
@@ -53,30 +61,18 @@ describe("a pressed point", () => {
     expect(state.view).toEqual(form.view);
   });
 
-  it("opens the form of a new pin only when the placement is confirmed", () => {
-    expect(placed(startPlacingAt(INITIAL_PANEL, point), place).view).toEqual(newForm);
+  it("opens the form of a new pin at the first point under the mark", () => {
+    expect(placed(startPlacingAt(INITIAL_PANEL, point), place, []).view).toEqual(newForm);
   });
 });
 
-describe("cancelling a placement started by a press", () => {
+describe("cancelling the form of a pin added at a pressed point", () => {
   const point = { lat: 46.95, lon: 6.87 };
 
-  it("leaves a folded list folded and keeps the focus where it is", () => {
-    const state = cancelPlacing(startPlacingAt({ ...INITIAL_PANEL, open: false }, point));
+  it("goes back to the list and gives the focus to adding a pin", () => {
+    const state = cancelEditor(placed(startPlacingAt(INITIAL_PANEL, point), place, []));
     expect(state.placing).toBeNull();
-    expect(state.open).toBe(false);
-    expect(state.addFocus).toBe(0);
-  });
-
-  it("reopens a list that was open and gives the focus to adding a pin", () => {
-    const state = cancelPlacing(startPlacingAt({ ...INITIAL_PANEL, open: true }, point));
-    expect(state.open).toBe(true);
-    expect(state.addFocus).toBe(1);
-  });
-
-  it("still reopens the list when the button started the placement", () => {
-    const state = cancelPlacing(startPlacing({ ...INITIAL_PANEL, open: false }, "new"));
-    expect(state.open).toBe(true);
+    expect(state.view).toEqual({ kind: "list" });
     expect(state.addFocus).toBe(1);
   });
 });
@@ -90,9 +86,9 @@ describe("a tap on a marker while a form is open", () => {
     expect(state.open).toBe(true);
   });
 
-  it("leaves the panel folded during a move", () => {
-    const state = selectPin(startPlacing(folded, "move"), pin);
+  it("unfolds it during a move too", () => {
+    const state = selectPin({ ...startPlacing(folded, "move"), open: false }, pin);
     expect(state.notice).toBe("finishEditing");
-    expect(state.open).toBe(false);
+    expect(state.open).toBe(true);
   });
 });

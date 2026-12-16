@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 import { showWholeSheet } from "./panel";
 import { createPinAs } from "./pins-api";
 import { fillSignIn, sessionTokenOf, signIn, signUp } from "./session";
-import { STACK } from "./spots";
+import { STACK, TEST_SITE } from "./spots";
 import { expectSupabaseRunning, supabaseEnv } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
@@ -30,6 +30,7 @@ test("keeps the account when « Garder mon compte » is pressed", async ({ page 
 test("deletes the account and keeps its pins under a divers- name", async ({
   page,
   request,
+  testSites,
   testPins,
 }, testInfo) => {
   const project = testInfo.project.name;
@@ -37,13 +38,13 @@ test("deletes the account and keeps its pins under a divers- name", async ({
   await signUp(page, diver);
   const token = await sessionTokenOf(page);
   const name = `e2e bye ${project} ${Date.now()}`;
-  const id = await createPinAs(request, token, {
-    name,
-    type: "landmark",
-    at: STACK,
-  });
   const cleaner = await readDiverSession(diverStateFile(sizeOf(testInfo), "b"));
   if (!cleaner) throw new Error("No session for diver b: run the setup project");
+  const siteId = await testSites.create(cleaner.token, {
+    name: `Adieu ${sizeOf(testInfo)} ${Date.now()}`,
+    at: TEST_SITE,
+  });
+  const id = await createPinAs(request, token, { name, type: "landmark", at: STACK, siteId });
   testPins.track(cleaner.token, id);
 
   await page.locator(".account-button").click();
@@ -61,7 +62,7 @@ test("deletes the account and keeps its pins under a divers- name", async ({
   const { url, publishableKey } = supabaseEnv();
   const refused = await request.post(`${url}/rest/v1/pins`, {
     headers: { apikey: publishableKey, Authorization: `Bearer ${token}` },
-    data: { site_id: "boudry", name: "e2e leftover token", type: "landmark" },
+    data: { site_id: siteId, name: "e2e leftover token", type: "landmark" },
   });
   expect(refused.status()).toBe(403);
 

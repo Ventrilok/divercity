@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver } from "./divers";
 import { expect, test } from "./fixtures";
-import { confirmPlacement, startPlacement } from "./placement";
+import { startPlacement } from "./placement";
 import { mapBox } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 
@@ -66,7 +66,6 @@ test("places the panel of a form for the screen size", async ({ browser }, testI
     await page.goto("/");
     await expectReadyAsDiver(page);
     await startPlacement(page);
-    await confirmPlacement(page);
     const viewport = viewportOf(page);
     const panel = page.locator(".pins-panel");
     const toggle = page.locator(".pins-toggle");

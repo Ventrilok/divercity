@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import type { ShareStatus } from "../lib/share-or-copy";
+import { CentreMark } from "./CentreMark";
 import { MapControlSlot } from "./MapControlSlot";
 import { TapMarker } from "./TapMarker";
-import { PlacementCard } from "./PlacementCard";
-import { PlacementPin } from "./PlacementPin";
 import { LayersButton } from "./LayersButton";
 import { MapFoot } from "./MapFoot";
 import { MapTopLeft } from "./MapTopLeft";
@@ -13,18 +12,16 @@ import { MeasureTool } from "./MeasureTool";
 import { PlaceShareStatus } from "./PlaceShareStatus";
 import type { Reading } from "./pointer-reading";
 import type { MapViewName } from "./style";
-import type { CentreReading } from "./useCentreReading";
+import type { MapFollow } from "./useCentreReading";
 import type { useMeasure } from "./useMeasure";
 
 type Props = {
   layer: MapViewName;
   onLayerChange: (layer: MapViewName) => void;
-  placing: boolean;
+  /** The mark fixed at the centre while a point follows the map. */
+  mark: MapFollow["mark"] | null;
   measure: ReturnType<typeof useMeasure>;
   reading: Reading | null;
-  centreReading: CentreReading | null;
-  onPlaceAtCentre: () => void;
-  onPlacingCancel: () => void;
   onMeasureStart: () => void;
   addButton?: ReactNode;
   filters: ReactNode;
@@ -39,12 +36,9 @@ type Props = {
 export function MapOverlays({
   layer,
   onLayerChange,
-  placing,
+  mark,
   measure,
   reading,
-  centreReading,
-  onPlaceAtCentre,
-  onPlacingCancel,
   onMeasureStart,
   addButton,
   filters,
@@ -56,23 +50,19 @@ export function MapOverlays({
     <>
       <TapMarker reading={reading} />
       <MapTopLeft filters={filters} layer={layer} onLayerChange={onLayerChange} />
-      <LayersButton />
-      {!placing && <MeasureTool measure={measure} onMeasureStart={onMeasureStart} />}
-      {addButton && <MapControlSlot>{addButton}</MapControlSlot>}
-      <PlaceShareStatus status={shareStatus} />
-      {!placing && !measure.active && !shareStatus && (
-        <MapFoot notice={notice} card={footCard} reading={reading} />
-      )}
-      {placing && (
+      {/* While a point follows, a phone's map is short under the open form: fewer tools keep the credit clear. */}
+      {!mark && (
         <>
-          <PlacementPin />
-          <PlacementCard
-            reading={centreReading}
-            onConfirm={onPlaceAtCentre}
-            onCancel={onPlacingCancel}
-          />
+          <LayersButton />
+          <MeasureTool measure={measure} onMeasureStart={onMeasureStart} />
         </>
       )}
+      {addButton && <MapControlSlot>{addButton}</MapControlSlot>}
+      <PlaceShareStatus status={shareStatus} />
+      {!mark && !measure.active && !shareStatus && (
+        <MapFoot notice={notice} card={footCard} reading={reading} />
+      )}
+      {mark && <CentreMark mark={mark} />}
       {measure.active && measure.points && <MeasureLine points={measure.points} />}
       {measure.active && (
         <MeasureBar

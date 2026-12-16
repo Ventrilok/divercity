@@ -7,7 +7,7 @@ describe("the notice at the foot of the map", () => {
     expect(deselectPin(listed)).toEqual({ ...listed, notice: null });
     const spot = { point: { lat: 46.95, lon: 6.87 }, depthM: 12.3 };
     const editing = {
-      ...placed(startPlacing(INITIAL_PANEL, "new"), spot),
+      ...placed(startPlacing(INITIAL_PANEL, "new"), spot, []),
       notice: "finishEditing" as const,
     };
     expect(deselectPin(editing)).toEqual({ ...editing, notice: null });

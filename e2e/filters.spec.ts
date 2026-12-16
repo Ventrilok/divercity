@@ -42,7 +42,7 @@ test("filters the map by type", async ({ browser, page, testPins }, testInfo) =>
   const stamp = `${sizeOf(testInfo)} ${Date.now()}`;
   const wreck = `Filtre épave ${stamp}`;
   const hazard = `Filtre danger ${stamp}`;
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "d");
   await testPins.create(diver.token, { name: wreck, type: "wreck", at: STACK });
   await testPins.create(diver.token, { name: hazard, type: "hazard", at: STACK });
   try {
@@ -68,7 +68,7 @@ test("filters the map by type", async ({ browser, page, testPins }, testInfo) =>
 
 test("hides every pin when no type is checked", async ({ browser, page, testPins }, testInfo) => {
   const name = `Filtre tout ${sizeOf(testInfo)} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "d");
   await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   try {
     await page.goto("/");
@@ -92,7 +92,7 @@ test("keeps the focus on a filter after coming back from a sheet", async ({
   testPins,
 }, testInfo) => {
   const name = `Filtre focus ${sizeOf(testInfo)} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "d");
   const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   try {
     await page.goto(`/?pin=${id}`);
