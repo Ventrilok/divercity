@@ -7,13 +7,11 @@ import type {
 import { swisstopoSource } from "./basemaps";
 import { depthLayers, depthSource } from "./depth-layers";
 import type { LakeTiles } from "../lib/lake-tiles";
+import type { MapLayer } from "../lib/map-link";
 import { isobathLayers, isobathLook, isobathSource } from "./isobath-layers";
 import type { MapPalette } from "./map-palette";
 
-export type MapViewName = "bathymetry" | "aerial" | "national";
-export const MAP_VIEWS: readonly MapViewName[] = ["national", "bathymetry", "aerial"];
-
-function basemapFor(view: MapViewName): RasterSourceSpecification {
+function basemapFor(view: MapLayer): RasterSourceSpecification {
   if (view === "aerial") return swisstopoSource("ch.swisstopo.swissimage", 20);
   if (view === "national") return swisstopoSource("ch.swisstopo.pixelkarte-farbe", 19);
   return swisstopoSource("ch.swisstopo.pixelkarte-grau", 19);
@@ -29,7 +27,7 @@ function bathymetryBasemapPaint(scheme: MapPalette["scheme"]): RasterPaint {
 }
 
 function layersFor(
-  view: MapViewName,
+  view: MapLayer,
   palette: MapPalette,
   lakes: readonly LakeTiles[],
 ): LayerSpecification[] {
@@ -47,7 +45,7 @@ function layersFor(
 
 /** The basemap, and a pair of sources per lake: nothing more is drawn until the lakes are known. */
 export function mapStyle(
-  view: MapViewName,
+  view: MapLayer,
   origin: string,
   palette: MapPalette,
   lakes: readonly LakeTiles[],

@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { fr } from "../i18n/fr";
 import { Icon } from "../ui/Icon";
-import type { MapViewName } from "./style";
+import type { MapLayer } from "../lib/map-link";
 import { ViewSwitcher } from "./ViewSwitcher";
 import "./overlays.css";
 
 type Props = {
   filters: ReactNode;
-  layer: MapViewName;
-  onLayerChange: (layer: MapViewName) => void;
+  layer: MapLayer;
+  onLayerChange: (layer: MapLayer) => void;
 };
 
 /** The site over a narrow map, where the side menu that names it is gone; the filters; the view choices. */
