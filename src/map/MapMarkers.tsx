@@ -1,6 +1,7 @@
 import { Marker } from "react-map-gl/maplibre";
 import { fr } from "../i18n/fr";
 import type { PinIcon } from "../lib/pin-look";
+import { placePreview } from "./place-preview";
 import { PinPreview } from "./PinPreview";
 import { PinShape } from "./PinShape";
 
@@ -50,6 +51,8 @@ export function MapMarkers({ markers, onSelect, namesShown, inert }: MapMarkersP
         data-selected={selected}
         // A press on the marker asks for the menu of its pin rather than of the map under it.
         data-pin-id={id}
+        onPointerEnter={placePreview}
+        onFocus={placePreview}
       >
         <PinShape color={color} icon={icon} selected={selected} />
         {(selected || namesShown) && <span className="pin-marker-name">{name}</span>}
