@@ -122,7 +122,11 @@ function sheetOf(
     onClose: actions.back,
     actions: userId ? edit : null,
     invite: userId === null,
-    onMeasure: () => askMeasure(pin.point),
+    // The sheet closes so it hides neither the measure nor the pins around it.
+    onMeasure: () => {
+      askMeasure(pin.point);
+      actions.deselect();
+    },
     onShare: () => share.share(pin),
     shareStatus: share.status,
   };
