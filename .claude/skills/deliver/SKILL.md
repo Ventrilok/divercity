@@ -39,6 +39,9 @@ phone.
   Write pull request and comment bodies to a file in the ledger and pass `--body-file`: the guard reads inline text.
 - A CI job that fails on infrastructure (runner network, Docker start, tile download timeout) is rerun once with
   `gh run rerun <run id> --failed` before any investigation. A second failure is investigated.
+- Run `git push` as a command of its own, never chained with `;`, `&&` or `|` to another one (such as
+  `gh pr create --base main`): the owner's personal approval rules read the whole line, so a branch push followed by
+  "main" stops the run on a prompt.
 - Long-running commands (`npm run dev`, `caffeinate`) run in the background; stop them by their own process id.
 - Keep the Mac awake during the run: `caffeinate -ims` in the background, stopped at the end.
 - Ledger: `.superpowers/deliver/<first issue>/progress.md` in the main checkout, one line per step done, so a new
