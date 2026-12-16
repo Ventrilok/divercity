@@ -1,5 +1,5 @@
 begin;
-select plan(42);
+select plan(43);
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -121,6 +121,12 @@ select lives_ok(
 select throws_ok(
   $$update public.sites set description = repeat('a', 2001) where name = 'pgtap Vaumarcus'$$,
   '23514', null, 'a 2001-character site description is refused'
+);
+select is(
+  (select count(*) from public.site_revisions s join public.sites on sites.id = s.site_id
+   where sites.name = 'pgtap Vaumarcus' and s.snapshot ->> 'description' = repeat('a', 2000)),
+  1::bigint,
+  'a description alone is recorded in the site history'
 );
 -- A site of our own gets a live pin
 insert into public.sites (name, entry) values ('pgtap pinned', 'SRID=4326;POINT(6.7700 46.8900)');

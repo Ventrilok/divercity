@@ -1,5 +1,5 @@
 begin;
-select plan(68);
+select plan(69);
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -92,9 +92,16 @@ select is(
   (select created_by from public.pins where name = 'pgtap renamed'),
   '11111111-1111-1111-1111-111111111111'::uuid, 'the creator stays the original author'
 );
-select throws_ok(
-  $$update public.pins set site_id = 'boudry' where name = 'pgtap renamed'$$,
-  '42501', null, 'a diver cannot move a pin to another site'
+-- Near the pin: a pin lies within 1 km of its site's entry.
+insert into public.sites (name, entry) values ('pgtap Vaumarcus', 'SRID=4326;POINT(6.8740 46.9520)');
+select lives_ok(
+  $$update public.pins set site_id = (select id from public.sites where name = 'pgtap Vaumarcus')
+    where name = 'pgtap renamed'$$,
+  'a diver moves a pin to another live site'
+);
+select is(
+  (select site_id from public.pins where name = 'pgtap renamed'),
+  (select id from public.sites where name = 'pgtap Vaumarcus'), 'the pin is now on the other site'
 );
 reset role;
 

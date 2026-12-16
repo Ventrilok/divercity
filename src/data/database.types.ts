@@ -109,6 +109,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"site_revisions": {
+                  Row: {
+                    "action": Database["public"]['Enums']["revision_action"],"changed_at": string,"changed_by": string | null,"id": number,"site_id": string,"snapshot": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": Database["public"]['Enums']["revision_action"],"changed_at"?: string,"changed_by"?: string | null,"id"?: never,"site_id": string,"snapshot": NonNullable<Json>
+                  }
+                  Update: {
+                    "action"?: Database["public"]['Enums']["revision_action"],"changed_at"?: string,"changed_by"?: string | null,"id"?: never,"site_id"?: string,"snapshot"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_revisions_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "site_revisions_site_id_fkey"
+      columns: ["site_id"]
+isOneToOne: false
+      referencedRelation: "sites"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"sites": {
                   Row: {
                     "created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string,"entry": unknown,"id": string,"lake_id": string | null,"name": string,"updated_at": string,"updated_by": string | null
