@@ -5,16 +5,21 @@ import { Icon } from "../ui/Icon";
 import { MyDeletions, type MyDeletionsProps } from "./MyDeletions";
 import { PinExport } from "./PinExport";
 import { PinSort } from "./PinSort";
+import { PlaceFilters } from "./PlaceFilters";
+import { type PlaceLake, type PlaceSite } from "./place-filter";
 import { PinsTable } from "./PinsTable";
 import { PinTypeFilter, type PinTypeFilterProps } from "./PinTypeFilter";
 import { sortPins, type PinOrder } from "./sort-pins";
 import type { PinsLoad } from "./usePins";
+import { usePlaceFilter } from "./usePlaceFilter";
 import "./pins-page.css";
 
 type Props = {
   load: PinsLoad;
   visiblePins: readonly Pin[];
   filter: PinTypeFilterProps;
+  lakes: readonly PlaceLake[];
+  sites: readonly PlaceSite[];
   onRetry: () => void;
   /** The screen focuses the title on arrival. */
   heading: RefObject<HTMLHeadingElement | null>;
@@ -43,10 +48,11 @@ function PinsPageBody({ load, pins, onRetry, seeOnMap }: BodyProps) {
   return <PinsTable pins={pins} seeOnMap={seeOnMap} />;
 }
 
-/** Every pin in a table, filtered by type and sorted as the diver chooses. */
+/** Every pin in a table, filtered by lake, site and type and sorted as the diver chooses. */
 export function PinsPage(props: Props) {
-  const { load, visiblePins, filter, heading, onAdd, myDeletions, ...body } = props;
+  const { load, visiblePins, filter, lakes, sites, heading, onAdd, myDeletions, ...body } = props;
   const [order, setOrder] = useState<PinOrder>("updated");
+  const { shown, filters: place } = usePlaceFilter(visiblePins, lakes, sites);
   const all = load.status === "loaded" ? load.pins : [];
   const measured = all.filter((pin) => pin.depthSource === "measured").length;
   return (
@@ -72,12 +78,13 @@ export function PinsPage(props: Props) {
       </div>
       <div className="pins-page-tools">
         <PinTypeFilter {...filter} />
+        <PlaceFilters {...place} />
         <PinSort order={order} onChange={setOrder} />
       </div>
-      <PinsPageBody load={load} pins={sortPins(visiblePins, order)} {...body} />
+      <PinsPageBody load={load} pins={sortPins(shown, order)} {...body} />
       {load.status === "loaded" && (
         <div className="pins-page-foot">
-          <PinExport pins={visiblePins} />
+          <PinExport pins={shown} />
           <MyDeletions {...myDeletions} />
         </div>
       )}
