@@ -1,34 +1,34 @@
 # Clean code
 
-Ces règles valent pour tout le dépôt. Les limites chiffrées sont vérifiées par ESLint.
+These rules apply to the whole repository. ESLint checks the numeric limits.
 
-## Taille et complexité
+## Size and complexity
 
-- Un fichier : 200 lignes au plus. Une fonction : 50 lignes au plus.
-- Complexité cyclomatique de 10 au plus, 3 niveaux d'imbrication, 4 paramètres.
-- Un fichier fait une chose. Si son nom demande un « et », il faut le découper.
+- A file: 200 lines at most. A function: 50 lines at most.
+- Cyclomatic complexity of 10 at most, 3 levels of nesting, 4 parameters.
+- A file does one thing. If its name needs an "and", split it.
 
-## Simplicité
+## Simplicity
 
-- Écris le code pour le besoin d'aujourd'hui. Pas de paramètre, d'option ou d'interface pour un besoin supposé.
-- Préfère trois lignes répétées à une abstraction prématurée. Factorise au troisième usage.
-- Préfère une fonction pure à une classe, et une donnée simple à un objet configurable.
-- Pas de code mort, pas de code commenté, pas de `TODO` sans ticket.
+- Write the code for today's need. No parameter, option or interface for an assumed need.
+- Prefer three repeated lines to a premature abstraction. Factor out at the third use.
+- Prefer a pure function to a class, and plain data to a configurable object.
+- No dead code, no commented-out code, no `TODO` without a ticket.
 
-## Lisibilité
+## Readability
 
-- Les noms disent l'intention : `distanceAlongBottom`, pas `calc2`.
-- Pas de `any`, pas de `as` pour contourner le typage. Si le type est faux, corrige le type.
-- Un commentaire explique pourquoi, jamais ce que fait la ligne.
-- Les valeurs métier ont un nom et une unité : `lakeLevelM`, `depthM`, `bearingDeg`.
+- Names state the intent: `distanceAlongBottom`, not `calc2`.
+- No `any`, no `as` to work around typing. If the type is wrong, fix the type.
+- A comment explains why, never what the line does.
+- Business values have a name and a unit: `lakeLevelM`, `depthM`, `bearingDeg`.
 
-## Évolutivité
+## Modularity
 
-- Une fonctionnalité vit dans son dossier et n'importe pas le contenu d'un autre dossier de fonctionnalité.
-- Le code partagé entre fonctionnalités va dans `src/lib/`, sans dépendance à React, MapLibre ou Supabase.
-- Les dépendances externes sont isolées : MapLibre dans `src/map/`, Supabase dans `src/data/`.
+- A feature lives in its own folder and does not import the contents of another feature folder.
+- Code shared between features goes in `src/lib/`, with no dependency on React, MapLibre or Supabase.
+- External dependencies are isolated: MapLibre in `src/map/`, Supabase in `src/data/`.
 
-## Quand une règle bloque
+## When a rule blocks
 
-Découpe, simplifie ou renomme. Ne désactive pas la règle. Si elle semble vraiment inadaptée,
-explique pourquoi dans la demande de fusion et laisse le propriétaire décider.
+Split, simplify or rename. Do not disable the rule. If it really seems unsuitable,
+explain why in the pull request and let the owner decide.

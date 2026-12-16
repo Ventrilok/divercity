@@ -4,16 +4,16 @@ paths:
   - "src/**/*.tsx"
 ---
 
-# Front (React, TypeScript)
+# Front end (React, TypeScript)
 
-- Composants fonctionnels uniquement. Un composant par fichier, nommé comme le fichier.
-- Un composant affiche. Le calcul va dans `src/lib/`, l'accès aux données dans `src/data/`.
-- État local avec `useState`. Pas de bibliothèque d'état global tant qu'un besoin réel ne l'impose pas.
-- Pas de `useEffect` pour dériver une valeur : calcule-la pendant le rendu.
-- Les textes affichés viennent de `src/i18n/`. Aucune chaîne en français dans un composant.
-- Le site est adaptatif : chaque écran fonctionne sur téléphone, tablette et ordinateur.
-  - Ordinateur : carte à gauche, panneau des épingles à droite.
-  - Tablette : carte plein écran, panneau repliable.
-  - Téléphone : carte plein écran, panneau en tiroir depuis le bas, cibles tactiles d'au moins 44 px.
-- Accessibilité : chaque contrôle a un libellé, le focus clavier est visible, les formulaires utilisent `<label>`.
-- Tout texte venant d'un utilisateur est affiché comme texte, jamais injecté comme HTML.
+- Function components only. One component per file, named like the file.
+- A component displays. Computation goes in `src/lib/`, data access in `src/data/`.
+- Local state with `useState`. No global state library until a real need requires it.
+- No `useEffect` to derive a value: compute it during render.
+- Displayed text comes from `src/i18n/`. No French string in a component.
+- The site is responsive: every screen works on phone, tablet and desktop.
+  - Desktop: map on the left, pin panel on the right.
+  - Tablet: full-screen map, collapsible panel.
+  - Phone: full-screen map, panel as a drawer from the bottom, touch targets of at least 44 px.
+- Accessibility: every control has a label, keyboard focus is visible, forms use `<label>`.
+- Any text coming from a user is displayed as text, never injected as HTML.
