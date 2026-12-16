@@ -64,7 +64,7 @@ Une fonctionnalité entre si elle aide à trouver un point sous l'eau ou à fair
 | Carte imprimable | Plus tard |
 | Commentaires par épingle | Plus tard |
 | Visibilité restreinte des épingles sensibles | Plus tard, au premier cas |
-| Autres sites et lacs | Plus tard |
+| Lacs entiers, ajout d'un lac sans code ; sites en mode wiki (nom et point d'entrée) | Juste après |
 | Consultation hors ligne | Plus tard |
 | Sites sans bathymétrie publiée, bathymétrie relevée au sonar | Bien plus tard |
 | Carnet de plongée, planification, météo, profils sociaux, messagerie | Écarté |
@@ -156,7 +156,7 @@ Elles ne passent pas par Supabase.
 Pipeline de préparation, en Python :
 
 1. Assembler les tuiles ASCII de swissBATHY3D en un raster unique.
-2. Convertir l'altitude en profondeur avec le niveau de référence du lac, stocké dans `sites.lake_level_m`.
+2. Convertir l'altitude en profondeur avec le niveau de référence du lac, stocké dans `lakes.lake_level_m`.
 3. Extraire les isobathes tous les mètres, avec un attribut `depth` et un attribut `rank` (1, 5 ou 10 m).
 4. Reprojeter de LV95 (EPSG:2056) vers WGS84.
 5. Générer les tuiles vectorielles avec tippecanoe, sortie PMTiles.
@@ -167,11 +167,13 @@ deux fichiers.
 
 ## Supabase
 
-Quatre tables. La carte d'un site est commune à tous les plongeurs ; il n'y a pas de notion de projet.
+Six tables. La carte d'un lac est commune à tous les plongeurs ; il n'y a pas de notion de projet.
 
 | Table | Colonnes principales | Rôle |
 | --- | --- | --- |
-| `sites` | `id`, `name`, `lake`, `lake_level_m`, `bounds`, `tiles_url` | Un site de plongée et ses fichiers de carte |
+| `lakes` | `id`, `name`, `lake_level_m`, `bounds`, `tiles_url` | Un lac, son niveau de référence, son emprise et ses fichiers de carte |
+| `sites` | `id`, `lake_id`, `name`, `entry`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | Un site de plongée : un nom et un point d'entrée sur un lac |
+| `site_revisions` | `id`, `site_id`, `action`, `snapshot`, `changed_by`, `changed_at` | Une ligne par création, modification ou suppression de site |
 | `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `depth_source`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | Une épingle de la carte commune |
 | `pin_revisions` | `id`, `pin_id`, `action`, `snapshot`, `changed_by`, `changed_at` | Une ligne par création, modification ou suppression |
 | `profiles` | `id`, `display_name`, `locale`, `account_deleted` | Pseudonyme public et langue de chaque inscrit ; reste, renommé « divers-N », quand le compte est supprimé |
@@ -180,6 +182,11 @@ Détails du modèle :
 
 - `geom` est un point PostGIS en WGS84 (`geography(Point, 4326)`).
 - `type` est une énumération : épave, structure, relief, faune ou flore, repère, danger, autre.
+- Le lac d'un site est calculé par la base : le plus petit lac dont l'emprise couvre le point d'entrée. Un site
+  hors de tout lac (une rivière, par exemple) n'a pas de lac.
+- Le nom d'un site est unique sur son lac, sans tenir compte des majuscules, des accents ni des lettres d'apparence
+  identique. Les sites hors de tout lac partagent un seul espace de noms pour toute la Suisse. Pseudonymes, noms d'épingle et noms de site suivent les mêmes règles de caractères.
+- Une épingle en ligne appartient à un site en ligne : un site qui a des épingles en ligne ne se supprime pas.
 - `depth_source` vaut `model` (profondeur lue sur la carte) ou `measured` (profondeur relevée en plongée).
 - Une suppression remplit `deleted_at` au lieu d'effacer la ligne.
 - Un déclencheur écrit dans `pin_revisions` l'état complet de l'épingle (`snapshot`, en JSON) à chaque changement.
@@ -188,11 +195,15 @@ Détails du modèle :
 
 Droits d'accès (RLS), activés sur toutes les tables :
 
-- `sites` : lecture publique, écriture réservée à l'administrateur.
+- `lakes` : lecture publique, écriture réservée à l'administrateur.
+- `sites` : lecture publique des sites non supprimés. Création et modification pour tout utilisateur connecté.
+  Aucune suppression physique ; une suppression est définitive pour les plongeurs, seul l'administrateur peut
+  revenir dessus. Un compte supprimé n'écrit plus rien.
 - `pins` : lecture publique des épingles non supprimées. Création et modification pour tout utilisateur connecté.
   Aucune suppression physique. Une épingle supprimée ne revient que par le plongeur qui l'a supprimée, ou par
   l'administrateur. Un compte supprimé n'écrit plus rien, même avec un jeton encore valable.
-- `pin_revisions` : lecture pour les utilisateurs connectés, écriture par le déclencheur uniquement.
+- `pin_revisions` et `site_revisions` : lecture pour les utilisateurs connectés, écriture par le déclencheur
+  uniquement.
 - `profiles` : pseudonyme lisible par tous, modifiable par son propriétaire tant que son compte existe. L'adresse
   e-mail n'est jamais exposée.
 
@@ -204,8 +215,9 @@ Authentification :
   Les messages sont les mêmes qu'une adresse ait un compte ou non.
 - Protection contre les robots (CAPTCHA de Supabase Auth) à l'inscription, à la connexion et à chaque demande de
   lien.
-- Limite d'écriture : 60 modifications d'épingle par compte en 10 minutes. Elle est vérifiée à chaque requête :
-  une requête qui ferait dépasser les 60 est refusée en entier, sans qu'aucune de ses modifications soit gardée.
+- Limite d'écriture : 60 modifications d'épingle, et 60 de site, par compte en 10 minutes. Elle est vérifiée à
+  chaque requête : une requête qui ferait dépasser les 60 est refusée en entier, sans qu'aucune de ses
+  modifications soit gardée.
 - Le plongeur choisit son pseudonyme à l'inscription et peut le changer dans « Mon compte ». Il est unique, sans
   tenir compte des majuscules ni des variantes de lettres (« Ｍarin » pleine largeur vaut « Marin ») ; les noms
   qui commencent par « divers- » sont réservés aux comptes supprimés.
@@ -269,6 +281,6 @@ Une étape correspond à une branche et à une demande de fusion. Le résultat v
 
 ## Décisions ouvertes
 
-- Valeur exacte du niveau de référence du lac de Neuchâtel chez swisstopo, à reporter dans `sites.lake_level_m`.
+- Valeur exacte du niveau de référence du lac de Neuchâtel chez swisstopo, à reporter dans `lakes.lake_level_m`.
   La valeur provisoire est 429.3 m.
 - Licence du code de ce dépôt.
