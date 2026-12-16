@@ -1,5 +1,5 @@
-/* A card above the drop, its arrow on the drop: type and name, depth, the start of the note. Never in the way of the
-   pointer or of a click. */
+/* A card above the drop, its arrow on the drop: type and name, then depth. Never in the way of the pointer or of a
+   click. */
 .pin-marker-preview {
   position: absolute;
   bottom: calc(100% + 8px);
@@ -94,16 +94,6 @@
 
 .pin-preview-value small {
   font-size: 14px;
-}
-
-.pin-preview-note {
-  display: -webkit-box;
-  overflow: hidden;
-  color: var(--text-muted);
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
 }
 
 /* A touch screen has no hover: a tap only chooses the pin. */

@@ -47,9 +47,11 @@ test("previews a pin when the pointer rests on it or the keyboard reaches it", a
     await marker.hover();
     await expect(preview).toBeHidden();
     await expect(preview).toBeVisible({ timeout: 2_000 });
-    for (const text of [fr.pinTypes.wreck, name, "12,5", fr.depthSources.measured, NOTE]) {
+    for (const text of [fr.pinTypes.wreck, name, "12,5", fr.depthSources.measured]) {
       await expect(preview).toContainText(text);
     }
+    // The note stays on the pin's sheet: the card keeps to what fits at a glance.
+    await expect(preview).not.toContainText(NOTE);
     await page.mouse.move(0, 0);
     await expect(preview).toBeHidden();
 

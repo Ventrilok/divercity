@@ -14,7 +14,6 @@ export type MapMarker = {
   kind: string;
   depth: string | null;
   depthSource: string | null;
-  note: string;
   selected: boolean;
 };
 

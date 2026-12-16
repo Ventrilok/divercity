@@ -29,7 +29,6 @@ describe("pinMarkers", () => {
         kind: "Épave",
         depth: null,
         depthSource: null,
-        note: "",
         selected: false,
       },
     ]);
@@ -46,11 +45,6 @@ describe("pinMarkers", () => {
       depth: "≈\u00a012,5 m",
       depthSource: "lue sur la carte",
     });
-  });
-
-  it("carries the pin's note for the preview", () => {
-    const noted: Pin = { ...wreck, note: "Coque retournée" };
-    expect(pinMarkers([noted], null, null, null)[0]?.note).toBe("Coque retournée");
   });
 
   it("marks the chosen pin", () => {

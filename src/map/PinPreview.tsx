@@ -10,11 +10,10 @@ type Props = {
   kind: string;
   depth: string | null;
   depthSource: string | null;
-  note: string;
 };
 
-/** The card above a pin under the pointer or the keyboard: its type and name, its depth, the start of its note. */
-export function PinPreview({ color, icon, name, kind, depth, depthSource, note }: Props) {
+/** The card above a pin under the pointer or the keyboard: its type and name, and its depth. */
+export function PinPreview({ color, icon, name, kind, depth, depthSource }: Props) {
   // The unit follows the last space, smaller as on the pin's design.
   const unitAt = depth === null ? -1 : depth.lastIndexOf(" ");
   const aside = depth === null ? fr.pins.noDepth : depthSource;
@@ -43,7 +42,6 @@ export function PinPreview({ color, icon, name, kind, depth, depthSource, note }
           </span>
         )}
       </span>
-      {note && <span className="pin-preview-note">{note}</span>}
     </span>
   );
 }

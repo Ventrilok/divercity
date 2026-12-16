@@ -12,11 +12,10 @@ export type MarkerSpec = {
   icon: PinIcon;
   name: string;
   label: string;
-  /** What the preview shows, as the pin's sheet writes it: the type, the depth and where it comes from, the note. */
+  /** What the preview shows, as the pin's sheet writes it: the type, the depth and where it comes from. */
   kind: string;
   depth: string | null;
   depthSource: string | null;
-  note: string;
   selected: boolean;
 };
 
@@ -50,7 +49,6 @@ export function pinMarkers(
       depth: pin.depthM === null ? null : depthText(pin),
       depthSource:
         pin.depthM === null || !pin.depthSource ? null : fr.depthSources[pin.depthSource],
-      note: pin.note,
       selected: edited || pin.id === selectedId,
     };
   });
