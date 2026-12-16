@@ -25,7 +25,7 @@ npm run check   # lint, types, tests, formatting
 2. Put the tiles in `public/tiles/neuchatel/` (`isobaths.pmtiles` and `depth.pmtiles`). Either run the pipeline
    with `--out public/tiles/neuchatel`, or move the files from `data/neuchatel/`. Git ignores them.
 3. Copy `.env.example` to `.env.local` and start the local stack with `supabase start` (see "Local database"). The
-   site needs it from the account button on: without `.env.local`, the page stays empty.
+   site has needed it since the account button was added: without `.env.local`, the page stays empty.
 4. `npm run dev`, then open the address shown.
 
 For the end-to-end test, install Playwright's browser once with `npx playwright install chromium`, then run
@@ -56,7 +56,7 @@ compte » : nickname (2 to 30 characters, unique regardless of capitals or lette
 email address and password (at least 8 characters). The anti-robot check uses Cloudflare's test key, which always
 succeeds. The confirmation link is not sent: it arrives in Mailpit (`http://127.0.0.1:54324`). Once opened, the
 diver is signed in and their nickname replaces the button; after that, address and password are enough. A click
-on the nickname opens « Mon compte »: there, one changes nickname and signs out. An expired or already used link
+on the nickname opens « Mon compte », where the diver changes nickname and signs out. An expired or already used link
 opens the sign-in window with an explanation.
 
 « Mot de passe oublié ? », under the sign-in form, sends a single-use link by email (Mailpit locally): opening it

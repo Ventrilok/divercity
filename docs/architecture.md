@@ -196,7 +196,7 @@ Model details:
 
 Access rights (RLS), enabled on all tables:
 
-- `lakes`: public read, write reserved to the administrator.
+- `lakes`: public read, write reserved for the administrator.
 - `sites`: public read of the non-deleted sites. Creation and editing for any signed-in user.
   No physical deletion; a deletion is final for divers, only the administrator can reverse it. A deleted
   account no longer writes anything.
