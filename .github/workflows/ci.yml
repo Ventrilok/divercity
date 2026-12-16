@@ -24,6 +24,7 @@ jobs:
       - run: npm run test
       - run: npm run format:check
       - run: bash .github/scripts/touches-site.test.sh
+      - run: bash .claude/hooks/guard.test.sh
 
   pipeline:
     name: Pipeline tests

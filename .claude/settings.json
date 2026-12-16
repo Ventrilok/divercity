@@ -1,0 +1,57 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(npx vitest *)",
+      "Bash(npx playwright test *)",
+      "Bash(npx prettier *)",
+      "Bash(pytest pipeline*)",
+      "Bash(bash .claude/hooks/guard.test.sh)",
+      "Bash(bash .github/scripts/*)",
+      "Bash(supabase start)",
+      "Bash(supabase status*)",
+      "Bash(supabase test db*)",
+      "Bash(supabase migration up)",
+      "Bash(git fetch *)",
+      "Bash(git worktree *)",
+      "Bash(git switch *)",
+      "Bash(git checkout *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(gh issue view *)",
+      "Bash(gh issue list *)",
+      "Bash(gh issue comment *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr edit *)",
+      "Bash(caffeinate *)",
+      "Bash(git merge *)",
+      "Bash(gh issue edit *)",
+      "Bash(gh api repos/*/issues/*/sub_issues*)",
+      "Bash(gh project list *)",
+      "Bash(gh project field-list *)",
+      "Bash(gh project item-list *)",
+      "Bash(gh project item-add *)",
+      "Bash(gh project item-edit *)",
+      "Bash(gh release create *)",
+      "Bash(gh release list*)",
+      "Bash(gh release view *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
