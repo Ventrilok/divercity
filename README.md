@@ -46,7 +46,8 @@ Prerequisites: Docker and the Supabase CLI 3.4.0.
 1. `supabase start` starts the local stack from the root of the repository. Studio is on port 54323; the emails
    sent by the application arrive in Mailpit, on port 54324.
 2. `supabase test db` runs the SQL tests in `supabase/tests/`.
-3. `supabase db reset` replays the migrations; run it after any change to a migration.
+3. `supabase migration up` applies new migrations, then `npm run db:types` regenerates the TypeScript types.
+   Never reset the local database: the owner's test data lives there.
 4. `supabase stop` stops the stack.
 
 ## Signing in locally
@@ -85,7 +86,7 @@ The example file contains the values of the local stack.
 A merge into `main` puts nothing online. The site goes online when the owner publishes a release on GitHub:
 
 1. Claude prepares a draft release pinned to a commit of `main`, numbered `vMAJOR.MINOR.PATCH` (a fix raises the
-   last number, a new feature the second), with notes in French for divers (« Nouveautés », « Correctifs »).
+   last number, a new feature the second), with notes in English for divers ("New", "Fixes").
 2. The owner reads the notes, corrects them if needed and clicks « Publish release ».
 3. Publishing reruns all the checks on that commit, builds the site with the online values and the version number
    (shown on « À propos »), pushes the migrations to the online Supabase database, then uploads the site to the
