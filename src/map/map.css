@@ -198,6 +198,13 @@
   visibility: visible;
 }
 
+/* The pin under the pointer or the keyboard comes above its neighbours, so none covers its preview. Over the inline
+   z-index the markers carry. */
+.maplibregl-marker:has(> .pin-marker:hover),
+.maplibregl-marker:has(> .pin-marker:focus-visible) {
+  z-index: 2 !important;
+}
+
 /* The chosen pin's card is open and says more. */
 .pin-marker[data-selected="true"] .pin-marker-preview {
   display: none;
