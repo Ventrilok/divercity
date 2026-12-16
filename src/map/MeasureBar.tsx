@@ -1,9 +1,10 @@
 import { fr } from "../i18n/fr";
 import { Icon } from "../ui/Icon";
-import { formatBearingDeg, formatDepthM, formatDistanceM } from "../lib/format";
+import { formatBearingDeg, formatDistanceM } from "../lib/format";
 import type { Measurement } from "../lib/measure";
 import type { BottomReading } from "./useMeasure";
 import { DepthReadout } from "./DepthReadout";
+import { depthOrDash } from "./depth-or-dash";
 import type { MeasurePoints } from "./measure-points";
 import type { Reading } from "./useDepthReading";
 import { NumberText } from "./NumberText";
@@ -17,9 +18,6 @@ type Props = {
   bottom: BottomReading | null;
   onFinish: () => void;
 };
-
-const depthText = (depthM: number | null) =>
-  depthM === null ? fr.measure.noDepth : formatDepthM(depthM);
 
 function alongBottomText(bottom: BottomReading | null) {
   if (bottom?.status !== "done") return fr.measure.alongBottomReading;
@@ -66,7 +64,10 @@ function MeasureFigures({ points, measurement, bottom, onFinish }: Omit<Props, "
             {bottom?.status === "done" && (
               <p>
                 <NumberText
-                  text={fr.measure.depths(depthText(bottom.fromDepthM), depthText(bottom.toDepthM))}
+                  text={fr.measure.depths(
+                    depthOrDash(bottom.fromDepthM),
+                    depthOrDash(bottom.toDepthM),
+                  )}
                 />
               </p>
             )}
