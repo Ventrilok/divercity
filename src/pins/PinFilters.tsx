@@ -23,6 +23,13 @@ export function PinFilters({ types, allPins, onChange }: Props) {
   return (
     <fieldset className="pin-filters">
       <legend>{fr.filters.legend}</legend>
+      <button
+        type="button"
+        className="pin-filters-all"
+        onClick={() => onChange(types.size > 0 ? new Set() : new Set(PIN_TYPES))}
+      >
+        {types.size > 0 ? fr.filters.uncheckAll : fr.filters.checkAll}
+      </button>
       {PIN_TYPES.map((type) => (
         <label key={type} className="pin-filter" data-checked={types.has(type)}>
           <input type="checkbox" checked={types.has(type)} onChange={() => toggle(type)} />

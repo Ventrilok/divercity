@@ -164,6 +164,8 @@ export const fr = {
     all: "Tous",
     none: "Aucun",
     some: (count: number) => `${count} types`,
+    checkAll: "Tout cocher",
+    uncheckAll: "Tout décocher",
   },
   export: {
     csv: "Exporter en CSV",
