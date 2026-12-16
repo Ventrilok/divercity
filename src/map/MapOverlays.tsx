@@ -11,13 +11,13 @@ import { MeasureLine } from "./MeasureLine";
 import { MeasureTool } from "./MeasureTool";
 import { PlaceShareStatus } from "./PlaceShareStatus";
 import type { Reading } from "./pointer-reading";
-import type { MapViewName } from "./style";
+import type { MapLayer } from "../lib/map-link";
 import type { MapFollow } from "./useCentreReading";
 import type { useMeasure } from "./useMeasure";
 
 type Props = {
-  layer: MapViewName;
-  onLayerChange: (layer: MapViewName) => void;
+  layer: MapLayer;
+  onLayerChange: (layer: MapLayer) => void;
   /** The mark fixed at the centre while a point follows the map. */
   mark: MapFollow["mark"] | null;
   measure: ReturnType<typeof useMeasure>;

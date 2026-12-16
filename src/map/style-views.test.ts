@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { fr } from "../i18n/fr";
 import { readMapPalette } from "./map-palette";
-import { MAP_VIEWS, mapStyle } from "./style";
+import { LAYERS } from "../lib/map-link";
+import { mapStyle } from "./style";
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 
 const ORIGIN = "https://example.test";
@@ -17,7 +18,7 @@ function layerOf(style: StyleSpecification, id: string): LayerSpecification {
 
 describe("mapStyle views", () => {
   it("offers the national map first, then the bathymetry and the aerial photo", () => {
-    expect(MAP_VIEWS).toEqual(["national", "bathymetry", "aerial"]);
+    expect(LAYERS).toEqual(["national", "bathymetry", "aerial"]);
   });
 
   it("shows SWISSIMAGE under isobaths in the photo colour in the aerial view", () => {
@@ -87,7 +88,7 @@ describe("mapStyle views", () => {
     ]);
   });
 
-  it.each(MAP_VIEWS)("credits swisstopo and keeps the labelled isobaths in the %s view", (view) => {
+  it.each(LAYERS)("credits swisstopo and keeps the labelled isobaths in the %s view", (view) => {
     const style = mapStyle(view, ORIGIN, PALETTE, LAKES);
     expect(style.sources.basemap).toMatchObject({
       attribution: fr.attribution,

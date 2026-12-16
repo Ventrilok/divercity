@@ -6,7 +6,7 @@ export type MapCamera = { lat: number; lon: number; zoom: number };
 export type LinkedView = MapCamera & { layer: MapLayer };
 export type MapLink = { camera: MapCamera | null; layer: MapLayer; pinId: string | null };
 
-const LAYERS: readonly MapLayer[] = ["national", "bathymetry", "aerial"];
+export const LAYERS: readonly MapLayer[] = ["national", "bathymetry", "aerial"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function numberIn(raw: string | null, min: number, max: number): number | null {
