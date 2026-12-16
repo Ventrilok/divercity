@@ -48,7 +48,6 @@ export const fr = {
     close: "Fermer",
     openSheet: "Voir la fiche",
     move: "Déplacer",
-    more: "Autres actions",
     depthLabel: "Profondeur",
     loading: "Chargement des épingles…",
     empty: "Aucune épingle pour l'instant.",

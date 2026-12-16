@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { fr } from "../i18n/fr";
 import { DeleteConfirm } from "./DeleteConfirm";
 import { Icon } from "./Icon";
-import { MoreButton } from "./MoreButton";
 
 export type RemoveControl = {
   confirming: boolean;
@@ -18,18 +17,17 @@ type Props = {
   remove: RemoveControl;
   /** Asked before deleting, such as « Supprimer cette épingle ? ». */
   question: string;
-  /** Between "Edit" and "…", such as "Move" and the share button. */
+  /** Between "Edit" and "Delete", such as "Move" and the share button. */
   children?: ReactNode;
 };
 
 /**
- * "Edit", the sheet's own buttons and "Delete", or the question that replaces them. "Delete" waits behind "…".
+ * "Edit", the sheet's own buttons and "Delete", or the question that replaces them.
  * After "Keep", the keyboard goes back to "Delete".
  */
 export function SheetActions({ onEdit, remove, question, children }: Props) {
   const askButton = useRef<HTMLButtonElement>(null);
   const kept = useRef(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const { confirming } = remove;
 
   useEffect(() => {
@@ -52,13 +50,12 @@ export function SheetActions({ onEdit, remove, question, children }: Props) {
     );
   }
   return (
-    <div className="pin-actions" data-more={moreOpen}>
+    <div className="pin-actions">
       <button type="button" className="pin-edit button-inverse" onClick={onEdit}>
         <Icon name="edit" />
         {fr.pins.edit}
       </button>
       {children}
-      <MoreButton open={moreOpen} onToggle={() => setMoreOpen(!moreOpen)} />
       <button type="button" ref={askButton} className="pin-ask" onClick={remove.onAsk}>
         {fr.pins.remove}
       </button>
