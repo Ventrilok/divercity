@@ -136,3 +136,16 @@ test("says on « Type » which types show", async ({ page }) => {
   await expect(types).toBeHidden();
   await expect(button).toBeFocused();
 });
+
+test("checks and unchecks every type at once", async ({ page }) => {
+  await page.goto("/");
+  const types = await openTypes(page);
+  const boxes = types.getByRole("checkbox");
+  await types.getByRole("button", { name: fr.filters.uncheckAll }).click();
+  for (const box of await boxes.all()) await expect(box).not.toBeChecked();
+  await expect(page.locator(".map-area .pin-marker")).toHaveCount(0);
+
+  await types.getByRole("button", { name: fr.filters.checkAll }).click();
+  for (const box of await boxes.all()) await expect(box).toBeChecked();
+  await expect(types.getByRole("button", { name: fr.filters.uncheckAll })).toBeVisible();
+});
