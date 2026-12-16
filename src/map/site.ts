@@ -22,3 +22,9 @@ export function lakeFileUrl(
 
 /** From this zoom, every pin shows its name beside the drop. */
 export const NAMES_FROM_ZOOM = 16;
+
+/**
+ * From this zoom, the near view: pins show. Further out, the 1 km around a site fits under a thumb (1 km is about
+ * 77 px at the lake's latitude), so its pins fold into its label as a count.
+ */
+export const NEAR_FROM_ZOOM = 13;

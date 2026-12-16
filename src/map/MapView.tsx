@@ -17,13 +17,14 @@ import { MapMenu } from "./MapMenu";
 import { MenuPoint } from "./MenuPoint";
 import { MapOverlays } from "./MapOverlays";
 import { MAX_ZOOM } from "../lib/zoom";
-import { MIN_ZOOM } from "./site";
+import { pinCountsBySite } from "./site-counts";
+import { MIN_ZOOM, NAMES_FROM_ZOOM, NEAR_FROM_ZOOM } from "./site";
 import type { MapFollow } from "./useCentreReading";
 import { type MapFocus } from "./useMapFocus";
 import { useMapWiring } from "./useMapWiring";
-import { useNamesShown } from "./useNamesShown";
 import type { PinMenu } from "./usePointItems";
 import { useReportedView } from "./useReportedView";
+import { useZoomAtLeast } from "./useZoomAtLeast";
 
 type MapViewProps = {
   markers: readonly MapMarker[];
@@ -42,8 +43,8 @@ type MapViewProps = {
   pinMenu: PinMenu | null;
   /** « Partager » in the menu of a pin, for everyone. */
   onPinShare: (id: string) => void;
-  /** The sites' labels, held at their entry points. */
-  siteMarkers: ReactNode;
+  /** The sites' labels, held at their entry points; in the far view, given how many shown pins each site holds. */
+  siteMarkers: (counts: ReadonlyMap<string, number> | null) => ReactNode;
   /** Called on a tap on the map that is not ignored (not while a point follows it), so the owner can deselect a pin. */
   onMapTap: () => void;
   /** Called when the diver starts measuring, so the owner can clear the map of what covers it. */
@@ -85,8 +86,12 @@ export function MapView(props: MapViewProps) {
   const { markers, follow, onMeasureStart } = props;
   const mapRef = useRef<MapRef>(null);
   const [ready, setReady] = useState(false);
-  const namesShown = useNamesShown(mapRef);
   const { layer, setLayer, mapProps } = useReportedView(props);
+  const startZoom = mapProps.initialViewState.zoom;
+  const namesShown = useZoomAtLeast(mapRef, NAMES_FROM_ZOOM, startZoom);
+  const near = useZoomAtLeast(mapRef, NEAR_FROM_ZOOM, startZoom);
+  // In the far view, pins fold into their site's label; the chosen one, or the one being edited, stays in sight.
+  const shown = near ? markers : markers.filter((marker) => marker.selected);
   useEffect(() => registerLakes(props.lakes, window.location.origin), [props.lakes]);
   const wired = useMapWiring(mapRef, props, layer, ready);
   const { measure, reading, readAt, pointMenu, onSelect, onClick } = wired;
@@ -107,8 +112,8 @@ export function MapView(props: MapViewProps) {
       doubleClickZoom={!measure.active}
     >
       <MapControls />
-      {props.siteMarkers}
-      <MapMarkers markers={markers} onSelect={onSelect} namesShown={namesShown} inert={placing} />
+      {props.siteMarkers(near ? null : pinCountsBySite(markers))}
+      <MapMarkers markers={shown} onSelect={onSelect} namesShown={namesShown} inert={placing} />
       {menu.point && <MenuPoint point={menu.point} />}
       {props.card && !placing && <AnchoredCard key={props.card.id} card={props.card} />}
       <MapOverlays

@@ -118,7 +118,8 @@ test("names a site at every zoom and shows its sheet to a visitor", async ({
     siteId,
   });
   await page.goto(viewLink(viewAt(at, 10)));
-  await expect(siteMarker(page, name)).toBeVisible();
+  // Zoomed out, the site's pin folds into its label.
+  await expect(siteMarker(page, `${name}, ${fr.sites.pinCount(1)}`)).toBeVisible();
 
   await page.goto(viewLink(viewAt(at, 16)));
   const sheet = await openSiteSheet(page, name);
