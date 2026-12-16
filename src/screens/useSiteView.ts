@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Pin } from "../data/pin-row";
 import type { Site } from "../data/site-row";
 import type { Wgs84 } from "../lib/coords";
+import { NEAR_FROM_ZOOM } from "../map/site";
 import type { MapFocus } from "../map/useMapFocus";
 import type { PinsBoard } from "../pins/usePinsPanel";
 import type { SitePanel } from "../sites/useSitePanel";
@@ -18,8 +19,8 @@ export function useSiteView(board: PinsBoard, panel: SitePanel) {
   const [folded, setFolded] = useState(false);
   const [before, setBefore] = useState<Before>({ pin: null, folded: false });
   const [takeAddFocus, setAddFocus] = useState(false);
-  const moveTo = (point: Wgs84, instant: boolean) =>
-    setFocus((current) => ({ point, key: (current?.key ?? 0) + 1, instant }));
+  const moveTo = (point: Wgs84, instant: boolean, minZoom?: number) =>
+    setFocus((current) => ({ point, key: (current?.key ?? 0) + 1, instant, minZoom }));
   // Unfolded on a sheet, a pin's or a site's, the panel shows the new one; otherwise it folds, as for a pin.
   const sheetUnfolded =
     (board.panel.open && board.panel.sheet !== null) ||
@@ -35,7 +36,8 @@ export function useSiteView(board: PinsBoard, panel: SitePanel) {
     choose: (site: Site) => {
       board.deselect();
       panel.open(site.id);
-      moveTo(site.entry, false);
+      // Zoomed out, the site's pins show only in the near view: the map comes close enough for them.
+      moveTo(site.entry, false, NEAR_FROM_ZOOM);
       setFolded(!sheetUnfolded);
     },
     add: () => {

@@ -1,10 +1,16 @@
 import { useEffect, useState, type RefObject } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
-import { NAMES_FROM_ZOOM } from "./site";
 
-/** True while the map is zoomed in far enough to name every pin. Re-renders only when the zoom crosses that line. */
-export function useNamesShown(mapRef: RefObject<MapRef | null>): boolean {
-  const [shown, setShown] = useState(false);
+/**
+ * True while the map is zoomed in to `fromZoom` or closer, from `startZoom`, the zoom it opens at, until the map
+ * reports its own. Re-renders only when the zoom crosses that line.
+ */
+export function useZoomAtLeast(
+  mapRef: RefObject<MapRef | null>,
+  fromZoom: number,
+  startZoom: number,
+): boolean {
+  const [shown, setShown] = useState(startZoom >= fromZoom);
   useEffect(() => {
     let detach = () => {};
     // The map exists a moment after the first render: wait for it.
@@ -14,7 +20,7 @@ export function useNamesShown(mapRef: RefObject<MapRef | null>): boolean {
         frame = requestAnimationFrame(attach);
         return;
       }
-      const update = () => setShown(map.getZoom() >= NAMES_FROM_ZOOM);
+      const update = () => setShown(map.getZoom() >= fromZoom);
       update();
       map.on("zoom", update);
       detach = () => {
@@ -26,6 +32,6 @@ export function useNamesShown(mapRef: RefObject<MapRef | null>): boolean {
       cancelAnimationFrame(frame);
       detach();
     };
-  }, [mapRef]);
+  }, [mapRef, fromZoom]);
   return shown;
 }

@@ -66,9 +66,10 @@ function addButtonOf(board: PinsBoard, view: SiteView, formOpen: boolean) {
 function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView) {
   const formOpen = panel.state.form !== null;
   return {
-    siteMarkers: (
+    siteMarkers: (counts: ReadonlyMap<string, number> | null) => (
       <SiteMarkers
         sites={panel.sites}
+        counts={counts}
         inert={followOf(board, panel) !== null}
         onSelect={(id: string) => {
           if (formOpen || board.panel.form) return board.askToFinish();
