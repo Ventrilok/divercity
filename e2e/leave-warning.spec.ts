@@ -48,9 +48,12 @@ test("asks before leaving a pin's form with an edited note", async ({
     await page.close({ runBeforeUnload: true });
     const dialog = await asked;
     expect(dialog.type()).toBe("beforeunload");
-    // « Rester sur la page »: the form and its note are still there.
+    // « Rester sur la page »: the form and its note are still there. Once filled, the note's label also reads its
+    // text, so it is found by its place in the form.
     await dialog.dismiss();
-    await expect(note).toHaveValue("Une longue note sur la plongée");
+    await expect(page.locator(".pin-editor textarea")).toHaveValue(
+      "Une longue note sur la plongée",
+    );
   } finally {
     await diver.close();
     await preparer.close();
