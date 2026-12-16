@@ -116,7 +116,7 @@ export function writeStarted(state: SitePanelState): SitePanelState {
 
 /** Saved, the site's sheet shows; a failure keeps the form or the question as it was, so the diver can try again. */
 export function writeEnded(state: SitePanelState, result: WriteResult): SitePanelState {
-  if (result.status === "saved") return { ...CLOSED, openId: result.id };
+  if (result.status === "saved") return { ...CLOSED, openId: result.row.id };
   return { ...state, busy: false, failure: result };
 }
 

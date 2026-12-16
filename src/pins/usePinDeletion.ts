@@ -18,7 +18,7 @@ type SetPanel = Dispatch<SetStateAction<PanelState>>;
 
 /** After a write: reload, then show what the answer says. The reload also rereads "Mes suppressions". */
 async function settle(
-  result: WriteResult,
+  result: WriteResult<Pin>,
   reload: () => Promise<Pin[] | null>,
   setState: SetPanel,
   whenSaved: (state: PanelState, pins: Pin[] | null) => PanelState,

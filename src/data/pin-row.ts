@@ -1,6 +1,7 @@
 import type { Wgs84 } from "../lib/coords";
 import { pointFromEwkb } from "../lib/ewkb";
 import type { Database } from "./database.types";
+import type { WriteResult } from "./write-result";
 
 export type PinType = Database["public"]["Enums"]["pin_type"];
 export type DepthSource = Database["public"]["Enums"]["depth_source"];
@@ -62,4 +63,11 @@ export function pinFromRow(row: PinRow): Pin | null {
     updatedAt: row.updated_at,
     authorName: row.author?.display_name ?? null,
   };
+}
+
+/** A pin write's answer with its row read as a pin: a row whose position cannot be read is a failed write. */
+export function pinWriteResult(result: WriteResult<PinRow>): WriteResult<Pin> {
+  if (result.status !== "saved") return result;
+  const pin = pinFromRow(result.row);
+  return pin ? { status: "saved", row: pin } : { status: "failed" };
 }
