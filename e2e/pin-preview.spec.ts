@@ -1,0 +1,94 @@
+import type { Page } from "@playwright/test";
+import { fr } from "../src/i18n/fr";
+import { openAsDiver, sizeOf } from "./divers";
+import { expect, test } from "./fixtures";
+import { SPOTS } from "./spots";
+import { expectSupabaseRunning } from "./supabase";
+
+const DETAILS = `${fr.pinTypes.wreck} · 12,5 m`;
+
+test.beforeEach(async ({ request }) => {
+  await expectSupabaseRunning(request);
+});
+
+const markerOf = (page: Page, name: string) =>
+  page.locator(".map-area").getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
+
+test("previews a pin when the pointer rests on it or the keyboard reaches it", async ({
+  browser,
+  page,
+  testPins,
+}, testInfo) => {
+  test.skip(!!testInfo.project.use.hasTouch, "Touch is covered by the tap test below");
+  const size = sizeOf(testInfo);
+  const name = `Aperçu ${size} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "d");
+  const at = SPOTS.preview[size];
+  await testPins.create(diver.token, {
+    name,
+    type: "wreck",
+    at,
+    depthM: 12.5,
+    depthSource: "measured",
+  });
+  try {
+    await page.goto("/");
+    const marker = markerOf(page, name);
+    const preview = marker.locator(".pin-marker-preview");
+    await expect(marker).toHaveAccessibleDescription(DETAILS);
+
+    // The pointer has to rest about a second.
+    await marker.hover();
+    await expect(preview).toBeHidden();
+    await expect(preview).toBeVisible({ timeout: 2_000 });
+    await expect(preview).toContainText(name);
+    await expect(preview).toContainText(DETAILS);
+    await page.mouse.move(0, 0);
+    await expect(preview).toBeHidden();
+
+    // Back to the marker with the keyboard, so that its focus shows.
+    await marker.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(marker).toBeFocused();
+    await expect(preview).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(preview).toBeHidden();
+
+    await marker.hover();
+    await expect(preview).toBeVisible({ timeout: 2_000 });
+    await marker.click();
+    await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
+    await expect(preview).toBeHidden();
+  } finally {
+    await diver.close();
+  }
+});
+
+test("shows no preview on a tap, which opens the pin", async ({
+  browser,
+  page,
+  testPins,
+}, testInfo) => {
+  test.skip(!testInfo.project.use.hasTouch, "The mouse is covered by the test above");
+  const size = sizeOf(testInfo);
+  const name = `Aperçu ${size} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "d");
+  const at = SPOTS.preview[size];
+  await testPins.create(diver.token, {
+    name,
+    type: "wreck",
+    at,
+    depthM: 12.5,
+    depthSource: "measured",
+  });
+  try {
+    await page.goto("/");
+    const marker = markerOf(page, name);
+    await marker.tap();
+    await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
+    await expect(marker.locator(".pin-marker-preview")).toBeHidden();
+  } finally {
+    await diver.close();
+  }
+});

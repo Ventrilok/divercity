@@ -9,6 +9,7 @@ export type MapMarker = {
   icon: PinIcon;
   name: string;
   label: string;
+  details: string;
   selected: boolean;
 };
 
@@ -21,7 +22,7 @@ type MapMarkersProps = {
 };
 
 export function MapMarkers({ markers, onSelect, namesShown, inert }: MapMarkersProps) {
-  return markers.map(({ id, point, color, icon, name, label, selected }) => (
+  return markers.map(({ id, point, color, icon, name, label, details, selected }) => (
     <Marker
       key={id}
       anchor="bottom"
@@ -40,12 +41,18 @@ export function MapMarkers({ markers, onSelect, namesShown, inert }: MapMarkersP
         className="pin-marker"
         inert={inert}
         aria-label={label}
+        // A screen reader hears the depth too, which the preview shows.
+        aria-describedby={`pin-preview-${id}`}
         data-selected={selected}
         // A press on the marker asks for the menu of its pin rather than of the map under it.
         data-pin-id={id}
       >
         <PinShape color={color} icon={icon} selected={selected} />
         {(selected || namesShown) && <span className="pin-marker-name">{name}</span>}
+        <span className="pin-marker-preview">
+          <span className="pin-marker-preview-name">{name}</span>
+          <span id={`pin-preview-${id}`}>{details}</span>
+        </span>
       </button>
     </Marker>
   ));

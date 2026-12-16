@@ -1,6 +1,7 @@
 import type { Pin, PinType } from "../data/pin-row";
 import type { Wgs84 } from "../lib/coords";
 import type { PinIcon } from "../lib/pin-look";
+import { depthText } from "../ui/depth-text";
 import { PIN_COLORS, PIN_ICONS, PIN_TYPE_LABELS } from "./pin-types";
 
 export type MarkerSpec = {
@@ -10,6 +11,8 @@ export type MarkerSpec = {
   icon: PinIcon;
   name: string;
   label: string;
+  /** The second line of the preview: the type, then the depth as the pin's sheet writes it. */
+  details: string;
   selected: boolean;
 };
 
@@ -39,6 +42,7 @@ export function pinMarkers(
       icon: PIN_ICONS[pin.type],
       name: pin.name,
       label: `${pin.name}, ${PIN_TYPE_LABELS[pin.type]}`,
+      details: `${PIN_TYPE_LABELS[pin.type]} · ${depthText(pin)}`,
       selected: edited || pin.id === selectedId,
     };
   });
