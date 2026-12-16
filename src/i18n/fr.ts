@@ -112,7 +112,6 @@ export const fr = {
     alongBottomUnknown:
       "Longueur le long du fond inconnue\u00a0: une partie du trajet est hors des données.",
     depths: (from: string, to: string) => `De ${from} à ${to} de profondeur`,
-    noDepth: "—",
   },
   editor: {
     newTitle: "Nouvelle épingle",
