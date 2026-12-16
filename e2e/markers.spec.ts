@@ -177,7 +177,8 @@ test("names every pin from zoom 16", async ({ browser, page, testPins }, testInf
   const nameA = `Nom A ${size} ${stamp}`;
   const nameB = `Nom B ${size} ${stamp}`;
   const a = SPOTS.names[size];
-  const b = { e: a.e, n: a.n + 100 };
+  // 160 m apart: two markers at the start zoom, not one group.
+  const b = { e: a.e, n: a.n + 160 };
   const diver = await openAsDiver(browser, testInfo, "c");
   await testPins.create(diver.token, { name: nameA, type: "wreck", at: a });
   await testPins.create(diver.token, { name: nameB, type: "wreck", at: b });
@@ -194,7 +195,7 @@ test("names every pin from zoom 16", async ({ browser, page, testPins }, testInf
     // At the start zoom only the chosen pin carries its name.
     await expect(map.getByText(nameB)).toHaveCount(0);
 
-    await page.goto(linkTo({ e: a.e, n: a.n + 50 }, 16.5));
+    await page.goto(linkTo({ e: a.e, n: a.n + 80 }, 16.5));
     await expect(map.getByText(nameA)).toBeVisible();
     await expect(map.getByText(nameB)).toBeVisible();
   } finally {

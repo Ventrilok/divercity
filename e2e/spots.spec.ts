@@ -33,7 +33,7 @@ for (const [row, sizes] of Object.entries(SPOTS)) {
 }
 for (const size of SIZES) {
   const { names, marker } = SPOTS;
-  pins[`names+100.${size}`] = { e: names[size].e, n: names[size].n + 100 };
+  pins[`names+160.${size}`] = { e: names[size].e, n: names[size].n + 160 };
   touches[`marker bare.${size}`] = { e: marker[size].e, n: 1_200_500 };
   touches[`long press.${size}`] = LONG_PRESS_SPOTS[size];
   pins[`pin menu.${size}`] = PIN_MENU_SPOTS[size];
@@ -55,7 +55,7 @@ test("keeps every test pin 200 m from every other pin and touch", () => {
     ),
   ];
   for (const [a, pa, b, pb] of pairs) {
-    // The two pins of « names every pin » are 100 m apart on purpose.
+    // The two pins of « names every pin » are 160 m apart on purpose.
     if (a.startsWith("names") && b.startsWith("names")) continue;
     // Nothing clicks the second pin: its marker only must not cover another.
     const min = a.startsWith("names+") || b.startsWith("names+") ? 150 : MIN_APART_M;
