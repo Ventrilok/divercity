@@ -208,6 +208,11 @@ test("measures from the pin sheet", async ({ browser, page, testSites, testPins 
     await measure.click();
     const bar = page.getByRole("region", { name: fr.measure.label });
     await expect(bar).toContainText(fr.measure.to);
+    // Where the sheet stays beside the measure, a second tap starts again from the pin rather than ending there.
+    if (await measure.isVisible()) {
+      await measure.click();
+      await expect(bar).toContainText(fr.measure.to);
+    }
 
     // Above the pin: on a wide screen its sheet hangs below it.
     const { x, y } = await stillDropOf(markerOf(page, name));
