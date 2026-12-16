@@ -198,6 +198,7 @@ export const fr = {
   locate: {
     unavailable:
       "Position indisponible. Autorisez la localisation pour ce site dans les réglages du navigateur.",
+    notFound: "Position introuvable, réessayez à l'extérieur.",
     dismiss: "OK",
   },
 } as const;

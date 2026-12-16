@@ -8,6 +8,8 @@ import "./locate.css";
 
 // Close enough to see the diver among the pins, without zooming out of a view that is already closer.
 const MIN_ZOOM_ON_POSITION = 15;
+// Indoors or under a weak signal a phone can search for minutes: past this the diver is told to try outside.
+const LOCATE_TIMEOUT_MS = 15_000;
 
 /**
  * One press centres the map once on the diver and shows a dot there; nothing follows him afterwards.
@@ -16,7 +18,7 @@ const MIN_ZOOM_ON_POSITION = 15;
 export function LocateControl() {
   const { current: map } = useMap();
   const [position, setPosition] = useState<Wgs84 | null>(null);
-  const [refused, setRefused] = useState(false);
+  const [message, setMessage] = useState<Message | null>(null);
 
   // Each mount makes its own control: React StrictMode mounts twice, and a control left from the first mount
   // would put a second button on the map.
@@ -24,25 +26,30 @@ export function LocateControl() {
     if (!map) return;
     const locate = () => {
       if (!("geolocation" in navigator)) {
-        setRefused(true);
+        setMessage("refused");
         return;
       }
+      button.setSearching(true);
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
+          button.setSearching(false);
           const here = { lat: coords.latitude, lon: coords.longitude };
-          setRefused(false);
+          setMessage(null);
           setPosition(here);
           const zoom = Math.max(map.getZoom(), MIN_ZOOM_ON_POSITION);
           map.flyTo({ center: [here.lon, here.lat], zoom }, SILENT_MOVE);
         },
-        () => setRefused(true),
-        { enableHighAccuracy: true },
+        (error) => {
+          button.setSearching(false);
+          setMessage(error.code === error.PERMISSION_DENIED ? "refused" : "not-found");
+        },
+        { enableHighAccuracy: true, timeout: LOCATE_TIMEOUT_MS },
       );
     };
-    const control = createLocateButton(fr.mapLibre["GeolocateControl.FindMyLocation"], locate);
-    map.addControl(control, "top-right");
+    const button = createLocateButton(fr.mapLibre["GeolocateControl.FindMyLocation"], locate);
+    map.addControl(button.control, "top-right");
     return () => {
-      if (map.hasControl(control)) map.removeControl(control);
+      if (map.hasControl(button.control)) map.removeControl(button.control);
     };
   }, [map]);
 
@@ -53,14 +60,20 @@ export function LocateControl() {
           <div className="maplibregl-user-location-dot" />
         </Marker>
       )}
-      {refused && (
-        <div className="locate-message" role="alert">
-          <p>{fr.locate.unavailable}</p>
-          <button type="button" onClick={() => setRefused(false)}>
-            {fr.locate.dismiss}
-          </button>
-        </div>
-      )}
+      {message && <LocateMessage message={message} onDismiss={() => setMessage(null)} />}
     </>
+  );
+}
+
+type Message = "refused" | "not-found";
+
+function LocateMessage({ message, onDismiss }: { message: Message; onDismiss: () => void }) {
+  return (
+    <div className="locate-message" role="alert">
+      <p>{message === "refused" ? fr.locate.unavailable : fr.locate.notFound}</p>
+      <button type="button" onClick={onDismiss}>
+        {fr.locate.dismiss}
+      </button>
+    </div>
   );
 }
