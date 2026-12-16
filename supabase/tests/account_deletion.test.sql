@@ -1,6 +1,11 @@
 begin;
 select plan(38);
 
+-- The pins' own site, at the migrated Boudry entry: the owner may have moved Boudry plage locally, and every pin
+-- must lie within 1 km of its site's entry.
+insert into public.sites (id, name, entry)
+values ('pgtap-home', 'pgtap home', 'SRID=4326;POINT(6.873768 46.952388)');
+
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email, raw_user_meta_data) values
   ('11111111-1111-1111-1111-111111111111', 'a@example.test', '{"display_name": "Alba"}'),
@@ -12,8 +17,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
 insert into public.pins (site_id, name, type, geom) values
-  ('boudry', 'pgtap kept', 'wreck', 'SRID=4326;POINT(6.87 46.95)'),
-  ('boudry', 'pgtap gone', 'wreck', 'SRID=4326;POINT(6.88 46.95)');
+  ('pgtap-home', 'pgtap kept', 'wreck', 'SRID=4326;POINT(6.87 46.95)'),
+  ('pgtap-home', 'pgtap gone', 'wreck', 'SRID=4326;POINT(6.88 46.95)');
 update public.pins set deleted_at = now() where name = 'pgtap gone';
 reset role;
 
@@ -62,7 +67,7 @@ select is((select count(*) from public.pin_revisions
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
 select throws_ok($$insert into public.pins (site_id, name, type, geom)
-  values ('boudry', 'pgtap late', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+  values ('pgtap-home', 'pgtap late', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
   '42501', 'new row violates row-level security policy "Deleted accounts create no pins" for table "pins"',
   'a deleted account''s token cannot create a pin');
 select throws_ok($$update public.pins set note = 'late' where name = 'pgtap kept'$$,

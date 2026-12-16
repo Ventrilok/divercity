@@ -1,6 +1,11 @@
 begin;
 select plan(8);
 
+-- The pins' own site, at the migrated Boudry entry: the owner may have moved Boudry plage locally, and every pin
+-- must lie within 1 km of its site's entry.
+insert into public.sites (id, name, entry)
+values ('pgtap-home', 'pgtap home', 'SRID=4326;POINT(6.873768 46.952388)');
+
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'a@example.test'),
@@ -10,7 +15,7 @@ insert into auth.users (id, email) values
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
 insert into public.pins (site_id, name, type, geom)
-values ('boudry', 'pgtap admin origin', 'wreck', 'SRID=4326;POINT(6.873768 46.952388)');
+values ('pgtap-home', 'pgtap admin origin', 'wreck', 'SRID=4326;POINT(6.873768 46.952388)');
 set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222", "role": "authenticated"}';
 update public.pins set name = 'pgtap admin renamed' where name = 'pgtap admin origin';
 set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';

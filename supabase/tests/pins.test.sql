@@ -1,5 +1,10 @@
 begin;
-select plan(69);
+select plan(71);
+
+-- The pins' own site, at the migrated Boudry entry: the owner may have moved Boudry plage locally, and every pin
+-- must lie within 1 km of its site's entry.
+insert into public.sites (id, name, entry)
+values ('pgtap-home', 'pgtap home', 'SRID=4326;POINT(6.873768 46.952388)');
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -32,7 +37,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
 select lives_ok(
   $$insert into public.pins (site_id, name, type, geom)
-    values ('boudry', 'pgtap wreck', 'wreck', 'SRID=4326;POINT(6.873768 46.952388)')$$,
+    values ('pgtap-home', 'pgtap wreck', 'wreck', 'SRID=4326;POINT(6.873768 46.952388)')$$,
   'a diver creates a pin'
 );
 select ok(
@@ -51,22 +56,22 @@ select ok(
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom, created_by)
-    values ('boudry', 'pgtap forged', 'wreck', 'SRID=4326;POINT(6.87 46.95)',
+    values ('pgtap-home', 'pgtap forged', 'wreck', 'SRID=4326;POINT(6.87 46.95)',
             '22222222-2222-2222-2222-222222222222')$$,
   '42501', null, 'a client cannot choose created_by'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom, created_at)
-    values ('boudry', 'pgtap forged', 'wreck', 'SRID=4326;POINT(6.87 46.95)', '2000-01-01')$$,
+    values ('pgtap-home', 'pgtap forged', 'wreck', 'SRID=4326;POINT(6.87 46.95)', '2000-01-01')$$,
   '42501', null, 'a client cannot choose created_at'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom, deleted_at)
-    values ('boudry', 'pgtap forged', 'wreck', 'SRID=4326;POINT(6.87 46.95)', '2000-01-01')$$,
+    values ('pgtap-home', 'pgtap forged', 'wreck', 'SRID=4326;POINT(6.87 46.95)', '2000-01-01')$$,
   '42501', null, 'a client cannot create a pin already deleted'
 );
 insert into public.pins (site_id, name, type, geom)
-values ('boudry', 'pgtap shared', 'wreck', 'SRID=4326;POINT(6.87 46.95)');
+values ('pgtap-home', 'pgtap shared', 'wreck', 'SRID=4326;POINT(6.87 46.95)');
 reset role;
 
 set local role anon;
@@ -182,11 +187,30 @@ select is(
 );
 reset role;
 
+-- No live pin on a deleted site: diver A deletes a pin, then its now empty site
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
+insert into public.sites (name, entry) values ('pgtap closing', 'SRID=4326;POINT(6.7600 46.8800)');
+insert into public.pins (site_id, name, type, geom)
+select id, 'pgtap orphan', 'wreck', 'SRID=4326;POINT(6.76 46.88)' from public.sites where name = 'pgtap closing';
+update public.pins set deleted_at = now() where name = 'pgtap orphan';
+update public.sites set deleted_at = now() where name = 'pgtap closing';
+select throws_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    select id, 'pgtap late', 'wreck', 'SRID=4326;POINT(6.76 46.88)' from public.sites where name = 'pgtap closing'$$,
+  '23503', null, 'a pin created on a deleted site is refused'
+);
+select throws_ok(
+  $$update public.pins set deleted_at = null where name = 'pgtap orphan'$$,
+  '23503', null, 'restoring a pin whose site was deleted is refused'
+);
+reset role;
+
 -- Visitor
 set local role anon;
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom)
-    values ('boudry', 'pgtap visitor', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+    values ('pgtap-home', 'pgtap visitor', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
   '42501', null, 'a visitor cannot create a pin'
 );
 select throws_ok(
@@ -198,39 +222,39 @@ reset role;
 -- Constraints (as postgres: they hold for every writer)
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom)
-    values ('boudry', '', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+    values ('pgtap-home', '', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
   '23514', null, 'an empty name is refused'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom)
-    values ('boudry', repeat('a', 81), 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+    values ('pgtap-home', repeat('a', 81), 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
   '23514', null, 'an 81-character name is refused'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom)
-    values ('boudry', ' Épave', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+    values ('pgtap-home', ' Épave', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
   '23514', null, 'a name with a leading space is refused'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom)
-    values ('boudry', E'Ép\nave', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+    values ('pgtap-home', E'Ép\nave', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
   '23514', null, 'a name with a line break is refused'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom)
-    values ('boudry', E'Ép\u200Bave', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+    values ('pgtap-home', E'Ép\u200Bave', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
   '23514', null, 'a name with a zero-width space is refused'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom)
-    values ('boudry', E'Épave\u00A0', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+    values ('pgtap-home', E'Épave\u00A0', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
   '23514', null, 'a name ending with a no-break space is refused'
 );
 -- A character that renders as nothing has no place in a name.
 select throws_ok(
   format(
     $$insert into public.pins (site_id, name, type, geom)
-      values ('boudry', %L, 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+      values ('pgtap-home', %L, 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
     'Épave' || invisible
   ),
   '23514', null, format('a name ending with U+%s is refused', upper(to_hex(ascii(invisible))))
@@ -241,37 +265,37 @@ from unnest(array[
 ]) as invisible;
 select lives_ok(
   $$insert into public.pins (site_id, name, type, geom)
-    values ('boudry', E'Épave \U0001F41F', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
+    values ('pgtap-home', E'Épave \U0001F41F', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
   'a name with an emoji is accepted'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom)
-    values ('boudry', 'pgtap empty', 'wreck', 'SRID=4326;POINT EMPTY')$$,
+    values ('pgtap-home', 'pgtap empty', 'wreck', 'SRID=4326;POINT EMPTY')$$,
   '23514', null, 'an empty point is refused'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom, note)
-    values ('boudry', 'pgtap note', 'wreck', 'SRID=4326;POINT(6.87 46.95)', repeat('a', 2001))$$,
+    values ('pgtap-home', 'pgtap note', 'wreck', 'SRID=4326;POINT(6.87 46.95)', repeat('a', 2001))$$,
   '23514', null, 'a 2001-character note is refused'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom, depth_m, depth_source)
-    values ('boudry', 'pgtap depth', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 0, 'measured')$$,
+    values ('pgtap-home', 'pgtap depth', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 0, 'measured')$$,
   '23514', null, 'a zero depth is refused'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom, depth_m)
-    values ('boudry', 'pgtap depth', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 12)$$,
+    values ('pgtap-home', 'pgtap depth', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 12)$$,
   '23514', null, 'a depth without source is refused'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom, depth_source)
-    values ('boudry', 'pgtap depth', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 'model')$$,
+    values ('pgtap-home', 'pgtap depth', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 'model')$$,
   '23514', null, 'a source without depth is refused'
 );
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom)
-    values ('boudry', 'pgtap type', 'unknown', 'SRID=4326;POINT(6.87 46.95)')$$,
+    values ('pgtap-home', 'pgtap type', 'unknown', 'SRID=4326;POINT(6.87 46.95)')$$,
   '22P02', null, 'an unknown pin type is refused'
 );
 select throws_ok(
@@ -280,7 +304,7 @@ select throws_ok(
   '23503', null, 'an unknown site is refused'
 );
 insert into public.pins (site_id, name, type, geom, depth_m, depth_source)
-values ('boudry', 'pgtap rounding', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 12.34, 'measured');
+values ('pgtap-home', 'pgtap rounding', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 12.34, 'measured');
 select is(
   (select depth_m from public.pins where name = 'pgtap rounding'),
   12.3, 'a depth is stored with one decimal'

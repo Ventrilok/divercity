@@ -1,6 +1,11 @@
 begin;
 select plan(13);
 
+-- The pins' own site, at the migrated Boudry entry: the owner may have moved Boudry plage locally, and every pin
+-- must lie within 1 km of its site's entry.
+insert into public.sites (id, name, entry)
+values ('pgtap-home', 'pgtap home', 'SRID=4326;POINT(6.873768 46.952388)');
+
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'a@example.test'),
@@ -32,7 +37,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
 select lives_ok(
   $outer$insert into public.pins (site_id, name, type, geom)
-    values ('boudry', 'pgtap limit 0', 'wreck', 'SRID=4326;POINT(6.87 46.95)');
+    values ('pgtap-home', 'pgtap limit 0', 'wreck', 'SRID=4326;POINT(6.87 46.95)');
     do $loop$
     begin
       for i in 1..59 loop
@@ -95,7 +100,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub": "33333333-3333-3333-3333-333333333333", "role": "authenticated"}';
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom)
-    select 'boudry', 'pgtap bulk ' || i, 'wreck', 'SRID=4326;POINT(6.87 46.95)'
+    select 'pgtap-home', 'pgtap bulk ' || i, 'wreck', 'SRID=4326;POINT(6.87 46.95)'
     from generate_series(1, 61) as i$$,
   'PT429', 'Too many pin changes, try again in a few minutes', 'one statement of 61 rows is refused'
 );
