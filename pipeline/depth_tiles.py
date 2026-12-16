@@ -12,7 +12,7 @@ from swissbathy import ATTRIBUTION, Bounds, to_depth
 from terrain_rgb import encode
 from web_tiles import pixel_centers, tiles_covering
 
-MIN_ZOOM = 12
+MIN_ZOOM = 9
 MAX_ZOOM = 16
 CENTER_ZOOM = 14
 E7 = 10_000_000
@@ -66,7 +66,7 @@ def _header(bounds: Bounds) -> dict:
 def write_depth_pmtiles(
     elevation_m: np.ndarray, bounds: Bounds, lake_level_m: float, output: Path
 ) -> None:
-    """Write the raw (unsmoothed) depth as terrain-RGB PNG tiles, zooms 12 to 16; no depth reads as 0 m."""
+    """Write the raw (unsmoothed) depth as terrain-RGB PNG tiles, zooms 9 to 16; no depth reads as 0 m."""
     output.parent.mkdir(parents=True, exist_ok=True)
     lonlat_bounds = bounds_to_lonlat(bounds)
     with output.open("wb") as file:
