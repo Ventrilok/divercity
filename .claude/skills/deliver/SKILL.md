@@ -40,6 +40,12 @@ phone.
   pass `--body-file`: the guard reads the whole command text, so a body that names an owner-only command is refused.
 - A CI job that fails on infrastructure (runner network, Docker start, tile download timeout) is rerun once with
   `gh run rerun <run id> --failed` before any investigation. A second failure is investigated.
+- Run each `git` command that writes (push, worktree, branch, merge, commit) as a command of its own, never chained
+  with `;`, `&&` or `|`. The owner's personal approval rules read the whole line: a branch push followed by
+  `gh pr create --base main`, or any ` -f` / `--force` further on the line, stops the run on a prompt.
+- Never force: remove a worktree with plain `git worktree remove <path>` (the links to `node_modules`, `public/tiles`
+  and `.env.local` are ignored, so a clean worktree goes without `--force`). If git refuses, look at what is left
+  instead of forcing.
 - Long-running commands (`npm run dev`, `caffeinate`) run in the background; stop them by their own process id.
 - Keep the Mac awake during the run: `caffeinate -ims` in the background, stopped at the end.
 - Ledger: `.superpowers/deliver/<first issue>/progress.md` in the main checkout, one line per step done, so a new
