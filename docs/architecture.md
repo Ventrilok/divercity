@@ -1,286 +1,287 @@
-# DiverCity : architecture
+# DiverCity: architecture
 
-Version condensée du document d'architecture, à l'usage du développement. État au 6 décembre 2026.
+Condensed version of the architecture document, for development use. As of 6 December 2026.
 
-## Résumé
+## Summary
 
-Un site web statique hébergé sur Infomaniak affiche la carte bathymétrique et lit les épingles dans Supabase
-(région Zurich). Aucun serveur applicatif n'est à écrire ni à maintenir.
+A static website hosted on Infomaniak shows the bathymetric map and reads the pins from Supabase
+(Zurich region). No application server has to be written or maintained.
 
-| Décision | Choix retenu |
+| Decision | Choice |
 | --- | --- |
-| Produit | DiverCity, site web, pas d'application mobile |
-| Modèle | Carte commune par site, de type wiki, pour des plongeurs individuels |
-| Adresse | divercity.me |
-| Langue | Français au lancement, textes extraits pour ajouter d'autres langues ensuite |
-| Front | Vite, TypeScript, React 19, MapLibre GL JS |
-| Données utilisateur | Supabase : Postgres avec PostGIS, Auth, Storage plus tard |
-| Région des données | Zurich (eu-central-2) |
-| Données de carte | Fichiers PMTiles statiques, générés à partir de swissBATHY3D |
-| Niveau de référence du lac | Fixe, repris de swisstopo, un par lac |
-| Fond de carte | WMTS swisstopo : photo aérienne et carte nationale |
-| Hébergement | Hébergement web Infomaniak |
-| Code source | Dépôt GitHub, déploiement par GitHub Actions |
+| Product | DiverCity, a website, no mobile app |
+| Model | One shared map per site, wiki-style, for individual divers |
+| Address | divercity.me |
+| Language | French at launch, texts extracted so that other languages can be added later |
+| Front end | Vite, TypeScript, React 19, MapLibre GL JS |
+| User data | Supabase: Postgres with PostGIS, Auth, Storage later |
+| Data region | Zurich (eu-central-2) |
+| Map data | Static PMTiles files, generated from swissBATHY3D |
+| Lake reference level | Fixed, taken from swisstopo, one per lake |
+| Base map | swisstopo WMTS: aerial photo and national map |
+| Hosting | Infomaniak web hosting |
+| Source code | GitHub repository, deployment by GitHub Actions |
 
-## Périmètre du MVP
+## MVP scope
 
-- Un seul site de plongée, Boudry plage, avec isobathes tous les mètres.
-- Lecture publique : la carte et les épingles se consultent sans compte.
-- Écriture de type wiki : tout plongeur inscrit peut créer, modifier, déplacer et supprimer n'importe quelle épingle,
-  et annuler ses propres suppressions.
-- Inscriptions ouvertes : adresse e-mail confirmée, mot de passe et pseudonyme choisi. Chaque plongeur peut supprimer
-  son compte ; ses épingles restent.
-- Historique de chaque modification, avec restauration à la main par l'administrateur.
-- Choix de la vue : bathymétrie, photo aérienne, carte nationale.
-- Outils de repérage : lien direct vers une épingle, distance et cap entre deux points, position GPS.
-- Interface en français, prête pour d'autres langues, adaptée au téléphone, à la tablette et à l'ordinateur.
-- Filtres par type et export en CSV et GeoJSON.
+- A single dive site, Boudry plage, with contour lines every metre.
+- Public reading: the map and the pins can be viewed without an account.
+- Wiki-style writing: any registered diver can create, edit, move and delete any pin, and undo their own
+  deletions.
+- Open sign-ups: confirmed email address, password and chosen nickname. Each diver can delete their account;
+  their pins stay.
+- History of every change, with manual restoration by the administrator.
+- View choice: bathymetry, aerial photo, national map.
+- Wayfinding tools: direct link to a pin, distance and bearing between two points, GPS position.
+- Interface in French, ready for other languages, adapted to phone, tablet and desktop.
+- Filters by type and export to CSV and GeoJSON.
 
-## Fonctionnalités par étape
+## Features by stage
 
-Une fonctionnalité entre si elle aide à trouver un point sous l'eau ou à faire confiance à une épingle.
+A feature is in if it helps find a point underwater or trust a pin.
 
-| Fonctionnalité | Étape |
+| Feature | Stage |
 | --- | --- |
-| Carte bathymétrique, isobathes étiquetées | MVP |
-| Profondeur et coordonnées sous le curseur | MVP |
-| Choix de la vue : bathymétrie, photo aérienne, carte nationale | MVP |
-| Consultation sans compte | MVP |
-| Inscription et connexion par e-mail et mot de passe, mot de passe oublié, suppression du compte | MVP |
-| Épingles en mode wiki : créer, modifier, déplacer, supprimer, annuler sa suppression | MVP |
-| Historique des modifications, sans écran : restauration par l'administrateur | MVP |
-| Filtres par type et export CSV, GeoJSON | MVP |
-| Lien direct vers une épingle ou une vue | MVP |
-| Distance et cap magnétique entre deux points | MVP |
-| Ma position sur la carte | MVP |
-| Interface multilingue | Juste après |
-| Tracé de parcours : cap, distance et profondeurs par tronçon, distance totale | Juste après |
-| Recherche d'épingle par nom | Juste après |
-| Signalement d'une épingle | Juste après |
-| Confirmation « vu le… » | Plus tard |
-| Écran d'historique et restauration par les contributeurs | Plus tard |
-| Profil de profondeur le long d'un trait | Plus tard |
-| Photos sur les épingles | Plus tard |
-| Carte imprimable | Plus tard |
-| Commentaires par épingle | Plus tard |
-| Visibilité restreinte des épingles sensibles | Plus tard, au premier cas |
-| Lacs entiers, ajout d'un lac sans code ; sites en mode wiki (nom et point d'entrée) | Juste après |
-| Consultation hors ligne | Plus tard |
-| Sites sans bathymétrie publiée, bathymétrie relevée au sonar | Bien plus tard |
-| Carnet de plongée, planification, météo, profils sociaux, messagerie | Écarté |
+| Bathymetric map, labelled contour lines | MVP |
+| Depth and coordinates under the cursor | MVP |
+| View choice: bathymetry, aerial photo, national map | MVP |
+| Viewing without an account | MVP |
+| Sign-up and sign-in by email and password, forgotten password, account deletion | MVP |
+| Wiki-mode pins: create, edit, move, delete, undo one's deletion | MVP |
+| Change history, no screen: restoration by the administrator | MVP |
+| Filters by type and CSV, GeoJSON export | MVP |
+| Direct link to a pin or a view | MVP |
+| Distance and magnetic bearing between two points | MVP |
+| My position on the map | MVP |
+| Multilingual interface | Right after |
+| Route drawing: bearing, distance and depths per leg, total distance | Right after |
+| Pin search by name | Right after |
+| Reporting a pin | Right after |
+| « vu le… » confirmation | Later |
+| History screen and restoration by contributors | Later |
+| Depth profile along a line | Later |
+| Photos on pins | Later |
+| Printable map | Later |
+| Comments per pin | Later |
+| Restricted visibility for sensitive pins | Later, at the first case |
+| Whole lakes, adding a lake without code; wiki-mode sites (name and entry point) | Right after |
+| Offline viewing | Later |
+| Sites without published bathymetry, sonar-surveyed bathymetry | Much later |
+| Dive log, planning, weather, social profiles, messaging | Ruled out |
 
-Deux précisions de calcul pour la distance et le cap :
+Two calculation notes for distance and bearing:
 
-- Le cap affiché est magnétique : le cap géographique est corrigé de la déclinaison locale.
-- La distance est donnée à plat et le long du fond. Sur un tombant, la seconde est nettement plus longue ; elle se
-  calcule avec les profondeurs lues sur la carte.
+- The bearing shown is magnetic: the geographic bearing is corrected by the local declination.
+- The distance is given flat and along the bottom. On a drop-off, the second is clearly longer; it is
+  calculated with the depths read from the map.
 
-## Vue d'ensemble
+## Overview
 
-Le navigateur parle directement à trois services, sans serveur applicatif.
+The browser talks directly to three services, with no application server.
 
 ```mermaid
 flowchart TD
-  B[Navigateur : React, MapLibre GL JS]
-  I[Infomaniak : site statique et fichiers PMTiles]
-  S[Supabase, Zurich : Auth, Postgres, PostGIS, RLS]
-  T[swisstopo : WMTS photo aérienne et carte nationale]
-  P[Pipeline Python, sur le poste de travail]
-  C[Dépôt GitHub et GitHub Actions]
-  B -->|fichiers statiques| I
-  B -->|épingles, session| S
-  B -->|fonds de carte| T
+  B[Browser: React, MapLibre GL JS]
+  I[Infomaniak: static site and PMTiles files]
+  S[Supabase, Zurich: Auth, Postgres, PostGIS, RLS]
+  T[swisstopo: WMTS aerial photo and national map]
+  P[Python pipeline, on the workstation]
+  C[GitHub repository and GitHub Actions]
+  B -->|static files| I
+  B -->|pins, session| S
+  B -->|base maps| T
   P -->|PMTiles, SFTP| I
-  C -->|site compilé| I
-  C -->|migrations SQL| S
+  C -->|built site| I
+  C -->|SQL migrations| S
 ```
 
-Le pipeline et la CI ne servent qu'à la préparation et au déploiement. Aucun n'est sollicité quand la carte est utilisée.
+The pipeline and the CI are only used for preparation and deployment. Neither is called when the map is in use.
 
-## Front
+## Front end
 
-Une application monopage compilée en fichiers statiques : une carte plein écran et un panneau pour les épingles.
+A single-page application built into static files: a full-screen map and a panel for the pins.
 
-| Brique | Choix |
+| Building block | Choice |
 | --- | --- |
-| Outil de build | Vite |
-| Langage | TypeScript strict, types générés depuis le schéma Supabase |
+| Build tool | Vite |
+| Language | Strict TypeScript, types generated from the Supabase schema |
 | Interface | React 19 |
-| Carte | MapLibre GL JS avec `react-map-gl` |
-| Lecture PMTiles | Bibliothèque `pmtiles` |
-| Accès Supabase | `@supabase/supabase-js` |
-| Traductions | Fichier de textes français au MVP, `react-i18next` avec la deuxième langue |
+| Map | MapLibre GL JS with `react-map-gl` |
+| PMTiles reading | `pmtiles` library |
+| Supabase access | `@supabase/supabase-js` |
+| Translations | File of French texts at MVP, `react-i18next` with the second language |
 | Tests | Vitest, Playwright |
 
-Structure du code :
+Code structure:
 
-- `src/map/` : initialisation MapLibre, couches (fond, relief, isobathes, épingles), choix de la vue, lecture de la
-  profondeur sous le curseur.
-- `src/pins/` : liste, éditeur, filtres, export.
-- `src/data/pins-repository.ts` : seul module qui parle à Supabase pour les épingles. Il expose `list`, `create`,
+- `src/map/`: MapLibre initialisation, layers (base, relief, contour lines, pins), view choice, reading the depth
+  under the cursor.
+- `src/pins/`: list, editor, filters, export.
+- `src/data/pins-repository.ts`: the only module that talks to Supabase for pins. It exposes `list`, `create`,
   `update`, `remove`.
-- `src/auth/` : inscription, connexion et session.
-- `src/i18n/` : un fichier de textes par langue. Seule l'interface est traduite ; le contenu des épingles reste dans
-  la langue de son auteur.
-- `src/lib/coords.ts` : conversions LV95 et WGS84.
+- `src/auth/`: sign-up, sign-in and session.
+- `src/i18n/`: one text file per language. Only the interface is translated; the content of pins stays in
+  its author's language.
+- `src/lib/coords.ts`: LV95 and WGS84 conversions.
 
-La carte travaille en WGS84 (Web Mercator), comme MapLibre et les tuiles swisstopo. Les coordonnées LV95 sont
-calculées pour l'affichage et l'export.
+The map works in WGS84 (Web Mercator), like MapLibre and the swisstopo tiles. LV95 coordinates are
+calculated for display and export.
 
-Le site est adaptatif : une seule version, utilisable sur téléphone, tablette et ordinateur.
+The site is responsive: a single version, usable on phone, tablet and desktop.
 
-| Écran | Mise en page |
+| Screen | Layout |
 | --- | --- |
-| Ordinateur | Carte à gauche, panneau des épingles à droite, toujours visible |
-| Tablette | Carte plein écran, panneau repliable sur le côté |
-| Téléphone | Carte plein écran, panneau en tiroir qui monte du bas, boutons assez grands pour le doigt |
+| Desktop | Map on the left, pin panel on the right, always visible |
+| Tablet | Full-screen map, panel that folds away at the side |
+| Phone | Full-screen map, drawer panel rising from the bottom, buttons big enough for a finger |
 
-- Gestes tactiles gérés par MapLibre. Un appui long ou un clic droit ouvre un menu : ajouter, mesurer,
-  partager ; sur une épingle : modifier, supprimer, mesurer, partager.
-- Sur écran tactile, la profondeur s'affiche au point touché.
-- La position GPS demande l'accord du navigateur et une connexion HTTPS.
-- Chaque étape est vérifiée sur les trois tailles d'écran, avec un test Playwright par taille.
+- Touch gestures are handled by MapLibre. A long press or a right click opens a menu: add, measure,
+  share; on a pin: edit, delete, measure, share.
+- On a touch screen, the depth is shown at the touched point.
+- The GPS position asks for the browser's permission and needs an HTTPS connection.
+- Each stage is checked on the three screen sizes, with one Playwright test per size.
 
-## Données cartographiques
+## Map data
 
-Les données de carte sont préparées une fois sur un poste de travail, puis servies comme fichiers statiques.
-Elles ne passent pas par Supabase.
+The map data is prepared once on a workstation, then served as static files.
+It does not go through Supabase.
 
-| Couche | Source | Format servi | Usage |
+| Layer | Source | Served format | Use |
 | --- | --- | --- | --- |
-| Isobathes | swissBATHY3D, grille 1 m | PMTiles vectoriel | Courbes et étiquettes de profondeur, pas adapté au zoom |
-| Profondeur | swissBATHY3D | PMTiles raster, terrain-RGB | Profondeur sous le curseur et à la pose d'une épingle, ombrage |
-| Photo aérienne | swisstopo SWISSIMAGE | WMTS en direct | Fond satellite des rives |
-| Carte nationale | swisstopo | WMTS en direct | Fond topographique |
+| Contour lines | swissBATHY3D, 1 m grid | Vector PMTiles | Curves and depth labels, not suited to zooming |
+| Depth | swissBATHY3D | Raster PMTiles, terrain-RGB | Depth under the cursor and when placing a pin, shading |
+| Aerial photo | swisstopo SWISSIMAGE | Live WMTS | Satellite background of the shores |
+| National map | swisstopo | Live WMTS | Topographic background |
 
-Pipeline de préparation, en Python :
+Preparation pipeline, in Python:
 
-1. Assembler les tuiles ASCII de swissBATHY3D en un raster unique.
-2. Convertir l'altitude en profondeur avec le niveau de référence du lac, stocké dans `lakes.lake_level_m`.
-3. Extraire les isobathes tous les mètres, avec un attribut `depth` et un attribut `rank` (1, 5 ou 10 m).
-4. Reprojeter de LV95 (EPSG:2056) vers WGS84.
-5. Générer les tuiles vectorielles avec tippecanoe, sortie PMTiles.
-6. Générer les tuiles terrain-RGB, sortie PMTiles.
+1. Assemble the swissBATHY3D ASCII tiles into a single raster.
+2. Convert elevation to depth with the lake's reference level, stored in `lakes.lake_level_m`.
+3. Extract the contour lines every metre, with a `depth` attribute and a `rank` attribute (1, 5 or 10 m).
+4. Reproject from LV95 (EPSG:2056) to WGS84.
+5. Generate the vector tiles with tippecanoe, PMTiles output.
+6. Generate the terrain-RGB tiles, PMTiles output.
 
-Le pipeline prend un lac et une emprise en paramètres. Ajouter un site revient à relancer le script et à déposer
-deux fichiers.
+The pipeline takes a lake and an extent as parameters. Adding a site means rerunning the script and dropping
+two files.
 
 ## Supabase
 
-Six tables. La carte d'un lac est commune à tous les plongeurs ; il n'y a pas de notion de projet.
+Six tables. A lake's map is shared by all divers; there is no notion of project.
 
-| Table | Colonnes principales | Rôle |
+| Table | Main columns | Role |
 | --- | --- | --- |
-| `lakes` | `id`, `name`, `lake_level_m`, `bounds`, `tiles_url` | Un lac, son niveau de référence, son emprise et ses fichiers de carte |
-| `sites` | `id`, `lake_id`, `name`, `entry`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | Un site de plongée : un nom et un point d'entrée sur un lac |
-| `site_revisions` | `id`, `site_id`, `action`, `snapshot`, `changed_by`, `changed_at` | Une ligne par création, modification ou suppression de site |
-| `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `depth_source`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | Une épingle de la carte commune |
-| `pin_revisions` | `id`, `pin_id`, `action`, `snapshot`, `changed_by`, `changed_at` | Une ligne par création, modification ou suppression |
-| `profiles` | `id`, `display_name`, `locale`, `account_deleted` | Pseudonyme public et langue de chaque inscrit ; reste, renommé « divers-N », quand le compte est supprimé |
+| `lakes` | `id`, `name`, `lake_level_m`, `bounds`, `tiles_url` | A lake, its reference level, its extent and its map files |
+| `sites` | `id`, `lake_id`, `name`, `entry`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | A dive site: a name and an entry point on a lake |
+| `site_revisions` | `id`, `site_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per site creation, edit or deletion |
+| `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `depth_source`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | A pin of the shared map |
+| `pin_revisions` | `id`, `pin_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per creation, edit or deletion |
+| `profiles` | `id`, `display_name`, `locale`, `account_deleted` | Public nickname and language of each registered user; stays, renamed « divers-N », when the account is deleted |
 
-Détails du modèle :
+Model details:
 
-- `geom` est un point PostGIS en WGS84 (`geography(Point, 4326)`).
-- `type` est une énumération : épave, structure, relief, faune ou flore, repère, danger, autre.
-- Le lac d'un site est calculé par la base : le plus petit lac dont l'emprise couvre le point d'entrée. Un site
-  hors de tout lac (une rivière, par exemple) n'a pas de lac.
-- Le nom d'un site est unique sur son lac, sans tenir compte des majuscules, des accents ni des lettres d'apparence
-  identique. Les sites hors de tout lac partagent un seul espace de noms pour toute la Suisse. Pseudonymes, noms d'épingle et noms de site suivent les mêmes règles de caractères.
-- Une épingle en ligne appartient à un site en ligne : un site qui a des épingles en ligne ne se supprime pas.
-- `depth_source` vaut `model` (profondeur lue sur la carte) ou `measured` (profondeur relevée en plongée).
-- Une suppression remplit `deleted_at` au lieu d'effacer la ligne.
-- Un déclencheur écrit dans `pin_revisions` l'état complet de l'épingle (`snapshot`, en JSON) à chaque changement.
-  Il doit exister dès la première épingle.
-- Pas d'écran d'historique dans le MVP. L'administrateur restaure une version par une requête SQL.
+- `geom` is a PostGIS point in WGS84 (`geography(Point, 4326)`).
+- `type` is an enumeration: wreck, structure, relief, fauna or flora, landmark, hazard, other.
+- A site's lake is computed by the database: the smallest lake whose extent covers the entry point. A site
+  outside any lake (a river, for example) has no lake.
+- A site's name is unique on its lake, regardless of capitals, accents or look-alike letters. Sites outside any
+  lake share a single namespace for all of Switzerland. Nicknames, pin names and site names follow the same
+  character rules.
+- An online pin belongs to an online site: a site that has online pins cannot be deleted.
+- `depth_source` is `model` (depth read from the map) or `measured` (depth taken while diving).
+- A deletion fills `deleted_at` instead of erasing the row.
+- A trigger writes the pin's full state (`snapshot`, as JSON) to `pin_revisions` on every change.
+  It must exist from the first pin.
+- No history screen in the MVP. The administrator restores a version with an SQL query.
 
-Droits d'accès (RLS), activés sur toutes les tables :
+Access rights (RLS), enabled on all tables:
 
-- `lakes` : lecture publique, écriture réservée à l'administrateur.
-- `sites` : lecture publique des sites non supprimés. Création et modification pour tout utilisateur connecté.
-  Aucune suppression physique ; une suppression est définitive pour les plongeurs, seul l'administrateur peut
-  revenir dessus. Un compte supprimé n'écrit plus rien.
-- `pins` : lecture publique des épingles non supprimées. Création et modification pour tout utilisateur connecté.
-  Aucune suppression physique. Une épingle supprimée ne revient que par le plongeur qui l'a supprimée, ou par
-  l'administrateur. Un compte supprimé n'écrit plus rien, même avec un jeton encore valable.
-- `pin_revisions` et `site_revisions` : lecture pour les utilisateurs connectés, écriture par le déclencheur
-  uniquement.
-- `profiles` : pseudonyme lisible par tous, modifiable par son propriétaire tant que son compte existe. L'adresse
-  e-mail n'est jamais exposée.
+- `lakes`: public read, write reserved to the administrator.
+- `sites`: public read of the non-deleted sites. Creation and editing for any signed-in user.
+  No physical deletion; a deletion is final for divers, only the administrator can reverse it. A deleted
+  account no longer writes anything.
+- `pins`: public read of the non-deleted pins. Creation and editing for any signed-in user.
+  No physical deletion. A deleted pin comes back only through the diver who deleted it, or through
+  the administrator. A deleted account no longer writes anything, even with a token that is still valid.
+- `pin_revisions` and `site_revisions`: read for signed-in users, written by the trigger
+  only.
+- `profiles`: nickname readable by everyone, editable by its owner as long as their account exists. The email
+  address is never exposed.
 
-Authentification :
+Authentication:
 
-- Inscriptions ouvertes : adresse e-mail, mot de passe de 8 caractères au moins et pseudonyme. L'adresse est
-  confirmée par un lien envoyé par e-mail avant la première connexion.
-- Connexion par adresse e-mail et mot de passe. « Mot de passe oublié » envoie un lien pour en choisir un nouveau.
-  Les messages sont les mêmes qu'une adresse ait un compte ou non.
-- Protection contre les robots (CAPTCHA de Supabase Auth) à l'inscription, à la connexion et à chaque demande de
-  lien.
-- Limite d'écriture : 60 modifications d'épingle, et 60 de site, par compte en 10 minutes. Elle est vérifiée à
-  chaque requête : une requête qui ferait dépasser les 60 est refusée en entier, sans qu'aucune de ses
-  modifications soit gardée.
-- Le plongeur choisit son pseudonyme à l'inscription et peut le changer dans « Mon compte ». Il est unique, sans
-  tenir compte des majuscules ni des variantes de lettres (« Ｍarin » pleine largeur vaut « Marin ») ; les noms
-  qui commencent par « divers- » sont réservés aux comptes supprimés.
-- « Supprimer mon compte » efface l'adresse, le mot de passe et les sessions. Le profil reste, renommé « divers-N »
-  (un numéro par compte supprimé) : épingles et historique gardent leur auteur sans plus désigner personne, et
-  aucune ligne d'historique n'est ajoutée. Une fonction de la base supprime le compte de la session qui l'appelle,
-  et lui seul : aucune clé `service_role` dans le site.
-- L'administrateur n'a pas de rôle dans l'application : il agit depuis le tableau de bord Supabase (requêtes SQL
-  pour restaurer une épingle, blocage d'un compte).
-- La clé publique, au nouveau format (`sb_publishable_…`, qui remplace la clé `anon`), est dans le code du site.
-  La sécurité repose sur les règles RLS.
+- Open sign-ups: email address, password of at least 8 characters and nickname. The address is
+  confirmed by a link sent by email before the first sign-in.
+- Sign-in by email address and password. « Mot de passe oublié » sends a link to choose a new one.
+  The messages are the same whether or not an address has an account.
+- Bot protection (Supabase Auth CAPTCHA) at sign-up, at sign-in and on every link
+  request.
+- Write limit: 60 pin edits, and 60 site edits, per account in 10 minutes. It is checked on every
+  request: a request that would push past 60 is refused as a whole, with none of its
+  changes kept.
+- The diver chooses their nickname at sign-up and can change it in « Mon compte ». It is unique, regardless of
+  capitals or letter variants (full-width « Ｍarin » equals « Marin »); names
+  starting with « divers- » are reserved for deleted accounts.
+- « Supprimer mon compte » erases the address, the password and the sessions. The profile stays, renamed « divers-N »
+  (one number per deleted account): pins and history keep their author without designating anyone any more, and
+  no history row is added. A database function deletes the account of the session that calls it,
+  and only that one: no `service_role` key in the site.
+- The administrator has no role in the application: they act from the Supabase dashboard (SQL queries
+  to restore a pin, blocking an account).
+- The public key, in the new format (`sb_publishable_…`, which replaces the `anon` key), is in the site's code.
+  Security rests on the RLS rules.
 
-Le schéma et les règles vivent dans le dépôt, en migrations SQL appliquées avec la CLI Supabase.
+The schema and the rules live in the repository, as SQL migrations applied with the Supabase CLI.
 
-## Hébergement et déploiement
+## Hosting and deployment
 
-| Élément | Où | Comment |
+| Element | Where | How |
 | --- | --- | --- |
-| Site (HTML, JS, CSS) | Hébergement web Infomaniak | Dossier `dist/` produit par Vite, envoyé par SFTP ou rsync sur SSH |
-| Fichiers PMTiles | Même hébergement, dossier `tiles/` | Envoyés à la main après chaque génération |
-| Base, authentification | Supabase, projet en région Zurich | Migrations SQL appliquées avec la CLI |
-| Code source | Dépôt GitHub | GitHub Actions compile et déploie à chaque publication de version |
+| Site (HTML, JS, CSS) | Infomaniak web hosting | `dist/` folder produced by Vite, uploaded by SFTP or rsync over SSH |
+| PMTiles files | Same hosting, `tiles/` folder | Uploaded by hand after each generation |
+| Database, authentication | Supabase, project in the Zurich region | SQL migrations applied with the CLI |
+| Source code | GitHub repository | GitHub Actions builds and deploys on every release publication |
 
-À vérifier sur l'hébergement avant l'étape 7 :
+To check on the hosting before stage 7:
 
-- Le serveur répond aux requêtes partielles (`Range`) sur les fichiers `.pmtiles`.
-- Un accès SSH ou SFTP est disponible pour le déploiement automatique.
-- Le domaine divercity.me est rattaché à l'hébergement, HTTPS actif.
+- The server answers partial requests (`Range`) on `.pmtiles` files.
+- SSH or SFTP access is available for automatic deployment.
+- The divercity.me domain is attached to the hosting, HTTPS active.
 
-L'offre gratuite de Supabase met le projet en pause après une semaine sans activité. Un workflow GitHub Actions
-fait chaque jour une requête de lecture sur la base pour l'éviter. Dans un dépôt public, GitHub désactive les
-workflows planifiés après 60 jours sans activité dans le dépôt et prévient par e-mail avant.
+Supabase's free plan pauses the project after a week without activity. A GitHub Actions workflow
+makes a read query on the database every day to avoid it. In a public repository, GitHub disables scheduled
+workflows after 60 days without activity in the repository and warns by email beforehand.
 
-## Sécurité, données personnelles, licences
+## Security, personal data, licences
 
-| Sujet | Mesure |
+| Subject | Measure |
 | --- | --- |
-| Accès aux données | RLS sur chaque table. Test : une requête anonyme lit les épingles mais ne peut rien écrire |
-| Clés | Seule la clé publique est dans le site. La clé `service_role` reste dans les secrets GitHub |
-| Inscriptions | Ouvertes, adresse confirmée par e-mail, avec CAPTCHA ; écritures limitées à 60 par compte en 10 minutes |
-| Vandalisme et erreurs | Historique complet, suppression réversible, restauration par l'administrateur |
-| Épingles sensibles | Aucune restriction dans le MVP. Un champ `visibility` s'ajoutera au premier cas |
-| Licence des épingles | CC BY-SA 4.0, annoncée dans les conditions d'utilisation acceptées à l'inscription |
-| Sauvegarde | Export SQL hebdomadaire par la CLI |
-| Pages légales | Politique de confidentialité conforme à la nLPD, conditions d'utilisation, mention que les données sont indicatives et ne remplacent pas la planification d'une plongée |
-| Sources | La mention « Source : Office fédéral de topographie swisstopo » figure en permanence sur la carte |
+| Data access | RLS on every table. Test: an anonymous request reads the pins but cannot write anything |
+| Keys | Only the public key is in the site. The `service_role` key stays in the GitHub secrets |
+| Sign-ups | Open, address confirmed by email, with CAPTCHA; writes limited to 60 per account in 10 minutes |
+| Vandalism and mistakes | Full history, reversible deletion, restoration by the administrator |
+| Sensitive pins | No restriction in the MVP. A `visibility` field will be added at the first case |
+| Pin licence | CC BY-SA 4.0, announced in the terms of use accepted at sign-up |
+| Backup | Weekly SQL export with the CLI |
+| Legal pages | Privacy policy compliant with the nFADP, terms of use, a statement that the data is indicative and does not replace dive planning |
+| Sources | The credit « Source : Office fédéral de topographie swisstopo » is always shown on the map |
 
-## Étapes de réalisation
+## Delivery stages
 
-Une étape correspond à une branche et à une demande de fusion. Le résultat vérifiable est le critère d'acceptation.
+A stage corresponds to one branch and one pull request. The verifiable result is the acceptance criterion.
 
-| Étape | Contenu | Résultat vérifiable |
+| Stage | Content | Verifiable result |
 | --- | --- | --- |
-| 1. Données | Script Python : swissBATHY3D vers PMTiles (isobathes et terrain-RGB) pour Boudry | Deux fichiers `.pmtiles` ouverts dans le visualiseur PMTiles |
-| 2. Carte | Projet Vite, MapLibre, couches, étiquettes, profondeur sous le curseur, choix de la vue | Carte qui fonctionne en local, sans épingles |
-| 3. Supabase | Projet à Zurich, migrations, RLS, déclencheur d'historique, inscription par lien magique avec CAPTCHA (remplacée le 6 décembre par adresse et mot de passe) | Lecture anonyme possible, écriture anonyme refusée |
-| 4. Épingles | Création, édition, déplacement, suppression réversible, liste, filtres, export | Un second compte modifie une épingle, la version précédente est dans l'historique |
-| 5. Outils de repérage | Lien direct vers une épingle ou une vue, distance et cap entre deux points, position GPS | Un lien reçu par message ouvre la carte sur l'épingle ; la distance mesurée correspond à celle de map.geo.admin.ch |
-| 6. Pages légales | Politique de confidentialité, conditions d'utilisation, mention des sources | Pages en ligne, liées depuis « À propos » et le formulaire d'inscription |
-| 7. Finition | Mise en ligne sur divercity.me, GitHub Actions pour le déploiement et la requête quotidienne anti-pause, test de bout en bout sur trois tailles d'écran, sauvegarde hebdomadaire | Site en ligne, déploiement sur fusion, test vert sur téléphone, tablette et ordinateur |
+| 1. Data | Python script: swissBATHY3D to PMTiles (contour lines and terrain-RGB) for Boudry | Two `.pmtiles` files opened in the PMTiles viewer |
+| 2. Map | Vite project, MapLibre, layers, labels, depth under the cursor, view choice | Map that works locally, without pins |
+| 3. Supabase | Project in Zurich, migrations, RLS, history trigger, sign-up by magic link with CAPTCHA (replaced on 6 December by email and password) | Anonymous read possible, anonymous write refused |
+| 4. Pins | Creation, editing, moving, reversible deletion, list, filters, export | A second account edits a pin, the previous version is in the history |
+| 5. Wayfinding tools | Direct link to a pin or a view, distance and bearing between two points, GPS position | A link received by message opens the map on the pin; the measured distance matches that of map.geo.admin.ch |
+| 6. Legal pages | Privacy policy, terms of use, statement of sources | Pages online, linked from « À propos » and from the sign-up form |
+| 7. Finishing | Going live on divercity.me, GitHub Actions for deployment and the daily anti-pause query, end-to-end test on three screen sizes, weekly backup | Site online, deployment on merge, green test on phone, tablet and desktop |
 
-## Décisions ouvertes
+## Open decisions
 
-- Valeur exacte du niveau de référence du lac de Neuchâtel chez swisstopo, à reporter dans `lakes.lake_level_m`.
-  La valeur provisoire est 429.3 m.
-- Licence du code de ce dépôt.
+- Exact value of Lake Neuchâtel's reference level at swisstopo, to be entered in `lakes.lake_level_m`.
+  The provisional value is 429.3 m.
+- Licence of this repository's code.
