@@ -36,7 +36,8 @@ phone.
   `supabase migration up`.
 - End-to-end scenarios run one at a time across the whole run: they share the local stack and port 4173.
 - The owner merges and publishes. `.claude/hooks/guard.sh` refuses the owner-only commands: take the route it names.
-  Write pull request and comment bodies to a file in the ledger and pass `--body-file`: the guard reads inline text.
+  Write pull request and comment bodies to a file in the ledger with the file-writing tool, not a shell heredoc, and
+  pass `--body-file`: the guard reads the whole command text, so a body that names an owner-only command is refused.
 - A CI job that fails on infrastructure (runner network, Docker start, tile download timeout) is rerun once with
   `gh run rerun <run id> --failed` before any investigation. A second failure is investigated.
 - Long-running commands (`npm run dev`, `caffeinate`) run in the background; stop them by their own process id.
@@ -96,7 +97,10 @@ When an agent returns, in its worktree, one issue at a time:
 
 ## 4. Local test site — pause
 
-Build a test branch that is never pushed: a worktree `.claude/worktrees/deliver-test` on `deliver/test-<first issue>`
+When `touches-site.sh` says no pull request of the run touches the site (documentation, rules), build no test site:
+notify, and give the owner the pull requests to read on GitHub, with what to look at in each. Wait.
+
+Otherwise, build a test branch that is never pushed: a worktree `.claude/worktrees/deliver-test` on `deliver/test-<first issue>`
 from `origin/main`, merging every pull request branch of the run. Apply new migrations locally, then start
 `npm run dev -- --port <free port from 5181>`. For visible changes, take screenshots on phone, tablet and desktop with
 Claude in Chrome and fix what is broken before handing over. Chrome may refuse to resize to phone or tablet: then say so,
@@ -123,7 +127,8 @@ merged pull requests. Move the 5173 preview (`.claude/worktrees/step-1`) to `ori
 
 When every pull request is merged: stop `caffeinate` and the test server, remove the test worktree, then prepare a
 draft release pinned to the latest `main` commit, notes in English for divers ("New", "Fixes"). Notify. List the
-checks that only a live release can make. Never publish it.
+checks that only a live release can make. Never publish it. When nothing the site serves or the release deploys has
+changed (documentation, rules), prepare no release: say so, the owner can still ask for one.
 
 ## Wrap-up
 
