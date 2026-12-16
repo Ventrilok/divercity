@@ -3,13 +3,13 @@ paths:
   - "pipeline/**"
 ---
 
-# Pipeline de données
+# Data pipeline
 
-- Le pipeline tourne sur le poste du propriétaire, à la demande. Il n'est jamais lancé par le site.
-- Entrée : tuiles swissBATHY3D au format ESRI ASCII, en LV95 (EPSG:2056), altitude en mètres.
-- Sortie : deux fichiers PMTiles par site, les isobathes en vectoriel et la profondeur en terrain-RGB.
-- Les données brutes (`data/`) et les tuiles du site (`public/tiles/<site>/`) restent hors de Git (dossiers ignorés).
-- La profondeur vaut le niveau de référence du lac moins l'altitude. Le niveau est un paramètre, un par lac.
-- Les tuiles ne font pas toutes 1000 sur 1000 cellules : lis toujours l'en-tête.
-- Le pipeline prend un lac et une emprise en paramètres. Rien n'est écrit en dur pour Boudry.
-- Chaque fonction est testée sur une petite tuile synthétique, sans dépendre des données réelles.
+- The pipeline runs on the owner's machine, on demand. The site never launches it.
+- Input: swissBATHY3D tiles in ESRI ASCII format, in LV95 (EPSG:2056), elevation in metres.
+- Output: two PMTiles files per site, the isobaths as vector data and the depth as terrain-RGB.
+- Raw data (`data/`) and the site tiles (`public/tiles/<site>/`) stay out of Git (ignored folders).
+- Depth is the lake's reference level minus the elevation. The level is a parameter, one per lake.
+- Not all tiles are 1000 by 1000 cells: always read the header.
+- The pipeline takes a lake and an extent as parameters. Nothing is hard-coded for Boudry.
+- Each function is tested on a small synthetic tile, without depending on the real data.

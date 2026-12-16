@@ -4,18 +4,18 @@ paths:
   - "src/lib/**"
 ---
 
-# Carte et calculs géographiques
+# Map and geographic calculations
 
-- `src/map/` est le seul dossier qui importe `maplibre-gl`, `react-map-gl` et `pmtiles`.
-- La carte travaille en WGS84 (longitude, latitude). Les coordonnées LV95 servent à l'affichage et à l'export,
+- `src/map/` is the only folder that imports `maplibre-gl`, `react-map-gl` and `pmtiles`.
+- The map works in WGS84 (longitude, latitude). LV95 coordinates are used for display and export,
   via `src/lib/coords.ts`.
-- Ordre des coordonnées : `[lon, lat]` pour MapLibre et GeoJSON, `{ e, n }` pour LV95. Ne mélange jamais les deux
-  dans une même variable.
-- Unités dans les noms : mètres (`depthM`, `distanceM`), degrés (`bearingDeg`).
-- La profondeur vient des tuiles terrain-RGB. Hors de l'eau ou hors emprise, la valeur est `null`, jamais `0`.
-- Le cap affiché est magnétique : cap géographique corrigé de la déclinaison locale.
-- La distance est donnée à plat et le long du fond.
-- Sur écran tactile, la profondeur s'affiche au point touché. Un appui long ou un clic droit ouvre un menu :
-  ajouter, mesurer, partager ; sur une épingle : modifier, supprimer, mesurer, partager.
-- La mention « Source : Office fédéral de topographie swisstopo » reste toujours visible.
-- Les fonctions de `src/lib/` sont pures et testées avec des valeurs de référence connues.
+- Coordinate order: `[lon, lat]` for MapLibre and GeoJSON, `{ e, n }` for LV95. Never mix the two
+  in the same variable.
+- Units in names: metres (`depthM`, `distanceM`), degrees (`bearingDeg`).
+- Depth comes from the terrain-RGB tiles. Outside the water or outside the coverage area, the value is `null`, never `0`.
+- The displayed bearing is magnetic: true bearing corrected for the local declination.
+- Distance is given both flat and along the bottom.
+- On a touch screen, depth is shown at the touched point. A long press or a right click opens a menu:
+  add, measure, share; on a pin: edit, delete, measure, share.
+- The credit « Source : Office fédéral de topographie swisstopo » always stays visible.
+- The functions in `src/lib/` are pure and tested with known reference values.
