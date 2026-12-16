@@ -1,5 +1,5 @@
 import { ewktPoint } from "../lib/ewkb";
-import { PIN_SELECT, pinFromRow, type Pin, type PinFields } from "./pin-row";
+import { PIN_SELECT, pinFromRow, pinWriteResult, type Pin, type PinFields } from "./pin-row";
 import { supabase } from "./supabase";
 import { writeResult, type WriteResult } from "./write-result";
 
@@ -22,11 +22,14 @@ function rowOf(fields: PinFields) {
   };
 }
 
-/** Writes a new pin; a network failure is a failed write, not an exception. */
-export async function createPin(fields: PinFields): Promise<WriteResult> {
+/** Writes a new pin and gives it back whole; a network failure is a failed write, not an exception. */
+export async function createPin(fields: PinFields): Promise<WriteResult<Pin>> {
   try {
-    const { data, error, status } = await supabase.from("pins").insert(rowOf(fields)).select("id");
-    return writeResult({ error, status, rows: data });
+    const { data, error, status } = await supabase
+      .from("pins")
+      .insert(rowOf(fields))
+      .select(PIN_SELECT);
+    return pinWriteResult(writeResult({ error, status, rows: data }));
   } catch {
     return { status: "failed" };
   }
@@ -36,31 +39,31 @@ export async function createPin(fields: PinFields): Promise<WriteResult> {
 async function guardedUpdate(
   pin: Pin,
   change: ReturnType<typeof rowOf> | { deleted_at: string | null },
-): Promise<WriteResult> {
+): Promise<WriteResult<Pin>> {
   try {
     const { data, error, status } = await supabase
       .from("pins")
       .update(change)
       .eq("id", pin.id)
       .eq("updated_at", pin.updatedAt)
-      .select("id");
-    return writeResult({ error, status, rows: data });
+      .select(PIN_SELECT);
+    return pinWriteResult(writeResult({ error, status, rows: data }));
   } catch {
     return { status: "failed" };
   }
 }
 
-export function updatePin(pin: Pin, fields: PinFields): Promise<WriteResult> {
+export function updatePin(pin: Pin, fields: PinFields): Promise<WriteResult<Pin>> {
   return guardedUpdate(pin, rowOf(fields));
 }
 
 /** Takes a pin offline; it stays in the database. The trigger stamps the real deletion time, so the client clock is never stored. */
-export function removePin(pin: Pin): Promise<WriteResult> {
+export function removePin(pin: Pin): Promise<WriteResult<Pin>> {
   return guardedUpdate(pin, { deleted_at: new Date().toISOString() });
 }
 
 /** Puts a pin back online; the database lets a diver do it only for a pin they deleted last. */
-export function restorePin(pin: Pin): Promise<WriteResult> {
+export function restorePin(pin: Pin): Promise<WriteResult<Pin>> {
   return guardedUpdate(pin, { deleted_at: null });
 }
 

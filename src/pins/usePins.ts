@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Pin } from "../data/pin-row";
 import { listMyDeletedPins, listPins } from "../data/pins-repository";
+import { withPin } from "./with-pin";
 
 export type PinsLoad =
   { status: "loading" } | { status: "failed" } | { status: "loaded"; pins: Pin[] };
@@ -17,6 +18,8 @@ export function usePins(userId: string | null | undefined): {
   deleted: readonly Pin[];
   /** Loads both lists again; resolves to the live pins, or null when the database cannot be read. */
   reload: () => Promise<Pin[] | null>;
+  /** Shows a pin just written without waiting for the list to be read again. */
+  put: (pin: Pin) => void;
 } {
   const [load, setLoad] = useState<PinsLoad>({ status: "loading" });
   const [deleted, setDeleted] = useState<Pin[]>(NONE);
@@ -44,9 +47,11 @@ export function usePins(userId: string | null | undefined): {
 
   const reload = useCallback(async () => {
     const [pins, mine] = await Promise.all([listPins(), userId ? listMyDeletedPins(userId) : null]);
-    setLoad(toLoad(pins));
+    // A list that cannot be read again keeps the last one read, rather than emptying the map.
+    if (pins) setLoad({ status: "loaded", pins });
     if (mine) setDeleted(mine);
     return pins;
   }, [userId]);
-  return { load, deleted: userId ? deleted : NONE, reload };
+  const put = useCallback((pin: Pin) => setLoad((load) => withPin(load, pin)), []);
+  return { load, deleted: userId ? deleted : NONE, reload, put };
 }

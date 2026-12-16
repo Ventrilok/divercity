@@ -13,7 +13,6 @@ import {
   saved,
   saveFailed,
   saveStarted,
-  showList,
   startPlacing,
   type PanelState,
 } from "./panel-state";
@@ -22,13 +21,15 @@ import { useLeaveWarning } from "./useLeaveWarning";
 
 /** Every live site, and how to read them again once the pin's site turns out deleted. */
 export type FormSites = { sites: readonly Site[]; reload: () => Promise<Site[] | null> };
+/** How to read the pins again, and to show a pin just written before they are. */
+export type FormPins = { reload: () => Promise<Pin[] | null>; put: (pin: Pin) => void };
 
 type SetPanel = Dispatch<SetStateAction<PanelState>>;
 
-/** What the form of a pin needs, or null when none is open. `saving` lasts through the request and the reload. */
+/** What the form of a pin needs, or null when none is open. `saving` lasts through the request. */
 export function usePinForm(
   state: PanelState,
-  reload: () => Promise<Pin[] | null>,
+  pins: FormPins,
   setState: SetPanel,
   sites: FormSites,
 ): PinEditorProps | null {
@@ -50,17 +51,18 @@ export function usePinForm(
   async function writePin(fields: PinFields) {
     const result = editor.base ? await updatePin(editor.base, fields) : await createPin(fields);
     if (result.status === "conflict") {
-      const pins = await reload();
-      setState((current) => conflictReloaded(current, pins));
+      const reloaded = await pins.reload();
+      setState((current) => conflictReloaded(current, reloaded));
     } else if (result.status !== "saved") {
       // The pin's site was deleted, or its entry moved beyond 1 km, meanwhile: read the sites, so the form stops
       // offering it.
       if (result.status === "in-use" || result.status === "refused") void sites.reload();
       setState((current) => saveFailed(current, result.status));
     } else {
-      const pin = (await reload())?.find((candidate) => candidate.id === result.id);
-      // A pin missing from the reload (hidden since, or unreadable) leaves the diver on the list.
-      setState((current) => (pin ? saved(current, pin) : showList(current)));
+      // The written pin shows at once: a reload that fails must not make the save look lost.
+      pins.put(result.row);
+      setState((current) => saved(current, result.row));
+      void pins.reload();
     }
   }
 
