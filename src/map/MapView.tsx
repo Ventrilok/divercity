@@ -86,11 +86,12 @@ export function MapView(props: MapViewProps) {
   const { markers, follow, onMeasureStart } = props;
   const mapRef = useRef<MapRef>(null);
   const [ready, setReady] = useState(false);
-  const namesShown = useZoomAtLeast(mapRef, NAMES_FROM_ZOOM);
-  const near = useZoomAtLeast(mapRef, NEAR_FROM_ZOOM);
+  const { layer, setLayer, mapProps } = useReportedView(props);
+  const startZoom = mapProps.initialViewState.zoom;
+  const namesShown = useZoomAtLeast(mapRef, NAMES_FROM_ZOOM, startZoom);
+  const near = useZoomAtLeast(mapRef, NEAR_FROM_ZOOM, startZoom);
   // In the far view, pins fold into their site's label; the chosen one, or the one being edited, stays in sight.
   const shown = near ? markers : markers.filter((marker) => marker.selected);
-  const { layer, setLayer, mapProps } = useReportedView(props);
   useEffect(() => registerLakes(props.lakes, window.location.origin), [props.lakes]);
   const wired = useMapWiring(mapRef, props, layer, ready);
   const { measure, reading, readAt, pointMenu, onSelect, onClick } = wired;
