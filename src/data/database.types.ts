@@ -111,17 +111,35 @@ isOneToOne: false
                   ]
                 },"sites": {
                   Row: {
-                    "bounds": unknown,"id": string,"lake": string,"lake_level_m": number,"name": string,"tiles_url": string
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string,"entry": unknown,"id": string,"lake_id": string | null,"name": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "bounds": unknown,"id": string,"lake": string,"lake_level_m": number,"name": string,"tiles_url": string
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string,"entry": unknown,"id"?: string,"lake_id"?: string | null,"name": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "bounds"?: unknown,"id"?: string,"lake"?: string,"lake_level_m"?: number,"name"?: string,"tiles_url"?: string
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string,"entry"?: unknown,"id"?: string,"lake_id"?: string | null,"name"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "sites_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sites_lake_id_fkey"
+      columns: ["lake_id"]
+isOneToOne: false
+      referencedRelation: "lakes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sites_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 }
           }
