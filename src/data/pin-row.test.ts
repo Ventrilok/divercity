@@ -3,6 +3,7 @@ import { pinFromRow, type PinRow } from "./pin-row";
 
 const row: PinRow = {
   id: "p1",
+  site_id: "boudry",
   name: "Épave du Lac",
   type: "wreck",
   geom: "0101000020E6100000522AE109BD7E1B402A8D98D9E7794740",

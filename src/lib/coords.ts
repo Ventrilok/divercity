@@ -53,3 +53,7 @@ export function wgs84ToLv95({ lat, lon }: Wgs84): Lv95 {
 
   return { e, n };
 }
+
+// shortcut: LV03 is LV95 less these, off by 1 to 2 m, fine for dive pins; use swisstopo's own transformation if
+// metres ever matter.
+export const LV03_OFFSET: Lv95 = { e: 2_000_000, n: 1_000_000 };

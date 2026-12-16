@@ -10,5 +10,10 @@ export function sheetCard(sheet: PinSheetProps | null): MapCard | null {
     sheet.onClose();
     focusMarker(pin.id);
   };
-  return { id: pin.id, point: pin.point, content: <PinSheet {...sheet} onClose={close} /> };
+  return {
+    id: pin.id,
+    point: pin.point,
+    marker: "pin",
+    content: <PinSheet {...sheet} onClose={close} />,
+  };
 }

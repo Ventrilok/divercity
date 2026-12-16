@@ -1,0 +1,54 @@
+/* A site is a place name: a dark dot on the entry point, then the name, on a small surface pill. The button around
+   it is 44 px tall, so a finger can hit it. */
+.site-marker {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-marker-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: 200px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.site-marker-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.site-marker-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--inverse);
+  box-shadow: 0 0 0 1px var(--inverse);
+}
+
+.site-marker:focus-visible {
+  outline: none;
+}
+
+.site-marker:focus-visible .site-marker-pill {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}

@@ -56,8 +56,17 @@ export function writeChanged(state: PanelState, pins: readonly Pin[] | null): Pa
   });
 }
 
-/** Any other failure shows the text the form uses for it; a refusal reads as a plain failure (a conflict never comes here). */
+// Only a restore meets a missing site, or a site whose entry moved more than 1 km away: retrying would never help,
+// so it is said plainly. The others read as a plain failure (a conflict never comes here).
+const NOTICE_OF_FAILURE: Partial<Record<WriteFailure, Notice>> = {
+  "in-use": "siteGone",
+  refused: "tooFar",
+  limited: "limited",
+  "signed-out": "signed-out",
+};
+
+/** Any other failure shows the text the form uses for it. */
 export function writeFailed(state: PanelState, failure: WriteFailure): PanelState {
-  const notice: Notice = failure === "refused" || failure === "conflict" ? "failed" : failure;
+  const notice = NOTICE_OF_FAILURE[failure] ?? "failed";
   return whenNoForm(state, () => ({ ...state, notice }));
 }

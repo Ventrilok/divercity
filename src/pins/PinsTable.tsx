@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
 import { formatDay } from "../lib/format";
-import { depthText } from "./depth-text";
+import { depthText } from "../ui/depth-text";
 import { PinBadge } from "./PinBadge";
 import { PIN_TYPE_LABELS } from "./pin-types";
 import "./pins-table.css";

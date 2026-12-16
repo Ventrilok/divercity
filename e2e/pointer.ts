@@ -1,6 +1,6 @@
 import { test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
-import { lv95ToWgs84, type Lv95, type Wgs84 } from "../src/lib/coords";
+import { lv95ToWgs84, wgs84ToLv95, type Lv95, type Wgs84 } from "../src/lib/coords";
 import { START } from "../src/map/site";
 
 function worldPosition(point: Wgs84, zoom: number): { x: number; y: number } {
@@ -58,8 +58,33 @@ export function screenPositionInView(
   };
 }
 
+// Test names end with "<size> <13-digit stamp>"; a pin's label adds its type after a comma.
+const TEST_NAME = / (phone|tablet|desktop) \d{13}(,|$)/;
+
+/**
+ * Fails at once when a pin or site no test made lies under the touch: divers fill the shore at Boudry plage with
+ * pins, and a touch on one of theirs would make the test fail later for no clear reason.
+ */
+export async function expectNoDiversPinAt(page: Page, { x, y }: { x: number; y: number }) {
+  const under = await page.evaluate(
+    ([px, py]) =>
+      document
+        .elementFromPoint(px, py)
+        ?.closest(".pin-marker, .site-marker")
+        ?.getAttribute("aria-label") ?? null,
+    [x, y] as const,
+  );
+  if (under !== null && !TEST_NAME.test(under)) {
+    throw new Error(
+      `« ${under} », which no test made, lies under the touch at ${Math.round(x)}, ${Math.round(y)} px: ` +
+        "move this test's spot (e2e/spots.ts) away from it.",
+    );
+  }
+}
+
 export async function tapInView(page: Page, point: Lv95, at: MapViewAt): Promise<void> {
   const { x, y } = screenPositionInView(point, await mapBox(page), at);
+  await expectNoDiversPinAt(page, { x, y });
   if (test.info().project.use.hasTouch) {
     await page.touchscreen.tap(x, y);
   } else {
@@ -70,6 +95,7 @@ export async function tapInView(page: Page, point: Lv95, at: MapViewAt): Promise
 // Touches the screen on a touch project, clicks otherwise, where the point sits at the initial view.
 export async function tapAt(page: Page, point: Lv95, centreOn?: Lv95): Promise<void> {
   const { x, y } = screenPosition(point, await mapBox(page), centreOn);
+  await expectNoDiversPinAt(page, { x, y });
   if (test.info().project.use.hasTouch) {
     await page.touchscreen.tap(x, y);
   } else {
@@ -77,11 +103,11 @@ export async function tapAt(page: Page, point: Lv95, centreOn?: Lv95): Promise<v
   }
 }
 
-// Reads a position as the panel writes it: "2'557'000, 1'200'300".
-export function readLv95(text: string): Lv95 {
-  const found = /(\d{1,3}(?:'\d{3})*), (\d{1,3}(?:'\d{3})*)/.exec(text);
+// Reads a position as the panel writes it, in WGS 84 decimal: "46.53996, 6.59242".
+export function readWgs84AsLv95(text: string): Lv95 {
+  const found = /(\d+\.\d+), (\d+\.\d+)/.exec(text);
   if (!found?.[1] || !found[2]) throw new Error(`No position in: ${text}`);
-  return { e: Number(found[1].replaceAll("'", "")), n: Number(found[2].replaceAll("'", "")) };
+  return wgs84ToLv95({ lat: Number(found[1]), lon: Number(found[2]) });
 }
 
 // Where a point sits on screen: at the initial view, or in the view a link named.
@@ -96,6 +122,7 @@ export async function holdFinger(
   { x, y }: { x: number; y: number },
   whileHeld?: (finger: Finger) => Promise<void>,
 ): Promise<void> {
+  await expectNoDiversPinAt(page, { x, y });
   const session = await page.context().newCDPSession(page);
   await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
   await new Promise((resolve) => setTimeout(resolve, 900));
@@ -132,6 +159,7 @@ export async function pressAt(
     return;
   }
   const { x, y } = screenPosition(point, await mapBox(page));
+  await expectNoDiversPinAt(page, { x, y });
   await page.mouse.click(x, y, { button: "right" });
 }
 
@@ -147,6 +175,7 @@ export async function pressToPlace(
 
 export async function pointAt(page: Page, point: Lv95): Promise<void> {
   const { x, y } = screenPosition(point, await mapBox(page));
+  await expectNoDiversPinAt(page, { x, y });
   if (test.info().project.use.hasTouch) {
     await page.touchscreen.tap(x, y);
   } else {
@@ -154,11 +183,17 @@ export async function pointAt(page: Page, point: Lv95): Promise<void> {
   }
 }
 
-// Drags the map from just above its centre, where a marker over the centre can be: the markers let it through.
-// The finger or button is held still for 250 ms before it lets go, so MapLibre adds no inertia.
-export async function dragMap(page: Page, dx: number, dy: number): Promise<void> {
+// Drags the map from just above its centre, where a marker over the centre can be: while a point follows the map,
+// the markers let it through. `start` moves the start from there. The finger or button is held still for 250 ms
+// before it lets go, so MapLibre adds no inertia.
+export async function dragMap(
+  page: Page,
+  dx: number,
+  dy: number,
+  start = { x: 0, y: 0 },
+): Promise<void> {
   const box = await mapBox(page);
-  const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 - 20 };
+  const from = { x: box.x + box.width / 2 + start.x, y: box.y + box.height / 2 - 20 + start.y };
   const steps = 12;
   const at = (step: number) => ({
     x: from.x + (dx * step) / steps,

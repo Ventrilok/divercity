@@ -1,7 +1,7 @@
 import { zurichDay } from "../lib/format";
 
-export function exportFileName(siteId: string, now: Date, extension: "csv" | "geojson"): string {
-  return `divercity-${siteId}-${zurichDay(now)}.${extension}`;
+export function exportFileName(now: Date, extension: "csv" | "geojson"): string {
+  return `divercity-pins-${zurichDay(now)}.${extension}`;
 }
 
 export function downloadFile(content: string, mimeType: string, fileName: string): void {

@@ -14,6 +14,11 @@ const FAILURE_TEXT: Record<WriteFailure, string> = {
   conflict: fr.editor.failed,
   refused: fr.editor.refused,
   limited: fr.editor.limited,
+  taken: fr.editor.failed,
+  // The pin's site was deleted meanwhile: a live pin needs a live site.
+  "in-use": fr.editor.siteGone,
+  // Only a site's entry move is refused this way.
+  stranded: fr.editor.failed,
   "signed-out": fr.editor.signedOut,
   failed: fr.editor.failed,
 };

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { fr } from "../i18n/fr";
 import { PinEditor, type PinEditorProps } from "./PinEditor";
 import { PinSheet, type PinSheetProps } from "./PinSheet";
@@ -13,14 +14,58 @@ export type PinsPanelProps = {
 };
 
 /**
- * Beside the map, the form of a pin, or on a phone the whole sheet of the chosen pin. With neither, there is no panel:
- * the site's pins are listed on the pins page. Below 1024 px the panel folds to a handle that names what it holds.
+ * What the screen shows in the panel in place of a pin, such as a site: the handle's words, the panel's name for a
+ * screen reader, the content, its fold.
  */
-export function PinsPanel({ open, onToggle, sheet, form }: PinsPanelProps) {
+export type PanelContent = {
+  title: string;
+  label: string;
+  content: ReactNode;
+  open: boolean;
+  onToggle: () => void;
+};
+
+type Props = PinsPanelProps & { other: PanelContent | null };
+
+/**
+ * Beside the map, the form of a pin, or on a phone the whole sheet of the chosen pin, or what the screen puts in their
+ * place. With none, there is no panel: the pins are listed on the pins page. Below 1024 px the panel folds to a
+ * handle that names what it holds.
+ */
+export function PinsPanel({ other, ...pins }: Props) {
+  if (other) {
+    return (
+      <PanelFrame
+        title={other.title}
+        label={other.label}
+        open={other.open}
+        onToggle={other.onToggle}
+      >
+        {other.content}
+      </PanelFrame>
+    );
+  }
+  const { sheet, form } = pins;
   if (!form && !sheet) return null;
-  const title = form ? editorTitle(form) : sheet?.pin.name;
+  const title = form ? editorTitle(form) : (sheet?.pin.name ?? "");
   return (
-    <aside className="pins-panel" aria-label={fr.pins.title} data-open={open}>
+    <PanelFrame title={title} label={fr.pins.title} open={pins.open} onToggle={pins.onToggle}>
+      {form ? <PinEditor {...form} /> : sheet && <PinSheet key={sheet.pin.id} {...sheet} />}
+    </PanelFrame>
+  );
+}
+
+type FrameProps = {
+  title: string;
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+};
+
+function PanelFrame({ title, label, open, onToggle, children }: FrameProps) {
+  return (
+    <aside className="pins-panel" aria-label={label} data-open={open}>
       <button
         type="button"
         className="pins-toggle"
@@ -31,7 +76,7 @@ export function PinsPanel({ open, onToggle, sheet, form }: PinsPanelProps) {
         {title}
       </button>
       <div id="pins-content" className="pins-content">
-        {form ? <PinEditor {...form} /> : sheet && <PinSheet key={sheet.pin.id} {...sheet} />}
+        {children}
       </div>
     </aside>
   );

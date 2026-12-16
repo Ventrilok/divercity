@@ -35,7 +35,6 @@ export function PinsScreen({ board }: { board: PinsBoard }) {
       onRetry={board.retry}
       heading={heading}
       seeOnMap={seeOnMap}
-      siteId={board.siteId}
       // The restored pin opens on the map, as a pin chosen from the list does.
       myDeletions={{
         ...board.myDeletions,

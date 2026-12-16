@@ -1,6 +1,7 @@
 import { fr } from "../src/i18n/fr";
-import { wgs84ToLv95, lv95ToWgs84 } from "../src/lib/coords";
-import { formatDay, formatLv95 } from "../src/lib/format";
+import { lv95ToWgs84 } from "../src/lib/coords";
+import { formatDay } from "../src/lib/format";
+import { formatPosition } from "../src/lib/position-format";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { cardLiftPx } from "../src/map/card-lift";
@@ -40,8 +41,8 @@ test("opens a pin's sheet and gives the keyboard back to its marker", async ({
     await expect(title).toBeFocused();
     await expect(sheet.getByText(fr.pinTypes.wreck, { exact: true })).toBeVisible();
     await expect(sheet.getByText("12,5 m", { exact: true })).toBeVisible();
-    await expect(sheet.getByText(fr.pins.position)).toBeVisible();
-    await expect(sheet.getByText(formatLv95(wgs84ToLv95(lv95ToWgs84(STACK))))).toBeVisible();
+    await expect(sheet.getByText(fr.position.label, { exact: true })).toBeVisible();
+    await expect(sheet.getByText(formatPosition(lv95ToWgs84(STACK)))).toBeVisible();
     const note = sheet.locator(".pin-note");
     expect(
       await note.evaluate((element) => element instanceof HTMLElement && element.innerText),

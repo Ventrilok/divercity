@@ -20,6 +20,26 @@ describe("writeResult", () => {
     });
   });
 
+  it("reports a taken site name on a unique violation", () => {
+    expect(writeResult({ error: { code: "23505" }, status: 409, rows: null })).toEqual({
+      status: "taken",
+    });
+  });
+
+  it("reports a site in use or deleted on a foreign key violation", () => {
+    expect(writeResult({ error: { code: "23503" }, status: 409, rows: null })).toEqual({
+      status: "in-use",
+    });
+  });
+
+  it("reports how many pins a refused site entry move would strand", () => {
+    const error = { code: "DC001", details: "2" };
+    expect(writeResult({ error, status: 400, rows: null })).toEqual({
+      status: "stranded",
+      pins: 2,
+    });
+  });
+
   it("reports a limit when the database counts too many writes", () => {
     expect(writeResult({ error: { code: "PT429" }, status: 429, rows: null })).toEqual({
       status: "limited",

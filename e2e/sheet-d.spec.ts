@@ -3,9 +3,9 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { openPinSheet, sheetOf } from "./panel";
-import { confirmPlacement, formPosition, placementCard } from "./placement";
+import { distanceM, formPosition, placementForm, settledPosition } from "./placement";
 import type { TestPin } from "./pins-api";
-import { dragMap, readLv95 } from "./pointer";
+import { dragMap, readWgs84AsLv95 } from "./pointer";
 import { SPOTS, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -65,16 +65,17 @@ test("moves a pin from its sheet", async ({ browser, testPins }, testInfo) => {
     await openPinSheet(page, name);
     await sheetOf(page).getByRole("button", { name: fr.pins.move }).click();
 
-    await placementCard(page);
+    await placementForm(page);
+    await expect.poll(async () => distanceM(await settledPosition(page), spot)).toBeLessThan(5);
     await dragMap(page, 40, 0);
-    await confirmPlacement(page);
-    const moved = await formPosition(page);
+    await expect.poll(async () => distanceM(await formPosition(page), spot)).toBeGreaterThan(20);
+    const moved = await settledPosition(page);
     expect(Math.hypot(moved.e - spot.e, moved.n - spot.n)).toBeGreaterThan(20);
 
     await page.getByRole("button", { name: fr.editor.save }).click();
     const sheet = page.locator(".pin-sheet");
     await expect(sheet.getByRole("heading", { level: 3, name })).toBeFocused();
-    const saved = readLv95((await sheet.locator(".pin-fact-position").textContent()) ?? "");
+    const saved = readWgs84AsLv95((await sheet.locator(".pin-fact-position").textContent()) ?? "");
     expect(Math.hypot(saved.e - moved.e, saved.n - moved.n)).toBeLessThanOrEqual(1);
   } finally {
     await diver.close();

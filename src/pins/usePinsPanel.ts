@@ -14,21 +14,28 @@ import {
   type PanelState,
 } from "./panel-state";
 import { PIN_TYPES } from "./pin-types";
-import type { PinAddProps } from "./PinAdd";
 import type { PinsPanelProps } from "./PinsPanel";
-import type { PinSheetProps } from "./PinSheet";
+import type { PinSheetActions, PinSheetProps } from "./PinSheet";
 import type { MyDeletionsProps } from "./MyDeletions";
 import type { PinTypeFilterProps } from "./PinTypeFilter";
-import type { SheetActionsProps } from "./SheetActions";
 import { linkedPinId } from "./linked-pin";
 import { actOnPin, pinById } from "./menu-state";
 import { useLinkedPin } from "./useLinkedPin";
 import { usePinDeletion } from "./usePinDeletion";
-import { usePinForm } from "./usePinForm";
+import { usePinForm, type FormSites } from "./usePinForm";
 import { useShare, type PinShare } from "./useShare";
 import { usePins, type PinsLoad } from "./usePins";
 import { useSessionUser } from "./useSessionUser";
 import { visiblePins } from "./visible-pins";
+
+/** A new pin's form, from « + Ajouter » on the map. */
+export type PinAddProps = {
+  /** Changes each time focus must come back to the button; 0 once it is back. */
+  focusKey: number;
+  onAdd: () => void;
+  /** Called once the button took the focus: the request is spent. */
+  onFocused: () => void;
+};
 
 export type PinsBoard = {
   load: PinsLoad;
@@ -43,10 +50,11 @@ export type PinsBoard = {
   /** The map has moved to `focus`. */
   focused: () => void;
   selectMarker: (id: string) => void;
+  /** The form's point follows the map, under the mark at its centre. */
   placing: boolean;
-  /** `null` unless a signed-in diver can place a pin. */
+  /** `null` unless a signed-in diver can place a pin: the point under the mark, each time the map moves. */
   place: ((place: Place) => void) | null;
-  /** `null` unless a signed-in diver can place a pin: « Ajouter une épingle » in a point's menu starts a placement there. */
+  /** `null` unless a signed-in diver can place a pin: « Ajouter une épingle » in a point's menu opens a form there. */
   placeStart: ((point: Wgs84) => void) | null;
   /** « Modifier » in a pin's menu; `null` for a visitor. A pin gone meanwhile is left alone. */
   editPin: ((id: string) => void) | null;
@@ -54,21 +62,21 @@ export type PinsBoard = {
   askDeletePin: ((id: string) => void) | null;
   /** « Partager » in a pin's menu, for everyone. A pin gone meanwhile is left alone. */
   sharePin: (id: string) => void;
-  cancelPlacing: () => void;
   /** Folds the panel so the whole map can be touched. */
   fold: () => void;
+  /** Another form is in progress, such as a site's: the diver is asked to finish it first. */
+  askToFinish: () => void;
   /** A touch on the map outside any pin: the open sheet closes. */
   deselect: () => void;
-  /** `null` unless a signed-in diver can start a placement: not while placing, not while a form is open. */
+  /** `null` unless a signed-in diver can add a pin: not while a form is open or opening. */
   add: PinAddProps | null;
   /** The types shown on the map and on the pins page. */
   filter: PinTypeFilterProps;
   /** The pins page's export and, for a diver, the pins they deleted. */
-  siteId: string;
   myDeletions: MyDeletionsProps;
   /** What the map tells the diver about the pins, at its foot. */
   notice: Notice | null;
-  /** Reads the pins again after a failed read. */
+  /** Reads the pins and the sites again after a failed read. */
   retry: () => void;
   panel: PinsPanelProps;
   /** The pin the address names: one still waiting for the pins, else the open sheet, else the pin being edited. */
@@ -96,7 +104,7 @@ function sheetOf(
   pin: Pin | null,
   userId: string | null | undefined,
   actions: ReturnType<typeof panelActions>,
-  { remove, share }: { remove: SheetActionsProps["remove"]; share: PinShare },
+  { remove, share }: { remove: PinSheetActions["remove"]; share: PinShare },
 ): PinSheetProps | null {
   if (!pin) return null;
   const edit = { onEdit: () => actions.edit(pin), onMove: () => actions.move(pin), remove };
@@ -150,9 +158,9 @@ function sharePinOf(
   };
 }
 
-export function usePinsPanel(siteId: string, requestedPinId: string | null): PinsBoard {
+export function usePinsPanel(requestedPinId: string | null, sites: FormSites): PinsBoard {
   const userId = useSessionUser();
-  const { load, deleted, reload } = usePins(siteId, userId);
+  const { load, deleted, reload } = usePins(userId);
   const [state, setState] = useState(INITIAL_PANEL);
   const [types, setTypes] = useState<ReadonlySet<PinType>>(() => new Set(PIN_TYPES));
   const actions = panelActions(setState);
@@ -160,7 +168,7 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
   const pins = load.status === "loaded" ? load.pins : NO_PINS;
   const shown = visiblePins(pins, types);
   const sheetPin = shownPin(state, pins);
-  const form = usePinForm(siteId, state, reload, setState);
+  const form = usePinForm(state, reload, setState, sites);
   const sheetShare = useShare(sheetPin);
   const { remove, restoring, onRestore } = usePinDeletion(sheetPin, state, reload, setState);
 
@@ -174,20 +182,22 @@ export function usePinsPanel(siteId: string, requestedPinId: string | null): Pin
     focused: actions.focused,
     selectMarker: (id) => actOnPin(pins, id, actions.select),
     placing: state.placing !== null,
-    place: userId ? actions.place : null,
+    place: userId ? (place) => actions.place(place, sites.sites) : null,
     placeStart: userId ? actions.startPlacingAt : null,
     ...pinMenuOf(userId, pins, actions),
     sharePin: sharePinOf(pins, form !== null, actions, sheetShare.share),
-    cancelPlacing: actions.cancelPlacing,
     fold: actions.fold,
+    askToFinish: actions.askToFinish,
     deselect: actions.deselect,
     add: addOf(userId, state, form !== null, actions),
     linkedPinId: linkedPinId(waitingPinId, state),
     filter: { types, allPins: pins, onChange: setTypes },
-    siteId,
     myDeletions: { pins: deleted, disabled: restoring, onRestore },
     notice: state.notice,
-    retry: () => void reload(),
+    retry: () => {
+      void reload();
+      void sites.reload();
+    },
     panel: {
       open: state.open,
       onToggle: actions.toggle,

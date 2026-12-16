@@ -1,4 +1,4 @@
-/* On a phone, the chosen pin at the foot of the map, above the scale and the swisstopo credit. */
+/* On a phone, the chosen pin or site at the foot of the map, above the scale and the swisstopo credit. */
 .pin-summary {
   position: absolute;
   left: 8px;
@@ -43,7 +43,8 @@
   font-weight: 600;
 }
 
-.pin-summary-depth [data-source] {
+.pin-summary-depth [data-source],
+.pin-summary-depth .pin-summary-aside {
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;

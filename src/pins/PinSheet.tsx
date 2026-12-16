@@ -7,15 +7,19 @@ import { PinHead } from "./PinHead";
 import { PinSheetFacts } from "./PinSheetFacts";
 import { ShareButton } from "./ShareButton";
 import { ShareStatus } from "./ShareStatus";
-import { SheetActions, type SheetActionsProps } from "./SheetActions";
-import "./pin-sheet.css";
+import { Icon } from "../ui/Icon";
+import { SheetActions, type RemoveControl } from "../ui/SheetActions";
+import "../ui/sheet.css";
+
+/** What a signed-in diver does from a pin's sheet. */
+export type PinSheetActions = { onEdit: () => void; onMove: () => void; remove: RemoveControl };
 
 export type PinSheetProps = {
   pin: Pin;
   /** The cross: the pin is no longer chosen. */
   onClose: () => void;
   /** `null` for a visitor, who can neither edit, move nor delete, and while the session is unknown. */
-  actions: SheetActionsProps | null;
+  actions: PinSheetActions | null;
   /** A visitor is invited to sign in; not while the session is unknown, so a diver never sees it flash by. */
   invite: boolean;
   onShare: () => void;
@@ -39,7 +43,15 @@ export function PinSheet({ pin, onClose, actions, invite, onShare, shareStatus }
       {pin.note !== "" && <p className="pin-note">{pin.note}</p>}
       <p className="pin-modified">{fr.pins.modified(formatDay(pin.updatedAt), pin.authorName)}</p>
       {actions ? (
-        <SheetActions {...actions}>
+        <SheetActions
+          onEdit={actions.onEdit}
+          remove={actions.remove}
+          question={fr.deletion.confirm}
+        >
+          <button type="button" className="pin-move-pin button-secondary" onClick={actions.onMove}>
+            <Icon name="move" />
+            {fr.pins.move}
+          </button>
           <ShareButton onShare={onShare} />
         </SheetActions>
       ) : (

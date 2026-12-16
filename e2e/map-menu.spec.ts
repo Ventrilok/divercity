@@ -4,14 +4,21 @@ import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import {
-  cardPosition,
-  confirmPlacement,
   distanceM,
   formPosition,
-  placementCard,
+  placementForm,
+  settledPosition,
   startPlacement,
 } from "./placement";
-import { dragMap, holdFinger, mapBox, pressAt, readLv95, screenPosition, tapAt } from "./pointer";
+import {
+  dragMap,
+  holdFinger,
+  mapBox,
+  pressAt,
+  readWgs84AsLv95,
+  screenPosition,
+  tapAt,
+} from "./pointer";
 import { catchShare } from "./share";
 import { LONG_PRESS_SPOTS } from "./spots";
 import { expectReadyAsDiver } from "./session";
@@ -25,7 +32,7 @@ const pointMenu = (page: Page) => page.getByRole("menu", { name: fr.mapMenu.poin
 const addItem = (page: Page) => pointMenu(page).getByRole("menuitem", { name: fr.pins.add });
 const menuPoint = (page: Page) => page.locator(".menu-point");
 const POINT_ITEMS = [fr.pins.add, fr.mapMenu.measureFrom, fr.mapMenu.sharePlace];
-const placementRegion = (page: Page) => page.getByRole("region", { name: fr.placement.label });
+const newPinForm = (page: Page) => page.locator(".pin-editor");
 
 // 300 m north of the pressed spot, about 90 px above it at the initial view: open water, clear of a menu
 // that opens below the point.
@@ -72,7 +79,7 @@ test("opens the menu with a long press or a right click", async ({ browser }, te
     await expect(menuPoint(page)).toBeVisible();
     // Opening the menu reads nothing: the end of the press is not a tap.
     await expect(page.locator(".tap-marker")).toHaveCount(0);
-    await expect(placementRegion(page)).toHaveCount(0);
+    await expect(newPinForm(page)).toHaveCount(0);
     expect(await prevented).toBe(true);
   } finally {
     await diver.close();
@@ -87,14 +94,13 @@ test("adds a pin from the menu", async ({ browser }, testInfo) => {
     await pressAt(page, spot);
     await addItem(page).click();
 
-    await placementCard(page);
+    await placementForm(page);
     await expect(pointMenu(page)).toHaveCount(0);
     await expect(menuPoint(page)).toHaveCount(0);
-    // The map is still easing to the pressed point until the card shows it.
+    // The map is still easing to the pressed point until the form shows it.
     await expect
-      .poll(async () => distanceM(await cardPosition(page), spot))
+      .poll(async () => distanceM(await settledPosition(page), spot))
       .toBeLessThanOrEqual(10);
-    await confirmPlacement(page);
     expect(distanceM(await formPosition(page), spot)).toBeLessThanOrEqual(10);
   } finally {
     await diver.close();
@@ -122,7 +128,8 @@ test("closes the menu", async ({ browser }, testInfo) => {
     await expect(page.locator(".tap-marker")).toBeVisible();
 
     await openMenu(page, spot);
-    await dragMap(page, 60, 0);
+    // From above the menu, which on a phone hangs below the spot over the middle of the map.
+    await dragMap(page, 60, 0, { x: 0, y: -100 });
     await expect(pointMenu(page)).toHaveCount(0);
 
     if (mouse) {
@@ -181,7 +188,8 @@ test("keeps the swisstopo credit in view", async ({ browser }, testInfo) => {
     await page.keyboard.press("Escape");
     const credit = await page.locator(".maplibregl-ctrl-attrib").boundingBox();
     if (!credit) throw new Error("The credit is not displayed");
-    const at = { x: credit.x + 10, y: credit.y - height + 5 };
+    // Over its right end, in open water: its left end lies by the shore at Boudry plage, among divers' pins.
+    const at = { x: credit.x + credit.width - 10, y: credit.y - height + 5 };
     await pressPixel(page, at, Boolean(testInfo.project.use.hasTouch));
 
     await expect(pointMenu(page)).toBeVisible();
@@ -214,7 +222,7 @@ test("moves through the menu with the keyboard", async ({ browser }, testInfo) =
     await expect(addItem(page)).toBeFocused();
 
     await page.keyboard.press("Enter");
-    await placementCard(page);
+    await placementForm(page);
   } finally {
     await diver.close();
   }
@@ -271,8 +279,8 @@ async function centreOf(page: Page, link: string, touch: boolean): Promise<Lv95>
   const [x, y] = [map.x + map.width / 2, map.y + map.height / 2];
   await (touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
   const readout = page.getByRole("region", { name: fr.readout.label });
-  await expect(readout).toContainText("LV95");
-  return readLv95((await readout.innerText()).replace(/\s+/g, " "));
+  await expect(readout).toContainText(/\d+\.\d{5}, \d+\.\d{5}/);
+  return readWgs84AsLv95((await readout.innerText()).replace(/\s+/g, " "));
 }
 
 test("shares the pressed place", async ({ browser }, testInfo) => {
@@ -391,7 +399,7 @@ test("shows a visitor only measure and share", async ({ page }, testInfo) => {
     fr.mapMenu.measureFrom,
     fr.mapMenu.sharePlace,
   ]);
-  await expect(placementRegion(page)).toHaveCount(0);
+  await expect(newPinForm(page)).toHaveCount(0);
 });
 
 test("opens no menu while measuring or placing", async ({ browser }, testInfo) => {
@@ -409,7 +417,7 @@ test("opens no menu while measuring or placing", async ({ browser }, testInfo) =
     await pressAt(page, spot);
     await page.waitForTimeout(500);
     await expect(page.getByRole("menu")).toHaveCount(0);
-    await expect(placementRegion(page)).toBeVisible();
+    await expect(newPinForm(page)).toBeVisible();
   } finally {
     await diver.close();
   }

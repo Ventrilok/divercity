@@ -13,6 +13,7 @@ import { INITIAL_PANEL, openEditor, selectPin, type PanelState } from "./panel-s
 
 const pin: Pin = {
   id: "wreck",
+  siteId: "boudry",
   name: "Épave",
   type: "wreck",
   point: { lat: 46.9, lon: 6.8 },
@@ -110,8 +111,12 @@ describe("a deletion that failed for another reason", () => {
     expect(confirmingOf(state)).toBe(true);
   });
 
-  it("falls back to the plain failure when the database refused", () => {
-    expect(writeFailed(onSheet, "refused").notice).toBe("failed");
+  it("says a pin now more than 1 km from its site cannot be restored, instead of inviting a retry", () => {
+    expect(writeFailed(onSheet, "refused").notice).toBe("tooFar");
+  });
+
+  it("says a pin whose site was deleted cannot be restored, instead of inviting a retry", () => {
+    expect(writeFailed(onSheet, "in-use").notice).toBe("siteGone");
   });
 
   it("keeps the signed-out failure", () => {

@@ -5,6 +5,8 @@ const NOTICE_TEXT: Record<Notice, string> = {
   finishEditing: fr.pins.finishEditing,
   removed: fr.deletion.removed,
   changed: fr.deletion.changed,
+  siteGone: fr.deletion.siteGone,
+  tooFar: fr.deletion.tooFar,
   limited: fr.editor.limited,
   "signed-out": fr.editor.signedOut,
   failed: fr.editor.failed,

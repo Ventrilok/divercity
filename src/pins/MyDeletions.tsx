@@ -1,7 +1,7 @@
 import type { Pin } from "../data/pin-row";
 import { fr } from "../i18n/fr";
 import "./my-deletions.css";
-import "./pin-sheet.css";
+import "../ui/sheet.css";
 
 export type MyDeletionsProps = {
   /** The pins the diver deleted, still offline; empty for a visitor. */

@@ -22,3 +22,12 @@ describe("fr.editor.changed", () => {
     expect(fr.editor.changed("")).toContain("l'éditiez. Votre saisie est gardée");
   });
 });
+
+describe("fr.editor.noSite", () => {
+  it("has the diver close the form first, as « + Ajouter » is hidden while it is open", () => {
+    expect(fr.editor.noSite).toContain("Fermez le formulaire, puis");
+    expect(fr.editor.noSite).toContain(
+      `«\u00a0+ ${fr.add.button}\u00a0» › «\u00a0${fr.add.site}\u00a0»`,
+    );
+  });
+});

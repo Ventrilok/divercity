@@ -1,0 +1,40 @@
+/* A menu over the map, the point menu or the add menu: above the markers and the tools column, as it is
+   short-lived and holds the focus. */
+.map-menu {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 200px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.map-menu-item {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.map-menu-item:hover {
+  background: var(--surface-soft);
+}
+
+.map-menu-item:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}

@@ -2,8 +2,11 @@ import { useEffect, type RefObject } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { cardLiftPx } from "./card-lift";
 
-/** A request to centre the map on a point; each new request moves the map, even to the same point. */
-export type MapFocus = { point: { lat: number; lon: number }; key: number };
+/**
+ * A request to centre the map on a point; each new request moves the map, even to the same point. `instant` moves
+ * it at once, with no easing.
+ */
+export type MapFocus = { point: { lat: number; lon: number }; key: number; instant?: boolean };
 
 /** `ready` once the map has loaded; `roomBelow` when a card will hang under the point. */
 type FocusState = { ready: boolean; roomBelow: boolean };
@@ -22,7 +25,11 @@ export function useMapFocus(
     const map = mapRef.current;
     if (!focus || !ready || !map) return;
     const lift = roomBelow ? cardLiftPx(map.getContainer().clientHeight) : 0;
-    map.easeTo({ center: [focus.point.lon, focus.point.lat], offset: [0, -lift] });
+    map.easeTo({
+      center: [focus.point.lon, focus.point.lat],
+      offset: [0, -lift],
+      animate: !focus.instant,
+    });
     onFocused();
     // onFocused only clears the request, and the room asked comes with it: neither alone must move the map again.
   }, [mapRef, focus, ready]);

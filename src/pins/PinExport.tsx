@@ -5,9 +5,9 @@ import { downloadFile, exportFileName } from "./export-file";
 import { pinsGeoJson } from "./export-geojson";
 import "./pin-export.css";
 
-type Props = { pins: readonly Pin[]; siteId: string };
+type Props = { pins: readonly Pin[] };
 
-export function PinExport({ pins, siteId }: Props) {
+export function PinExport({ pins }: Props) {
   const empty = pins.length === 0;
   return (
     <div className="pin-export">
@@ -15,11 +15,7 @@ export function PinExport({ pins, siteId }: Props) {
         type="button"
         disabled={empty}
         onClick={() =>
-          downloadFile(
-            pinsCsv(pins),
-            "text/csv;charset=utf-8",
-            exportFileName(siteId, new Date(), "csv"),
-          )
+          downloadFile(pinsCsv(pins), "text/csv;charset=utf-8", exportFileName(new Date(), "csv"))
         }
       >
         {fr.export.csv}
@@ -31,7 +27,7 @@ export function PinExport({ pins, siteId }: Props) {
           downloadFile(
             pinsGeoJson(pins),
             "application/geo+json",
-            exportFileName(siteId, new Date(), "geojson"),
+            exportFileName(new Date(), "geojson"),
           )
         }
       >

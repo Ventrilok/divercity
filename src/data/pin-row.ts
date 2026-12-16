@@ -7,6 +7,7 @@ export type DepthSource = Database["public"]["Enums"]["depth_source"];
 
 export type Pin = {
   id: string;
+  siteId: string;
   name: string;
   type: PinType;
   point: Wgs84;
@@ -20,6 +21,7 @@ export type Pin = {
 
 /** What a diver fills in: the fields written when a pin is created. */
 export type PinFields = {
+  siteId: string;
   name: string;
   type: PinType;
   point: Wgs84;
@@ -29,11 +31,12 @@ export type PinFields = {
 };
 
 export const PIN_SELECT =
-  "id, name, type, geom, depth_m, depth_source, note, updated_at, author:profiles!pins_updated_by_fkey(display_name)";
+  "id, site_id, name, type, geom, depth_m, depth_source, note, updated_at, author:profiles!pins_updated_by_fkey(display_name)";
 
 /** The shape PIN_SELECT returns. */
 export type PinRow = {
   id: string;
+  site_id: string;
   name: string;
   type: PinType;
   geom: unknown;
@@ -49,6 +52,7 @@ export function pinFromRow(row: PinRow): Pin | null {
   if (!point) return null;
   return {
     id: row.id,
+    siteId: row.site_id,
     name: row.name,
     type: row.type,
     point,

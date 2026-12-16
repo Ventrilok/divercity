@@ -21,7 +21,6 @@ type Props = {
   seeOnMap: (pin: Pin) => ReactNode;
   /** `null` unless a signed-in diver can start a placement: it opens the map to place the pin. */
   onAdd: (() => void) | null;
-  siteId: string;
   myDeletions: MyDeletionsProps;
 };
 
@@ -44,9 +43,9 @@ function PinsPageBody({ load, pins, onRetry, seeOnMap }: BodyProps) {
   return <PinsTable pins={pins} seeOnMap={seeOnMap} />;
 }
 
-/** Every pin of the site in a table, filtered by type and sorted as the diver chooses. */
+/** Every pin in a table, filtered by type and sorted as the diver chooses. */
 export function PinsPage(props: Props) {
-  const { load, visiblePins, filter, heading, onAdd, siteId, myDeletions, ...body } = props;
+  const { load, visiblePins, filter, heading, onAdd, myDeletions, ...body } = props;
   const [order, setOrder] = useState<PinOrder>("updated");
   const all = load.status === "loaded" ? load.pins : [];
   const measured = all.filter((pin) => pin.depthSource === "measured").length;
@@ -78,7 +77,7 @@ export function PinsPage(props: Props) {
       <PinsPageBody load={load} pins={sortPins(visiblePins, order)} {...body} />
       {load.status === "loaded" && (
         <div className="pins-page-foot">
-          <PinExport pins={visiblePins} siteId={siteId} />
+          <PinExport pins={visiblePins} />
           <MyDeletions {...myDeletions} />
         </div>
       )}

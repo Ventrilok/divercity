@@ -8,6 +8,7 @@ const OTHER_ID = "22222222-2222-4222-8222-222222222222";
 
 const pin: Pin = {
   id: PIN_ID,
+  siteId: "boudry",
   name: "Épave",
   type: "wreck",
   point: { lat: 46.95, lon: 6.87 },

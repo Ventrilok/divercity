@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Lv95 } from "../src/lib/coords";
-import { readLv95, tapInView, viewAt, viewLink } from "./pointer";
+import { readWgs84AsLv95, tapInView, viewAt, viewLink } from "./pointer";
 import { expectLakeTilesServed } from "./tiles";
 import { chooseView, viewChoice } from "./views";
 
@@ -24,8 +24,8 @@ test("opens the view a link names", async ({ page }) => {
   await expect(viewChoice(page, "Photo aérienne")).toBeChecked();
   await tapInView(page, EAST_OF_C, at);
   const readout = page.getByRole("region", { name: "Lecture de la profondeur" });
-  await expect(readout).toContainText("LV95");
-  const tapped = readLv95((await readout.innerText()).replace(/\s+/g, " "));
+  await expect(readout).toContainText(/\d+\.\d{5}, \d+\.\d{5}/);
+  const tapped = readWgs84AsLv95((await readout.innerText()).replace(/\s+/g, " "));
   expect(Math.abs(tapped.e - EAST_OF_C.e)).toBeLessThanOrEqual(3);
   expect(Math.abs(tapped.n - EAST_OF_C.n)).toBeLessThanOrEqual(3);
 });

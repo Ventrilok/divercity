@@ -21,7 +21,7 @@
   margin: 0;
 }
 
-/* A pill: the depth first and large, then where it is, the LV95 coordinates greyed. */
+/* A pill: the depth first and large, then where it is, greyed. */
 .depth-readout,
 .map-bar {
   border: 0;
@@ -44,7 +44,7 @@
   font-weight: 600;
 }
 
-.depth-readout-lv95 {
+.depth-readout-position {
   color: var(--text-muted);
 }
 

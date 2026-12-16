@@ -3,19 +3,16 @@ import { PIN_SELECT, pinFromRow, type Pin, type PinFields } from "./pin-row";
 import { supabase } from "./supabase";
 import { writeResult, type WriteResult } from "./write-result";
 
-/** The live pins of a site, or null when the database cannot be read. Rows with an unreadable position are left out. */
-export async function listPins(siteId: string): Promise<Pin[] | null> {
-  const { data, error } = await supabase
-    .from("pins")
-    .select(PIN_SELECT)
-    .eq("site_id", siteId)
-    .is("deleted_at", null);
+/** Every live pin of every lake, or null when the database cannot be read. Rows with an unreadable position are left out. */
+export async function listPins(): Promise<Pin[] | null> {
+  const { data, error } = await supabase.from("pins").select(PIN_SELECT).is("deleted_at", null);
   if (error) return null;
   return data.flatMap((row) => pinFromRow(row) ?? []);
 }
 
 function rowOf(fields: PinFields) {
   return {
+    site_id: fields.siteId,
     name: fields.name,
     type: fields.type,
     geom: ewktPoint(fields.point),
@@ -26,12 +23,9 @@ function rowOf(fields: PinFields) {
 }
 
 /** Writes a new pin; a network failure is a failed write, not an exception. */
-export async function createPin(siteId: string, fields: PinFields): Promise<WriteResult> {
+export async function createPin(fields: PinFields): Promise<WriteResult> {
   try {
-    const { data, error, status } = await supabase
-      .from("pins")
-      .insert({ site_id: siteId, ...rowOf(fields) })
-      .select("id");
+    const { data, error, status } = await supabase.from("pins").insert(rowOf(fields)).select("id");
     return writeResult({ error, status, rows: data });
   } catch {
     return { status: "failed" };
@@ -71,11 +65,10 @@ export function restorePin(pin: Pin): Promise<WriteResult> {
 }
 
 /** The pins this diver deleted and that are still offline, the latest first; null when unreadable. */
-export async function listMyDeletedPins(siteId: string, userId: string): Promise<Pin[] | null> {
+export async function listMyDeletedPins(userId: string): Promise<Pin[] | null> {
   const { data, error } = await supabase
     .from("pins")
     .select(PIN_SELECT)
-    .eq("site_id", siteId)
     .eq("updated_by", userId)
     .not("deleted_at", "is", null)
     .order("deleted_at", { ascending: false });

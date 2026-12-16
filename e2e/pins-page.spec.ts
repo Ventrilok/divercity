@@ -4,6 +4,7 @@ import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { cardLiftPx } from "../src/map/card-lift";
 import { cardOnMap } from "./panel";
+import { placementForm, settledPosition } from "./placement";
 import { mapBox, viewAt, viewLink } from "./pointer";
 import { MEASURE, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
@@ -145,8 +146,9 @@ test("starts a new pin on the map from the page", async ({ browser }, testInfo) 
     await page.goto("/boudry-plage/epingles");
     await page.getByRole("button", { name: fr.pins.add }).click();
     await expect(page).toHaveURL(/\/boudry-plage(\?|$)/);
-    // The card reads the place under the fixed pin even though the map opened with the placement.
-    await expect(page.locator(".placement-card")).toContainText(fr.readout.coordinates);
+    // The form reads the place under the fixed pin even though the map opened with the form.
+    await placementForm(page);
+    await settledPosition(page);
   } finally {
     await diver.close();
   }

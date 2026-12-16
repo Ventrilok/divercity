@@ -1,25 +1,31 @@
 import { useEffect, useRef } from "react";
+import type { Site } from "../data/site-row";
 import { fr } from "../i18n/fr";
 import { DepthFields } from "./DepthFields";
 import { ConflictNotice } from "./ConflictNotice";
 import { EditorActions } from "./EditorActions";
 import type { PinDraft } from "./draft";
 import type { Editor } from "./panel-state";
-import { PositionField, type MoveControl } from "./PositionField";
+import { NoteField } from "./NoteField";
+import { PositionField, type PositionControl } from "../ui/PositionField";
+import { SiteField } from "./SiteField";
 import { TypeField } from "./TypeField";
-import "./pin-editor.css";
-import "./pin-sheet.css";
+import "../ui/editor.css";
+import "../ui/sheet.css";
 
 export type PinEditorProps = {
   editor: Editor;
+  /** Every live site, to choose the pin's from. */
+  sites: readonly Site[];
   saving: boolean;
   onChange: (draft: PinDraft) => void;
   onSave: () => void;
   onCancel: () => void;
-  move: MoveControl;
+  position: PositionControl;
 };
 
-export function PinEditor({ editor, saving, move, onChange, onSave, onCancel }: PinEditorProps) {
+export function PinEditor(props: PinEditorProps) {
+  const { editor, sites, saving, onChange, onSave, onCancel } = props;
   const title = useRef<HTMLHeadingElement>(null);
   const { draft, failure } = editor;
 
@@ -39,6 +45,12 @@ export function PinEditor({ editor, saving, move, onChange, onSave, onCancel }: 
         {editor.base ? fr.editor.editTitle : fr.editor.newTitle}
       </h3>
       <ConflictNotice editor={editor} />
+      <SiteField
+        site={draft.site}
+        sites={sites}
+        point={draft.point}
+        onChange={(site) => onChange({ ...draft, site })}
+      />
       <label className="pin-field">
         <span className="pin-label">{fr.editor.name}</span>
         <input
@@ -51,16 +63,8 @@ export function PinEditor({ editor, saving, move, onChange, onSave, onCancel }: 
       </label>
       <TypeField value={draft.type} onChange={(type) => onChange({ ...draft, type })} />
       <DepthFields draft={draft} onChange={onChange} />
-      <label className="pin-field">
-        <span className="pin-label">{fr.editor.note}</span>
-        <textarea
-          rows={3}
-          maxLength={2000}
-          value={draft.note}
-          onChange={(event) => onChange({ ...draft, note: event.target.value })}
-        />
-      </label>
-      <PositionField point={draft.point} move={move} />
+      <NoteField value={draft.note} onChange={(note) => onChange({ ...draft, note })} />
+      <PositionField point={draft.point} hint={fr.editor.follow} {...props.position} />
       <EditorActions
         failure={failure}
         saving={saving}

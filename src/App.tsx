@@ -8,6 +8,7 @@ import { listLakes } from "./data/lakes-repository";
 import type { Account } from "./data/session";
 import type { LakeTiles } from "./lib/lake-tiles";
 import { usePinsPanel } from "./pins/usePinsPanel";
+import { useSites } from "./sites/useSites";
 import { MapScreen } from "./screens/MapScreen";
 import { PinsScreen } from "./screens/PinsScreen";
 import { AboutScreen } from "./screens/AboutScreen";
@@ -99,7 +100,8 @@ function Header({ screen, account, passwordRecovery, displayName }: HeaderProps)
 export function App({ linkExpired, passwordRecovery }: AppProps) {
   const screen = useScreen();
   const [link] = useState(() => readMapLink(window.location.search));
-  const board = usePinsPanel("boudry", link.pinId);
+  const sites = useSites();
+  const board = usePinsPanel(link.pinId, sites);
   // Read once; until it arrives the map shows the basemap alone.
   const [lakes, setLakes] = useState<readonly LakeTiles[]>([]);
   useEffect(() => {
@@ -125,7 +127,15 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
         <CurrentScreen
           screen={screen}
           map={
-            <MapScreen board={board} lakes={lakes} link={link} view={view} onViewChange={setView} />
+            <MapScreen
+              board={board}
+              lakes={lakes}
+              sites={sites}
+              signedIn={account === undefined ? undefined : account !== null}
+              link={link}
+              view={view}
+              onViewChange={setView}
+            />
           }
           pins={<PinsScreen board={board} />}
           profile={

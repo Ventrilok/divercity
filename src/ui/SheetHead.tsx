@@ -1,0 +1,32 @@
+import type { ReactNode, Ref } from "react";
+import { fr } from "../i18n/fr";
+import { Icon } from "./Icon";
+import "./sheet.css";
+
+type Props = {
+  /** Above the name, such as a pin's type. */
+  kind: ReactNode;
+  name: string;
+  titleRef: Ref<HTMLHeadingElement>;
+  onClose: () => void;
+  /** Under the name, such as a site's lake. */
+  children?: ReactNode;
+};
+
+/** The top of a sheet: what it is and its name, and the cross that closes it. */
+export function SheetHead({ kind, name, titleRef, onClose, children }: Props) {
+  return (
+    <div className="pin-sheet-head">
+      <div className="pin-sheet-title">
+        <p className="pin-type">{kind}</p>
+        <h3 ref={titleRef} tabIndex={-1}>
+          {name}
+        </h3>
+        {children}
+      </div>
+      <button type="button" className="pin-close" aria-label={fr.pins.close} onClick={onClose}>
+        <Icon name="close" />
+      </button>
+    </div>
+  );
+}

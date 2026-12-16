@@ -12,6 +12,8 @@ export type TestPin = {
   depthM?: number;
   depthSource?: DepthSource;
   note?: string;
+  /** The `testPins` fixture defaults it to a test site of the test's own. */
+  siteId?: string;
 };
 
 function headers(token: string) {
@@ -28,12 +30,12 @@ function firstId(rows: unknown): string | null {
 export async function createPinAs(
   request: APIRequestContext,
   token: string,
-  pin: TestPin,
+  pin: TestPin & { siteId: string },
 ): Promise<string> {
   const response = await request.post(`${supabaseEnv().url}/rest/v1/pins`, {
     headers: { ...headers(token), Prefer: "return=representation" },
     data: {
-      site_id: "boudry",
+      site_id: pin.siteId,
       name: pin.name,
       type: pin.type,
       geom: ewktPoint(lv95ToWgs84(pin.at)),
@@ -58,7 +60,7 @@ export async function pinIdByName(
 ): Promise<string> {
   const response = await request.get(`${supabaseEnv().url}/rest/v1/pins`, {
     headers: headers(token),
-    params: { site_id: "eq.boudry", deleted_at: "is.null", name: `eq.${name}`, select: "id" },
+    params: { deleted_at: "is.null", name: `eq.${name}`, select: "id" },
   });
   if (!response.ok()) throw new Error(`Pin read failed: ${response.status()}`);
   const id = firstId(await response.json());
@@ -103,7 +105,6 @@ export async function removeStaleTestPins(
   const response = await request.patch(`${supabaseEnv().url}/rest/v1/pins`, {
     headers: headers(token),
     params: {
-      site_id: "eq.boudry",
       deleted_at: "is.null",
       name: `match. ${size} [0-9]{13}$`,
     },

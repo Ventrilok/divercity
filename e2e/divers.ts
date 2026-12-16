@@ -1,9 +1,10 @@
 import { request, type Browser, type Page, type TestInfo } from "@playwright/test";
 
 export type Size = "phone" | "tablet" | "desktop";
-// "a" does the gestures on screen. "b" and "c" create pins through the API: one account may write 60 times per
-// 10 minutes, and the suite writes more than that, so the spec files are split between the two.
-export type Role = "a" | "b" | "c";
+// "a" does the gestures on screen. "b" to "e" create pins through the API: one account may write 60 times per
+// 10 minutes, and one size's run writes about three times that, so the spec files are split between them, each
+// diver well under 60 (about 40 at most).
+export type Role = "a" | "b" | "c" | "d" | "e";
 
 export const TEST_PASSWORD = "e2e-plongee-2026";
 
@@ -20,7 +21,7 @@ export function newDiver(tag: string): Diver {
   return { email: `${displayName}@example.test`, password: TEST_PASSWORD, displayName };
 }
 
-export function sizeOf(testInfo: TestInfo): Size {
+export function sizeOf(testInfo: Pick<TestInfo, "project">): Size {
   const name = testInfo.project.name.replace(/^setup-/, "");
   if (name === "phone" || name === "tablet" || name === "desktop") return name;
   throw new Error(`Unknown project: ${testInfo.project.name}`);

@@ -14,7 +14,7 @@ test.beforeEach(async ({ request }) => {
 test("opens the pin a link names, for a visitor", async ({ browser, page, testPins }, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Lien ${size} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "e");
   try {
     const id = await testPins.create(diver.token, { name, type: "wreck", at: SPOTS.link[size] });
     await page.goto(`/?pin=${id}`);
@@ -35,7 +35,7 @@ test("says when a linked pin no longer exists", async ({ page }) => {
 test("shares the link of a pin", async ({ browser, context, page, testPins }, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Partage ${size} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "e");
   try {
     const id = await testPins.create(diver.token, { name, type: "wreck", at: SPOTS.link[size] });
     const link = `${String(testInfo.project.use.baseURL)}/boudry-plage?pin=${id}`;
@@ -79,7 +79,7 @@ test("shares the link of a pin", async ({ browser, context, page, testPins }, te
 test("names the open pin in the address", async ({ browser, page, testPins }, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Adresse ${size} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "e");
   try {
     const id = await testPins.create(diver.token, { name, type: "wreck", at: SPOTS.link[size] });
     await page.goto(`/?pin=${id}`);
@@ -101,7 +101,7 @@ test("does not bring a pin's share status back after another pin", async ({
   test.skip(sizeOf(testInfo) !== "desktop", "The copy confirmation is the desktop path");
   const stamp = Date.now();
   const [nameA, nameB] = [`Statut A ${stamp}`, `Statut B ${stamp}`];
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "e");
   try {
     const idA = await testPins.create(diver.token, {
       name: nameA,

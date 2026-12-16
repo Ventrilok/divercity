@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver } from "./divers";
 import { expect, test } from "./fixtures";
+import { expectClearOfMapCorners } from "./layout";
 import { tapInView, viewAt, viewLink, type Box } from "./pointer";
 import { startPlacement } from "./placement";
 import { MEASURE } from "./spots";
@@ -62,7 +63,6 @@ const SELECTORS = [
   ".view-switcher",
   ".depth-readout",
   ".measure-bar",
-  ".placement-card",
 ];
 
 async function expectNoOverlap(page: Page, state: string) {
@@ -109,8 +109,11 @@ test("keeps the map tools apart", async ({ browser }, testInfo) => {
 
     await page.getByRole("button", { name: fr.measure.start }).click();
     await startPlacement(page);
-    await expect(page.locator(".placement-card")).toContainText(fr.readout.coordinates);
+    // With a form open, a phone's map is short: the credit stays visible, clear of the tools, and the pin fixed at
+    // the map's centre stays clear of its buttons and credit.
+    await expect(page.getByText(fr.attribution)).toBeVisible();
     await expectNoOverlap(page, "placing");
+    await expectClearOfMapCorners(page, page.locator(".placement-pin"));
   } finally {
     await diver.close();
   }

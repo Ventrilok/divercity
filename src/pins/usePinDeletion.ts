@@ -12,7 +12,7 @@ import {
   writeStarted,
 } from "./deletion-state";
 import type { PanelState } from "./panel-state";
-import type { RemoveControl } from "./SheetActions";
+import type { RemoveControl } from "../ui/SheetActions";
 
 type SetPanel = Dispatch<SetStateAction<PanelState>>;
 

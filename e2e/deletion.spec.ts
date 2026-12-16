@@ -3,6 +3,7 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { chosenPinOf, CLOSE_SHEET, openPinSheet, sheetOf } from "./panel";
+import { addButtonOf } from "./placement";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -38,7 +39,7 @@ test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
       .filter({ hasText: fr.deletion.removed });
     await expect(notice).toBeVisible();
     await expect(notice).toBeInViewport();
-    await expect(diver.page.getByRole("button", { name: fr.pins.add })).toBeFocused();
+    await expect(addButtonOf(diver.page)).toBeFocused();
     await expect(
       diver.page.locator(".map-area").getByRole("button", { name: new RegExp(name) }),
     ).toHaveCount(0);

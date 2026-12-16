@@ -4,6 +4,7 @@ import { changedFields } from "./changed-fields";
 
 const pin: Pin = {
   id: "wreck",
+  siteId: "boudry",
   name: "Épave",
   type: "wreck",
   point: { lat: 46.9, lon: 6.8 },

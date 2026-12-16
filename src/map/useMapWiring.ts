@@ -4,13 +4,12 @@ import type { Wgs84 } from "../lib/coords";
 import type { MapLayer } from "../lib/map-link";
 import type { MapCard } from "./AnchoredCard";
 import type { MapMarker } from "./MapMarkers";
-import { useCentreReading } from "./useCentreReading";
+import { useCentreReading, type MapFollow } from "./useCentreReading";
 import { useDepthReading } from "./useDepthReading";
 import { useMapClick } from "./useMapClick";
 import { useMapFocus, type MapFocus } from "./useMapFocus";
 import { useMarkerSelect } from "./useMarkerSelect";
 import { useMeasure } from "./useMeasure";
-import { usePlacement, type MapPlace } from "./usePlacement";
 import type { PinMenu } from "./usePointItems";
 import { usePointMenu } from "./usePointMenu";
 
@@ -18,11 +17,9 @@ type Wiring = {
   markers: readonly MapMarker[];
   focus: MapFocus | null;
   onFocused: () => void;
-  placing: boolean;
+  follow: MapFollow | null;
   onMarkerSelect: (id: string) => void;
-  onPlace: ((place: MapPlace) => void) | null;
   onPlaceStart: ((point: Wgs84) => void) | null;
-  onPlacingCancel: () => void;
   onMapTap: () => void;
   onMeasureStart: () => void;
   pinMenu: PinMenu | null;
@@ -30,7 +27,7 @@ type Wiring = {
   card: MapCard | null;
 };
 
-/** What the map does with a tap, a press, a placement and a measure, and what it reads under the cursor. */
+/** What the map does with a tap, a press, a point following it and a measure, and what it reads under the cursor. */
 /** `ready` once the map has loaded: before, it can neither move nor be read. */
 export function useMapWiring(
   mapRef: RefObject<MapRef | null>,
@@ -38,14 +35,14 @@ export function useMapWiring(
   layer: MapLayer,
   ready: boolean,
 ) {
-  const { markers, focus, placing, onMarkerSelect, onPlace, onPlacingCancel, onMapTap } = wiring;
+  const { markers, focus, follow, onMarkerSelect, onMapTap } = wiring;
   const { onPlaceStart, onMeasureStart, pinMenu, onPinShare } = wiring;
+  const placing = follow !== null;
   const measure = useMeasure(placing);
   const { reading, readAt } = useDepthReading(placing || measure.active);
-  const centreReading = useCentreReading(mapRef, placing && ready);
+  useCentreReading(mapRef, follow, ready);
   const roomBelow = wiring.card !== null && !placing;
   useMapFocus(mapRef, focus, { ready, roomBelow }, wiring.onFocused);
-  const { placeAtCentre } = usePlacement(mapRef, { placing, onPlace, onCancel: onPlacingCancel });
   const pressable = !placing && !measure.active;
   const pointMenu = usePointMenu(mapRef, {
     pressable,
@@ -60,12 +57,13 @@ export function useMapWiring(
   const select = useMarkerSelect(markers, measure, onMarkerSelect);
   // The click a browser may send at the end of a long press on a pin, while it is still held, is not a tap.
   const onSelect = (id: string) => !pointMenu.isHeld() && select(id);
-  const mapClick = useMapClick({ placing, measure, readAt, onMapTap });
+  const panTo = (point: Wgs84) => mapRef.current?.easeTo({ center: [point.lon, point.lat] });
+  const mapClick = useMapClick({ placing, measure, readAt, onMapTap, panTo });
   // Some browsers end a long press with a click, while the finger's point is still held: it is not a tap.
   const onClick = (event: MapMouseEvent) => {
     if (pointMenu.held) return;
     pointMenu.clearShare();
     mapClick(event);
   };
-  return { measure, reading, readAt, centreReading, placeAtCentre, pointMenu, onSelect, onClick };
+  return { measure, reading, readAt, pointMenu, onSelect, onClick };
 }

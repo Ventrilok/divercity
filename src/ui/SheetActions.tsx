@@ -1,34 +1,32 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { fr } from "../i18n/fr";
-import { Icon } from "../ui/Icon";
 import { DeleteConfirm } from "./DeleteConfirm";
+import { Icon } from "./Icon";
 import { MoreButton } from "./MoreButton";
 
 export type RemoveControl = {
   confirming: boolean;
-  /** The deletion of this pin is under way. */
+  /** The deletion is under way. */
   removing: boolean;
   onAsk: () => void;
   onKeep: () => void;
   onRemove: () => void;
 };
 
-export type SheetActionsProps = {
+type Props = {
   onEdit: () => void;
-  onMove: () => void;
   remove: RemoveControl;
+  /** Asked before deleting, such as « Supprimer cette épingle ? ». */
+  question: string;
+  /** Between "Edit" and "…", such as "Move" and the share button. */
+  children?: ReactNode;
 };
 
 /**
- * "Edit", "Move", the share button and "Delete", or the question that replaces them. "Delete" waits behind "…".
+ * "Edit", the sheet's own buttons and "Delete", or the question that replaces them. "Delete" waits behind "…".
  * After "Keep", the keyboard goes back to "Delete".
  */
-export function SheetActions({
-  onEdit,
-  onMove,
-  remove,
-  children,
-}: SheetActionsProps & { children: ReactNode }) {
+export function SheetActions({ onEdit, remove, question, children }: Props) {
   const askButton = useRef<HTMLButtonElement>(null);
   const kept = useRef(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -43,6 +41,7 @@ export function SheetActions({
   if (confirming) {
     return (
       <DeleteConfirm
+        question={question}
         removing={remove.removing}
         onRemove={remove.onRemove}
         onKeep={() => {
@@ -57,10 +56,6 @@ export function SheetActions({
       <button type="button" className="pin-edit button-inverse" onClick={onEdit}>
         <Icon name="edit" />
         {fr.pins.edit}
-      </button>
-      <button type="button" className="pin-move-pin button-secondary" onClick={onMove}>
-        <Icon name="move" />
-        {fr.pins.move}
       </button>
       {children}
       <MoreButton open={moreOpen} onToggle={() => setMoreOpen(!moreOpen)} />
