@@ -108,7 +108,7 @@ test("keeps the sheet while measuring and closes it once the measure is off", as
     await marker.click();
     await expect(marker).toHaveAttribute("data-selected", "true");
 
-    const measureButton = page.getByRole("button", { name: fr.measure.start });
+    const measureButton = page.getByRole("button", { name: fr.measure.start, exact: true });
     await measureButton.click();
     await touchBareWater(page, size);
     await expect(page.getByRole("region", { name: fr.measure.label })).toContainText(fr.measure.to);

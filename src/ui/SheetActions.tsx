@@ -17,6 +17,8 @@ type Props = {
   remove: RemoveControl;
   /** Asked before deleting, such as « Supprimer cette épingle ? ». */
   question: string;
+  /** Before "Edit", such as "Measure from here". */
+  before?: ReactNode;
   /** Between "Edit" and "Delete", such as "Move" and the share button. */
   children?: ReactNode;
 };
@@ -25,7 +27,7 @@ type Props = {
  * "Edit", the sheet's own buttons and "Delete", or the question that replaces them.
  * After "Keep", the keyboard goes back to "Delete".
  */
-export function SheetActions({ onEdit, remove, question, children }: Props) {
+export function SheetActions({ onEdit, remove, question, before, children }: Props) {
   const askButton = useRef<HTMLButtonElement>(null);
   const kept = useRef(false);
   const { confirming } = remove;
@@ -51,6 +53,7 @@ export function SheetActions({ onEdit, remove, question, children }: Props) {
   }
   return (
     <div className="pin-actions">
+      {before}
       <button type="button" className="pin-edit button-inverse" onClick={onEdit}>
         <Icon name="edit" />
         {fr.pins.edit}

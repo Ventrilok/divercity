@@ -14,6 +14,30 @@ export type BottomReading =
       toDepthM: number | null;
     };
 
+/** The depths under both ends and the length along the bottom between them. */
+async function bottomBetween(from: Wgs84, to: Wgs84): Promise<BottomReading> {
+  const sampled = samplePoints(from, to);
+  const depthsM = await Promise.all(sampled.map(readDepth));
+  return {
+    status: "done",
+    alongBottomM: alongBottomM(sampled, depthsM),
+    fromDepthM: depthsM[0] ?? null,
+    toDepthM: depthsM[depthsM.length - 1] ?? null,
+  };
+}
+
+/** While a measure is on, Escape ends it. */
+function useFinishOnEscape(active: boolean, finish: () => void) {
+  useEffect(() => {
+    if (!active) return;
+    const finishOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") finish();
+    };
+    window.addEventListener("keydown", finishOnEscape);
+    return () => window.removeEventListener("keydown", finishOnEscape);
+  }, [active]);
+}
+
 /** Measure mode of the map: the points tapped, what they measure, and Escape to leave. */
 export function useMeasure(placing: boolean) {
   const [active, setActive] = useState(false);
@@ -40,14 +64,7 @@ export function useMeasure(placing: boolean) {
     if (placing) finish();
   }
 
-  useEffect(() => {
-    if (!active) return;
-    const finishOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") finish();
-    };
-    window.addEventListener("keydown", finishOnEscape);
-    return () => window.removeEventListener("keydown", finishOnEscape);
-  }, [active]);
+  useFinishOnEscape(active, finish);
 
   const add = (point: Wgs84) => {
     const next = addMeasurePoint(points, point);
@@ -61,17 +78,26 @@ export function useMeasure(placing: boolean) {
   const readBottom = (from: Wgs84, to: Wgs84) => {
     const mine = request.current;
     setBottom({ status: "reading" });
-    const sampled = samplePoints(from, to);
-    void Promise.all(sampled.map(readDepth)).then((depthsM) => {
-      if (request.current !== mine) return;
-      setBottom({
-        status: "done",
-        alongBottomM: alongBottomM(sampled, depthsM),
-        fromDepthM: depthsM[0] ?? null,
-        toDepthM: depthsM[depthsM.length - 1] ?? null,
-      });
+    void bottomBetween(from, to).then((reading) => {
+      if (request.current === mine) setBottom(reading);
     });
   };
 
-  return { active, points, measurement, bottom, start: () => setActive(true), finish, add };
+  // A new measure from this point, even when one was under way: « Mesurer depuis ici » never ends the last one.
+  const startAt = (point: Wgs84) => {
+    finish();
+    setPoints({ from: point, to: null });
+    setActive(true);
+  };
+
+  return {
+    active,
+    points,
+    measurement,
+    bottom,
+    start: () => setActive(true),
+    startAt,
+    finish,
+    add,
+  };
 }

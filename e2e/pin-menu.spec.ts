@@ -3,7 +3,7 @@ import { fr } from "../src/i18n/fr";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { chosenPinOf } from "./panel";
+import { chosenPinOf, sheetOf, showWholeSheet } from "./panel";
 import { holdFinger, mapBox, screenPositionInView, viewAt, viewLink } from "./pointer";
 import type { TestPin } from "./pins-api";
 import { expectReadyAsDiver } from "./session";
@@ -54,9 +54,8 @@ async function openOnPin(
   return { diver, page: diver.page, name, spot, id, siteId };
 }
 
-// A right click with a mouse, a long press on a touch screen, on the drop of the marker once the map is still:
-// two reads of its place, 100 ms apart, agree.
-async function pressPin(page: Page, marker: Locator): Promise<void> {
+// The centre of the marker's drop once the map is still: two reads of its place, 100 ms apart, agree.
+async function stillDropOf(marker: Locator): Promise<{ x: number; y: number }> {
   const drop = marker.locator(".pin-marker-shape");
   let box = await drop.boundingBox();
   await expect
@@ -70,7 +69,12 @@ async function pressPin(page: Page, marker: Locator): Promise<void> {
     )
     .toBe(true);
   if (!box) throw new Error("The marker is not displayed");
-  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+// A right click with a mouse, a long press on a touch screen, on the drop of the marker once the map is still.
+async function pressPin(page: Page, marker: Locator): Promise<void> {
+  const at = await stillDropOf(marker);
   if (test.info().project.use.hasTouch) await holdFinger(page, at);
   else await page.mouse.click(at.x, at.y, { button: "right" });
 }
@@ -189,6 +193,30 @@ test("measures from a pin", async ({ browser, testSites, testPins }, testInfo) =
     await expect(bar).toContainText(fr.measure.again);
     const flatM = Number(/(\d+) m à plat/.exec(await bar.innerText())?.[1]);
     expect(Math.abs(flatM - 60)).toBeLessThanOrEqual(2);
+  } finally {
+    await diver.close();
+  }
+});
+
+test("measures from the pin sheet", async ({ browser, page, testSites, testPins }, testInfo) => {
+  const { diver, name, id } = await openOnPin(browser, testInfo, { testSites, testPins });
+  try {
+    await page.goto(`/?pin=${id}`);
+    await showWholeSheet(page, name);
+    const measure = sheetOf(page).locator(".pin-actions button").first();
+    await expect(measure).toHaveText(fr.mapMenu.measureFrom);
+    await measure.click();
+    const bar = page.getByRole("region", { name: fr.measure.label });
+    await expect(bar).toContainText(fr.measure.to);
+    await expect(measure).toBeHidden();
+
+    // Beside the pin, where nothing covers the map any more.
+    const { x, y } = await stillDropOf(markerOf(page, name));
+    await (testInfo.project.use.hasTouch
+      ? page.touchscreen.tap(x + 150, y)
+      : page.mouse.click(x + 150, y));
+    await expect(bar).toContainText(fr.measure.again);
+    await expect(bar).toContainText(/\d+ m à plat/);
   } finally {
     await diver.close();
   }

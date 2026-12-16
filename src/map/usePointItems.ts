@@ -12,7 +12,7 @@ export type PinMenu = { onEdit: (id: string) => void; onAskDelete: (id: string) 
 
 export type PointActions = {
   layer: MapLayer;
-  measure: { start: () => void; add: (point: Wgs84) => void };
+  measure: { startAt: (point: Wgs84) => void };
   /** Called when a measure starts, as with the measure button. */
   onMeasureStart: () => void;
   /** `null` for a visitor, who cannot place a pin. */
@@ -37,8 +37,7 @@ export function usePointItems(mapRef: RefObject<MapRef | null>, actions: PointAc
     void shareOrCopy(fr.mapMenu.shareTitle, url).then(setShareStatus);
   };
   const measureFrom = (point: Wgs84) => {
-    measure.start();
-    measure.add(point);
+    measure.startAt(point);
     onMeasureStart();
   };
 
@@ -63,5 +62,5 @@ export function usePointItems(mapRef: RefObject<MapRef | null>, actions: PointAc
       { label: fr.mapMenu.sharePlace, onChoose: () => share(point) },
     ];
   };
-  return { itemsFor, shareStatus, clearShare: () => setShareStatus(null) };
+  return { itemsFor, measureFrom, shareStatus, clearShare: () => setShareStatus(null) };
 }

@@ -75,6 +75,8 @@ export function MapScreen(props: MapScreenProps) {
           card={place.mapCard ?? onMap.card}
           {...onMap.mapProps}
           onMeasureStart={onMap.onMeasureStart}
+          measureFrom={board.measureFrom}
+          onMeasuredFrom={board.measured}
           lakes={lakes}
           initialCamera={start.camera}
           initialLayer={start.layer}
