@@ -1,16 +1,16 @@
-# Administration des épingles
+# Pin administration
 
-L'administrateur est le propriétaire du projet Supabase, dans le tableau de bord en ligne. L'éditeur SQL
-y agit en tant que `postgres` : aucune règle d'accès (RLS) ne s'applique, et la limite d'écriture ne le
-concerne pas. Ses changements entrent quand même dans l'historique, avec un auteur vide, puisqu'aucun
-plongeur n'est connecté. Seule exception : une modification qui ne touche que des colonnes fermées aux
-plongeurs (le site, les auteurs, les dates de création et de modification) n'ajoute aucune ligne à
-l'historique.
+The administrator is the owner of the Supabase project, in the online dashboard. The SQL editor
+acts there as `postgres`: no access rule (RLS) applies, and the write limit does not
+apply to it. Its changes still enter the history, with an empty author, since no
+diver is signed in. The one exception: a change that only touches columns closed to
+divers (the site, the authors, the creation and modification dates) adds no row to
+the history.
 
-## Lire l'historique d'une épingle
+## Reading a pin's history
 
-Chaque création, modification et suppression d'une épingle ajoute une ligne à l'historique, avec une copie
-complète de l'épingle à ce moment (la colonne `snapshot`). Remplacez l'identifiant par celui de l'épingle :
+Every creation, edit and deletion of a pin adds a row to the history, with a full copy
+of the pin at that moment (the `snapshot` column). Replace the identifier with the pin's:
 
 ```sql
 select id, action, changed_by, changed_at, snapshot
@@ -19,19 +19,19 @@ where pin_id = '00000000-0000-0000-0000-000000000000'
 order by changed_at, id;
 ```
 
-`action` vaut `create`, `update` ou `delete`. `changed_by` est l'identifiant du plongeur, vide seulement si le
-changement vient de l'éditeur SQL. Un compte supprimé garde ses lignes, sous le nom « divers-N ». Les lignes écrites dans une même
-transaction ont la même heure : le tri par `id` les garde dans l'ordre.
+`action` is `create`, `update` or `delete`. `changed_by` is the diver's identifier, empty only if the
+change comes from the SQL editor. A deleted account keeps its rows, under the name « divers-N ». Rows written in the same
+transaction have the same time: sorting by `id` keeps them in order.
 
-## Restaurer une version
+## Restoring a version
 
-Un plongeur remet lui-même en ligne une épingle qu'il a supprimée, depuis « Mes suppressions » en bas de la
-liste des épingles : l'historique montre alors une ligne `update` à son nom. La requête ci-dessous sert pour le
-reste : une épingle supprimée par un autre plongeur ou par un compte supprimé depuis, ou le retour à une version
-plus ancienne.
+A diver puts back online a pin they deleted themselves, from « Mes suppressions » at the bottom of the
+pin list: the history then shows an `update` row in their name. The query below is for
+everything else: a pin deleted by another diver or by an account deleted since, or a return to an
+older version.
 
-Repérez dans l'historique la ligne dont la copie est celle à retrouver, puis remplacez `123` par son
-`id`. L'épingle reprend alors le contenu de cette version, y compris sa suppression éventuelle :
+Find in the history the row whose copy is the one to bring back, then replace `123` with its
+`id`. The pin then takes the content of that version, including its deletion if any:
 
 ```sql
 update public.pins as pin
@@ -43,73 +43,73 @@ where revision.id = 123 and pin.id = revision.pin_id
 returning pin.id, pin.name, pin.deleted_at;
 ```
 
-La requête renvoie l'épingle restaurée (identifiant, nom, date de suppression vide si elle est visible) :
-vérifiez que c'est la bonne. Si elle ne renvoie aucune ligne, l'`id` de version était faux et rien n'a
-changé.
+The query returns the restored pin (identifier, name, deletion date empty if it is visible):
+check that it is the right one. If it returns no row, the version `id` was wrong and nothing
+changed.
 
-La restauration est elle-même un changement, inscrit dans l'historique sans auteur : une ligne `update` en
-général. Mais restaurer, sur une épingle visible, une version où elle était supprimée la supprime de
-nouveau et ajoute une ligne `delete`. Cette requête est testée mot pour mot par
+The restoration is itself a change, recorded in the history without an author: an `update` row
+in general. But restoring, on a visible pin, a version where it was deleted deletes it
+again and adds a `delete` row. This query is tested word for word by
 `supabase/tests/administration.test.sql`.
 
-## Bloquer un compte
+## Blocking an account
 
-Dans le tableau de bord : Authentification, Utilisateurs, puis « Ban user » sur le compte. Une session déjà
-ouverte reste valable jusqu'à une heure ; le blocage joue pleinement ensuite.
+In the dashboard: Authentication, Users, then « Ban user » on the account. A session that is already
+open stays valid for up to an hour; the block takes full effect after that.
 
-## Supprimer un compte à la demande du plongeur
+## Deleting an account at the diver's request
 
-Le plongeur le fait lui-même dans « Mon compte ». Depuis le tableau de bord (Authentification, Utilisateurs,
-« Delete user »), le résultat est le même : ce n'est pas une suppression douce. Ce qui se passe :
+The diver does it themselves in « Mon compte ». From the dashboard (Authentication, Users,
+« Delete user »), the result is the same: this is not a soft deletion. What happens:
 
-- Ses épingles restent sur la carte, et gardent son identifiant comme auteur.
-- Son profil reste, renommé « divers-N » et marqué comme compte supprimé ; N est unique.
-- Ses lignes d'historique restent, sous ce nom.
-- Aucune ligne n'est ajoutée à l'historique.
-- Ses sessions sont supprimées. Son jeton d'accès, valable jusqu'à une heure, ne peut plus rien écrire.
-- Les copies de versions (la colonne `snapshot`) contiennent encore l'identifiant interne du compte. Il ne mène
-  plus qu'à « divers-N » : ce n'est ni un nom ni une adresse e-mail.
+- Their pins stay on the map, and keep their identifier as author.
+- Their profile stays, renamed « divers-N » and marked as a deleted account; N is unique.
+- Their history rows stay, under that name.
+- No row is added to the history.
+- Their sessions are deleted. Their access token, valid for up to an hour, can no longer write anything.
+- The copies of versions (the `snapshot` column) still contain the account's internal identifier. It leads
+  only to « divers-N »: it is neither a name nor an email address.
 
-## Avant la mise en ligne : comptes
+## Before going live: accounts
 
-Contrôles à faire sur le projet Supabase hébergé avant d'ouvrir les inscriptions (étape 7).
+Checks to run on the hosted Supabase project before opening sign-ups (stage 7).
 
-**Base de données**
+**Database**
 
-- `supabase db push` accepte les déclencheurs sur `auth.users` et la fonction `delete_my_account`.
-- Essai en ligne : inscrire un plongeur de test, puis le supprimer depuis le site. Il faut obtenir un profil
-  « divers-N », plus aucune session, un ancien jeton refusé (403) sur les épingles, et plus de lignes dans le
-  journal d'audit du compte. Les règles RLS de `auth.audit_log_entries` peuvent rendre cette purge sans effet,
-  sans erreur : le vérifier.
-- `lower('ÉLODIE')` donne `élodie` en ligne comme en local (unicité sans tenir compte des majuscules).
-- `normalize('Ｍarin', nfkc)` donne `Marin` en ligne comme en local (unicité sans tenir compte des variantes de
-  lettres).
-- Un profil refusé par la base à l'inscription se lit toujours « Ce pseudonyme n'a pas pu être enregistré ».
+- `supabase db push` accepts the triggers on `auth.users` and the `delete_my_account` function.
+- Online test: sign up a test diver, then delete them from the site. The expected result is a « divers-N »
+  profile, no session left, an old token refused (403) on the pins, and no more rows in the
+  account's audit log. The RLS rules on `auth.audit_log_entries` can make this purge a no-op,
+  without an error: check it.
+- `lower('ÉLODIE')` gives `élodie` online as locally (case-insensitive uniqueness).
+- `normalize('Ｍarin', nfkc)` gives `Marin` online as locally (uniqueness regardless of letter
+  variants).
+- A profile refused by the database at sign-up always reads « Ce pseudonyme n'a pas pu être enregistré ».
 
-**Réglages Authentification**
+**Authentication settings**
 
-- Confirmation de l'adresse activée.
-- Mot de passe : 8 caractères au moins, sans règle de composition.
-- « Secure password change » désactivé, ou vérifier que le lien de réinitialisation enregistre bien le mot de passe.
-- Durée de validité des liens e-mail : 3600 s. Durée du jeton d'accès (JWT) : 3600 s.
-- Connexions anonymes désactivées. Contrôle des mots de passe divulgués désactivé.
-- Délai entre deux e-mails à la même adresse : 60 s.
-- URL du site et liste des redirections autorisées : `https://divercity.me/`, avec le retour par fragment
+- Address confirmation enabled.
+- Password: at least 8 characters, no composition rule.
+- « Secure password change » disabled, or check that the reset link does save the password.
+- Validity of email links: 3600 s. Access token (JWT) lifetime: 3600 s.
+- Anonymous sign-ins disabled. Leaked-password check disabled.
+- Delay between two emails to the same address: 60 s.
+- Site URL and list of allowed redirects: `https://divercity.me/`, with the return by fragment
   (`#access_token=…`).
-- CAPTCHA exigé aussi sur `/resend`.
-- L'e-mail du lien magique reste le modèle anglais par défaut de Supabase : plus personne ne le reçoit.
-- E-mail de confirmation (« Confirm signup ») : il contient un code, plus de lien. Coller
-  `supabase/templates/confirmation.html` et le sujet « Votre code pour DiverCity » dans le tableau de bord au moment
-  de publier la version qui l'introduit (pas avant : l'ancien site attend un lien ; pas après : le nouveau attend un
-  code). Longueur du code (« Email OTP length ») : 6 chiffres attendus, le site accepte de 6 à 10.
+- CAPTCHA required on `/resend` too.
+- The magic-link email stays Supabase's default English template: nobody receives it any more.
+- Confirmation email (« Confirm signup »): it contains a code, no longer a link. Paste
+  `supabase/templates/confirmation.html` and the subject « Votre code pour DiverCity » into the dashboard when
+  publishing the release that introduces it (not before: the old site expects a link; not after: the new one expects a
+  code). Code length (« Email OTP length »): 6 digits expected, the site accepts 6 to 10.
 
-**Envoi des e-mails**
+**Sending emails**
 
-- Brancher un SMTP avant d'ouvrir les inscriptions : sans lui, une adresse inconnue reçoit une erreur et une
-  adresse connue « envoyé », ce qui révèle quelles adresses ont un compte.
-- Le plafond horaire d'e-mails : une fois atteint, « Mot de passe oublié » répond « envoyé ».
-- Réponse en ligne à une inscription sur une adresse déjà confirmée (200 sans identité, ou 422) : le site répond
-  « Cette adresse a déjà un compte » dans les deux cas. Choix du propriétaire (2026-12-13) : n'importe qui peut
-  ainsi savoir si une adresse a un compte.
-- Les antivirus et filtres de messagerie (Outlook) peuvent ouvrir un lien à usage unique avant le plongeur : si
-  des plongeurs signalent des liens expirés, c'est la première piste.
+- Connect an SMTP before opening sign-ups: without it, an unknown address gets an error and a known
+  address gets « envoyé », which reveals which addresses have an account.
+- The hourly email cap: once reached, « Mot de passe oublié » answers « envoyé ».
+- Online response to a sign-up on an already confirmed address (200 with no identity, or 422): the site answers
+  « Cette adresse a déjà un compte » in both cases. Owner's choice (13 December 2026): anyone can
+  thus find out whether an address has an account.
+- Antivirus software and mail filters (Outlook) can open a single-use link before the diver does: if
+  divers report expired links, this is the first lead.
