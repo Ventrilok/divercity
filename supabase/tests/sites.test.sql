@@ -1,70 +1,228 @@
 begin;
-select plan(17);
+select plan(42);
 
-insert into auth.users (id, email)
-values ('11111111-1111-1111-1111-111111111111', 'a@example.test');
+-- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
+insert into auth.users (id, email) values
+  ('11111111-1111-1111-1111-111111111111', 'a@example.test'),
+  ('22222222-2222-2222-2222-222222222222', 'b@example.test'),
+  ('33333333-3333-3333-3333-333333333333', 'c@example.test');
 
-select has_table('public', 'sites', 'the sites table exists');
+select columns_are(
+  'public', 'sites',
+  array['id', 'name', 'lake_id', 'entry', 'created_by', 'updated_by', 'created_at', 'updated_at', 'deleted_at',
+        'description'],
+  'sites has the 10 designed columns'
+);
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.sites'::regclass),
   'row level security is enabled on sites'
 );
-select policies_are('public', 'sites', array['Everyone reads sites'], 'sites has only the read policy');
+select policies_are(
+  'public', 'sites',
+  array['Visitors read live sites', 'Divers read all sites', 'Divers create sites', 'Divers edit live sites',
+        'Deleted accounts create no sites', 'Deleted accounts edit no sites'],
+  'sites has the six expected policies'
+);
 select table_privs_are('public', 'sites', 'anon', array['SELECT'], 'visitors can only select sites');
 select table_privs_are(
-  'public', 'sites', 'authenticated', array['SELECT'], 'divers can only select sites'
+  'public', 'sites', 'authenticated', array['SELECT'], 'divers can only select sites table-wide'
+);
+-- The trigger fires on exactly the columns a diver may edit
+select set_eq(
+  $$select a.attname::text from pg_trigger t
+    join pg_attribute a on a.attrelid = t.tgrelid and a.attnum = any(t.tgattr::int2[])
+    where t.tgrelid = 'public.sites'::regclass and t.tgname = 'stamp_site'$$,
+  $$select attname::text from pg_attribute
+    where attrelid = 'public.sites'::regclass and attnum > 0 and not attisdropped
+      and has_column_privilege('authenticated', attrelid, attnum, 'UPDATE')$$,
+  'stamp_site fires on every column a diver may edit'
+);
+
+-- Boudry row. Divers may move its entry, so only the migrated name and lake are checked.
+select results_eq(
+  $$select name, lake_id from public.sites where id = 'boudry'$$,
+  $$values ('Boudry plage'::text, 'neuchatel'::text)$$,
+  'Boudry plage is on Lake Neuchâtel'
 );
 
 -- Visitor
 set local role anon;
-select results_eq('select id from public.sites', $$values ('boudry')$$, 'a visitor reads the Boudry site');
-select throws_ok(
-  $$insert into public.sites values ('x', 'X', 'X', 1, null, '/x')$$, '42501', null,
-  'a visitor cannot insert a site'
+select is(
+  (select name from public.sites where id = 'boudry'), 'Boudry plage', 'a visitor reads the Boudry site'
 );
 select throws_ok(
-  $$update public.sites set name = 'x'$$, '42501', null, 'a visitor cannot update a site'
+  $$insert into public.sites (name, entry) values ('pgtap visitor', 'SRID=4326;POINT(6.7573 46.8788)')$$,
+  '42501', null, 'a visitor cannot create a site'
 );
+select throws_ok($$update public.sites set name = 'x'$$, '42501', null, 'a visitor cannot update a site');
 select throws_ok($$delete from public.sites$$, '42501', null, 'a visitor cannot delete a site');
 reset role;
 
--- Diver A
+-- Diver A creates a site
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
+select lives_ok(
+  $$insert into public.sites (name, entry) values ('pgtap Vaumarcus', 'SRID=4326;POINT(6.7573 46.8788)')$$,
+  'a diver creates a site'
+);
 select results_eq(
-  $$select id from public.sites where id = 'boudry'$$, $$values ('boudry')$$, 'a diver reads the Boudry site'
+  $$select lake_id, created_by, updated_by, created_at = now(), deleted_at is null
+    from public.sites where name = 'pgtap Vaumarcus'$$,
+  $$values ('neuchatel'::text, '11111111-1111-1111-1111-111111111111'::uuid,
+            '11111111-1111-1111-1111-111111111111'::uuid, true, true)$$,
+  'the site lands on Lake Neuchâtel without a lake sent, signed by its creator'
 );
 select throws_ok(
-  $$insert into public.sites values ('x', 'X', 'X', 1, null, '/x')$$, '42501', null,
-  'a diver cannot insert a site'
+  $$insert into public.sites (name, entry) values ('PGTAP vaumarcus', 'SRID=4326;POINT(6.7573 46.8788)')$$,
+  '23505', null, 'a name taken on the lake in other capitals is refused'
 );
 select throws_ok(
-  $$update public.sites set name = 'x'$$, '42501', null, 'a diver cannot update a site'
+  $$insert into public.sites (name, entry) values ('pgtap Vaumârcus', 'SRID=4326;POINT(6.7573 46.8788)')$$,
+  '23505', null, 'a name taken on the lake with other accents is refused'
 );
-select throws_ok($$delete from public.sites$$, '42501', null, 'a diver cannot delete a site');
+select lives_ok(
+  $$insert into public.sites (name, entry) values ('pgtap Zurich', 'SRID=4326;POINT(8.54 47.37)')$$,
+  'an entry outside every lake is accepted, as on a river'
+);
+select throws_ok(
+  $$insert into public.sites (name, entry) values ('', 'SRID=4326;POINT(6.7573 46.8788)')$$,
+  '23514', null, 'an empty site name is refused'
+);
+select throws_ok(
+  $$insert into public.sites (name, entry) values (repeat('a', 81), 'SRID=4326;POINT(6.7573 46.8788)')$$,
+  '23514', null, 'an 81-character site name is refused'
+);
+select throws_ok(
+  $$insert into public.sites (name, entry) values (E'Vau\u200Bmarcus', 'SRID=4326;POINT(6.7573 46.8788)')$$,
+  '23514', null, 'a site name with a zero-width space is refused'
+);
+select throws_ok(
+  $$insert into public.sites (name, entry) values ('pgtap empty', 'SRID=4326;POINT EMPTY')$$,
+  '23514', null, 'an empty entry point is refused'
+);
+select throws_ok(
+  $$insert into public.sites (name, entry, lake_id)
+    values ('pgtap forged', 'SRID=4326;POINT(6.7573 46.8788)', 'neuchatel')$$,
+  '42501', null, 'a diver cannot choose the lake of a new site'
+);
+select throws_ok(
+  $$update public.sites set lake_id = 'neuchatel' where name = 'pgtap Vaumarcus'$$,
+  '42501', null, 'a diver cannot change the lake of a site'
+);
+select throws_ok(
+  $$insert into public.sites (name, entry, created_by)
+    values ('pgtap forged', 'SRID=4326;POINT(6.7573 46.8788)', '22222222-2222-2222-2222-222222222222')$$,
+  '42501', null, 'a client cannot choose created_by'
+);
+select lives_ok(
+  $$update public.sites set description = repeat('a', 2000) where name = 'pgtap Vaumarcus'$$,
+  'a 2000-character site description is accepted'
+);
+select throws_ok(
+  $$update public.sites set description = repeat('a', 2001) where name = 'pgtap Vaumarcus'$$,
+  '23514', null, 'a 2001-character site description is refused'
+);
+-- A site of our own gets a live pin
+insert into public.sites (name, entry) values ('pgtap pinned', 'SRID=4326;POINT(6.7700 46.8900)');
+insert into public.pins (site_id, name, type, geom)
+select id, 'pgtap pinned pin', 'wreck', entry from public.sites where name = 'pgtap pinned';
 reset role;
 
--- Boudry row
+-- Diver B renames and moves it
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222", "role": "authenticated"}';
+select lives_ok(
+  $$update public.sites set name = 'pgtap Vaumarcus port' where name = 'pgtap Vaumarcus'$$, 'another diver renames a live site'
+);
+select lives_ok(
+  $$update public.sites set entry = 'SRID=4326;POINT(6.7600 46.8800)' where name = 'pgtap Vaumarcus port'$$,
+  'another diver moves the entry of a live site'
+);
 select results_eq(
-  $$select name, lake, lake_level_m, tiles_url from public.sites where id = 'boudry'$$,
-  $$values ('Boudry plage'::text, 'Lac de Neuchâtel'::text, 429.30::numeric, '/tiles/boudry'::text)$$,
-  'the Boudry row holds its reference values'
+  $$select created_by, updated_by, extensions.st_astext(entry::extensions.geometry)
+    from public.sites where name = 'pgtap Vaumarcus port'$$,
+  $$values ('11111111-1111-1111-1111-111111111111'::uuid, '22222222-2222-2222-2222-222222222222'::uuid,
+            'POINT(6.76 46.88)'::text)$$,
+  'the editor is the last author, the creator stays, the entry moved'
+);
+reset role;
+
+-- A second lake whose rectangle overlaps the east end of Lake Neuchâtel: the smallest covering lake wins
+insert into public.lakes (id, name, lake_level_m, bounds, tiles_url)
+values (
+  'morat', 'Lac de Morat', 429.30,
+  extensions.st_transform(extensions.st_makeenvelope(2566000, 1190000, 2580000, 1202000, 2056), 4326)::extensions.geography,
+  '/tiles/morat'
+);
+set local role authenticated;
+select lives_ok(
+  $$update public.sites
+    set entry = extensions.st_transform(extensions.st_setsrid(extensions.st_point(2569000, 1196000), 2056), 4326)
+    where name = 'pgtap Vaumarcus port'$$,
+  'a diver moves an entry where both lake rectangles overlap'
+);
+select is(
+  (select lake_id from public.sites where name = 'pgtap Vaumarcus port'), 'morat',
+  'the site moves to the smallest lake covering its new entry'
+);
+select lives_ok(
+  $$insert into public.sites (name, entry)
+    values ('Boudry plage',
+            extensions.st_transform(extensions.st_setsrid(extensions.st_point(2575000, 1196000), 2056), 4326))$$,
+  'a name taken on one lake is free on another'
+);
+
+-- Deleting
+select throws_ok(
+  $$update public.sites set deleted_at = now() where name = 'pgtap pinned'$$,
+  '23503', null, 'a site with a live pin cannot be deleted'
+);
+select lives_ok(
+  $$update public.sites set deleted_at = '2000-01-01' where name = 'pgtap Vaumarcus port'$$,
+  'a diver deletes a site without live pins'
 );
 select ok(
-  (select extensions.st_covers(bounds, extensions.st_point(6.873768, 46.952388)::extensions.geography)
-   from public.sites where id = 'boudry'),
-  'the bounds cover the map centre'
+  (select deleted_at = now() from public.sites where name = 'pgtap Vaumarcus port'),
+  'the deletion date is the server time, not the client value'
 );
-select ok(
-  not (select extensions.st_covers(bounds, extensions.st_point(6.9293, 46.9900)::extensions.geography)
-       from public.sites where id = 'boudry'),
-  'the bounds do not cover Neuchâtel'
+with u as (update public.sites set name = 'pgtap revived' where name = 'pgtap Vaumarcus port' returning 1)
+select is((select count(*) from u), 0::bigint, 'a diver cannot rename a deleted site');
+with u as (update public.sites set deleted_at = null where name = 'pgtap Vaumarcus port' returning 1)
+select is((select count(*) from u), 0::bigint, 'a diver cannot restore a deleted site');
+select throws_ok($$delete from public.sites$$, '42501', null, 'a diver cannot physically delete a site');
+reset role;
+set local role anon;
+select is(
+  (select count(*) from public.sites where name = 'pgtap Vaumarcus port'), 0::bigint, 'a visitor no longer sees a deleted site'
+);
+reset role;
+-- postgres bypasses the row rules: with a diver's session the trigger still refuses
+select throws_ok(
+  $$update public.sites set name = 'pgtap revived' where name = 'pgtap Vaumarcus port'$$,
+  '42501', null, 'a later rename of a deleted site in a diver''s name is refused'
+);
+set local role authenticated;
+select lives_ok(
+  $$insert into public.sites (name, entry)
+    values ('pgtap Vaumarcus port',
+            extensions.st_transform(extensions.st_setsrid(extensions.st_point(2569000, 1196000), 2056), 4326))$$,
+  'the name of a deleted site is free again'
+);
+reset role;
+
+-- A deleted account writes no site, even with a token still valid
+delete from auth.users where id = '33333333-3333-3333-3333-333333333333';
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "33333333-3333-3333-3333-333333333333", "role": "authenticated"}';
+select throws_ok(
+  $$insert into public.sites (name, entry) values ('pgtap late', 'SRID=4326;POINT(6.7573 46.8788)')$$,
+  '42501', null, 'a deleted account cannot create a site'
 );
 select throws_ok(
-  $$insert into public.sites
-    values ('Boudry Plage', 'X', 'X', 1, extensions.st_geogfromtext('POLYGON((0 0, 0 1, 1 1, 0 0))'), '/x')$$,
-  '23514', null, 'an id with capitals or spaces is refused'
+  $$update public.sites set name = 'pgtap late' where name = 'pgtap pinned'$$,
+  '42501', null, 'a deleted account cannot rename a site'
 );
+reset role;
 
 select * from finish();
 rollback;
