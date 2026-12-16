@@ -5,9 +5,16 @@ import { formatPosition } from "../src/lib/position-format";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { cardLiftPx } from "../src/map/card-lift";
-import { cardOnMap, chosenPinOf, CLOSE_SHEET, openPinSheet, sheetOf } from "./panel";
+import {
+  cardOnMap,
+  chosenPinOf,
+  CLOSE_SHEET,
+  openPinSheet,
+  sheetOf,
+  showWholeSheet,
+} from "./panel";
 import { pseudonymOf } from "./pins-api";
-import { mapBox } from "./pointer";
+import { mapBox, STACK_CLOSE_UP } from "./pointer";
 import { SPOTS, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -24,7 +31,7 @@ test("opens a pin's sheet and gives the keyboard back to its marker", async ({
   const size = sizeOf(testInfo);
   const name = `Fiche ${size} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");
-  await testPins.create(diver.token, {
+  const id = await testPins.create(diver.token, {
     name,
     type: "wreck",
     at: STACK,
@@ -34,7 +41,9 @@ test("opens a pin's sheet and gives the keyboard back to its marker", async ({
   });
   try {
     const author = await pseudonymOf(request, diver.token);
-    await openPinSheet(page, name);
+    // Let go, the pin stays alone at the closest zoom: other tests' pins share its spot.
+    await page.goto(`${STACK_CLOSE_UP}&pin=${id}`);
+    await showWholeSheet(page, name);
 
     const sheet = sheetOf(page);
     const title = sheet.getByRole("heading", { level: 3, name });

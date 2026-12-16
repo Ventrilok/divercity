@@ -11,6 +11,7 @@ import "./setup";
 import { registerLakes } from "./lake-depth";
 import { pressTolerance } from "./press-tolerance";
 import { AnchoredCard, type MapCard } from "./AnchoredCard";
+import { GroupMarkers } from "./GroupMarkers";
 import { MapControls } from "./MapControls";
 import { MapMarkers, type MapMarker } from "./MapMarkers";
 import { MapMenu } from "./MapMenu";
@@ -22,6 +23,7 @@ import type { MapFollow } from "./useCentreReading";
 import { type MapFocus } from "./useMapFocus";
 import { useMapWiring } from "./useMapWiring";
 import { useNamesShown } from "./useNamesShown";
+import { usePinGroups } from "./usePinGroups";
 import type { PinMenu } from "./usePointItems";
 import { useReportedView } from "./useReportedView";
 
@@ -87,6 +89,7 @@ export function MapView(props: MapViewProps) {
   const [ready, setReady] = useState(false);
   const namesShown = useNamesShown(mapRef);
   const { layer, setLayer, mapProps } = useReportedView(props);
+  const { singles, groups, onZoomEnd } = usePinGroups(markers, mapProps.initialViewState.zoom);
   useEffect(() => registerLakes(props.lakes, window.location.origin), [props.lakes]);
   const wired = useMapWiring(mapRef, props, layer, ready);
   const { measure, reading, readAt, pointMenu, onSelect, onClick } = wired;
@@ -102,13 +105,15 @@ export function MapView(props: MapViewProps) {
       {...pointMenu.mapProps}
       onMouseMove={(event) => readAt(pointOf(event), false)}
       onClick={onClick}
+      onZoomEnd={onZoomEnd}
       onLoad={() => setReady(true)}
       // A double-click while measuring would zoom instead of marking a point.
       doubleClickZoom={!measure.active}
     >
       <MapControls />
       {props.siteMarkers}
-      <MapMarkers markers={markers} onSelect={onSelect} namesShown={namesShown} inert={placing} />
+      <MapMarkers markers={singles} onSelect={onSelect} namesShown={namesShown} inert={placing} />
+      <GroupMarkers groups={groups} inert={placing} />
       {menu.point && <MenuPoint point={menu.point} />}
       {props.card && !placing && <AnchoredCard key={props.card.id} card={props.card} />}
       <MapOverlays

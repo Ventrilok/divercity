@@ -1,7 +1,9 @@
 import { test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { lv95ToWgs84, wgs84ToLv95, type Lv95, type Wgs84 } from "../src/lib/coords";
+import { MAX_ZOOM } from "../src/lib/zoom";
 import { START } from "../src/map/site";
+import { STACK } from "./spots";
 
 function worldPosition(point: Wgs84, zoom: number): { x: number; y: number } {
   const worldSizePx = 512 * 2 ** zoom;
@@ -44,6 +46,9 @@ export function viewLink(at: MapViewAt, layer?: string): string {
   return `/?lat=${at.centre.lat.toFixed(5)}&lon=${at.centre.lon.toFixed(5)}&zoom=${at.zoom.toFixed(1)}${view}`;
 }
 
+// The map on STACK at its closest zoom, where no pins group: other tests' pins lie on STACK too.
+export const STACK_CLOSE_UP = viewLink(viewAt(STACK, MAX_ZOOM));
+
 // Where a point sits on screen on a map opened on `at`. Works from the rounded centre: going back to LV95 would add metres of error.
 export function screenPositionInView(
   point: Lv95,
@@ -70,7 +75,7 @@ export async function expectNoDiversPinAt(page: Page, { x, y }: { x: number; y: 
     ([px, py]) =>
       document
         .elementFromPoint(px, py)
-        ?.closest(".pin-marker, .site-marker")
+        ?.closest(".pin-marker, .pin-group, .site-marker")
         ?.getAttribute("aria-label") ?? null,
     [x, y] as const,
   );
