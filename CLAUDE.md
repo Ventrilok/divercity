@@ -46,8 +46,11 @@ schema or the scope.
 - `npm run e2e`: Playwright on phone, tablet and desktop, with the local stack and tiles in place. Single file:
   `npx playwright test e2e/<file>.spec.ts`, single screen size: `--project=phone`. Never run two `e2e` at the same
   time: each one deletes the leftover test pins.
-- Local database: `supabase start`, `supabase db reset` after any migration change, `supabase test db` for the SQL
-  tests in `supabase/tests/`, then `npm run db:types` to regenerate the TypeScript types.
+- Local database: `supabase start`, `supabase migration up` after a new migration (never `supabase db reset`: the
+  owner's local test data lives there), `supabase test db` for the SQL tests in `supabase/tests/`, then
+  `npm run db:types` to regenerate the TypeScript types.
+- `/deliver <issue or epic numbers>`: the owner hands over issues to build autonomously up to pull requests and a local
+  test site (`.claude/skills/deliver/SKILL.md`). `.claude/hooks/guard.sh` refuses the owner-only commands.
 
 ## Principles
 
