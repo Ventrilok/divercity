@@ -1,11 +1,12 @@
 import type { LayerSpecification, VectorSourceSpecification } from "maplibre-gl";
 import type { MapPalette } from "./map-palette";
-import { TILES_MAX_ZOOM, tilesUrl } from "./site";
+import type { LakeTiles } from "../lib/lake-tiles";
+import { TILES_MAX_ZOOM, lakeFileUrl } from "./site";
 
-export function isobathSource(origin: string): VectorSourceSpecification {
+export function isobathSource(origin: string, lake: LakeTiles): VectorSourceSpecification {
   return {
     type: "vector",
-    url: `pmtiles://${tilesUrl(origin, "isobaths.pmtiles")}`,
+    url: `pmtiles://${lakeFileUrl(origin, lake, "isobaths.pmtiles")}`,
     maxzoom: TILES_MAX_ZOOM,
   };
 }
@@ -25,12 +26,15 @@ export function isobathLook(
   return { line, label: palette.isobath, halo: palette.surface };
 }
 
-export function isobathLayers({ line, label, halo }: IsobathLook): LayerSpecification[] {
+export function isobathLayers(
+  { line, label, halo }: IsobathLook,
+  lakeId: string,
+): LayerSpecification[] {
   return [
     {
-      id: "isobaths",
+      id: `isobaths-${lakeId}`,
       type: "line",
-      source: "isobaths",
+      source: `isobaths-${lakeId}`,
       "source-layer": "isobaths",
       paint: {
         "line-color": line,
@@ -39,9 +43,9 @@ export function isobathLayers({ line, label, halo }: IsobathLook): LayerSpecific
       },
     },
     {
-      id: "isobath-labels",
+      id: `isobath-labels-${lakeId}`,
       type: "symbol",
-      source: "isobaths",
+      source: `isobaths-${lakeId}`,
       "source-layer": "isobaths",
       filter: [">=", ["get", "rank"], 5],
       layout: {

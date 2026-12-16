@@ -15,7 +15,7 @@ test("serves the page at a screen address, not for a missing file", async ({ req
   const screen = await request.get("/boudry-plage/epingles", { headers: { accept: "text/html" } });
   expect(screen.status()).toBe(200);
   expect(await screen.text()).toContain('<div id="root">');
-  const missing = await request.get("/tiles/boudry/nothing.pmtiles", {
+  const missing = await request.get("/tiles/neuchatel/nothing.pmtiles", {
     headers: { accept: "text/html,*/*" },
   });
   expect(missing.status()).toBe(404);

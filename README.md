@@ -22,8 +22,8 @@ npm run check   # lint, types, tests, formatage
 ## Voir la carte en local
 
 1. `npm install`.
-2. Placer les tuiles dans `public/tiles/boudry/` (`isobaths.pmtiles` et `depth.pmtiles`). Soit lancer le pipeline
-   avec `--out public/tiles/boudry`, soit déplacer les fichiers de `data/boudry/`. Ils sont ignorés par Git.
+2. Placer les tuiles dans `public/tiles/neuchatel/` (`isobaths.pmtiles` et `depth.pmtiles`). Soit lancer le pipeline
+   avec `--out public/tiles/neuchatel`, soit déplacer les fichiers de `data/neuchatel/`. Ils sont ignorés par Git.
 3. Copier `.env.example` vers `.env.local` et lancer la pile locale avec `supabase start` (voir « Base de données
    locale »). Le site en a besoin depuis le bouton de compte : sans `.env.local`, la page reste vide.
 4. `npm run dev`, puis ouvrir l'adresse affichée.

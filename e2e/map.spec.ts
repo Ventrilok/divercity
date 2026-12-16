@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { supabaseEnv } from "./supabase";
-import { expectBoudryTilesServed } from "./tiles";
+import { expectLakeTilesServed } from "./tiles";
 
 const CREDIT = "Source : Office fédéral de topographie swisstopo";
-const GREY_TILE = "ch.swisstopo.pixelkarte-grau/default/current/3857";
-const CENTRE_TILE = `${GREY_TILE}/15/17009/11531.jpeg`;
+const COLOUR_TILE = "ch.swisstopo.pixelkarte-farbe/default/current/3857";
+const CENTRE_TILE = `${COLOUR_TILE}/15/17009/11531.jpeg`;
 const ALLOWED_HOSTS = new Set(["localhost", "wmts.geo.admin.ch"]);
 
 function waitForCentreTile(page: Page) {
@@ -14,13 +14,13 @@ function waitForCentreTile(page: Page) {
 }
 
 // Only z15 counts: MapLibre also loads lower-zoom parent tiles with smaller columns.
-function greyZ15Column(url: string): number | null {
-  const match = url.match(/pixelkarte-grau\/default\/current\/3857\/15\/(\d+)\/\d+\.jpeg/);
+function colourZ15Column(url: string): number | null {
+  const match = url.match(/pixelkarte-farbe\/default\/current\/3857\/15\/(\d+)\/\d+\.jpeg/);
   return match?.[1] ? Number(match[1]) : null;
 }
 
 test.beforeEach(async ({ request }) => {
-  await expectBoudryTilesServed(request);
+  await expectLakeTilesServed(request);
 });
 
 test("opens on Boudry at zoom 14", async ({ page }) => {
@@ -37,7 +37,7 @@ test("shows the swisstopo credit", async ({ page }) => {
 test("keeps the credit visible after the map moves", async ({ page }) => {
   const columnsBeforeDrag: number[] = [];
   page.on("request", (request) => {
-    const column = greyZ15Column(request.url());
+    const column = colourZ15Column(request.url());
     if (column !== null) columnsBeforeDrag.push(column);
   });
 
@@ -56,7 +56,7 @@ test("keeps the credit visible after the map moves", async ({ page }) => {
 
   // A 300 px drag is wider than one 256 px tile column: a new column to the right must load.
   const newColumn = page.waitForRequest((request) => {
-    const column = greyZ15Column(request.url());
+    const column = colourZ15Column(request.url());
     return column !== null && column > highestColumnBefore;
   });
   await page.mouse.move(centreX, centreY);
@@ -103,15 +103,15 @@ test("contacts no other service than swisstopo and the pins database", async ({ 
   expect(hosts.has(databaseHost)).toBe(true);
 });
 
-test("draws the Boudry isobaths with their labels", async ({ page }) => {
+test("draws the lake isobaths with their labels", async ({ page }) => {
   const isobaths = page.waitForResponse(
     (response) =>
-      response.url().endsWith("/tiles/boudry/isobaths.pmtiles") &&
+      response.url().endsWith("/tiles/neuchatel/isobaths.pmtiles") &&
       [200, 206].includes(response.status()),
   );
   const depth = page.waitForResponse(
     (response) =>
-      response.url().endsWith("/tiles/boudry/depth.pmtiles") &&
+      response.url().endsWith("/tiles/neuchatel/depth.pmtiles") &&
       [200, 206].includes(response.status()),
   );
   // MapLibre only asks for glyphs when it has labels to place.
@@ -119,7 +119,7 @@ test("draws the Boudry isobaths with their labels", async ({ page }) => {
     (response) =>
       response.url().endsWith("/fonts/NotoSans-Regular/0-255.pbf") && response.status() === 200,
   );
-  await page.goto("/");
+  await page.goto("/?view=bathymetry");
   await isobaths;
   await depth;
   await glyphs;

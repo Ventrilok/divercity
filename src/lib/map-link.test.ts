@@ -23,8 +23,13 @@ test("keeps a zoom of 20 and clamps a higher one to 20", () => {
   expect(readMapLink("?lat=46.95&lon=6.87&zoom=21").camera?.zoom).toBe(20);
 });
 
-test("falls back to the bathymetry for an unknown view", () => {
-  expect(readMapLink("?view=sonar").layer).toBe("bathymetry");
+test("opens on the national map when the link names no view or an unknown one", () => {
+  expect(readMapLink("").layer).toBe("national");
+  expect(readMapLink("?view=sonar").layer).toBe("national");
+});
+
+test("keeps the bathymetry a link names", () => {
+  expect(readMapLink("?view=bathymetry").layer).toBe("bathymetry");
 });
 
 test("keeps a pin id and drops anything else", () => {

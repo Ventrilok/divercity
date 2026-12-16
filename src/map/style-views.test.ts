@@ -6,6 +6,7 @@ import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 
 const ORIGIN = "https://example.test";
 // Each colour reads as the name of its token, so the tests say which token goes where.
+const LAKES = [{ id: "neuchatel", name: "Lac de Neuchâtel", tilesUrl: "/tiles/neuchatel" }];
 const PALETTE = readMapPalette((name) => name.replace("--", "token:"), "light");
 
 function layerOf(style: StyleSpecification, id: string): LayerSpecification {
@@ -15,37 +16,49 @@ function layerOf(style: StyleSpecification, id: string): LayerSpecification {
 }
 
 describe("mapStyle views", () => {
+  it("offers the national map first, then the bathymetry and the aerial photo", () => {
+    expect(MAP_VIEWS).toEqual(["national", "bathymetry", "aerial"]);
+  });
+
   it("shows SWISSIMAGE under isobaths in the photo colour in the aerial view", () => {
-    const aerial = mapStyle("aerial", ORIGIN, PALETTE);
+    const aerial = mapStyle("aerial", ORIGIN, PALETTE, LAKES);
     expect(aerial.sources.basemap).toMatchObject({
       tiles: [
         "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg",
       ],
       maxzoom: 20,
     });
-    expect(aerial.layers.map((l) => l.id)).toEqual(["basemap", "isobaths", "isobath-labels"]);
-    expect(layerOf(aerial, "isobaths")).toMatchObject({
+    expect(aerial.layers.map((l) => l.id)).toEqual([
+      "basemap",
+      "isobaths-neuchatel",
+      "isobath-labels-neuchatel",
+    ]);
+    expect(layerOf(aerial, "isobaths-neuchatel")).toMatchObject({
       paint: { "line-color": "token:isobath-photo" },
     });
-    expect(Object.keys(aerial.sources)).toEqual(["basemap", "isobaths"]);
+    expect(Object.keys(aerial.sources)).toEqual(["basemap", "isobaths-neuchatel"]);
   });
 
   it("declares the last zoom the depth and isobath tiles really have", () => {
-    const sources = mapStyle("bathymetry", ORIGIN, PALETTE).sources;
-    expect(sources.depth).toMatchObject({ maxzoom: 16 });
-    expect(sources.isobaths).toMatchObject({ maxzoom: 16 });
+    const sources = mapStyle("bathymetry", ORIGIN, PALETTE, LAKES).sources;
+    expect(sources["depth-neuchatel"]).toMatchObject({ maxzoom: 16 });
+    expect(sources["isobaths-neuchatel"]).toMatchObject({ maxzoom: 16 });
   });
 
   it("keeps the depth source and layers in the bathymetry view only", () => {
-    const bathymetry = mapStyle("bathymetry", ORIGIN, PALETTE);
-    expect(Object.keys(bathymetry.sources)).toEqual(["basemap", "depth", "isobaths"]);
+    const bathymetry = mapStyle("bathymetry", ORIGIN, PALETTE, LAKES);
+    expect(Object.keys(bathymetry.sources)).toEqual([
+      "basemap",
+      "depth-neuchatel",
+      "isobaths-neuchatel",
+    ]);
     expect(bathymetry.layers.map((l) => l.id)).toEqual(
-      expect.arrayContaining(["depth-colours", "depth-shading"]),
+      expect.arrayContaining(["depth-colours-neuchatel", "depth-shading-neuchatel"]),
     );
   });
 
   it("shows the colour national map under isobaths in the national colours, light in both themes", () => {
-    const national = mapStyle("national", ORIGIN, PALETTE);
+    const national = mapStyle("national", ORIGIN, PALETTE, LAKES);
     expect(national.sources.basemap).toMatchObject({
       tiles: [
         "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
@@ -57,26 +70,30 @@ describe("mapStyle views", () => {
       type: "raster",
       source: "basemap",
     });
-    expect(layerOf(national, "isobaths")).toMatchObject({
+    expect(layerOf(national, "isobaths-neuchatel")).toMatchObject({
       paint: { "line-color": "token:isobath-national" },
     });
-    expect(layerOf(national, "isobath-labels")).toMatchObject({
+    expect(layerOf(national, "isobath-labels-neuchatel")).toMatchObject({
       paint: {
         "text-color": "token:isobath-national",
         "text-halo-color": "token:isobath-national-halo",
       },
     });
-    expect(Object.keys(national.sources)).toEqual(["basemap", "isobaths"]);
-    expect(national.layers.map((l) => l.id)).toEqual(["basemap", "isobaths", "isobath-labels"]);
+    expect(Object.keys(national.sources)).toEqual(["basemap", "isobaths-neuchatel"]);
+    expect(national.layers.map((l) => l.id)).toEqual([
+      "basemap",
+      "isobaths-neuchatel",
+      "isobath-labels-neuchatel",
+    ]);
   });
 
   it.each(MAP_VIEWS)("credits swisstopo and keeps the labelled isobaths in the %s view", (view) => {
-    const style = mapStyle(view, ORIGIN, PALETTE);
+    const style = mapStyle(view, ORIGIN, PALETTE, LAKES);
     expect(style.sources.basemap).toMatchObject({
       attribution: fr.attribution,
     });
     expect(style.layers.map((l) => l.id)).toEqual(
-      expect.arrayContaining(["isobaths", "isobath-labels"]),
+      expect.arrayContaining(["isobaths-neuchatel", "isobath-labels-neuchatel"]),
     );
   });
 });

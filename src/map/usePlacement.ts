@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import type { Wgs84 } from "../lib/coords";
-import { readBoudryDepth } from "./boudry-depth";
+import { readDepth } from "./lake-depth";
 
 /** A point the diver chose, with the depth the model gives there. */
 export type MapPlace = { point: Wgs84; depthM: number | null };
@@ -42,7 +42,7 @@ export function usePlacement(
     const point = { lat: centre.lat, lon: centre.lng };
     request.current += 1;
     const mine = request.current;
-    void readBoudryDepth(point).then((depthM) => {
+    void readDepth(point).then((depthM) => {
       if (request.current === mine) onPlace?.({ point, depthM });
     });
   };

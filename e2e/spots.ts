@@ -79,8 +79,9 @@ export const DEPTH_POINTS = {
   deep: { e: 2_557_400, n: 1_199_700 },
   plateau: { e: 2_556_932, n: 1_200_276 },
   land: { e: 2_556_800, n: 1_200_400 },
-  // East enough to stay clear of the view buttons on a 600 px map, as at 1280 px beside the menu and the panel.
-  north: { e: 2_557_400, n: 1_201_305 },
+  // 15 km north of Boudry, beyond the tiles of the lake. East enough to stay clear of the view buttons on a 600 px
+  // map, as at 1280 px beside the menu and the panel.
+  north: { e: 2_557_400, n: 1_215_000 },
 } satisfies Record<string, Lv95>;
 
 // Where measure.spec.ts taps, at zoom 17. No pin is ever saved here: the line and its two ends must stay clear of markers.
@@ -90,10 +91,10 @@ export const MEASURE = {
   centre: { e: 2_557_270, n: 1_201_160 },
 } satisfies Record<string, Lv95>;
 
-// Two pins 300 m apart, for a measure from pin to pin. The line between them runs along the southern edge of the data, where some points have no depth.
+// Two pins 300 m apart, for a measure from pin to pin. The line between them runs 16 km north of Boudry, beyond the tiles of every lake, where no point has a depth.
 export const MEASURE_PINS = {
-  p: { e: 2_556_700, n: 1_199_300 },
-  q: { e: 2_557_000, n: 1_199_300 },
+  p: { e: 2_557_100, n: 1_216_000 },
+  q: { e: 2_557_400, n: 1_216_000 },
 } satisfies Record<string, Lv95>;
 
 // Where pin-menu.spec.ts puts its pin, seen at zoom 17: in corners of the site, 280 m from any other pin or

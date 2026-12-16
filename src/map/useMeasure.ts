@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Wgs84 } from "../lib/coords";
 import { alongBottomM, samplePoints } from "../lib/along-bottom";
 import { measureBetween, type Measurement } from "../lib/measure";
-import { readBoudryDepth } from "./boudry-depth";
+import { readDepth } from "./lake-depth";
 import { addMeasurePoint, type MeasurePoints } from "./measure-points";
 
 export type BottomReading =
@@ -62,7 +62,7 @@ export function useMeasure(placing: boolean) {
     const mine = request.current;
     setBottom({ status: "reading" });
     const sampled = samplePoints(from, to);
-    void Promise.all(sampled.map(readBoudryDepth)).then((depthsM) => {
+    void Promise.all(sampled.map(readDepth)).then((depthsM) => {
       if (request.current !== mine) return;
       setBottom({
         status: "done",

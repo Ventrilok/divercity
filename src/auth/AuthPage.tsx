@@ -16,7 +16,7 @@ export function AuthPage({ pinCount, children }: AuthPageProps) {
         <span className="auth-page-credit">{fr.attribution}</span>
         <div className="auth-page-caption">
           <strong>{fr.authPage.pictureTitle}</strong>
-          <span>{fr.authPage.pictureText(fr.site.name, pinCount)}</span>
+          <span>{fr.authPage.pictureText(fr.map.title, pinCount)}</span>
         </div>
       </section>
     </main>

@@ -1,10 +1,12 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AccountButton } from "./auth/AccountButton";
 import { useAccount } from "./auth/useAccount";
 import { useScreen } from "./links/useScreen";
 import { readMapLink, type LinkedView } from "./lib/map-link";
 import type { Screen } from "./lib/routes";
-import { BOUDRY } from "./map/site";
+import { listLakes } from "./data/lakes-repository";
+import type { Account } from "./data/session";
+import type { LakeTiles } from "./lib/lake-tiles";
 import { usePinsPanel } from "./pins/usePinsPanel";
 import { MapScreen } from "./screens/MapScreen";
 import { PinsScreen } from "./screens/PinsScreen";
@@ -68,40 +70,63 @@ function CurrentScreen({ screen, map, pins, profile, linkExpired, pinCount }: Cu
   }
 }
 
+type HeaderProps = {
+  screen: Screen | null;
+  account: Account | null | undefined;
+  passwordRecovery: boolean;
+  displayName: string | null;
+};
+
+function Header({ screen, account, passwordRecovery, displayName }: HeaderProps) {
+  return (
+    <AppHeader
+      nav={<MainNav screen={screen} />}
+      theme={<ThemeButton />}
+      phoneMenu={<PhoneMenu screen={screen} theme={<ThemeChoices />} />}
+      account={
+        <AccountButton
+          signedIn={account === undefined ? undefined : account !== null}
+          passwordRecovery={passwordRecovery}
+          signInLink={<SignInLink screen={screen} />}
+          profileLink={<ProfileLink screen={screen} displayName={displayName} />}
+        />
+      }
+    />
+  );
+}
+
 // The pins, the last map view and the account live here, above the screens, so changing screen loses none of them.
 export function App({ linkExpired, passwordRecovery }: AppProps) {
   const screen = useScreen();
   const [link] = useState(() => readMapLink(window.location.search));
-  const board = usePinsPanel(BOUDRY.id, link.pinId);
+  const board = usePinsPanel("boudry", link.pinId);
+  // Read once; until it arrives the map shows the basemap alone.
+  const [lakes, setLakes] = useState<readonly LakeTiles[]>([]);
+  useEffect(() => {
+    void listLakes().then((read) => read && setLakes(read));
+  }, []);
   const [view, setView] = useState<LinkedView | null>(null);
-  const { load } = board;
-  const pinCount = load.status === "loaded" ? load.pins.length : null;
+  const pinCount = board.load.status === "loaded" ? board.load.pins.length : null;
   const { account, displayName, setDisplayName } = useAccount();
-  const signedIn = account === undefined ? undefined : account !== null;
   // The expired link's message belongs to the sign-in page it opened: once the diver leaves it, it is gone.
   const [expiredShown, setExpiredShown] = useState(linkExpired);
   if (expiredShown && screen !== "signIn") setExpiredShown(false);
 
   return (
     <div className="app">
-      <AppHeader
-        nav={<MainNav screen={screen} />}
-        theme={<ThemeButton />}
-        phoneMenu={<PhoneMenu screen={screen} theme={<ThemeChoices />} />}
-        account={
-          <AccountButton
-            signedIn={signedIn}
-            passwordRecovery={passwordRecovery}
-            signInLink={<SignInLink screen={screen} />}
-            profileLink={<ProfileLink screen={screen} displayName={displayName} />}
-          />
-        }
+      <Header
+        screen={screen}
+        account={account}
+        passwordRecovery={passwordRecovery}
+        displayName={displayName}
       />
       <div className="app-main">
         {IN_APP.has(screen) && <SideMenu screen={screen} pinCount={pinCount} />}
         <CurrentScreen
           screen={screen}
-          map={<MapScreen board={board} link={link} view={view} onViewChange={setView} />}
+          map={
+            <MapScreen board={board} lakes={lakes} link={link} view={view} onViewChange={setView} />
+          }
           pins={<PinsScreen board={board} />}
           profile={
             <ProfileScreen account={account} displayName={displayName} onRenamed={setDisplayName} />
