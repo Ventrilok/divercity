@@ -214,11 +214,11 @@ test("measures from the pin sheet", async ({ browser, page, testSites, testPins 
       await expect(bar).toContainText(fr.measure.to);
     }
 
-    // Above the pin: on a wide screen its sheet hangs below it.
+    // Beside the pin: a wide screen's sheet hangs above or below it, a phone's panel is folded.
     const { x, y } = await stillDropOf(markerOf(page, name));
     await (testInfo.project.use.hasTouch
-      ? page.touchscreen.tap(x, y - 80)
-      : page.mouse.click(x, y - 80));
+      ? page.touchscreen.tap(x + 150, y)
+      : page.mouse.click(x + 150, y));
     await expect(bar).toContainText(fr.measure.again);
     await expect(bar).toContainText(/\d+ m à plat/);
   } finally {
