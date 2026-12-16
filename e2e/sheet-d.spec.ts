@@ -104,22 +104,17 @@ async function openSheetAsDiver(
   };
 }
 
-test("hides delete behind more", async ({ browser, testPins }, testInfo) => {
+test("shows delete directly", async ({ browser, testPins }, testInfo) => {
   const { page, close } = await openSheetAsDiver(browser, testInfo, testPins, "Plus");
   try {
     const sheet = sheetOf(page);
-    const more = sheet.getByRole("button", { name: fr.pins.more });
-    await expect(sheet.getByRole("button", { name: fr.pins.remove })).toBeHidden();
-    await expect(more).toHaveAttribute("aria-expanded", "false");
-    await more.click();
-    await expect(more).toHaveAttribute("aria-expanded", "true");
-    await expect(sheet.getByRole("button", { name: fr.pins.remove })).toBeVisible();
+    const remove = sheet.getByRole("button", { name: fr.pins.remove });
+    await expect(remove).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Autres actions" })).toHaveCount(0);
 
-    await more.click();
-    await expect(sheet.getByRole("button", { name: fr.pins.remove })).toBeHidden();
-    await more.focus();
-    await page.keyboard.press("Enter");
-    await expect(sheet.getByRole("button", { name: fr.pins.remove })).toBeVisible();
+    await remove.click();
+    await sheet.getByRole("button", { name: fr.deletion.keep }).click();
+    await expect(remove).toBeFocused();
   } finally {
     await close();
   }

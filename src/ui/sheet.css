@@ -136,6 +136,7 @@
   overflow-wrap: anywhere;
 }
 
+.pin-ask,
 .pin-keep,
 .pin-remove,
 .pin-restore {
@@ -152,6 +153,8 @@
   cursor: pointer;
 }
 
+/* The ask button looks like the confirm button it leads to. */
+.pin-ask,
 .pin-remove {
   border-color: var(--danger);
   background: var(--danger);
@@ -175,35 +178,8 @@
   border-radius: 22px;
 }
 
-.pin-ask {
-  box-sizing: border-box;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  background: none;
-  color: var(--danger);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.button-secondary.pin-more {
-  min-width: 44px;
-  padding: 0;
-}
-
 .pin-share-full {
   display: none;
-}
-
-/* "Delete" waits behind "…", on its own line once opened. */
-.pin-actions[data-more="false"] .pin-ask {
-  display: none;
-}
-
-.pin-actions[data-more="true"] .pin-ask {
-  flex-basis: 100%;
-  text-align: left;
 }
 
 @media (min-width: 600px) {

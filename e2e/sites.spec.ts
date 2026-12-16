@@ -129,7 +129,7 @@ test("names a site at every zoom and shows its sheet to a visitor", async ({
   await expect(sheet).toContainText(/Modifié le /);
   await expect(sheet.getByText(fr.pins.signInToEdit)).toBeVisible();
   await expect(sheet.getByRole("button", { name: fr.pins.edit })).toHaveCount(0);
-  await expect(sheet.getByRole("button", { name: fr.pins.more })).toHaveCount(0);
+  await expect(sheet.getByRole("button", { name: fr.pins.remove })).toHaveCount(0);
 
   await sheet.getByRole("button", { name: fr.pins.close }).click();
   await expect(sheet).toHaveCount(0);
@@ -274,7 +274,6 @@ test("refuses to delete a site that has pins", async ({
     await diver.page.goto(viewLink(viewAt(at, 15)));
     await expectReadyAsDiver(diver.page);
     const sheet = await openSiteSheet(diver.page, name);
-    await sheet.getByRole("button", { name: fr.pins.more }).click();
     await sheet.getByRole("button", { name: fr.pins.remove }).click();
     await expect(sheet.getByText(fr.sites.confirmRemove)).toBeFocused();
     await sheet.getByRole("button", { name: fr.deletion.remove }).click();
@@ -362,8 +361,7 @@ test("lets a diver change a site's name, description and entry, and delete it", 
     if (!entry) throw new Error("The site has no entry point");
     expect(distanceM(entry, lv95ToWgs84(target))).toBeLessThan(3);
 
-    // « Supprimer » waits behind « ⋯ » and asks first.
-    await sheet.getByRole("button", { name: fr.pins.more }).click();
+    // « Supprimer » asks first.
     await sheet.getByRole("button", { name: fr.pins.remove }).click();
     await expect(sheet.getByText(fr.sites.confirmRemove)).toBeFocused();
     await sheet.getByRole("button", { name: fr.deletion.remove }).click();

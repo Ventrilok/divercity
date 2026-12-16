@@ -11,10 +11,7 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-// On a phone "Supprimer" waits behind "Autres actions".
 async function askToDelete(panel: Locator): Promise<void> {
-  const more = panel.getByRole("button", { name: fr.pins.more });
-  if (await more.isVisible()) await more.click();
   await panel.getByRole("button", { name: fr.pins.remove }).click();
 }
 

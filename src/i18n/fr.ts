@@ -48,7 +48,6 @@ export const fr = {
     close: "Fermer",
     openSheet: "Voir la fiche",
     move: "Déplacer",
-    more: "Autres actions",
     depthLabel: "Profondeur",
     loading: "Chargement des épingles…",
     empty: "Aucune épingle pour l'instant.",
@@ -164,6 +163,8 @@ export const fr = {
     all: "Tous",
     none: "Aucun",
     some: (count: number) => `${count} types`,
+    checkAll: "Tout cocher",
+    uncheckAll: "Tout décocher",
   },
   export: {
     csv: "Exporter en CSV",
