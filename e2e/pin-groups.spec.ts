@@ -24,8 +24,11 @@ test.beforeEach(async ({ request }) => {
 
 const markerOf = (page: Page, name: string) =>
   page.locator(".map-area").getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
-const groupOf = (page: Page) =>
-  page.locator(".map-area").getByRole("button", { name: fr.map.group(2) });
+// The group holding this test's pins: the other screen sizes' pairs may show in the same view.
+const groupOf = (page: Page, pinId: string) =>
+  page
+    .locator(`.map-area .pin-group[data-pin-ids~="${pinId}"]`)
+    .and(page.getByRole("button", { name: fr.map.group(2) }));
 
 type Makers = {
   testSites: TestSites;
@@ -54,14 +57,18 @@ test("merges pins that overlap into one marker, which zooms in until they come a
 }, testInfo) => {
   const diver = await openAsDiver(browser, testInfo, "e");
   try {
-    const { names, view } = await makePair({ testSites, testPins }, diver.token, sizeOf(testInfo));
+    const { names, idA, view } = await makePair(
+      { testSites, testPins },
+      diver.token,
+      sizeOf(testInfo),
+    );
     await page.goto(view);
-    await expect(groupOf(page)).toHaveText("2");
+    await expect(groupOf(page, idA)).toHaveText("2");
     for (const name of names) await expect(markerOf(page, name)).toHaveCount(0);
 
-    await groupOf(page).click();
+    await groupOf(page, idA).click();
     for (const name of names) await expect(markerOf(page, name)).toBeVisible();
-    await expect(groupOf(page)).toHaveCount(0);
+    await expect(groupOf(page, idA)).toHaveCount(0);
   } finally {
     await diver.close();
   }
@@ -83,10 +90,10 @@ test("keeps the chosen pin out of its group, and gives the keyboard to the group
     await page.goto(`${view}&pin=${idA}`);
     await expect(markerOf(page, names[0])).toHaveAttribute("data-selected", "true");
     await expect(markerOf(page, names[1])).toBeVisible();
-    await expect(groupOf(page)).toHaveCount(0);
+    await expect(groupOf(page, idA)).toHaveCount(0);
 
     await chosenPinOf(page).getByRole("button", CLOSE_SHEET).click();
-    await expect(groupOf(page)).toBeFocused();
+    await expect(groupOf(page, idA)).toBeFocused();
   } finally {
     await diver.close();
   }
