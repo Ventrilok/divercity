@@ -29,10 +29,10 @@ test("leads from an unknown address back to the map, without reloading", async (
   await page.getByRole("link", BACK_TO_MAP).click();
   await expect(page).toHaveURL(/\/boudry-plage(\?|$)/);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
-  await expect(page).toHaveTitle("Boudry plage · DiverCity");
+  await expect(page).toHaveTitle("Carte des lacs · DiverCity");
   expect(await isSamePage(page)).toBe(true);
   // The link left with its page: the keyboard lands on the map's title.
-  await expect(page.getByRole("heading", { level: 2, name: fr.site.name })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 2, name: fr.map.title })).toBeFocused();
 });
 
 test("keeps the address and the history when the map's own link is followed on the map", async ({
@@ -73,12 +73,12 @@ test("follows the back and forward buttons, back to the last map view", async ({
 test("keeps the map view while another screen is open", async ({ page }) => {
   await page.goto("/contact");
   await page.getByRole("link", { name: fr.contact.pin.link }).click();
-  await chooseView(page, fr.views.national);
-  await expect(page).toHaveURL(/view=national$/);
+  await chooseView(page, fr.views.bathymetry);
+  await expect(page).toHaveURL(/view=bathymetry$/);
   const mapAddress = page.url();
   await page.goBack();
   await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
   await page.goForward();
-  await expect(viewChoice(page, fr.views.national)).toBeChecked();
+  await expect(viewChoice(page, fr.views.bathymetry)).toBeChecked();
   await expect(page).toHaveURL(mapAddress);
 });

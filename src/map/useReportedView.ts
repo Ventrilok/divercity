@@ -3,10 +3,11 @@ import type { ViewStateChangeEvent } from "react-map-gl/maplibre";
 import type { LinkedView, MapCamera, MapLayer } from "../lib/map-link";
 import { useMapPalette } from "./map-palette";
 import { isSilentMove } from "./silent-move";
-import { BOUDRY } from "./site";
+import type { LakeTiles } from "../lib/lake-tiles";
+import { START } from "./site";
 import { mapStyle } from "./style";
 
-const SITE_CAMERA: MapCamera = { ...BOUDRY.center, zoom: BOUDRY.zoom };
+const SITE_CAMERA: MapCamera = { ...START.center, zoom: START.zoom };
 
 /**
  * Holds the chosen basemap and tells the owner of the address which view the map shows after each change.
@@ -15,11 +16,13 @@ const SITE_CAMERA: MapCamera = { ...BOUDRY.center, zoom: BOUDRY.zoom };
 export function useReportedView({
   initialCamera,
   initialLayer,
+  lakes,
   onViewChange,
 }: {
   /** The view a link named, or `null` for the default view of the site. */
   initialCamera: MapCamera | null;
   initialLayer: MapLayer;
+  lakes: readonly LakeTiles[];
   onViewChange: (view: LinkedView) => void;
 }) {
   const [layer, setLayerState] = useState<MapLayer>(initialLayer);
@@ -29,7 +32,10 @@ export function useReportedView({
   const palette = useMapPalette();
   // Rebuilt only when the layer or the colours change: a new object at each render would make the map
   // recompute its style.
-  const style = useMemo(() => mapStyle(layer, window.location.origin, palette), [layer, palette]);
+  const style = useMemo(
+    () => mapStyle(layer, window.location.origin, palette, lakes),
+    [layer, palette, lakes],
+  );
 
   const setLayer = (next: MapLayer) => {
     setLayerState(next);

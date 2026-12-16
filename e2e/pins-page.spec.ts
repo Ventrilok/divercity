@@ -32,7 +32,7 @@ test("lists the site's pins in a table, filtered by type", async ({
     });
     await page.goto("/boudry-plage/epingles");
     await expect(page.getByRole("heading", { name: fr.screens.titles.pins })).toBeFocused();
-    await expect(page.getByText(`${fr.site.name} · `)).toBeVisible();
+    await expect(page.getByText(`${fr.map.title} · `)).toBeVisible();
     const row = rowsWith(page, stamp);
     await expect(row).toContainText(fr.pinTypes.wreck);
     await expect(row).toContainText("18,5 m");
@@ -161,7 +161,7 @@ test("counts the pins only once they are read", async ({ page }) => {
   await expect(page.locator(".pins-page-summary")).toHaveCount(0);
   await page.unroute(pinsRequests);
   await page.getByRole("button", { name: fr.pins.retry }).click();
-  await expect(page.locator(".pins-page-summary")).toContainText(fr.site.name);
+  await expect(page.locator(".pins-page-summary")).toContainText(fr.map.title);
 });
 
 test("offers no new pin to a visitor", async ({ page }) => {

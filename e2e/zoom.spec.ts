@@ -1,15 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mapBox, screenPositionInView, viewAt, viewLink } from "./pointer";
 import { DEPTH_POINTS } from "./spots";
-import { expectBoudryTilesServed } from "./tiles";
+import { expectLakeTilesServed } from "./tiles";
 
 const AT = viewAt(DEPTH_POINTS.deep, 20);
 const VIEWS = ["bathymetry", "aerial", "national"];
 const BASEMAP = "wmts.geo.admin.ch";
-const OWN_TILES = "/tiles/boudry/";
+const OWN_TILES = "/tiles/neuchatel/";
 
 test.beforeEach(async ({ request }) => {
-  await expectBoudryTilesServed(request);
+  await expectLakeTilesServed(request);
 });
 
 type TileWatch = { failed: string[]; served: string[] };

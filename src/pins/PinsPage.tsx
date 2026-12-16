@@ -60,7 +60,7 @@ export function PinsPage(props: Props) {
           {/* Counted once the pins are read: « 0 épingle » would be wrong while loading or after a failure. */}
           {load.status === "loaded" && (
             <p className="pins-page-summary">
-              {fr.pinsPage.summary(fr.site.name, all.length, measured)}
+              {fr.pinsPage.summary(fr.map.title, all.length, measured)}
             </p>
           )}
         </div>

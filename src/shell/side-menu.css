@@ -46,12 +46,6 @@
   font-weight: 600;
 }
 
-.side-menu-site-lake {
-  display: block;
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
 .side-menu-list {
   display: flex;
   flex-direction: column;

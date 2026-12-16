@@ -1,7 +1,7 @@
 import { useEffect, useState, type RefObject } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import type { Wgs84 } from "../lib/coords";
-import { readBoudryDepth } from "./boudry-depth";
+import { readDepth } from "./lake-depth";
 import { STALE, latestOnly } from "./latest-only";
 
 /** The point under the fixed pin, with the depth the model gives there: `undefined` until that read ends. */
@@ -23,7 +23,7 @@ export function useCentreReading(
       const centre = map.getCenter();
       const point = { lat: centre.lat, lon: centre.lng };
       setReading({ point, depthM: undefined });
-      void latest(readBoudryDepth(point)).then((depthM) => {
+      void latest(readDepth(point)).then((depthM) => {
         if (live && depthM !== STALE) setReading({ point, depthM });
       });
     };

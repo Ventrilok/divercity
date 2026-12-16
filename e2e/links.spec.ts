@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Lv95 } from "../src/lib/coords";
 import { readLv95, tapInView, viewAt, viewLink } from "./pointer";
-import { expectBoudryTilesServed } from "./tiles";
+import { expectLakeTilesServed } from "./tiles";
 import { chooseView, viewChoice } from "./views";
 
 const C: Lv95 = { e: 2_557_270, n: 1_201_160 };
@@ -14,7 +14,7 @@ async function panEast(page: Page) {
 }
 
 test.beforeEach(async ({ request }) => {
-  await expectBoudryTilesServed(request);
+  await expectLakeTilesServed(request);
 });
 
 test("opens the view a link names", async ({ page }) => {
@@ -34,20 +34,20 @@ test("keeps the address in step with the map", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   await panEast(page);
-  await expect(page).toHaveURL(/\?lat=\d+\.\d{5}&lon=\d+\.\d{5}&zoom=14\.0&view=bathymetry$/);
-  await chooseView(page, "Carte nationale");
-  await expect(page).toHaveURL(/view=national$/);
+  await expect(page).toHaveURL(/\?lat=\d+\.\d{5}&lon=\d+\.\d{5}&zoom=14\.0&view=national$/);
+  await chooseView(page, "Bathymétrie");
+  await expect(page).toHaveURL(/view=bathymetry$/);
   await page.reload();
-  await expect(viewChoice(page, "Carte nationale")).toBeChecked();
+  await expect(viewChoice(page, "Bathymétrie")).toBeChecked();
 });
 
 test("ignores a broken link", async ({ page }) => {
   await page.goto("/?lat=91&lon=6.87&zoom=abc&view=sonar");
   await page.waitForLoadState("networkidle");
-  await expect(viewChoice(page, "Bathymétrie")).toBeChecked();
+  await expect(viewChoice(page, "Carte nationale")).toBeChecked();
   expect(page.url()).toContain("lat=91");
   await panEast(page);
-  await expect(page).toHaveURL(/\?lat=46\.95239&lon=\d+\.\d{5}&zoom=14\.0&view=bathymetry$/);
+  await expect(page).toHaveURL(/\?lat=46\.95239&lon=\d+\.\d{5}&zoom=14\.0&view=national$/);
 });
 
 test("keeps the fragment", async ({ page }) => {

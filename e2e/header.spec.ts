@@ -12,8 +12,7 @@ test("shows the site in the menu from 768 px, and the language", async ({ page }
   await page.setViewportSize({ width: 768, height: 800 });
   await page.goto("/");
   const menu = page.getByRole("navigation", { name: "Menu" });
-  await expect(menu.getByText("Boudry plage")).toBeVisible();
-  await expect(menu.getByText("Lac de Neuchâtel")).toBeVisible();
+  await expect(menu.getByText("Carte des lacs")).toBeVisible();
   await expect(page.getByRole("banner").getByRole("button", { name: "Langue : FR" })).toBeVisible();
 });
 

@@ -17,7 +17,7 @@ export const fr = {
     hint: "Survolez ou touchez la carte pour lire la profondeur.",
   },
   appName: "DiverCity",
-  site: { name: "Boudry plage", lake: "Lac de Neuchâtel" },
+  map: { title: "Carte des lacs" },
   language: { button: "FR", label: "Langue\u00a0: FR", french: "Français" },
   theme: {
     label: (current: string) => `Thème\u00a0: ${current}`,

@@ -1,11 +1,12 @@
 import type { LayerSpecification, RasterDEMSourceSpecification } from "maplibre-gl";
 import type { WaterBand } from "./map-palette";
-import { TILES_MAX_ZOOM, tilesUrl } from "./site";
+import type { LakeTiles } from "../lib/lake-tiles";
+import { TILES_MAX_ZOOM, lakeFileUrl } from "./site";
 
-export function depthSource(origin: string): RasterDEMSourceSpecification {
+export function depthSource(origin: string, lake: LakeTiles): RasterDEMSourceSpecification {
   return {
     type: "raster-dem",
-    url: `pmtiles://${tilesUrl(origin, "depth.pmtiles")}`,
+    url: `pmtiles://${lakeFileUrl(origin, lake, "depth.pmtiles")}`,
     encoding: "mapbox",
     tileSize: 512,
     maxzoom: TILES_MAX_ZOOM,
@@ -16,13 +17,13 @@ export function depthSource(origin: string): RasterDEMSourceSpecification {
 // (observed on the prototype).
 const CLEAR = "rgba(255, 255, 255, 0)";
 
-export function depthLayers(water: readonly WaterBand[]): LayerSpecification[] {
+export function depthLayers(water: readonly WaterBand[], lakeId: string): LayerSpecification[] {
   const deepest = water[0]?.colour ?? CLEAR;
   return [
     {
-      id: "depth-colours",
+      id: `depth-colours-${lakeId}`,
       type: "color-relief",
-      source: "depth",
+      source: `depth-${lakeId}`,
       paint: {
         "color-relief-color": [
           "interpolate",
@@ -39,9 +40,9 @@ export function depthLayers(water: readonly WaterBand[]): LayerSpecification[] {
       },
     },
     {
-      id: "depth-shading",
+      id: `depth-shading-${lakeId}`,
       type: "hillshade",
-      source: "depth",
+      source: `depth-${lakeId}`,
       paint: { "hillshade-exaggeration": 0.5 },
     },
   ];

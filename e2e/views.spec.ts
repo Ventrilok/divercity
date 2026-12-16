@@ -1,17 +1,22 @@
 import { expect, test } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
-import { expectBoudryTilesServed } from "./tiles";
+import { expectLakeTilesServed } from "./tiles";
 import { chooseView, showViewChoices, viewChoice } from "./views";
 
 const CREDIT = "Source : Office fédéral de topographie swisstopo";
 
 test.beforeEach(async ({ request }) => {
-  await expectBoudryTilesServed(request);
+  await expectLakeTilesServed(request);
 });
 
-test("opens on the bathymetry view", async ({ page }) => {
+test("opens on the national map, offered first", async ({ page }) => {
   await page.goto("/");
-  await expect(viewChoice(page, "Bathymétrie")).toBeChecked();
+  await expect(viewChoice(page, "Carte nationale")).toBeChecked();
+  await expect(page.locator(".view-switcher label")).toHaveText([
+    "Carte nationale",
+    "Bathymétrie",
+    "Photo aérienne",
+  ]);
 });
 
 test("switches to the aerial photo", async ({ page }) => {
@@ -25,15 +30,15 @@ test("switches to the aerial photo", async ({ page }) => {
   await expect(page.getByText(CREDIT)).toBeVisible();
 });
 
-test("switches to the national map", async ({ page }) => {
+test("switches to the bathymetry", async ({ page }) => {
   await page.goto("/");
-  const colourMap = page.waitForResponse(
+  const greyMap = page.waitForResponse(
     (response) =>
-      response.url().includes("ch.swisstopo.pixelkarte-farbe") && response.status() === 200,
+      response.url().includes("ch.swisstopo.pixelkarte-grau") && response.status() === 200,
   );
-  await chooseView(page, "Carte nationale");
-  await expect(viewChoice(page, "Carte nationale")).toBeChecked();
-  await colourMap;
+  await chooseView(page, "Bathymétrie");
+  await expect(viewChoice(page, "Bathymétrie")).toBeChecked();
+  await greyMap;
   await expect(page.getByText(CREDIT)).toBeVisible();
 });
 
@@ -91,7 +96,7 @@ test("offers navigation buttons at least 44 px square on touch screens", async (
 test("hides the radio dots and keeps the checked choice dark", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "phone", "The phone hid the dots already");
   await page.goto("/");
-  const radio = page.getByRole("radio", { name: "Bathymétrie" });
+  const radio = page.getByRole("radio", { name: "Carte nationale" });
   const shape = await radio.evaluate((element) => {
     const box = element.getBoundingClientRect();
     return { width: box.width, height: box.height, opacity: getComputedStyle(element).opacity };
@@ -99,13 +104,13 @@ test("hides the radio dots and keeps the checked choice dark", async ({ page }, 
   expect(shape).toEqual({ width: 1, height: 1, opacity: "0" });
   const fill = await page
     .locator("label")
-    .filter({ hasText: "Bathymétrie" })
+    .filter({ hasText: "Carte nationale" })
     .locator("span")
     .evaluate((element) => getComputedStyle(element).backgroundColor);
   expect(fill).toBe("rgb(17, 17, 17)");
   await radio.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("radio", { name: "Photo aérienne" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Bathymétrie" })).toBeChecked();
 });
 
 test("hides the view choices behind « Couches » on a narrow map, beside the button", async ({

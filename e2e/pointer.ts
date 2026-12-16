@@ -1,7 +1,7 @@
 import { test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { lv95ToWgs84, type Lv95, type Wgs84 } from "../src/lib/coords";
-import { BOUDRY } from "../src/map/site";
+import { START } from "../src/map/site";
 
 function worldPosition(point: Wgs84, zoom: number): { x: number; y: number } {
   const worldSizePx = 512 * 2 ** zoom;
@@ -23,8 +23,8 @@ export async function mapBox(page: Page): Promise<Box> {
 // Where the point sits on screen when `centreOn` is at the centre of the map area: Boudry, at the initial view.
 // Opening a pin recentres the map on it, so a test that opens a pin passes the pin's point.
 export function screenPosition(point: Lv95, map: Box, centreOn?: Lv95): { x: number; y: number } {
-  const target = worldPosition(lv95ToWgs84(point), BOUDRY.zoom);
-  const centre = worldPosition(centreOn ? lv95ToWgs84(centreOn) : BOUDRY.center, BOUDRY.zoom);
+  const target = worldPosition(lv95ToWgs84(point), START.zoom);
+  const centre = worldPosition(centreOn ? lv95ToWgs84(centreOn) : START.center, START.zoom);
   return {
     x: map.x + map.width / 2 + (target.x - centre.x),
     y: map.y + map.height / 2 + (target.y - centre.y),

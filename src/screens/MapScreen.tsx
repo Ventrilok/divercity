@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { fr } from "../i18n/fr";
+import type { LakeTiles } from "../lib/lake-tiles";
 import type { LinkedView, MapLink } from "../lib/map-link";
 import { useAddressBar } from "../links/useAddressBar";
 import { MapView } from "../map/MapView";
@@ -15,6 +16,7 @@ import { useWideScreen } from "./useWideScreen";
 
 type MapScreenProps = {
   board: PinsBoard;
+  lakes: readonly LakeTiles[];
   link: MapLink;
   /** The last view the map reported, kept while another screen is open. */
   view: LinkedView | null;
@@ -25,9 +27,9 @@ type MapScreenProps = {
 const pinMenuOf = ({ editPin, askDeletePin }: PinsBoard) =>
   editPin && askDeletePin && { onEdit: editPin, onAskDelete: askDeletePin };
 
-export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
+export function MapScreen({ board, lakes, link, view, onViewChange }: MapScreenProps) {
   useAddressBar(view, board.linkedPinId);
-  useScreenTitle(fr.site.name);
+  useScreenTitle(fr.map.title);
   const failed = board.load.status === "failed";
   const retry = failed ? board.retry : null;
   const place = sheetPlace(board.panel, useWideScreen());
@@ -47,7 +49,7 @@ export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
     <div className="app-body">
       <div className="map-area">
         <h2 ref={heading} tabIndex={-1} className="visually-hidden">
-          {fr.site.name}
+          {fr.map.title}
         </h2>
         <MapView
           markers={board.markers}
@@ -67,6 +69,7 @@ export function MapScreen({ board, link, view, onViewChange }: MapScreenProps) {
           card={place.mapCard}
           onMapTap={board.deselect}
           onMeasureStart={board.fold}
+          lakes={lakes}
           initialCamera={start.camera}
           initialLayer={start.layer}
           onViewChange={onViewChange}

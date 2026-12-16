@@ -1,5 +1,5 @@
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Map as MapLibreMap,
   NavigationControl,
@@ -9,10 +9,12 @@ import {
 } from "react-map-gl/maplibre";
 import { fr } from "../i18n/fr";
 import type { Wgs84 } from "../lib/coords";
+import type { LakeTiles } from "../lib/lake-tiles";
 import type { LinkedView, MapCamera, MapLayer } from "../lib/map-link";
 import "./map.css";
 import "./tools.css";
 import "./setup";
+import { registerLakes } from "./lake-depth";
 import { pressTolerance } from "./press-tolerance";
 import { AnchoredCard, type MapCard } from "./AnchoredCard";
 import { LocateControl } from "./LocateControl";
@@ -62,6 +64,8 @@ type MapViewProps = {
   /** The view a link named, or `null` for the default view of the site. */
   initialCamera: MapCamera | null;
   initialLayer: MapLayer;
+  /** The lakes drawn, each with its own tiles; the basemap alone until they are known. */
+  lakes: readonly LakeTiles[];
   /** Called after each move and each basemap change. */
   onViewChange: (view: LinkedView) => void;
 };
@@ -82,6 +86,7 @@ export function MapView(props: MapViewProps) {
   const [ready, setReady] = useState(false);
   const namesShown = useNamesShown(mapRef);
   const { layer, setLayer, mapProps } = useReportedView(props);
+  useEffect(() => registerLakes(props.lakes, window.location.origin), [props.lakes]);
   const { measure, reading, readAt, centreReading, placeAtCentre, pointMenu, onSelect, onClick } =
     useMapWiring(mapRef, props, layer, ready);
   const { menu } = pointMenu;

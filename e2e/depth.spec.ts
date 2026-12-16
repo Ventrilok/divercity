@@ -2,10 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 import { lv95ToWgs84 } from "../src/lib/coords";
 import { mapBox, pointAt, screenPosition, tapInView, viewAt, viewLink } from "./pointer";
 import { DEPTH_POINTS } from "./spots";
-import { expectBoudryTilesServed } from "./tiles";
+import { expectLakeTilesServed } from "./tiles";
 
 const { deep: DEEP, plateau: PLATEAU, land: LAND, north: NORTH } = DEPTH_POINTS;
-const CENTRE_TILE = "ch.swisstopo.pixelkarte-grau/default/current/3857/15/17009/11531.jpeg";
+const CENTRE_TILE = "ch.swisstopo.pixelkarte-farbe/default/current/3857/15/17009/11531.jpeg";
 
 // Pointing before the map is ready would land before MapLibre listens.
 async function openReadyMap(page: Page) {
@@ -27,7 +27,7 @@ function depthOf(page: Page) {
 }
 
 test.beforeEach(async ({ request }) => {
-  await expectBoudryTilesServed(request);
+  await expectLakeTilesServed(request);
 });
 
 test("reads 121,4 m at the deep reference point", async ({ page }) => {
@@ -42,14 +42,24 @@ test("reads 3,2 m on the plateau", async ({ page }) => {
   await expect(depthOf(page)).toHaveText("3,2 m");
 });
 
+// A point in the water off Vaumarcus, 5 km west of Boudry: only the lake's own tiles cover it.
+test("reads the depth off Vaumarcus", async ({ page }) => {
+  const vaumarcus = { e: 2_551_000, n: 1_194_500 };
+  const at = viewAt(vaumarcus, 14);
+  await page.goto(viewLink(at));
+  await page.waitForLoadState("networkidle");
+  await tapInView(page, vaumarcus, at);
+  await expect(depthOf(page)).toHaveText(/^\d+,\d m$/);
+});
+
 test("shows no depth on land", async ({ page }) => {
   await openReadyMap(page);
   await pointAt(page, LAND);
   await expect(depthOf(page)).toHaveText("—");
 });
 
-// Opened on the point itself: at the initial view it sits close to the top of a phone's map, under the view buttons.
-test("shows no depth north of the surveyed area", async ({ page }) => {
+// Opened on the point itself: at the initial view it is far off the map.
+test("shows no depth outside every lake", async ({ page }) => {
   const at = viewAt(NORTH, 14);
   await page.goto(viewLink(at));
   await page.waitForLoadState("networkidle");
@@ -105,7 +115,7 @@ test("marks the clicked point until the mouse moves", async ({ page }) => {
 test("shows no depth when the depth file is missing", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.route("**/tiles/boudry/depth.pmtiles", (route) => route.fulfill({ status: 404 }));
+  await page.route("**/tiles/neuchatel/depth.pmtiles", (route) => route.fulfill({ status: 404 }));
   await openReadyMap(page);
   await pointAt(page, DEEP);
   await expect(depthOf(page)).toHaveText("—");

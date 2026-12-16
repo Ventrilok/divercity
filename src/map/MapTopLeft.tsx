@@ -19,7 +19,7 @@ export function MapTopLeft({ filters, layer, onLayerChange }: Props) {
         <span className="map-site-icon">
           <Icon name="place" />
         </span>
-        {fr.site.name}
+        {fr.map.title}
       </p>
       {filters}
       <ViewSwitcher view={layer} onChange={onLayerChange} />
