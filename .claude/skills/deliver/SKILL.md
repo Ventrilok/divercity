@@ -48,6 +48,8 @@ phone.
   instead of forcing.
 - Long-running commands (`npm run dev`, `caffeinate`) run in the background; stop them by their own process id.
 - Keep the Mac awake during the run: `caffeinate -ims` in the background, stopped at the end.
+- On the owner's Mac, `cp` asks before overwriting, even with `-f`, and the run hangs on the hidden prompt. Restore a
+  tracked file with `git checkout -- <file>`, copy with `command cp`.
 - Ledger: `.superpowers/deliver/<first issue>/progress.md` in the main checkout, one line per step done, so a new
   session can resume.
 
@@ -132,7 +134,7 @@ merged pull requests. Move the 5173 preview (`.claude/worktrees/step-1`) to `ori
 ## 7. Release — pause
 
 When every pull request is merged: stop `caffeinate` and the test server, remove the test worktree, then prepare a
-draft release pinned to the latest `main` commit, notes in English for divers ("New", "Fixes"). Notify. List the
+draft release pinned to the latest `main` commit (`--target` takes the full commit id, not a short one), notes in English for divers ("New", "Fixes"). Notify. List the
 checks that only a live release can make. Never publish it. When nothing the site serves or the release deploys has
 changed (documentation, rules), prepare no release: say so, the owner can still ask for one.
 
