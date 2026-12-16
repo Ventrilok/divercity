@@ -3,6 +3,7 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { chosenPinOf, CLOSE_SHEET } from "./panel";
+import { STACK_CLOSE_UP } from "./pointer";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -46,7 +47,8 @@ test("filters the map by type", async ({ browser, page, testPins }, testInfo) =>
   await testPins.create(diver.token, { name: wreck, type: "wreck", at: STACK });
   await testPins.create(diver.token, { name: hazard, type: "hazard", at: STACK });
   try {
-    await page.goto("/");
+    // No pins group there: each type's count equals its markers.
+    await page.goto(STACK_CLOSE_UP);
     const map = page.locator(".map-area");
     const wreckMarker = map.getByRole("button", { name: `${wreck}, ${fr.pinTypes.wreck}` });
     const hazardMarker = map.getByRole("button", { name: `${hazard}, ${fr.pinTypes.hazard}` });
@@ -71,7 +73,7 @@ test("hides every pin when no type is checked", async ({ browser, page, testPins
   const diver = await openAsDiver(browser, testInfo, "d");
   await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   try {
-    await page.goto("/");
+    await page.goto(STACK_CLOSE_UP);
     await expect(
       page.locator(".map-area").getByRole("button", { name: new RegExp(`^${name}`) }),
     ).toBeVisible();
@@ -95,7 +97,7 @@ test("keeps the focus on a filter after coming back from a sheet", async ({
   const diver = await openAsDiver(browser, testInfo, "d");
   const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   try {
-    await page.goto(`/?pin=${id}`);
+    await page.goto(`${STACK_CLOSE_UP}&pin=${id}`);
     await chosenPinOf(page).getByRole("button", CLOSE_SHEET).click();
 
     const types = await openTypes(page);

@@ -2,6 +2,7 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { cardOnMap, CLOSE_SHEET, sheetOf } from "./panel";
+import { STACK_CLOSE_UP } from "./pointer";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -26,7 +27,8 @@ test("shows a chosen pin's short card, then its whole sheet", async ({
     depthSource: "measured",
   });
   try {
-    await page.goto(`/?pin=${id}`);
+    // Let go, the pin stays alone at the closest zoom: other tests' pins share its spot.
+    await page.goto(`${STACK_CLOSE_UP}&pin=${id}`);
     const card = page.locator(".pin-summary");
     const toggle = page.locator(".pins-toggle");
     await expect(card.getByRole("heading", { level: 3, name })).toBeFocused();

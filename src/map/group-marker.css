@@ -1,0 +1,31 @@
+/* A group of pins: a round disc in one neutral colour with the count, whatever the pins' types. The button around it
+   is 44 px, so a finger can hit it. */
+.pin-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pin-group-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border: 2px solid var(--pin-ring);
+  border-radius: var(--radius-pill);
+  background: var(--inverse);
+  color: var(--on-inverse);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: var(--shadow-float);
+}

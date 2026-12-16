@@ -159,7 +159,8 @@
   white-space: nowrap;
 }
 
-.pin-marker:focus-visible {
+.pin-marker:focus-visible,
+.pin-group:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }

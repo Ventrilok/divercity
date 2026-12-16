@@ -1,6 +1,7 @@
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
+import { STACK_CLOSE_UP } from "./pointer";
 import { STACK, TEST_SITE } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -24,7 +25,7 @@ test("offers to retry when the pins and sites cannot be loaded", async ({
   try {
     await page.route(pinsRequests, (route) => route.abort());
     await page.route(sitesRequests, (route) => route.abort());
-    await page.goto("/");
+    await page.goto(STACK_CLOSE_UP);
     // The failure shows at the foot of the map, in place of the depth.
     const map = page.locator(".map-area");
     const retry = map.getByRole("button", { name: fr.pins.retry });

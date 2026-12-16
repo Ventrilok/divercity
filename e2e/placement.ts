@@ -75,20 +75,21 @@ export function addressCentre(page: Page): Lv95 {
   return wgs84ToLv95({ lat: Number(params.get("lat")), lon: Number(params.get("lon")) });
 }
 
-// The centre of the map once it is still: the address gives the same one twice, 250 ms apart.
+// The centre of the map once it is still: the address gives the same one twice, 500 ms apart. The address changes
+// only when a move ends, and a slide of the arrow keys lasts 300 ms; the first probe runs at once, so it only reads.
 export async function stillCentre(page: Page): Promise<Lv95> {
-  let centre = addressCentre(page);
+  let centre: Lv95 | null = null;
   await expect
     .poll(
       () => {
         const before = centre;
         centre = addressCentre(page);
-        return centre.e === before.e && centre.n === before.n;
+        return before !== null && centre.e === before.e && centre.n === before.n;
       },
-      { intervals: [250] },
+      { intervals: [500] },
     )
     .toBe(true);
-  return centre;
+  return addressCentre(page);
 }
 
 // Presses `key` until `target` has the keyboard, at most 12 times, and gives the number of presses.

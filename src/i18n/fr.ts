@@ -18,7 +18,11 @@ export const fr = {
     hint: "Survolez ou touchez la carte pour lire la profondeur.",
   },
   appName: "DiverCity",
-  map: { title: "Carte des lacs" },
+  map: {
+    title: "Carte des lacs",
+    // A round marker holding the pins that would overlap on screen.
+    group: (count: number) => `${count} épingles, agrandir`,
+  },
   // « + Ajouter » in the map's tools, and the choices of its menu.
   add: { button: "Ajouter", pin: "Une épingle", site: "Un site" },
   language: { button: "FR", label: "Langue\u00a0: FR", french: "Français" },

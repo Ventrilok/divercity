@@ -48,7 +48,7 @@ export const SPOTS = {
     tablet: { e: 2_557_600, n: 1_200_300 },
     desktop: { e: 2_556_350, n: 1_200_300 },
   },
-  // Two pins 10 m apart (markers.spec.ts « keeps the chosen pin on top »), at zoom 17 only.
+  // Two pins 10 m apart (markers.spec.ts « keeps the chosen pin on top »), at zoom 18 only, where they do not group.
   crowd: {
     phone: { e: 2_556_350, n: 1_200_650 },
     tablet: { e: 2_557_550, n: 1_200_750 },
@@ -58,7 +58,7 @@ export const SPOTS = {
   deselect: {
     phone: { e: 2_557_200, n: 1_200_600 },
     tablet: { e: 2_556_650, n: 1_199_950 },
-    desktop: { e: 2_556_500, n: 1_200_100 },
+    desktop: { e: 2_556_440, n: 1_200_100 },
   },
   // 400 m south of the pin; on a phone 300 m west and 90 m south, as the open sheet leaves a short map whose
   // top and bottom the view buttons and the depth card cover; on a desktop up and to the right, as the pin's card

@@ -11,20 +11,20 @@ import "./setup";
 import { registerLakes } from "./lake-depth";
 import { pressTolerance } from "./press-tolerance";
 import { AnchoredCard, type MapCard } from "./AnchoredCard";
+import { GroupMarkers } from "./GroupMarkers";
 import { MapControls } from "./MapControls";
 import { MapMarkers, type MapMarker } from "./MapMarkers";
 import { MapMenu } from "./MapMenu";
 import { MenuPoint } from "./MenuPoint";
 import { MapOverlays } from "./MapOverlays";
 import { MAX_ZOOM } from "../lib/zoom";
-import { pinCountsBySite } from "./site-counts";
-import { MIN_ZOOM, NAMES_FROM_ZOOM, NEAR_FROM_ZOOM } from "./site";
+import { MIN_ZOOM } from "./site";
 import type { MapFollow } from "./useCentreReading";
 import { type MapFocus } from "./useMapFocus";
 import { useMapWiring } from "./useMapWiring";
+import { usePinGroups } from "./usePinGroups";
 import type { PinMenu } from "./usePointItems";
 import { useReportedView } from "./useReportedView";
-import { useZoomAtLeast } from "./useZoomAtLeast";
 
 type MapViewProps = {
   markers: readonly MapMarker[];
@@ -88,10 +88,7 @@ export function MapView(props: MapViewProps) {
   const [ready, setReady] = useState(false);
   const { layer, setLayer, mapProps } = useReportedView(props);
   const startZoom = mapProps.initialViewState.zoom;
-  const namesShown = useZoomAtLeast(mapRef, NAMES_FROM_ZOOM, startZoom);
-  const near = useZoomAtLeast(mapRef, NEAR_FROM_ZOOM, startZoom);
-  // In the far view, pins fold into their site's label; the chosen one, or the one being edited, stays in sight.
-  const shown = near ? markers : markers.filter((marker) => marker.selected);
+  const { singles, namesShown, ...pins } = usePinGroups(mapRef, markers, startZoom);
   useEffect(() => registerLakes(props.lakes, window.location.origin), [props.lakes]);
   const wired = useMapWiring(mapRef, props, layer, ready);
   const { measure, reading, readAt, pointMenu, onSelect, onClick } = wired;
@@ -107,13 +104,15 @@ export function MapView(props: MapViewProps) {
       {...pointMenu.mapProps}
       onMouseMove={(event) => readAt(pointOf(event), false)}
       onClick={onClick}
+      onZoomEnd={pins.onZoomEnd}
       onLoad={() => setReady(true)}
       // A double-click while measuring would zoom instead of marking a point.
       doubleClickZoom={!measure.active}
     >
       <MapControls />
-      {props.siteMarkers(near ? null : pinCountsBySite(markers))}
-      <MapMarkers markers={shown} onSelect={onSelect} namesShown={namesShown} inert={placing} />
+      {props.siteMarkers(pins.counts)}
+      <MapMarkers markers={singles} onSelect={onSelect} namesShown={namesShown} inert={placing} />
+      <GroupMarkers groups={pins.groups} inert={placing} />
       {menu.point && <MenuPoint point={menu.point} />}
       {props.card && !placing && <AnchoredCard key={props.card.id} card={props.card} />}
       <MapOverlays

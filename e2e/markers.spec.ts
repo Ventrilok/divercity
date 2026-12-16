@@ -3,7 +3,7 @@ import { lv95ToWgs84, type Lv95 } from "../src/lib/coords";
 import { expect, test } from "./fixtures";
 import { openAsDiver, sizeOf } from "./divers";
 import { removePinAs } from "./pins-api";
-import { expectNoDiversPinAt, mapBox, screenPosition } from "./pointer";
+import { expectNoDiversPinAt, mapBox, screenPosition, STACK_CLOSE_UP } from "./pointer";
 import { SPOTS, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -47,7 +47,7 @@ test("hides deleted pins", async ({ browser, page, request, testPins }, testInfo
     await testPins.create(diver.token, { name: kept, type: "wreck", at: STACK });
     const goneId = await testPins.create(diver.token, { name: gone, type: "wreck", at: STACK });
     await removePinAs(request, diver.token, goneId);
-    await page.goto("/");
+    await page.goto(STACK_CLOSE_UP);
     const map = page.locator(".map-area");
     await expect(map.getByRole("button", { name: `${kept}, Épave` })).toBeVisible();
     await expect(map.getByRole("button", { name: gone })).toHaveCount(0);
@@ -70,7 +70,8 @@ test("draws the chosen pin above a pin placed on it", async ({
     await testPins.create(diver.token, { name, type: "wreck", at: SPOTS.label[size] });
   }
   try {
-    await page.goto("/");
+    // At the closest zoom, where two pins on one spot do not group.
+    await page.goto(linkTo(SPOTS.label[size], 20));
     const markerOf = (name: string) =>
       page.locator(".map-area").getByRole("button", { name: `${name}, Épave` });
     const markerA = markerOf(nameA);
@@ -176,7 +177,8 @@ test("names every pin from zoom 16", async ({ browser, page, testPins }, testInf
   const nameA = `Nom A ${size} ${stamp}`;
   const nameB = `Nom B ${size} ${stamp}`;
   const a = SPOTS.names[size];
-  const b = { e: a.e, n: a.n + 100 };
+  // 160 m apart: two markers at the start zoom, not one group.
+  const b = { e: a.e, n: a.n + 160 };
   const diver = await openAsDiver(browser, testInfo, "c");
   await testPins.create(diver.token, { name: nameA, type: "wreck", at: a });
   await testPins.create(diver.token, { name: nameB, type: "wreck", at: b });
@@ -193,7 +195,7 @@ test("names every pin from zoom 16", async ({ browser, page, testPins }, testInf
     // At the start zoom only the chosen pin carries its name.
     await expect(map.locator(".pin-marker-name", { hasText: nameB })).toHaveCount(0);
 
-    await page.goto(linkTo({ e: a.e, n: a.n + 50 }, 16.5));
+    await page.goto(linkTo({ e: a.e, n: a.n + 80 }, 16.5));
     await expect(map.locator(".pin-marker-name", { hasText: nameA })).toBeVisible();
     await expect(map.locator(".pin-marker-name", { hasText: nameB })).toBeVisible();
   } finally {
@@ -236,7 +238,7 @@ test("keeps the chosen pin on top of a name that crosses it", async ({
   await testPins.create(diver.token, { name: west, type: "wreck", at });
   await testPins.create(diver.token, { name: east, type: "wreck", at: { e: at.e + 10, n: at.n } });
   try {
-    await page.goto(linkTo(at, 17));
+    await page.goto(linkTo(at, 18));
     const markerOf = (name: string) =>
       page.locator(".map-area").getByRole("button", { name: `${name}, Épave` });
     await expect(markerOf(west)).toBeVisible();
