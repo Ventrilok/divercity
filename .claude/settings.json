@@ -38,7 +38,9 @@
       "Bash(gh project item-edit *)",
       "Bash(gh release create *)",
       "Bash(gh release list*)",
-      "Bash(gh release view *)"
+      "Bash(gh release view *)",
+      "Bash(gh run rerun *)",
+      "Bash(gh run view *)"
     ]
   },
   "hooks": {

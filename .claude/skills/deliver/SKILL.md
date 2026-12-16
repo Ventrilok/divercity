@@ -14,7 +14,9 @@ GitHub is in English.
 
 The owner stops the run at three pauses only: plan approval, local testing, release. Stop earlier only for a decision
 that is the owner's (product, look, behaviour, security, database, a new dependency). At every pause or block, send a
-`PushNotification` (one line: what the owner must do), then the summary in chat.
+`PushNotification` (one line: what the owner must do), then the summary in chat. If it answers "not sent (Remote
+Control inactive)", tell the owner once, at the first pause, to type `/remote-control` with the Claude app open on the
+phone.
 
 ## Rules for the whole run
 
@@ -35,6 +37,8 @@ that is the owner's (product, look, behaviour, security, database, a new depende
 - End-to-end scenarios run one at a time across the whole run: they share the local stack and port 4173.
 - The owner merges and publishes. `.claude/hooks/guard.sh` refuses the owner-only commands: take the route it names.
   Write pull request and comment bodies to a file in the ledger and pass `--body-file`: the guard reads inline text.
+- A CI job that fails on infrastructure (runner network, Docker start, tile download timeout) is rerun once with
+  `gh run rerun <run id> --failed` before any investigation. A second failure is investigated.
 - Long-running commands (`npm run dev`, `caffeinate`) run in the background; stop them by their own process id.
 - Keep the Mac awake during the run: `caffeinate -ims` in the background, stopped at the end.
 - Ledger: `.superpowers/deliver/<first issue>/progress.md` in the main checkout, one line per step done, so a new
@@ -66,14 +70,16 @@ Notify, summarise in chat in French, and wait for "go" or corrections.
 
 Move each issue to "In progress" in the GitHub project (DiverCity, number 4). For each issue without a pending
 dependency, create a worktree from a fresh `origin/main` (superpowers:using-git-worktrees; symlink `node_modules`,
-`public/tiles` and `.env.local` from the main checkout, never copy or read `.env.local`) and dispatch one agent per issue in parallel (superpowers:dispatching-parallel-agents). Use a lighter model for
-documentation and one-line configuration, the main model for code.
+`public/tiles` and `.env.local` from the main checkout, never copy or read `.env.local`) and dispatch one agent per issue in parallel
+(superpowers:dispatching-parallel-agents). Use `sonnet` for documentation and one-line configuration, `opus` for code.
+Name the model this way in the plan and in chat, never "the main model".
 
 Each agent's brief holds: the issue text, its tasks from the plan, the worktree path, and these instructions:
 
 - Follow superpowers:subagent-driven-development and superpowers:test-driven-development. Work in ponytail full mode:
   the smallest complete change, every caller and test it breaks updated.
 - Follow CLAUDE.md and `.claude/rules/`. On a failure, superpowers:systematic-debugging before any fix.
+- In text (docs, README), match the voice of the surrounding text: same person, same tone.
 - Run `npm run check` (and `supabase test db` or `pytest pipeline` when touched). Do not run the end-to-end
   scenarios, do not push.
 - Commit with Conventional Commits and the attribution lines. Report what changed, what was checked, what was not.
@@ -81,7 +87,8 @@ Each agent's brief holds: the issue text, its tasks from the plan, the worktree 
 When an agent returns, in its worktree, one issue at a time:
 
 1. superpowers:verification-before-completion: run `npm run check` yourself; run the end-to-end scenarios when
-   `git diff --name-only origin/main | bash .github/scripts/touches-site.sh` says the site is touched.
+   `git diff --name-only origin/main | bash .github/scripts/touches-site.sh` says the site is touched, except when the
+   change is only in `.github/workflows/`: CI runs them there.
 2. Review with ponytail-review, plus /security-review when the issue touches accounts, SQL, RLS or secrets. Fix what
    is real, then check again.
 3. Push, open the pull request against `main` with `Closes #<n>`, a short summary, how it was checked, what the owner
@@ -92,7 +99,8 @@ When an agent returns, in its worktree, one issue at a time:
 Build a test branch that is never pushed: a worktree `.claude/worktrees/deliver-test` on `deliver/test-<first issue>`
 from `origin/main`, merging every pull request branch of the run. Apply new migrations locally, then start
 `npm run dev -- --port <free port from 5181>`. For visible changes, take screenshots on phone, tablet and desktop with
-Claude in Chrome and fix what is broken before handing over.
+Claude in Chrome and fix what is broken before handing over. Chrome may refuse to resize to phone or tablet: then say so,
+take desktop only, and rely on the end-to-end scenarios for the other sizes.
 
 Notify, then give the owner the address and a checklist in French: per issue, what to do on screen and what to expect.
 Wait.
