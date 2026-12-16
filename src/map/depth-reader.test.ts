@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createDepthReader, type TileImage } from "./depth-reader";
+import { createDepthReader, FAILED_TILE_RETRY_MS, type TileImage } from "./depth-reader";
 
 const SIZE_PX = 512;
 const DEEP = { lon: 6.879078, lat: 46.947017 };
@@ -26,7 +26,7 @@ describe("createDepthReader", () => {
     expect(await createDepthReader(async () => deepTile)({ lon: 6.8785, lat: 46.9475 })).toBeNull();
   });
 
-  it("loads a failing tile once and gives no depth", async () => {
+  it("first load fails, immediate read: no depth with no new request", async () => {
     const loadTile = vi.fn(async () => {
       throw new Error("tile unavailable");
     });
@@ -34,6 +34,22 @@ describe("createDepthReader", () => {
     expect(await read(DEEP)).toBeNull();
     expect(await read(DEEP)).toBeNull();
     expect(loadTile).toHaveBeenCalledTimes(1);
+  });
+
+  it("requests a failed tile again after the retry delay and reads the depth", async () => {
+    let nowMs = 0;
+    const loadTile = vi
+      .fn<() => Promise<TileImage>>()
+      .mockRejectedValueOnce(new Error("4G drop"))
+      .mockResolvedValue(deepTile);
+    const read = createDepthReader(loadTile, () => nowMs);
+    expect(await read(DEEP)).toBeNull();
+    nowMs = FAILED_TILE_RETRY_MS - 1;
+    expect(await read(DEEP)).toBeNull();
+    expect(loadTile).toHaveBeenCalledTimes(1);
+    nowMs = FAILED_TILE_RETRY_MS;
+    expect(await read(DEEP)).toBe(121.4);
+    expect(loadTile).toHaveBeenCalledTimes(2);
   });
 
   it("gives no depth outside the tiles of the file", async () => {
