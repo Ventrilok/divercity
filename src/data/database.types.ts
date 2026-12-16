@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "pin_revisions": {
+            "lakes": {
+                  Row: {
+                    "bounds": unknown,"id": string,"lake_level_m": number,"name": string,"tiles_url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bounds": unknown,"id": string,"lake_level_m": number,"name": string,"tiles_url": string
+                  }
+                  Update: {
+                    "bounds"?: unknown,"id"?: string,"lake_level_m"?: number,"name"?: string,"tiles_url"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"pin_revisions": {
                   Row: {
                     "action": Database["public"]['Enums']["revision_action"],"changed_at": string,"changed_by": string | null,"id": number,"pin_id": string,"snapshot": NonNullable<Json>
                   }
@@ -120,6 +134,9 @@ isOneToOne: false
                            },
 "display_name_taken":
 { Args: { "candidate": string }; Returns: boolean
+                           },
+"is_clean_name":
+{ Args: { "name": string }; Returns: boolean
                            }
           }
           Enums: {
