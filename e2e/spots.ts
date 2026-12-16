@@ -68,6 +68,13 @@ export const SPOTS = {
     tablet: { e: 2_556_650, n: 1_199_550 },
     desktop: { e: 2_557_100, n: 1_200_400 },
   },
+  // pin-preview.spec.ts: a pin the mouse rests on and the keyboard reaches, or a finger taps. On a phone, south of the
+  // test site's label, whose pill reaches 200 px east of the map's middle.
+  preview: {
+    phone: { e: 2_557_050, n: 1_200_050 },
+    tablet: { e: 2_557_650, n: 1_199_700 },
+    desktop: { e: 2_556_400, n: 1_199_650 },
+  },
   // In deep water, where the model gives a depth.
   move: {
     phone: { e: 2_557_500, n: 1_199_500 },

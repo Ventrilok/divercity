@@ -174,7 +174,7 @@ function sharePinOf(
 
 export function usePinsPanel(requestedPinId: string | null, sites: FormSites): PinsBoard {
   const userId = useSessionUser();
-  const { load, deleted, reload } = usePins(userId);
+  const { load, deleted, reload, put } = usePins(userId);
   const [state, setState] = useState(INITIAL_PANEL);
   const [measureFrom, askMeasure] = useState<Wgs84 | null>(null);
   const [types, setTypes] = useState<ReadonlySet<PinType>>(() => new Set(PIN_TYPES));
@@ -183,7 +183,7 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
   const pins = load.status === "loaded" ? load.pins : NO_PINS;
   const shown = visiblePins(pins, types);
   const sheetPin = shownPin(state, pins);
-  const form = usePinForm(state, reload, setState, sites);
+  const form = usePinForm(state, { reload, put }, setState, sites);
   const sheetShare = useShare(sheetPin);
   const { remove, restoring, onRestore } = usePinDeletion(sheetPin, state, reload, setState);
 

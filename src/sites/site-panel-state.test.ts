@@ -102,7 +102,7 @@ describe("startMove", () => {
 
 describe("writeEnded", () => {
   it("shows the saved site's sheet", () => {
-    const saved = writeEnded(writeStarted(creating), { status: "saved", id: "s2" });
+    const saved = writeEnded(writeStarted(creating), { status: "saved", row: { id: "s2" } });
     expect(saved).toEqual({ ...CLOSED, openId: "s2" });
   });
 
@@ -145,7 +145,10 @@ describe("closeSite and openSite", () => {
 
 describe("withoutGone", () => {
   it("closes the sheet and the form of a site no longer read, as after its deletion", () => {
-    const removed = writeEnded(writeStarted(askRemove(open)), { status: "saved", id: "s1" });
+    const removed = writeEnded(writeStarted(askRemove(open)), {
+      status: "saved",
+      row: { id: "s1" },
+    });
     expect(withoutGone(removed, [])).toEqual(CLOSED);
     expect(withoutGone(editing, [{ id: "s2" }])).toEqual(CLOSED);
   });

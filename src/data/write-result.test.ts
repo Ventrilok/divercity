@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { writeResult } from "./write-result";
 
 describe("writeResult", () => {
-  it("reports the id of the written row", () => {
+  it("gives back the written row", () => {
     expect(writeResult({ error: null, status: 201, rows: [{ id: "p1" }] })).toEqual({
       status: "saved",
-      id: "p1",
+      row: { id: "p1" },
     });
   });
 

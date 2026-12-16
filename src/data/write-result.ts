@@ -1,16 +1,16 @@
 export type WriteFailure =
   "conflict" | "refused" | "limited" | "taken" | "in-use" | "stranded" | "signed-out" | "failed";
-export type WriteResult =
-  | { status: "saved"; id: string }
+export type Failure =
   | { status: Exclude<WriteFailure, "stranded"> }
   /** A site's new entry would leave this many of its pins more than 1 km away. */
   | { status: "stranded"; pins: number };
-export type Failure = Exclude<WriteResult, { status: "saved" }>;
+/** Saved, with the written row: a site's id, or a whole pin. */
+export type WriteResult<Row = { id: string }> = { status: "saved"; row: Row } | Failure;
 
-type Answer = {
+type Answer<Row> = {
   error: { code: string; details?: string } | null;
   status: number;
-  rows: readonly { id: string }[] | null;
+  rows: readonly Row[] | null;
 };
 
 const HTTP_UNAUTHORIZED = 401;
@@ -25,7 +25,7 @@ const FAILURE_OF_CODE = new Map<string, Exclude<WriteFailure, "stranded">>([
 ]);
 
 /** Sorts what the API answered to a write: saved, or the reason it was not. */
-export function writeResult({ error, status, rows }: Answer): WriteResult {
+export function writeResult<Row>({ error, status, rows }: Answer<Row>): WriteResult<Row> {
   if (status === HTTP_UNAUTHORIZED) return { status: "signed-out" };
   if (error) {
     // Our own code, raised by stamp_site with the number of pins as its detail.
@@ -33,5 +33,5 @@ export function writeResult({ error, status, rows }: Answer): WriteResult {
     return { status: FAILURE_OF_CODE.get(error.code) ?? "failed" };
   }
   const row = rows?.[0];
-  return row ? { status: "saved", id: row.id } : { status: "conflict" };
+  return row ? { status: "saved", row } : { status: "conflict" };
 }

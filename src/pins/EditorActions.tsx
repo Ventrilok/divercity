@@ -23,7 +23,7 @@ const FAILURE_TEXT: Record<WriteFailure, string> = {
   failed: fr.editor.failed,
 };
 
-// While a save is under way both buttons are off: a cancel then would race the reload.
+// While a save is under way both buttons are off: a cancel then would race the answer.
 export function EditorActions({ failure, saving, deleted, onCancel }: Props) {
   return (
     <>

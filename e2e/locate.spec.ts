@@ -127,6 +127,50 @@ test("explains a refusal the browser already reported at load", async ({ browser
   await page.context().close();
 });
 
+// Each search answers this error code at once, or never with `null`; the page keeps each search's timeout.
+async function openWithSearch(page: Page, code: number | null) {
+  await page.addInitScript((code) => {
+    const timeouts: (number | undefined)[] = [];
+    Reflect.set(window, "searchTimeouts", timeouts);
+    navigator.geolocation.getCurrentPosition = (_found, fail, options) => {
+      timeouts.push(options?.timeout);
+      if (code === null) return;
+      const error = {
+        code,
+        message: "",
+        PERMISSION_DENIED: 1,
+        POSITION_UNAVAILABLE: 2,
+        TIMEOUT: 3,
+      } as const;
+      fail?.(error);
+    };
+  }, code);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+}
+
+test("shows the search and ignores a second press while it runs", async ({ page }) => {
+  await openWithSearch(page, null);
+  await locateButton(page).click();
+  await expect(locateButton(page)).toHaveAttribute("aria-busy", "true");
+  await locateButton(page).click();
+  await expect(locateButton(page)).toHaveAttribute("aria-busy", "true");
+  expect(await page.evaluate(() => Reflect.get(window, "searchTimeouts"))).toEqual([15_000]);
+});
+
+// 2: no position at all, 3: none within the timeout.
+for (const code of [2, 3]) {
+  test(`says the position cannot be found after error ${code}`, async ({ page }) => {
+    await openWithSearch(page, code);
+    await locateButton(page).click();
+    const alert = page.getByRole("alert");
+    await expect(alert).toContainText(fr.locate.notFound);
+    await expect(locateButton(page)).not.toHaveAttribute("aria-busy");
+    await alert.getByRole("button", { name: fr.locate.dismiss }).click();
+    await expect(alert).toBeHidden();
+  });
+}
+
 test("sends no position to the server in the Referer header", async ({ page }) => {
   const referers: (string | undefined)[] = [];
   page.on("request", (request) => {

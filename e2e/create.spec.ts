@@ -112,6 +112,52 @@ test("creates a pin with the depth read on the map", async ({
   }
 });
 
+test("shows the saved pin even when the pins cannot be read again", async ({
+  browser,
+  request,
+  testSites,
+  testPins,
+}, testInfo) => {
+  const size = sizeOf(testInfo);
+  const name = `Relecture ${size} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await siteBeside(testSites, diver.token, size);
+    await placePin(page, size);
+    await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
+    await page
+      .getByRole("combobox", { name: fr.editor.type })
+      .selectOption({ label: fr.pinTypes.wreck });
+    // The write goes through; every read of the pins after it fails at once (a 500 is not retried).
+    const pinsRequests = /\/rest\/v1\/pins\?/;
+    await page.route(pinsRequests, (route) =>
+      route.request().method() === "GET"
+        ? route.fulfill({ status: 500, json: { message: "unavailable" } })
+        : route.continue(),
+    );
+    let failedReads = 0;
+    page.on("response", (response) => {
+      if (pinsRequests.test(response.url()) && response.status() === 500) failedReads += 1;
+    });
+    await page.getByRole("button", { name: fr.editor.save }).click();
+    // Both lists were asked again, the live pins and "Mes suppressions", and neither could be read.
+    await expect.poll(() => failedReads).toBeGreaterThanOrEqual(2);
+
+    const panel = page.locator(".pin-sheet");
+    await expect(panel.getByRole("heading", { level: 3, name })).toBeVisible();
+    const map = page.locator(".map-area");
+    await expect(map.getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` })).toBeVisible();
+    await expect(map.getByText(fr.pins.loadFailed)).toHaveCount(0);
+  } finally {
+    await pinIdByName(request, diver.token, name).then(
+      (id) => testPins.track(diver.token, id),
+      () => undefined,
+    );
+    await diver.close();
+  }
+});
+
 test("chooses the nearest site as the point moves, until the diver chooses one", async ({
   browser,
   testSites,

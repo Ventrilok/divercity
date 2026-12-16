@@ -133,7 +133,7 @@ test("selects a pin without reading the depth there", async ({
 
     await marker.click();
     await expect(marker).toHaveAttribute("data-selected", "true");
-    await expect(marker.getByText(name)).toBeVisible();
+    await expect(marker.locator(".pin-marker-name", { hasText: name })).toBeVisible();
     // Let a reading started by the click finish: tiles loaded, then two frames for the render.
     await page.waitForLoadState("networkidle");
     await page.evaluate(
@@ -163,7 +163,7 @@ test("draws each pin with its type icon", async ({ browser, page, testPins }, te
     await expect(marker).toBeVisible();
     // The drop in the colour of the type, and the white icon on it.
     const fills = await marker
-      .locator("svg path")
+      .locator(".pin-marker-shape path")
       .evaluateAll((paths) => paths.map((path) => getComputedStyle(path).fill));
     expect(fills).toEqual(["rgb(192, 57, 43)", "rgb(255, 255, 255)"]);
   } finally {
@@ -187,17 +187,17 @@ test("names every pin from zoom 16", async ({ browser, page, testPins }, testInf
     const map = page.locator(".map-area");
     const markerA = map.getByRole("button", { name: `${nameA}, Épave` });
     await markerA.click();
-    await expect(markerA.getByText(nameA)).toBeVisible();
+    await expect(markerA.locator(".pin-marker-name", { hasText: nameA })).toBeVisible();
     const nameFont = await markerA
       .locator(".pin-marker-name")
       .evaluate((element) => getComputedStyle(element).fontFamily);
     expect(nameFont).toMatch(/^"?Inter"?,/);
     // At the start zoom only the chosen pin carries its name.
-    await expect(map.getByText(nameB)).toHaveCount(0);
+    await expect(map.locator(".pin-marker-name", { hasText: nameB })).toHaveCount(0);
 
     await page.goto(linkTo({ e: a.e, n: a.n + 80 }, 16.5));
-    await expect(map.getByText(nameA)).toBeVisible();
-    await expect(map.getByText(nameB)).toBeVisible();
+    await expect(map.locator(".pin-marker-name", { hasText: nameA })).toBeVisible();
+    await expect(map.locator(".pin-marker-name", { hasText: nameB })).toBeVisible();
   } finally {
     await diver.close();
   }

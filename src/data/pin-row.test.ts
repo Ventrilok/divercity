@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pinFromRow, type PinRow } from "./pin-row";
+import { pinFromRow, pinWriteResult, type PinRow } from "./pin-row";
 
 const row: PinRow = {
   id: "p1",
@@ -38,5 +38,24 @@ describe("pinFromRow", () => {
   it("drops a row whose position cannot be read", () => {
     expect(pinFromRow({ ...row, geom: 42 })).toBeNull();
     expect(pinFromRow({ ...row, geom: "zz" })).toBeNull();
+  });
+});
+
+describe("pinWriteResult", () => {
+  it("gives back the written row as a pin", () => {
+    expect(pinWriteResult({ status: "saved", row })).toEqual({
+      status: "saved",
+      row: pinFromRow(row),
+    });
+  });
+
+  it("reports a written row whose position cannot be read as failed", () => {
+    expect(pinWriteResult({ status: "saved", row: { ...row, geom: null } })).toEqual({
+      status: "failed",
+    });
+  });
+
+  it("passes a failure on as it is", () => {
+    expect(pinWriteResult({ status: "conflict" })).toEqual({ status: "conflict" });
   });
 });
