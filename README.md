@@ -95,7 +95,9 @@ Une fusion sur `main` ne met rien en ligne. Le site part en ligne quand le propr
    sur l'hébergement Infomaniak.
 
 Après un échec passager (scénario instable, envoi interrompu), « Re-run jobs » relance la même version. Une version
-plus ancienne que la dernière publiée refuse de partir, pour ne pas faire revenir le site en arrière. Les fichiers de carte (`tiles/`) s'envoient à la main et ne sont jamais effacés par cet
+plus ancienne que la dernière publiée refuse de partir, pour ne pas faire revenir le site en arrière. Une version se
+publie toujours comme la dernière (case « Set as latest release » cochée), jamais en pré-version : sinon ce contrôle
+la refuse avec un message trompeur (« X is newer than Y ») et rien n'est mis en ligne. Les fichiers de carte (`tiles/`) s'envoient à la main et ne sont jamais effacés par cet
 envoi. Une requête de lecture quotidienne empêche la mise en pause du projet Supabase gratuit.
 
 Réglages du dépôt GitHub (Settings, Secrets and variables, Actions) :

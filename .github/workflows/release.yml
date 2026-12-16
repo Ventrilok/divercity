@@ -64,5 +64,5 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          rsync -rz --delete --exclude /tiles/ --exclude /.well-known/ --exclude /.infomaniak-maintenance.html --exclude /.user.ini \
+          rsync -rtz --delete-after --delay-updates --exclude /tiles/ --exclude /.well-known/ --exclude /.infomaniak-maintenance.html --exclude /.user.ini \
             -e "ssh -i ~/.ssh/deploy" dist/ "$DEPLOY_TARGET/"

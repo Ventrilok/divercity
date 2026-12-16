@@ -10,7 +10,7 @@ import { MeasureBar } from "./MeasureBar";
 import { MeasureLine } from "./MeasureLine";
 import { MeasureTool } from "./MeasureTool";
 import { PlaceShareStatus } from "./PlaceShareStatus";
-import type { Reading } from "./pointer-reading";
+import type { Reading } from "./useDepthReading";
 import type { MapViewName } from "./style";
 import type { MapFollow } from "./useCentreReading";
 import type { useMeasure } from "./useMeasure";
