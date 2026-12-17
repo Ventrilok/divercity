@@ -1,3 +1,4 @@
+import { en } from "./en";
 import { fr } from "./fr";
 import type { Texts } from "./texts";
 
@@ -5,7 +6,7 @@ import type { Texts } from "./texts";
  * The languages of the interface. Adding one is its import and its entry here: the picker, the browser rule and the
  * types follow. Each text is typed `Texts<typeof fr>`, so a missing text fails the checks.
  */
-export const LANGUAGES = { fr } satisfies Record<string, Texts<typeof fr>>;
+export const LANGUAGES = { fr, en } satisfies Record<string, Texts<typeof fr>>;
 
 export type Language = keyof typeof LANGUAGES;
 
