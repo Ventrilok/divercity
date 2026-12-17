@@ -1,15 +1,16 @@
 import { useEffect, useRef } from "react";
-import { AccountForm, type AccountFormProps } from "../auth/AccountForm";
 import "../auth/auth-page.css";
 import { DeleteAccount } from "../auth/DeleteAccount";
+import { DisplayNameForm, type DisplayNameFormProps } from "../auth/DisplayNameForm";
+import { LanguageRow } from "../auth/LanguageRow";
 import { PasswordForm } from "../auth/PasswordForm";
-import type { Account } from "../data/session";
+import { signOut, type Account } from "../data/session";
 import { text } from "../i18n/text";
 import { SCREEN_PATHS, signInAddress } from "../lib/routes";
 import { replaceScreen } from "../links/useScreen";
 import { useScreenTitle } from "./useScreenTitle";
 
-type ProfileScreenProps = Omit<AccountFormProps, "account"> & {
+type ProfileScreenProps = Omit<DisplayNameFormProps, "userId"> & {
   /** `undefined` until the stored session has been read. */
   account: Account | null | undefined;
 };
@@ -33,11 +34,25 @@ export function ProfileScreen({ account, ...form }: ProfileScreenProps) {
   return (
     <main className="auth-page profile-page">
       <section className="auth-page-form">
-        <div>
-          {account && <AccountForm account={account} {...form} />}
-          {account && <PasswordForm />}
-          {account && <DeleteAccount />}
-        </div>
+        {account && (
+          <div>
+            <h2 id="account-title" tabIndex={-1}>
+              {text.account.title}
+            </h2>
+            <p>
+              {text.account.signedInWith} {account.email}
+            </p>
+            <DisplayNameForm userId={account.userId} {...form} />
+            <PasswordForm />
+            <LanguageRow />
+            <button type="button" className="button-secondary" onClick={() => void signOut()}>
+              {text.account.signOut}
+            </button>
+            <div className="danger-zone">
+              <DeleteAccount />
+            </div>
+          </div>
+        )}
       </section>
     </main>
   );

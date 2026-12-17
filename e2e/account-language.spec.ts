@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { en } from "../src/i18n/en";
 import { fr } from "../src/i18n/fr";
 import { newDiver } from "./divers";
 import { signIn, signUp } from "./session";
@@ -34,4 +35,25 @@ test("keeps the language picked in the top bar with the account, for the diver's
   await signIn(otherPage, diver);
   await expect(otherPage.locator("html")).toHaveAttribute("lang", "de");
   await other.close();
+});
+
+test("changes the language from the profile, kept after a reload", async ({ page }, testInfo) => {
+  const diver = newDiver(`lang-row-${testInfo.project.name}`);
+  await signUp(page, diver);
+  await page.goto("/profile");
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/auth/v1/user") &&
+      response.request().method() === "PUT" &&
+      (response.request().postData() ?? "").includes('"en"'),
+  );
+  const row = page.getByRole("combobox", { name: fr.language.heading });
+  await expect(row).toHaveValue("fr");
+  await row.selectOption({ label: "English" });
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { name: en.account.title })).toBeVisible();
+  expect((await saved).ok()).toBe(true);
+
+  await page.reload();
+  await expect(page.getByRole("combobox", { name: en.language.heading })).toHaveValue("en");
 });

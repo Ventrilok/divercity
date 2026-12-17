@@ -44,7 +44,7 @@ export function PasswordForm() {
   }
 
   return (
-    <form className="password-form" onSubmit={(event) => void submit(event)}>
+    <form onSubmit={(event) => void submit(event)}>
       <PasswordField
         id="current-password"
         label={text.account.currentPassword}
