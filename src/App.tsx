@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AccountButton } from "./auth/AccountButton";
 import { useAccount } from "./auth/useAccount";
-import { useLanguage } from "./i18n/text";
+import { useAccountLanguage } from "./auth/useAccountLanguage";
+import { setLanguage, useLanguage } from "./i18n/text";
 import { useScreen } from "./links/useScreen";
 import { readMapLink, type LinkedView } from "./lib/map-link";
 import type { Screen } from "./lib/routes";
 import { listLakes } from "./data/lakes-repository";
-import type { Account } from "./data/session";
+import { saveLanguage, type Account } from "./data/session";
 import type { LakeTiles } from "./lib/lake-tiles";
 import { usePinsPanel } from "./pins/usePinsPanel";
 import { useSites } from "./sites/useSites";
@@ -80,10 +81,16 @@ type HeaderProps = {
 };
 
 function Header({ screen, account, passwordRecovery, displayName }: HeaderProps) {
+  useAccountLanguage(account);
   return (
     <AppHeader
       nav={<MainNav screen={screen} />}
       theme={<ThemeButton />}
+      onChooseLanguage={(language) => {
+        setLanguage(language);
+        // Signed in, the choice goes with the account to the diver's other devices.
+        if (account) void saveLanguage(language);
+      }}
       phoneMenu={<PhoneMenu screen={screen} theme={<ThemeChoices />} />}
       account={
         <AccountButton
