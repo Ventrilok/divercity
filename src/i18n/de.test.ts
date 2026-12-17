@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import { de } from "./de";
+import { fr } from "./fr";
+
+// Texts that are the same word in both languages.
+const SAME_IN_BOTH = new Set([
+  "appName",
+  "readout/noDepth",
+  "language/french",
+  "mapMenu/shareTitle",
+  "pinTypes/relief",
+  "screens/titles/profile",
+  "locate/dismiss",
+]);
+// The long pages, still French in `de`.
+const LONG_PAGES = new Set(["about", "contact", "privacy", "terms"]);
+
+/** Every string of `text` with its path; functions are covered one by one below. */
+function stringLeaves(text: object, path = ""): [string, string][] {
+  return Object.entries(text).flatMap(([key, value]): [string, string][] => {
+    const at = path ? `${path}/${key}` : key;
+    if (typeof value === "string") return [[at, value]];
+    if (typeof value === "object" && value !== null) return stringLeaves(value, at);
+    return [];
+  });
+}
+
+const french = new Map(stringLeaves(fr));
+
+describe("de", () => {
+  it("translates every string of the interface", () => {
+    const untranslated = stringLeaves(de)
+      .filter(([path]) => !LONG_PAGES.has(path.replace(/\/.*/, "")) && !SAME_IN_BOTH.has(path))
+      .filter(([path, text]) => text === french.get(path))
+      .map(([path]) => path);
+    expect(untranslated).toEqual([]);
+  });
+
+  it("names the author of a change when there is one", () => {
+    expect(de.pins.modified("5. Dezember 2026", "Marin")).toBe(
+      "Geändert am 5. Dezember 2026 von Marin",
+    );
+    expect(de.pins.modified("5. Dezember 2026", null)).toBe("Geändert am 5. Dezember 2026");
+    expect(de.sites.modified("5. Dezember 2026", null)).toBe("Geändert am 5. Dezember 2026");
+  });
+
+  it("names the changed fields in parentheses, or drops them", () => {
+    expect(de.editor.changed("Name, Notiz")).toContain(
+      "bearbeitet haben (Name, Notiz). Ihre Eingabe",
+    );
+    expect(de.editor.changed("")).toContain("bearbeitet haben. Ihre Eingabe bleibt erhalten");
+  });
+
+  it("quotes the menu path to add a site as the menu shows it", () => {
+    expect(de.editor.noSite).toContain(`«+ ${de.add.button}» › «${de.add.site}»`);
+  });
+
+  it("counts pins in the singular for one and the plural otherwise", () => {
+    expect(de.sites.pinCount(0)).toBe("Keine Pins");
+    expect(de.sites.pinCount(1)).toBe("1 Pin");
+    expect(de.sites.pinCount(3)).toBe("3 Pins");
+    expect(de.sites.stranded(1)).toBe("1 Pin wäre mehr als 1\u00a0km vom neuen Einstieg entfernt.");
+    expect(de.pinsPage.summary("Boudry plage", 1, 0)).toBe("Boudry plage · 1 Pin");
+    expect(de.pinsPage.summary("Boudry plage", 4, 2)).toBe(
+      "Boudry plage · 4 Pins, davon 2 Tiefen beim Tauchen gemessen",
+    );
+    expect(de.authPage.pictureText("Boudry plage", 1)).toMatch(/^Boudry plage · 1 Pin · Tiefen/);
+  });
+
+  it("translates the remaining sentences built from values", () => {
+    expect(de.welcome.title("Marin")).toBe("Willkommen bei DiverCity, Marin!");
+    expect(de.welcome.title(null)).toBe("Willkommen bei DiverCity!");
+    expect(de.mapMenu.pinLabel("Epave")).toBe("Aktionen für «Epave»");
+    expect(de.measure.bearing("120°", "300°")).toBe("Magnetkurs 120°, Rückkurs 300°");
+    expect(de.theme.label("Hell")).toBe("Design: Hell");
+  });
+
+  it("uses Swiss spelling and no space inside quotation marks", () => {
+    const texts = stringLeaves(de).filter(([path]) => !LONG_PAGES.has(path.replace(/\/.*/, "")));
+    expect(texts.filter(([, text]) => text.includes("ß"))).toEqual([]);
+    expect(texts.filter(([, text]) => /«\s|\s»/.test(text))).toEqual([]);
+  });
+});
