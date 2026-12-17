@@ -45,6 +45,14 @@ jobs:
         with:
           version: 3.4.0
       - run: npm ci
+      # Built without it, the site still works but refuses every sign-up, sign-in and password reset.
+      - name: Refuse a build without the CAPTCHA key
+        env:
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+        run: |
+          [ -n "$TURNSTILE_SITE_KEY" ] && exit 0
+          echo "::error::TURNSTILE_SITE_KEY is empty: nobody could sign in."
+          exit 1
       - run: npm run build
         env:
           VITE_SUPABASE_URL: https://${{ vars.SUPABASE_PROJECT_REF }}.supabase.co

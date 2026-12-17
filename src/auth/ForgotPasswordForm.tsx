@@ -4,8 +4,6 @@ import { StepTitle } from "./StepTitle";
 import { Turnstile } from "./Turnstile";
 import { useForgotPassword } from "./useForgotPassword";
 
-const SITE_KEY = import.meta.env["VITE_TURNSTILE_SITE_KEY"] ?? "";
-
 /** The way back to the sign-in page: the screen makes it, as it knows the addresses. */
 type ForgotPasswordFormProps = { signInLink: ReactNode };
 
@@ -38,7 +36,7 @@ export function ForgotPasswordForm({ signInLink }: ForgotPasswordFormProps) {
         onChange={(event) => setEmail(event.target.value)}
       />
       <div role="group" aria-label={text.auth.captcha}>
-        <Turnstile key={widgetRun} siteKey={SITE_KEY} onToken={setToken} />
+        <Turnstile key={widgetRun} onToken={setToken} />
       </div>
       <button type="submit" className="button-primary" disabled={!token || status === "sending"}>
         {status === "sending" ? text.forgot.sending : text.forgot.submit}

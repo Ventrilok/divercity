@@ -20,6 +20,7 @@ export const enAuth: Texts<typeof frAuth> = {
     resend: "Get a code",
     failed: "Could not sign in. Try again in a moment.",
     captcha: "Robot check",
+    captchaFailed: "The robot check could not load. Try again in a moment.",
     limited: "Too many attempts. Try again in a few minutes.",
     forgot: "Forgot your password?",
     noAccount: "No account yet?",

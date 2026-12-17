@@ -126,3 +126,15 @@ test("leads back to the page « Se connecter » was pressed on", async ({ page }
   await page.goBack();
   await expect(page).toHaveURL(/\/map\/pins$/);
 });
+
+test("warns once and keeps the button off when the robot check cannot load", async ({ page }) => {
+  await page.route(/challenges\.cloudflare\.com/, (route) => route.abort());
+  await page.goto("/sign-in");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("alert")).toHaveText(fr.auth.captchaFailed);
+  await expect(main.getByRole("button", { name: fr.auth.submit })).toBeDisabled();
+  // Each visit mounts a new widget that tries again: its message replaces the last one.
+  await page.getByRole("link", { name: fr.auth.createAccount }).click();
+  await main.getByRole("link", { name: fr.signUp.signIn }).click();
+  await expect(main.getByRole("alert")).toHaveText(fr.auth.captchaFailed);
+});
