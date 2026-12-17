@@ -27,7 +27,6 @@ export const en: Texts<typeof fr> = {
   },
   // “+ Add” in the map's tools, and the choices of its menu.
   add: { button: "Add", pin: "A pin", site: "A site" },
-  language: { button: "EN", label: "Language: EN", french: "Français" },
   theme: {
     label: (current: string) => `Theme: ${current}`,
     heading: "Theme",

@@ -47,7 +47,6 @@ const FRENCH_PAGES = new Set(["about", "contact", "privacy", "terms"]);
 const SAME_IN_BOTH = new Set([
   "appName",
   "readout.noDepth",
-  "language.french",
   "mapMenu.shareTitle",
   "editor.type",
   "editor.note",

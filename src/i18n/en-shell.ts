@@ -1,6 +1,14 @@
 import type { frShell } from "./fr-shell";
 
 export const enShell: typeof frShell = {
+  language: {
+    button: "EN",
+    label: "Language: EN",
+    heading: "Language",
+    close: "Close the language list",
+    // Each language's name in English, under its own name.
+    names: { fr: "French", de: "German", en: "English" },
+  },
   phoneMenu: { button: "Menu: Contact, About, theme" },
   menu: {
     label: "Menu",
