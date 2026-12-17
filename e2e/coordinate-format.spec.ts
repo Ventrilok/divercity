@@ -2,12 +2,13 @@ import { fr } from "../src/i18n/fr";
 import { lv95ToWgs84, wgs84ToLv95 } from "../src/lib/coords";
 import { parsePosition } from "../src/lib/parse-position";
 import { formatPosition } from "../src/lib/position-format";
-import { newDiver } from "./divers";
+import { newDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { openPinSheet, sheetOf } from "./panel";
-import { distanceM } from "./placement";
+import { distanceM, startPlacement } from "./placement";
+import { viewAt, viewLink } from "./pointer";
 import { sessionTokenOf, signUp } from "./session";
-import { STACK } from "./spots";
+import { SPOTS, STACK, TYPED_SPOTS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
@@ -45,11 +46,13 @@ test("shows positions in the format chosen in the profile, kept with the account
   await openPinSheet(page, name);
   await expect(sheetOf(page).locator(".pin-fact-position")).toHaveText(lv95);
 
-  // The form opens in LV95 and still takes a position typed in WGS 84 decimal.
-  await sheetOf(page).getByRole("button", { name: fr.pins.edit }).click();
+  // A new pin's form shows its position in LV95, and still takes a position typed in WGS 84 decimal.
+  const size = sizeOf(testInfo);
+  await page.goto(viewLink(viewAt(SPOTS.create[size], 15)));
+  await startPlacement(page);
   const field = page.locator(".pin-editor").getByLabel(fr.position.label, { exact: true });
-  await expect(field).toHaveValue(lv95);
-  const target = { e: STACK.e + 40, n: STACK.n + 30 };
+  await expect(field).toHaveValue(/^2'\d{3}'\d{3}\.\d{2}, 1'\d{3}'\d{3}\.\d{2}$/);
+  const target = TYPED_SPOTS.pin[size];
   await field.fill(formatPosition(lv95ToWgs84(target), "wgs84"));
   await field.press("Enter");
   await expect(page.locator(".pin-editor").getByRole("alert")).toHaveCount(0);
