@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { deFrenchPrevails } from "../i18n/de-legal";
 import { enFrenchPrevails } from "../i18n/en-legal";
 import type { Section } from "../i18n/fr-about";
 import type { Language } from "../i18n/languages";
@@ -19,6 +20,7 @@ type Props = {
 
 // A translated page of rules says the French one prevails, as the owner decided, and leads to it.
 const FRENCH_PREVAILS: Partial<Record<Language, { text: string; link: string }>> = {
+  de: deFrenchPrevails,
   en: enFrenchPrevails,
 };
 
