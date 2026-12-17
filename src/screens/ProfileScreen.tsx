@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { AccountForm, type AccountFormProps } from "../auth/AccountForm";
 import "../auth/auth-page.css";
 import { DeleteAccount } from "../auth/DeleteAccount";
+import { MapViewRow } from "../auth/MapViewRow";
 import { PasswordForm } from "../auth/PasswordForm";
 import type { Account } from "../data/session";
 import { text } from "../i18n/text";
@@ -36,6 +37,7 @@ export function ProfileScreen({ account, ...form }: ProfileScreenProps) {
         <div>
           {account && <AccountForm account={account} {...form} />}
           {account && <PasswordForm />}
+          {account && <MapViewRow account={account} />}
           {account && <DeleteAccount />}
         </div>
       </section>

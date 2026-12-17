@@ -102,6 +102,7 @@ export const frAuth = {
       "Entre 2 et 30 caractères, sans espace au début ni à la fin, et sans «\u00a0divers-\u00a0» au début. Certains emoji ne sont pas acceptés.",
     failed: "Enregistrement impossible. Réessayez dans un moment.",
     signOut: "Se déconnecter",
+    mapView: "Vue de carte par défaut",
     currentPassword: "Mot de passe actuel",
     newPassword: "Nouveau mot de passe",
     newPasswordAgain: "Confirmer le nouveau mot de passe",

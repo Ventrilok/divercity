@@ -6,10 +6,17 @@ import {
   type AuthFailure,
 } from "./auth-result";
 import { currentLanguage } from "../i18n/text";
+import { LAYERS, type MapLayer } from "../lib/map-link";
 import { supabase } from "./supabase";
 
-/** `language` is the interface language saved with the account, unchecked: any text, or null when none is saved. */
-export type Account = { userId: string; email: string; language: string | null };
+/** `language` is the interface language saved with the account, unchecked: any text, or null when none is saved.
+ * `mapView` is the map's default view, null when none or an unknown one is saved. */
+export type Account = {
+  userId: string;
+  email: string;
+  language: string | null;
+  mapView: MapLayer | null;
+};
 
 type SessionUser =
   { id: string; email?: string | undefined; user_metadata: Record<string, unknown> } | undefined;
@@ -21,6 +28,7 @@ function toAccount(user: SessionUser): Account | null {
     userId: user.id,
     email: user.email ?? "",
     language: typeof language === "string" ? language : null,
+    mapView: LAYERS.find((name) => name === user.user_metadata["map_view"]) ?? null,
   };
 }
 
@@ -134,6 +142,15 @@ export async function saveLanguage(language: string): Promise<void> {
     await supabase.auth.updateUser({ data: { language } });
   } catch {
     // Offline: the account keeps its previous language.
+  }
+}
+
+// Like the language: kept with the account, silent on failure.
+export async function saveMapView(mapView: MapLayer): Promise<void> {
+  try {
+    await supabase.auth.updateUser({ data: { map_view: mapView } });
+  } catch {
+    // Offline: the account keeps its previous default view.
   }
 }
 

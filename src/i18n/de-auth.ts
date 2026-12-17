@@ -107,6 +107,7 @@ export const deAuth: Texts<typeof frAuth> = {
       "2 bis 30 Zeichen, ohne Leerzeichen am Anfang oder Ende und ohne «divers-» am Anfang. Einige Emojis werden nicht akzeptiert.",
     failed: "Speichern nicht möglich. Versuchen Sie es später erneut.",
     signOut: "Abmelden",
+    mapView: "Standard-Kartenansicht",
     currentPassword: "Aktuelles Passwort",
     newPassword: "Neues Passwort",
     newPasswordAgain: "Neues Passwort bestätigen",

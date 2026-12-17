@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { text } from "../i18n/text";
 import type { LakeTiles } from "../lib/lake-tiles";
-import type { LinkedView, MapLink } from "../lib/map-link";
+import type { LinkedView, MapLayer, MapLink } from "../lib/map-link";
 import { useAddressBar } from "../links/useAddressBar";
 import { MapView } from "../map/MapView";
 import { PinsNotice } from "../pins/PinsNotice";
@@ -22,6 +22,8 @@ type MapScreenProps = {
   /** Only a signed-in diver may change a site; `undefined` while the session is unknown. */
   signedIn: boolean | undefined;
   link: MapLink;
+  /** The view saved with the diver's account; `null` signed out, or while the session is unknown. */
+  savedLayer: MapLayer | null;
   /** The last view the map reported, kept while another screen is open. */
   view: LinkedView | null;
   onViewChange: (view: LinkedView) => void;
@@ -80,6 +82,7 @@ export function MapScreen(props: MapScreenProps) {
           lakes={lakes}
           initialCamera={start.camera}
           initialLayer={start.layer}
+          savedLayer={props.savedLayer}
           onViewChange={onViewChange}
         />
       </div>

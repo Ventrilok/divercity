@@ -1,7 +1,7 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ViewStateChangeEvent } from "react-map-gl/maplibre";
 import { useLanguage } from "../i18n/text";
-import type { LinkedView, MapCamera, MapLayer } from "../lib/map-link";
+import { shownLayer, type LinkedView, type MapCamera, type MapLayer } from "../lib/map-link";
 import { useMapPalette } from "./map-palette";
 import { isSilentMove } from "./silent-move";
 import type { LakeTiles } from "../lib/lake-tiles";
@@ -17,16 +17,20 @@ const SITE_CAMERA: MapCamera = { ...START.center, zoom: START.zoom };
 export function useReportedView({
   initialCamera,
   initialLayer,
+  savedLayer,
   lakes,
   onViewChange,
 }: {
   /** The view a link named, or `null` for the default view of the site. */
   initialCamera: MapCamera | null;
-  initialLayer: MapLayer;
+  initialLayer: MapLayer | null;
+  savedLayer: MapLayer | null;
   lakes: readonly LakeTiles[];
   onViewChange: (view: LinkedView) => void;
 }) {
-  const [layer, setLayerState] = useState<MapLayer>(initialLayer);
+  const [picked, setPicked] = useState<MapLayer | null>(null);
+  // The account, and its saved view, arrive a moment after the map starts.
+  const layer = shownLayer(picked, initialLayer, savedLayer);
   const [start] = useState(initialCamera ?? SITE_CAMERA);
   // The last view the diver chose: the map's own centre may be the diver's position after the position button.
   const camera = useRef(start);
@@ -39,10 +43,13 @@ export function useReportedView({
     [layer, palette, lakes, language],
   );
 
-  const setLayer = (next: MapLayer) => {
-    setLayerState(next);
-    onViewChange({ ...camera.current, layer: next });
-  };
+  // Every new basemap reaches the address, the diver's pick as well as a saved view that arrived after a move.
+  const reported = useRef(layer);
+  useEffect(() => {
+    if (reported.current === layer) return;
+    reported.current = layer;
+    onViewChange({ ...camera.current, layer });
+  }, [layer]);
 
   const onMoveEnd = (event: ViewStateChangeEvent) => {
     // The position button moves the map to where the diver is: that place must not reach the address.
@@ -53,5 +60,5 @@ export function useReportedView({
   };
 
   const initialViewState = { longitude: start.lon, latitude: start.lat, zoom: start.zoom };
-  return { layer, setLayer, mapProps: { mapStyle: style, onMoveEnd, initialViewState } };
+  return { layer, setLayer: setPicked, mapProps: { mapStyle: style, onMoveEnd, initialViewState } };
 }
