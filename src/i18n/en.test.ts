@@ -41,7 +41,7 @@ describe("English plurals", () => {
   });
 });
 
-// The long pages keep their French text until their English version comes.
+// The long pages have their own test.
 const FRENCH_PAGES = new Set(["about", "contact", "privacy", "terms"]);
 // Words that are the same in both languages.
 const SAME_IN_BOTH = new Set([
