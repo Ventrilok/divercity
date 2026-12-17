@@ -1,19 +1,19 @@
 import { useId, useRef } from "react";
 import { LANGUAGE_CODES, type Language } from "../i18n/languages";
-import { setLanguage, text, useLanguage } from "../i18n/text";
+import { text, useLanguage } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import { LanguageChoice } from "./LanguageChoice";
 import "./language-menu.css";
 
 // A native popover: Escape closes it and gives the focus back to the button. A list under the button from 768 px,
 // a sheet at the bottom of the screen below.
-export function LanguageButton() {
+export function LanguageButton({ onChoose }: { onChoose: (language: Language) => void }) {
   const menuId = useId();
   const headingId = useId();
   const menu = useRef<HTMLDivElement>(null);
   const current = useLanguage();
   const choose = (language: Language) => {
-    setLanguage(language);
+    onChoose(language);
     menu.current?.hidePopover();
   };
   return (

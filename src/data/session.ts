@@ -6,12 +6,20 @@ import {
 } from "./auth-result";
 import { supabase } from "./supabase";
 
-export type Account = { userId: string; email: string };
+/** `language` is the interface language saved with the account, unchecked: any text, or null when none is saved. */
+export type Account = { userId: string; email: string; language: string | null };
 
-type SessionUser = { id: string; email?: string | undefined } | undefined;
+type SessionUser =
+  { id: string; email?: string | undefined; user_metadata: Record<string, unknown> } | undefined;
 
 function toAccount(user: SessionUser): Account | null {
-  return user ? { userId: user.id, email: user.email ?? "" } : null;
+  if (!user) return null;
+  const language = user.user_metadata["language"];
+  return {
+    userId: user.id,
+    email: user.email ?? "",
+    language: typeof language === "string" ? language : null,
+  };
 }
 
 // Reports the current account right away, then at every sign-in or sign-out.
@@ -114,6 +122,15 @@ export async function askPasswordReset(
     return error ? passwordResetFailure(error) : "sent";
   } catch {
     return "failed";
+  }
+}
+
+// Kept with the account, so the diver's other devices follow. Silent on failure: the choice still applies here.
+export async function saveLanguage(language: string): Promise<void> {
+  try {
+    await supabase.auth.updateUser({ data: { language } });
+  } catch {
+    // Offline: the account keeps its previous language.
   }
 }
 
