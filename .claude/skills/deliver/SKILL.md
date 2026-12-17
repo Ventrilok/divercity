@@ -40,6 +40,9 @@ phone.
   pass `--body-file`: the guard reads the whole command text, so a body that names an owner-only command is refused.
 - A CI job that fails on infrastructure (runner network, Docker start, tile download timeout) is rerun once with
   `gh run rerun <run id> --failed` before any investigation. A second failure is investigated.
+- A test that fails twice with the same value (the same distance, the same count) is a bug, not a flake, even when it
+  passes alone or on retry. Use superpowers:systematic-debugging and reproduce it by slowing the step it depends on
+  (a pause between two key presses, a slower network) before calling it timing noise.
 - Run each `git` command that writes (push, worktree, branch, merge, commit) as a command of its own, never chained
   with `;`, `&&` or `|`. The owner's personal approval rules read the whole line: a branch push followed by
   `gh pr create --base main`, or any ` -f` / `--force` further on the line, stops the run on a prompt.
@@ -128,7 +131,8 @@ new becomes a proposed issue for the owner, not code. Loop until the owner is sa
 
 The owner merges each pull request. After each merge: bring the other open pull requests up to date with
 `git merge origin/main` (never rebase or force-push), resolve purely mechanical conflicts and explain the others,
-check again, push. Move merged issues to "Done", and the epic when all its issues are closed. Remove the worktrees of
+run `npm run check`, push at once (GitHub shows the pull request in conflict until the merge is pushed, and CI runs the
+end-to-end scenarios), then run them locally too when the merge brought site changes. Move merged issues to "Done", and the epic when all its issues are closed. Remove the worktrees of
 merged pull requests. Move the 5173 preview (`.claude/worktrees/step-1`) to `origin/main` if its status is clean.
 
 ## 7. Release — pause
