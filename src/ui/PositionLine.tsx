@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { useCoordinateFormat } from "../i18n/coordinate-format";
 import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import { formatPosition } from "../lib/position-format";
@@ -21,7 +22,7 @@ type Props = {
  */
 export function PositionLine({ point, onPoint, children, problem }: Props) {
   const field = useId();
-  const shown = formatPosition(point);
+  const shown = formatPosition(point, useCoordinateFormat());
   return (
     <div className="position-line">
       <div className="position-head">

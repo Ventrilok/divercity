@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AccountButton } from "./auth/AccountButton";
 import { useAccount } from "./auth/useAccount";
+import { useAccountCoordinateFormat } from "./auth/useAccountCoordinateFormat";
 import { useAccountLanguage } from "./auth/useAccountLanguage";
 import { setLanguage, useLanguage } from "./i18n/text";
 import { useScreen } from "./links/useScreen";
@@ -82,6 +83,7 @@ type HeaderProps = {
 
 function Header({ screen, account, passwordRecovery, displayName }: HeaderProps) {
   useAccountLanguage(account);
+  useAccountCoordinateFormat(account);
   return (
     <AppHeader
       nav={<MainNav screen={screen} />}

@@ -6,10 +6,16 @@ import {
   type AuthFailure,
 } from "./auth-result";
 import { currentLanguage } from "../i18n/text";
+import { coordinateFormatOf, type CoordinateFormat } from "../lib/position-format";
 import { supabase } from "./supabase";
 
 /** `language` is the interface language saved with the account, unchecked: any text, or null when none is saved. */
-export type Account = { userId: string; email: string; language: string | null };
+export type Account = {
+  userId: string;
+  email: string;
+  language: string | null;
+  coordinateFormat: CoordinateFormat;
+};
 
 type SessionUser =
   { id: string; email?: string | undefined; user_metadata: Record<string, unknown> } | undefined;
@@ -21,6 +27,7 @@ function toAccount(user: SessionUser): Account | null {
     userId: user.id,
     email: user.email ?? "",
     language: typeof language === "string" ? language : null,
+    coordinateFormat: coordinateFormatOf(user.user_metadata["coordinate_format"]),
   };
 }
 
@@ -134,6 +141,15 @@ export async function saveLanguage(language: string): Promise<void> {
     await supabase.auth.updateUser({ data: { language } });
   } catch {
     // Offline: the account keeps its previous language.
+  }
+}
+
+// Like the language: kept with the account for the diver's other devices, silent on failure.
+export async function saveCoordinateFormat(format: CoordinateFormat): Promise<void> {
+  try {
+    await supabase.auth.updateUser({ data: { coordinate_format: format } });
+  } catch {
+    // Offline: the account keeps its previous format.
   }
 }
 

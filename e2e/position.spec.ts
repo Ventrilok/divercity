@@ -125,7 +125,7 @@ test("writes a pin's position in WGS 84 decimal, under « Coordonnées », on it
   const name = `Format ${sizeOf(testInfo)} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
-  const shown = formatPosition(lv95ToWgs84(STACK));
+  const shown = formatPosition(lv95ToWgs84(STACK), "wgs84");
   try {
     await testPins.create(diver.token, { name, type: "wreck", at: STACK });
     await openPinSheet(page, name);
@@ -192,7 +192,7 @@ test("brings a position typed in WGS 84 under a new site's ring and saves the si
     if (!entry) throw new Error("The site has no entry point");
     expect(distanceM(wgs84ToLv95(entry), target)).toBeLessThanOrEqual(2);
     // The site's sheet writes its entry in WGS 84 decimal, under « Coordonnées ».
-    await expect(saved.locator(".pin-fact-position")).toHaveText(formatPosition(entry));
+    await expect(saved.locator(".pin-fact-position")).toHaveText(formatPosition(entry, "wgs84"));
     await expect(saved.getByText(fr.position.label, { exact: true })).toBeVisible();
   } finally {
     await siteIdByName(request, diver.token, name).then(
