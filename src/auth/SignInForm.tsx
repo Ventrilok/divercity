@@ -8,8 +8,6 @@ import { SignInLinks } from "./SignInLinks";
 import { Turnstile } from "./Turnstile";
 import { useSignIn, type SignInStatus } from "./useSignIn";
 
-const SITE_KEY = import.meta.env["VITE_TURNSTILE_SITE_KEY"] ?? "";
-
 const problems = (): Partial<Record<SignInStatus, string>> => ({
   "wrong-credentials": text.auth.wrongCredentials,
   "not-confirmed": text.auth.notConfirmed,
@@ -62,7 +60,7 @@ export function SignInForm({ message, forgotLink, signUpLink, onVerify }: SignIn
       {message && <p role="alert">{message}</p>}
       <SignInFields email={email} password={password} onEmail={setEmail} onPassword={setPassword} />
       <div role="group" aria-label={text.auth.captcha}>
-        <Turnstile key={widgetRun} siteKey={SITE_KEY} onToken={setToken} />
+        <Turnstile key={widgetRun} onToken={setToken} />
       </div>
       <button type="submit" className="button-primary" disabled={!token || status === "sending"}>
         {status === "sending" ? text.auth.submitting : text.auth.submit}

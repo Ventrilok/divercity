@@ -6,8 +6,6 @@ import { SignUpFields } from "./SignUpFields";
 import { Turnstile } from "./Turnstile";
 import { useSignUp, type SignUpStatus, type SignUpValues } from "./useSignUp";
 
-const SITE_KEY = import.meta.env["VITE_TURNSTILE_SITE_KEY"] ?? "";
-
 const problems = (): Partial<Record<SignUpStatus, string>> => ({
   taken: text.account.taken,
   invalid: text.account.invalid,
@@ -90,7 +88,7 @@ export function SignUpForm({ signInLink, forgotLink, legal, onVerify }: SignUpFo
         problem={problem}
       />
       <div role="group" aria-label={text.auth.captcha}>
-        <Turnstile key={widgetRun} siteKey={SITE_KEY} onToken={setToken} />
+        <Turnstile key={widgetRun} onToken={setToken} />
       </div>
       <p>{legal}</p>
       <button type="submit" className="button-primary" disabled={!token || busy}>

@@ -3,8 +3,6 @@ import { text } from "../i18n/text";
 import { ResendButton } from "./ResendButton";
 import { Turnstile } from "./Turnstile";
 
-const SITE_KEY = import.meta.env["VITE_TURNSTILE_SITE_KEY"] ?? "";
-
 type CodeResendProps = { busy: boolean; onResend: (captchaToken: string) => Promise<void> };
 
 export function CodeResend({ busy, onResend }: CodeResendProps) {
@@ -22,7 +20,7 @@ export function CodeResend({ busy, onResend }: CodeResendProps) {
   return (
     <>
       <div role="group" aria-label={text.auth.captcha}>
-        <Turnstile key={widgetRun} siteKey={SITE_KEY} onToken={setToken} />
+        <Turnstile key={widgetRun} onToken={setToken} />
       </div>
       <ResendButton
         ready={token !== null && !busy}

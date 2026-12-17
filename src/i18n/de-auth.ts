@@ -21,6 +21,8 @@ export const deAuth: Texts<typeof frAuth> = {
     resend: "Code anfordern",
     failed: "Anmeldung nicht möglich. Versuchen Sie es später erneut.",
     captcha: "Sicherheitsprüfung",
+    captchaFailed:
+      "Die Sicherheitsprüfung konnte nicht geladen werden. Versuchen Sie es später erneut.",
     limited: "Zu viele Versuche. Versuchen Sie es in einigen Minuten erneut.",
     forgot: "Passwort vergessen?",
     noAccount: "Noch kein Konto?",

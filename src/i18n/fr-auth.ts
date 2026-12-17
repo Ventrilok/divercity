@@ -18,6 +18,7 @@ export const frAuth = {
     resend: "Recevoir un code",
     failed: "Connexion impossible. Réessayez dans un moment.",
     captcha: "Vérification anti-robot",
+    captchaFailed: "La vérification anti-robot n'a pas pu se charger. Réessayez dans un moment.",
     limited: "Trop d'essais. Réessayez dans quelques minutes.",
     forgot: "Mot de passe oublié\u00a0?",
     noAccount: "Pas encore de compte\u00a0?",

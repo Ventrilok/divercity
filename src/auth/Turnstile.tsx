@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { text } from "../i18n/text";
 
 type TurnstileApi = {
   render: (
@@ -19,6 +20,7 @@ declare global {
   }
 }
 
+const SITE_KEY = import.meta.env["VITE_TURNSTILE_SITE_KEY"] ?? "";
 const SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 let scriptLoading: Promise<TurnstileApi> | null = null;
@@ -42,10 +44,11 @@ function loadTurnstile(): Promise<TurnstileApi> {
   return scriptLoading;
 }
 
-type TurnstileProps = { siteKey: string; onToken: (token: string | null) => void };
+type TurnstileProps = { onToken: (token: string | null) => void };
 
-export function Turnstile({ siteKey, onToken }: TurnstileProps) {
+export function Turnstile({ onToken }: TurnstileProps) {
   const container = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
   const onTokenRef = useRef(onToken);
 
   useEffect(() => {
@@ -57,22 +60,34 @@ export function Turnstile({ siteKey, onToken }: TurnstileProps) {
     if (!element) return;
     let widgetId: string | null = null;
     let removed = false;
+    const fail = () => {
+      setFailed(true);
+      onTokenRef.current(null);
+    };
     loadTurnstile()
       .then((api) => {
         if (removed) return;
         widgetId = api.render(element, {
-          sitekey: siteKey,
-          callback: (token) => onTokenRef.current(token),
+          sitekey: SITE_KEY,
+          callback: (token) => {
+            setFailed(false);
+            onTokenRef.current(token);
+          },
           "expired-callback": () => onTokenRef.current(null),
-          "error-callback": () => onTokenRef.current(null),
+          "error-callback": fail,
         });
       })
-      .catch(() => onTokenRef.current(null));
+      .catch(fail);
     return () => {
       removed = true;
       if (widgetId !== null) window.turnstile?.remove(widgetId);
     };
-  }, [siteKey]);
+  }, []);
 
-  return <div ref={container} />;
+  return (
+    <>
+      <div ref={container} />
+      {failed && <p role="alert">{text.auth.captchaFailed}</p>}
+    </>
+  );
 }
