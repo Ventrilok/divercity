@@ -1,11 +1,15 @@
 import { useId, useRef } from "react";
-import { LANGUAGE_CODES, LANGUAGE_DETAILS, type Language } from "../i18n/languages";
+import { LANGUAGE_CODES, type Language } from "../i18n/languages";
 import { setLanguage, text, useLanguage } from "../i18n/text";
 import { Icon } from "../ui/Icon";
+import { LanguageChoice } from "./LanguageChoice";
+import "./language-menu.css";
 
-// A native popover: Escape closes it and gives the focus back to the button.
+// A native popover: Escape closes it and gives the focus back to the button. A list under the button from 768 px,
+// a sheet at the bottom of the screen below.
 export function LanguageButton() {
   const menuId = useId();
+  const headingId = useId();
   const menu = useRef<HTMLDivElement>(null);
   const current = useLanguage();
   const choose = (language: Language) => {
@@ -24,20 +28,31 @@ export function LanguageButton() {
         {text.language.button}
         <Icon name="chevronDown" className="language-chevron" />
       </button>
-      <div ref={menu} id={menuId} popover="auto" className="header-menu language-menu">
-        {LANGUAGE_CODES.map((language) => (
+      <div ref={menu} id={menuId} popover="auto" className="language-menu">
+        <div className="language-menu-head">
+          <h2 id={headingId} className="language-menu-title">
+            {text.language.heading}
+          </h2>
           <button
-            key={language}
             type="button"
-            className="header-menu-choice"
-            aria-pressed={language === current}
-            // Each name is in its own language, read out as such.
-            lang={language}
-            onClick={() => choose(language)}
+            className="language-close"
+            aria-label={text.language.close}
+            popoverTarget={menuId}
+            popoverTargetAction="hide"
           >
-            {LANGUAGE_DETAILS[language].name}
+            <Icon name="close" />
           </button>
-        ))}
+        </div>
+        <div className="language-list" role="group" aria-labelledby={headingId}>
+          {LANGUAGE_CODES.map((language) => (
+            <LanguageChoice
+              key={language}
+              language={language}
+              current={language === current}
+              onChoose={() => choose(language)}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -1,0 +1,135 @@
+/* One language of the picker: its name in its own language, and in the interface's language under it. */
+
+/* Many languages scroll inside the list, the title stays. */
+.language-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.language-choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  min-height: 60px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.language-choice[aria-pressed="true"] {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+/* A radio circle before the name, a filled ring on the current language. */
+.language-choice::after {
+  content: "";
+  order: -1;
+  flex: none;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+}
+
+.language-choice[aria-pressed="true"]::after {
+  border: 7px solid var(--accent);
+}
+
+.language-code {
+  display: none;
+}
+
+.language-names {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.language-native {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.language-choice[aria-pressed="true"] .language-native {
+  font-weight: 600;
+}
+
+.language-translated {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.language-choice:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* From 768 px: the code before the names, a check mark on the current language. */
+@media (min-width: 768px) {
+  .language-list {
+    gap: 0;
+  }
+
+  .language-choice,
+  .language-choice[aria-pressed="true"] {
+    gap: 12px;
+    min-height: 48px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 10px;
+  }
+
+  .language-choice:hover {
+    background: var(--surface-soft);
+  }
+
+  .language-choice[aria-pressed="true"] {
+    background: var(--accent-soft);
+  }
+
+  .language-code {
+    display: block;
+    flex: none;
+    width: 32px;
+    color: var(--text-muted);
+    font: 500 12px var(--font-mono);
+  }
+
+  .language-native {
+    font-size: 15px;
+  }
+
+  .language-translated {
+    font-size: 12px;
+  }
+
+  /* The check mark, drawn here because the Latin subset of Inter has none. */
+  .language-choice::after {
+    content: none;
+  }
+
+  .language-choice[aria-pressed="true"]::after {
+    content: "";
+    order: 0;
+    width: 6px;
+    height: 12px;
+    margin: 0 6px 4px;
+    border: solid var(--accent-text);
+    border-width: 0 2px 2px 0;
+    border-radius: 0;
+    background: none;
+    transform: rotate(45deg);
+  }
+}

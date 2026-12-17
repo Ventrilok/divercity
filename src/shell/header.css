@@ -64,10 +64,6 @@
   height: 18px;
 }
 
-.language-menu {
-  position-anchor: --language;
-}
-
 /* The small menus of the header: language and theme. */
 .header-menu {
   top: anchor(bottom);
