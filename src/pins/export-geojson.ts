@@ -1,5 +1,6 @@
 import type { Pin } from "../data/pin-row";
-import { text } from "../i18n/text";
+// The export is a data file: its words stay French, whatever the interface language.
+import { fr } from "../i18n/fr";
 import { wgs84ToLv95 } from "../lib/coords";
 
 function round6(degrees: number): number {
@@ -28,7 +29,7 @@ function feature(pin: Pin) {
 export function pinsGeoJson(pins: readonly Pin[]): string {
   return JSON.stringify({
     type: "FeatureCollection",
-    attribution: text.export.attribution,
+    attribution: fr.export.attribution,
     features: pins.map(feature),
   });
 }

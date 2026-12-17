@@ -1,5 +1,6 @@
 import type { Pin } from "../data/pin-row";
-import { text } from "../i18n/text";
+// The export is a data file: its words stay French, like its column names, whatever the interface language.
+import { fr } from "../i18n/fr";
 import { wgs84ToLv95 } from "../lib/coords";
 import { zurichDay } from "../lib/format";
 
@@ -31,7 +32,7 @@ function decimal(value: number, digits: number): string {
 
 function depthFields(pin: Pin): string[] {
   if (pin.depthM === null) return ["", ""];
-  const source = pin.depthSource === "model" ? text.export.modelSource : text.export.measuredSource;
+  const source = pin.depthSource === "model" ? fr.export.modelSource : fr.export.measuredSource;
   return [decimal(pin.depthM, 1), source];
 }
 
@@ -39,7 +40,7 @@ function pinRow(pin: Pin): string {
   const lv95 = wgs84ToLv95(pin.point);
   return [
     field(pin.name),
-    text.pinTypes[pin.type],
+    fr.pinTypes[pin.type],
     ...depthFields(pin),
     String(Math.round(lv95.e)),
     String(Math.round(lv95.n)),
