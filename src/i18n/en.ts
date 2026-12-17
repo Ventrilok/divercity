@@ -1,15 +1,14 @@
 // English texts, in the shape of fr.ts. U+00A0 (written \u00a0) only keeps a number on the line of its unit.
+import { enAbout } from "./en-about";
 import { enAuth } from "./en-auth";
+import { enContact } from "./en-contact";
+import { enLegal } from "./en-legal";
 import { enPinsPage } from "./en-pins-page";
 import { enPosition } from "./en-position";
 import { enScreens } from "./en-screens";
 import { enShell } from "./en-shell";
 import { enSites } from "./en-sites";
 import type { fr } from "./fr";
-// The long pages stay in French until their English version is written.
-import { frAbout } from "./fr-about";
-import { frContact } from "./fr-contact";
-import { frLegal } from "./fr-legal";
 import type { Texts } from "./texts";
 
 export const en: Texts<typeof fr> = {
@@ -28,7 +27,6 @@ export const en: Texts<typeof fr> = {
   },
   // “+ Add” in the map's tools, and the choices of its menu.
   add: { button: "Add", pin: "A pin", site: "A site" },
-  language: { button: "EN", label: "Language: EN", french: "Français" },
   theme: {
     label: (current: string) => `Theme: ${current}`,
     heading: "Theme",
@@ -42,9 +40,9 @@ export const en: Texts<typeof fr> = {
     layers: "Map layers",
   },
   ...enAuth,
-  ...frContact,
-  ...frAbout,
-  ...frLegal,
+  ...enContact,
+  ...enAbout,
+  ...enLegal,
   ...enPinsPage,
   ...enPosition,
   ...enScreens,

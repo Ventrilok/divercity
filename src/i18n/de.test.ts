@@ -6,13 +6,12 @@ import { fr } from "./fr";
 const SAME_IN_BOTH = new Set([
   "appName",
   "readout/noDepth",
-  "language/french",
   "mapMenu/shareTitle",
   "pinTypes/relief",
   "screens/titles/profile",
   "locate/dismiss",
 ]);
-// The long pages, still French in `de`.
+// The long pages have their own test.
 const LONG_PAGES = new Set(["about", "contact", "privacy", "terms"]);
 
 /** Every string of `text` with its path; functions are covered one by one below. */

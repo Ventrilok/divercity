@@ -1,16 +1,15 @@
 // German punctuation: no space before ":" or "?", Swiss quotation marks «» with no space inside. U+00A0
 // (written \u00a0) only keeps a number on the line of its unit.
+import { deAbout } from "./de-about";
 import { deAuth } from "./de-auth";
+import { deContact } from "./de-contact";
+import { deLegal } from "./de-legal";
 import { dePinsPage } from "./de-pins-page";
 import { dePosition } from "./de-position";
 import { deScreens } from "./de-screens";
 import { deShell } from "./de-shell";
 import { deSites } from "./de-sites";
 import type { fr } from "./fr";
-// The long pages stay in French until their German version exists.
-import { frAbout } from "./fr-about";
-import { frContact } from "./fr-contact";
-import { frLegal } from "./fr-legal";
 import type { Texts } from "./texts";
 
 export const de: Texts<typeof fr> = {
@@ -29,7 +28,6 @@ export const de: Texts<typeof fr> = {
   },
   // « + Hinzufügen » in the map's tools, and the choices of its menu.
   add: { button: "Hinzufügen", pin: "Pin", site: "Tauchplatz" },
-  language: { button: "DE", label: "Sprache: DE", french: "Français" },
   theme: {
     label: (current: string) => `Design: ${current}`,
     heading: "Design",
@@ -43,9 +41,9 @@ export const de: Texts<typeof fr> = {
     layers: "Kartenebenen",
   },
   ...deAuth,
-  ...frContact,
-  ...frAbout,
-  ...frLegal,
+  ...deContact,
+  ...deAbout,
+  ...deLegal,
   ...dePinsPage,
   ...dePosition,
   ...deScreens,
