@@ -1,7 +1,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Map as MapLibreMap, type MapMouseEvent, type MapRef } from "react-map-gl/maplibre";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import type { LakeTiles } from "../lib/lake-tiles";
 import type { LinkedView, MapCamera, MapLayer } from "../lib/map-link";
@@ -72,13 +72,15 @@ type MapViewProps = {
   onViewChange: (view: LinkedView) => void;
 };
 
-const MAP_OPTIONS = {
-  minZoom: MIN_ZOOM,
-  maxZoom: MAX_ZOOM,
-  locale: fr.mapLibre,
-  attributionControl: { compact: false },
-  style: { position: "absolute", inset: 0 },
-} as const;
+// Read when the map is made: MapLibre's own tooltips follow a new language at the next page load.
+const mapOptions = () =>
+  ({
+    minZoom: MIN_ZOOM,
+    maxZoom: MAX_ZOOM,
+    locale: text.mapLibre,
+    attributionControl: { compact: false },
+    style: { position: "absolute", inset: 0 },
+  }) as const;
 
 const pointOf = (event: MapMouseEvent) => ({ lat: event.lngLat.lat, lon: event.lngLat.lng });
 
@@ -99,7 +101,7 @@ export function MapView(props: MapViewProps) {
     <MapLibreMap
       ref={mapRef}
       {...mapProps}
-      {...MAP_OPTIONS}
+      {...mapOptions()}
       clickTolerance={pressTolerance(window.matchMedia("(pointer: coarse)").matches)}
       {...pointMenu.mapProps}
       onMouseMove={(event) => readAt(pointOf(event), false)}

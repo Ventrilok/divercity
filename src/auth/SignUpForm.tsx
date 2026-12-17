@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { StepTitle } from "./StepTitle";
 import { CodeForm } from "./CodeForm";
 import { SignUpFields } from "./SignUpFields";
@@ -8,15 +8,15 @@ import { useSignUp, type SignUpStatus, type SignUpValues } from "./useSignUp";
 
 const SITE_KEY = import.meta.env["VITE_TURNSTILE_SITE_KEY"] ?? "";
 
-const PROBLEMS: Partial<Record<SignUpStatus, string>> = {
-  taken: fr.account.taken,
-  invalid: fr.account.invalid,
-  "name-refused": fr.signUp.nameRefused,
-  mismatch: fr.signUp.passwordMismatch,
-  "weak-password": fr.signUp.weakPassword,
-  limited: fr.auth.limited,
-  failed: fr.signUp.failed,
-};
+const problems = (): Partial<Record<SignUpStatus, string>> => ({
+  taken: text.account.taken,
+  invalid: text.account.invalid,
+  "name-refused": text.signUp.nameRefused,
+  mismatch: text.signUp.passwordMismatch,
+  "weak-password": text.signUp.weakPassword,
+  limited: text.auth.limited,
+  failed: text.signUp.failed,
+});
 
 const EMPTY: SignUpValues = { displayName: "", email: "", password: "", passwordAgain: "" };
 
@@ -34,7 +34,7 @@ const FIELD_OF: Partial<Record<SignUpStatus, keyof SignUpValues>> = {
 function existsMessage(signInLink: ReactNode, forgotLink: ReactNode) {
   return (
     <>
-      {fr.signUp.exists}
+      {text.signUp.exists}
       <br />
       {signInLink} · {forgotLink}
     </>
@@ -60,7 +60,7 @@ export function SignUpForm({ signInLink, forgotLink, legal, onVerify }: SignUpFo
   const busy = status === "checking" || status === "sending";
   const refusedField = FIELD_OF[status] ?? null;
   const problem =
-    status === "exists" ? existsMessage(signInLink, forgotLink) : (PROBLEMS[status] ?? null);
+    status === "exists" ? existsMessage(signInLink, forgotLink) : (problems()[status] ?? null);
 
   async function send(event: FormEvent) {
     event.preventDefault();
@@ -72,28 +72,33 @@ export function SignUpForm({ signInLink, forgotLink, legal, onVerify }: SignUpFo
 
   if (status === "sent")
     return (
-      <CodeForm email={sentTo} onVerify={onVerify} backText={fr.signUp.changeEmail} onBack={edit} />
+      <CodeForm
+        email={sentTo}
+        onVerify={onVerify}
+        backText={text.signUp.changeEmail}
+        onBack={edit}
+      />
     );
 
   return (
     <form onSubmit={(event) => void send(event)}>
-      <StepTitle>{fr.signUp.title}</StepTitle>
+      <StepTitle>{text.signUp.title}</StepTitle>
       <SignUpFields
         values={values}
         onChange={setValues}
         refusedField={refusedField}
         problem={problem}
       />
-      <div role="group" aria-label={fr.auth.captcha}>
+      <div role="group" aria-label={text.auth.captcha}>
         <Turnstile key={widgetRun} siteKey={SITE_KEY} onToken={setToken} />
       </div>
       <p>{legal}</p>
       <button type="submit" className="button-primary" disabled={!token || busy}>
-        {busy ? fr.signUp.submitting : fr.signUp.submit}
+        {busy ? text.signUp.submitting : text.signUp.submit}
       </button>
       {!refusedField && problem && <p role="alert">{problem}</p>}
       <p>
-        {fr.signUp.haveAccount} {signInLink}
+        {text.signUp.haveAccount} {signInLink}
       </p>
     </form>
   );

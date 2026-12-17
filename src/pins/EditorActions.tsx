@@ -1,5 +1,5 @@
 import type { WriteFailure } from "../data/write-result";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 
 type Props = {
   failure: WriteFailure | null;
@@ -10,27 +10,27 @@ type Props = {
 };
 
 // A conflict never arrives here: the form shows it with its own message.
-const FAILURE_TEXT: Record<WriteFailure, string> = {
-  conflict: fr.editor.failed,
-  refused: fr.editor.refused,
-  limited: fr.editor.limited,
-  taken: fr.editor.failed,
+const failureText = (): Record<WriteFailure, string> => ({
+  conflict: text.editor.failed,
+  refused: text.editor.refused,
+  limited: text.editor.limited,
+  taken: text.editor.failed,
   // The pin's site was deleted meanwhile: a live pin needs a live site.
-  "in-use": fr.editor.siteGone,
+  "in-use": text.editor.siteGone,
   // Only a site's entry move is refused this way.
-  stranded: fr.editor.failed,
-  "signed-out": fr.editor.signedOut,
-  failed: fr.editor.failed,
-};
+  stranded: text.editor.failed,
+  "signed-out": text.editor.signedOut,
+  failed: text.editor.failed,
+});
 
 // While a save is under way both buttons are off: a cancel then would race the answer.
 export function EditorActions({ failure, saving, deleted, onCancel }: Props) {
   return (
     <>
-      {failure && <p role="alert">{FAILURE_TEXT[failure]}</p>}
+      {failure && <p role="alert">{failureText()[failure]}</p>}
       <div className="pin-actions">
         <button type="submit" className="pin-save button-primary" disabled={saving || deleted}>
-          {fr.editor.save}
+          {text.editor.save}
         </button>
         <button
           type="button"
@@ -38,7 +38,7 @@ export function EditorActions({ failure, saving, deleted, onCancel }: Props) {
           disabled={saving}
           onClick={onCancel}
         >
-          {fr.editor.cancel}
+          {text.editor.cancel}
         </button>
       </div>
     </>

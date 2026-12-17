@@ -18,7 +18,7 @@ import {
   writeEnded,
   writeStarted,
 } from "./site-panel-state";
-import { SITE_FAILURES, siteFailureText } from "./site-failures";
+import { siteFailures, siteFailureText } from "./site-failures";
 
 const site: Site = {
   id: "s1",
@@ -174,9 +174,9 @@ describe("fieldsOf", () => {
   });
 });
 
-describe("SITE_FAILURES", () => {
+describe("siteFailures", () => {
   it("gives each failure its own message", () => {
-    expect(SITE_FAILURES).toEqual({
+    expect(siteFailures()).toEqual({
       conflict: fr.sites.conflict,
       refused: fr.sites.refused,
       limited: fr.sites.limited,

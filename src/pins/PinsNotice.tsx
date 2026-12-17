@@ -1,17 +1,17 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { Notice } from "./panel-state";
 
-const NOTICE_TEXT: Record<Notice, string> = {
-  finishEditing: fr.pins.finishEditing,
-  removed: fr.deletion.removed,
-  changed: fr.deletion.changed,
-  siteGone: fr.deletion.siteGone,
-  tooFar: fr.deletion.tooFar,
-  limited: fr.editor.limited,
-  "signed-out": fr.editor.signedOut,
-  failed: fr.editor.failed,
-  missing: fr.links.missing,
-};
+const noticeText = (): Record<Notice, string> => ({
+  finishEditing: text.pins.finishEditing,
+  removed: text.deletion.removed,
+  changed: text.deletion.changed,
+  siteGone: text.deletion.siteGone,
+  tooFar: text.deletion.tooFar,
+  limited: text.editor.limited,
+  "signed-out": text.editor.signedOut,
+  failed: text.editor.failed,
+  missing: text.links.missing,
+});
 
 type Props = {
   notice: Notice | null;
@@ -24,16 +24,16 @@ export function PinsNotice({ notice, onRetry }: Props) {
   if (notice) {
     return (
       <p key={notice} role="alert" className="pin-notice">
-        {NOTICE_TEXT[notice]}
+        {noticeText()[notice]}
       </p>
     );
   }
   if (!onRetry) return null;
   return (
     <p role="alert" className="pin-notice">
-      {fr.pins.loadFailed}{" "}
+      {text.pins.loadFailed}{" "}
       <button type="button" className="pins-retry" onClick={onRetry}>
-        {fr.pins.retry}
+        {text.pins.retry}
       </button>
     </p>
   );

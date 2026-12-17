@@ -23,15 +23,20 @@ describe("formatApproxDepthM", () => {
 
 describe("formatDay", () => {
   it("writes the day of an instant in full, in French", () => {
-    expect(formatDay("2026-12-05T06:37:41.209274+00:00")).toBe("5 décembre 2026");
+    expect(formatDay("2026-12-05T06:37:41.209274+00:00", "fr-CH")).toBe("5 décembre 2026");
   });
 
   it("uses the day in Zurich, winter time", () => {
-    expect(formatDay("2026-12-05T23:30:00+00:00")).toBe("6 décembre 2026");
+    expect(formatDay("2026-12-05T23:30:00+00:00", "fr-CH")).toBe("6 décembre 2026");
   });
 
   it("uses the day in Zurich, summer time", () => {
-    expect(formatDay("2026-07-14T22:30:00+00:00")).toBe("15 juillet 2026");
+    expect(formatDay("2026-07-14T22:30:00+00:00", "fr-CH")).toBe("15 juillet 2026");
+  });
+
+  it("writes the day in the language given", () => {
+    expect(formatDay("2026-12-05T06:37:41Z", "de-CH")).toBe("5. Dezember 2026");
+    expect(formatDay("2026-12-05T06:37:41Z", "en-GB")).toBe("5 December 2026");
   });
 });
 

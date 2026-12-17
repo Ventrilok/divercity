@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { Site } from "../data/site-row";
 import type { Failure } from "../data/write-result";
-import { fr } from "../i18n/fr";
+import { dateLocale, text } from "../i18n/text";
 import { formatDay } from "../lib/format";
 import { depthText } from "../ui/depth-text";
 import { PositionFact } from "../ui/PositionFact";
@@ -44,32 +44,32 @@ export function SiteSheet(props: SiteSheetProps) {
 
   return (
     <article className="pin-sheet site-sheet">
-      <SheetHead kind={fr.sites.kind} name={site.name} titleRef={title} onClose={props.onClose}>
+      <SheetHead kind={text.sites.kind} name={site.name} titleRef={title} onClose={props.onClose}>
         {props.lakeName && <p className="site-sheet-lake">{props.lakeName}</p>}
       </SheetHead>
       <div className="pin-facts">
         <div className="pin-fact">
-          <span className="pin-label">{fr.sites.maxDepthLabel}</span>
+          <span className="pin-label">{text.sites.maxDepthLabel}</span>
           <span className={deepest ? "pin-fact-depth number" : "pin-fact-none"}>
-            {deepest ? depthText(deepest) : fr.sites.noDepth}
+            {deepest ? depthText(deepest) : text.sites.noDepth}
           </span>
         </div>
         <PositionFact point={site.entry} />
       </div>
-      <p className="site-sheet-count">{fr.sites.pinCount(props.pinCount)}</p>
+      <p className="site-sheet-count">{text.sites.pinCount(props.pinCount)}</p>
       {site.description !== "" && <p className="pin-note">{site.description}</p>}
       <p className="pin-modified">
-        {fr.sites.modified(formatDay(site.updatedAt), site.authorName)}
+        {text.sites.modified(formatDay(site.updatedAt, dateLocale()), site.authorName)}
       </p>
       {actions && (
         <SheetActions
           onEdit={actions.onEdit}
           remove={actions.remove}
-          question={fr.sites.confirmRemove}
+          question={text.sites.confirmRemove}
         />
       )}
       {failure && <p role="alert">{siteFailureText(failure)}</p>}
-      {props.invite && <p className="pin-invite">{fr.pins.signInToEdit}</p>}
+      {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
     </article>
   );
 }

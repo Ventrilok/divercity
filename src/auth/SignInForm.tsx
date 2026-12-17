@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { StepTitle } from "./StepTitle";
 import { CodeForm } from "./CodeForm";
 import { ResendButton } from "./ResendButton";
@@ -10,12 +10,12 @@ import { useSignIn, type SignInStatus } from "./useSignIn";
 
 const SITE_KEY = import.meta.env["VITE_TURNSTILE_SITE_KEY"] ?? "";
 
-const PROBLEMS: Partial<Record<SignInStatus, string>> = {
-  "wrong-credentials": fr.auth.wrongCredentials,
-  "not-confirmed": fr.auth.notConfirmed,
-  limited: fr.auth.limited,
-  failed: fr.auth.failed,
-};
+const problems = (): Partial<Record<SignInStatus, string>> => ({
+  "wrong-credentials": text.auth.wrongCredentials,
+  "not-confirmed": text.auth.notConfirmed,
+  limited: text.auth.limited,
+  failed: text.auth.failed,
+});
 
 type SignInFormProps = {
   message: string | null;
@@ -51,28 +51,28 @@ export function SignInForm({ message, forgotLink, signUpLink, onVerify }: SignIn
       <CodeForm
         email={unconfirmedEmail}
         onVerify={onVerify}
-        backText={fr.forgot.back}
+        backText={text.forgot.back}
         onBack={back}
       />
     );
 
   return (
     <form onSubmit={signIn}>
-      <StepTitle>{fr.auth.title}</StepTitle>
+      <StepTitle>{text.auth.title}</StepTitle>
       {message && <p role="alert">{message}</p>}
       <SignInFields email={email} password={password} onEmail={setEmail} onPassword={setPassword} />
-      <div role="group" aria-label={fr.auth.captcha}>
+      <div role="group" aria-label={text.auth.captcha}>
         <Turnstile key={widgetRun} siteKey={SITE_KEY} onToken={setToken} />
       </div>
       <button type="submit" className="button-primary" disabled={!token || status === "sending"}>
-        {status === "sending" ? fr.auth.submitting : fr.auth.submit}
+        {status === "sending" ? text.auth.submitting : text.auth.submit}
       </button>
-      {PROBLEMS[status] && <p role="alert">{PROBLEMS[status]}</p>}
+      {problems()[status] && <p role="alert">{problems()[status]}</p>}
       {status === "not-confirmed" && (
         <ResendButton
           ready={token !== null}
           onResend={() => void used((captchaToken) => resend(unconfirmedEmail, captchaToken))}
-          text={fr.auth.resend}
+          text={text.auth.resend}
         />
       )}
       <SignInLinks forgot={forgotLink} signUp={signUpLink} />

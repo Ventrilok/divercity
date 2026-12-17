@@ -1,8 +1,7 @@
 import type { Pin } from "../data/pin-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { wgs84ToLv95 } from "../lib/coords";
 import { zurichDay } from "../lib/format";
-import { PIN_TYPE_LABELS } from "./pin-types";
 
 const BOM = "\uFEFF";
 const HEADER = [
@@ -32,7 +31,7 @@ function decimal(value: number, digits: number): string {
 
 function depthFields(pin: Pin): string[] {
   if (pin.depthM === null) return ["", ""];
-  const source = pin.depthSource === "model" ? fr.export.modelSource : fr.export.measuredSource;
+  const source = pin.depthSource === "model" ? text.export.modelSource : text.export.measuredSource;
   return [decimal(pin.depthM, 1), source];
 }
 
@@ -40,7 +39,7 @@ function pinRow(pin: Pin): string {
   const lv95 = wgs84ToLv95(pin.point);
   return [
     field(pin.name),
-    PIN_TYPE_LABELS[pin.type],
+    text.pinTypes[pin.type],
     ...depthFields(pin),
     String(Math.round(lv95.e)),
     String(Math.round(lv95.n)),

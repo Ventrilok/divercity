@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Pin } from "../data/pin-row";
-import { fr } from "../i18n/fr";
+import { dateLocale, text } from "../i18n/text";
 import { formatDay } from "../lib/format";
 import type { ShareStatus as Status } from "../lib/share-or-copy";
 import { PinHead } from "./PinHead";
@@ -34,7 +34,7 @@ export function PinSheet(props: PinSheetProps) {
   const title = useRef<HTMLHeadingElement>(null);
   const measure = (
     <button type="button" className="pin-measure button-secondary" onClick={props.onMeasure}>
-      {fr.mapMenu.measureFrom}
+      {text.mapMenu.measureFrom}
     </button>
   );
 
@@ -49,17 +49,19 @@ export function PinSheet(props: PinSheetProps) {
       <PinHead pin={pin} titleRef={title} onClose={onClose} />
       <PinSheetFacts pin={pin} />
       {pin.note !== "" && <p className="pin-note">{pin.note}</p>}
-      <p className="pin-modified">{fr.pins.modified(formatDay(pin.updatedAt), pin.authorName)}</p>
+      <p className="pin-modified">
+        {text.pins.modified(formatDay(pin.updatedAt, dateLocale()), pin.authorName)}
+      </p>
       {actions ? (
         <SheetActions
           onEdit={actions.onEdit}
           remove={actions.remove}
-          question={fr.deletion.confirm}
+          question={text.deletion.confirm}
           before={measure}
         >
           <button type="button" className="pin-move-pin button-secondary" onClick={actions.onMove}>
             <Icon name="move" />
-            {fr.pins.move}
+            {text.pins.move}
           </button>
           <ShareButton onShare={onShare} />
         </SheetActions>
@@ -70,7 +72,7 @@ export function PinSheet(props: PinSheetProps) {
         </div>
       )}
       <ShareStatus status={shareStatus} />
-      {invite && <p className="pin-invite">{fr.pins.signInToEdit}</p>}
+      {invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
     </article>
   );
 }

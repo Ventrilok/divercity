@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AccountButton } from "./auth/AccountButton";
 import { useAccount } from "./auth/useAccount";
+import { useLanguage } from "./i18n/text";
 import { useScreen } from "./links/useScreen";
 import { readMapLink, type LinkedView } from "./lib/map-link";
 import type { Screen } from "./lib/routes";
@@ -98,6 +99,8 @@ function Header({ screen, account, passwordRecovery, displayName }: HeaderProps)
 
 // The pins, the last map view and the account live here, above the screens, so changing screen loses none of them.
 export function App({ linkExpired, passwordRecovery }: AppProps) {
+  // Every screen reads its text while drawing: a new language draws the whole tree again.
+  useLanguage();
   const screen = useScreen();
   const [link] = useState(() => readMapLink(window.location.search));
   const sites = useSites();

@@ -1,7 +1,7 @@
 import type { Pin, PinType } from "../data/pin-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { PinBadge } from "./PinBadge";
-import { PIN_TYPE_LABELS, PIN_TYPES } from "./pin-types";
+import { PIN_TYPES } from "./pin-types";
 import "./pin-filters.css";
 import { countByType } from "./visible-pins";
 
@@ -22,19 +22,19 @@ export function PinFilters({ types, allPins, onChange }: Props) {
 
   return (
     <fieldset className="pin-filters">
-      <legend>{fr.filters.legend}</legend>
+      <legend>{text.filters.legend}</legend>
       <button
         type="button"
         className="pin-filters-all"
         onClick={() => onChange(types.size > 0 ? new Set() : new Set(PIN_TYPES))}
       >
-        {types.size > 0 ? fr.filters.uncheckAll : fr.filters.checkAll}
+        {types.size > 0 ? text.filters.uncheckAll : text.filters.checkAll}
       </button>
       {PIN_TYPES.map((type) => (
         <label key={type} className="pin-filter" data-checked={types.has(type)}>
           <input type="checkbox" checked={types.has(type)} onChange={() => toggle(type)} />
           <PinBadge type={type} />
-          {PIN_TYPE_LABELS[type]}
+          {text.pinTypes[type]}
           <span className="pin-filter-count number">{counts.get(type) ?? 0}</span>
         </label>
       ))}

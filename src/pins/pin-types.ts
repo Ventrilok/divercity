@@ -1,5 +1,4 @@
 import type { PinType } from "../data/pin-row";
-import { fr } from "../i18n/fr";
 import type { PinIcon } from "../lib/pin-look";
 
 /** In display order. */
@@ -33,5 +32,3 @@ export const PIN_ICONS: Record<PinType, PinIcon> = {
   hazard: "warning",
   other: "dot",
 };
-
-export const PIN_TYPE_LABELS: Record<PinType, string> = fr.pinTypes;

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { saveDisplayName } from "../data/profiles";
 import { signOut, type Account } from "../data/session";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 
 export type AccountFormProps = {
   account: Account;
@@ -11,12 +11,13 @@ export type AccountFormProps = {
 
 type Status = "idle" | "saving" | "saved" | "taken" | "invalid" | "failed";
 
-const MESSAGES = {
-  saved: fr.account.saved,
-  taken: fr.account.taken,
-  invalid: fr.account.invalid,
-  failed: fr.account.failed,
-} as const;
+const messages = () =>
+  ({
+    saved: text.account.saved,
+    taken: text.account.taken,
+    invalid: text.account.invalid,
+    failed: text.account.failed,
+  }) as const;
 
 // Opened from its address, the page shows before the pseudonym is read: the field takes it when it comes,
 // unless the diver has started typing.
@@ -49,12 +50,12 @@ export function AccountForm({ account, displayName, onRenamed }: AccountFormProp
   return (
     <form onSubmit={(event) => void submit(event)}>
       <h2 id="account-title" tabIndex={-1}>
-        {fr.account.title}
+        {text.account.title}
       </h2>
       <p>
-        {fr.account.signedInWith} {account.email}
+        {text.account.signedInWith} {account.email}
       </p>
-      <label htmlFor="account-display-name">{fr.account.displayName}</label>
+      <label htmlFor="account-display-name">{text.account.displayName}</label>
       <input
         id="account-display-name"
         required
@@ -64,17 +65,17 @@ export function AccountForm({ account, displayName, onRenamed }: AccountFormProp
         value={name}
         onChange={(event) => setName(event.target.value)}
       />
-      <p id="account-hint">{fr.account.hint}</p>
+      <p id="account-hint">{text.account.hint}</p>
       {status !== "idle" && status !== "saving" && (
         <p id="account-message" role={status === "saved" ? "status" : "alert"}>
-          {MESSAGES[status]}
+          {messages()[status]}
         </p>
       )}
       <button type="submit" className="button-primary" disabled={status === "saving"}>
-        {fr.account.save}
+        {text.account.save}
       </button>
       <button type="button" className="button-secondary" onClick={() => void signOut()}>
-        {fr.account.signOut}
+        {text.account.signOut}
       </button>
     </form>
   );

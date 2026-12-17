@@ -5,7 +5,7 @@ import { SignInForm } from "../auth/SignInForm";
 import { SignUpForm } from "../auth/SignUpForm";
 import { useAccount } from "../auth/useAccount";
 import { Welcome } from "../auth/Welcome";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { returnAddress, SCREEN_PATHS } from "../lib/routes";
 import { Link } from "../links/Link";
 import { replaceScreen } from "../links/useScreen";
@@ -16,15 +16,15 @@ export type AccountPage = "signIn" | "signUp" | "forgotPassword";
 // A new tab, so the form keeps what the diver typed.
 const rules = (target: "terms" | "privacy") => (
   <a href={SCREEN_PATHS[target]} target="_blank" rel="noopener">
-    {fr.signUp.legal[target]}
+    {text.signUp.legal[target]}
   </a>
 );
 
-const LEGAL = (
+const legal = () => (
   <>
-    {fr.signUp.legal.start}
+    {text.signUp.legal.start}
     {rules("terms")}
-    {fr.signUp.legal.and}
+    {text.signUp.legal.and}
     {rules("privacy")}.
   </>
 );
@@ -32,7 +32,7 @@ const LEGAL = (
 type AuthScreenProps = { page: AccountPage; linkExpired: boolean; pinCount: number | null };
 
 export function AuthScreen({ page, linkExpired, pinCount }: AuthScreenProps) {
-  useScreenTitle(fr.screens.titles[page]);
+  useScreenTitle(text.screens.titles[page]);
   const { account, displayName } = useAccount();
   // Set as an e-mailed code is checked, on this page: the sign-in it brings shows the welcome instead of leaving.
   const [codeOn, setCodeOn] = useState<AccountPage | null>(null);
@@ -54,22 +54,22 @@ export function AuthScreen({ page, linkExpired, pinCount }: AuthScreenProps) {
       {welcome && <Welcome displayName={displayName} onExplore={goBack} />}
       {!welcome && page === "signIn" && (
         <SignInForm
-          message={linkExpired ? fr.auth.linkExpired : null}
-          forgotLink={to("forgotPassword", fr.auth.forgot)}
-          signUpLink={to("signUp", fr.auth.createAccount)}
+          message={linkExpired ? text.auth.linkExpired : null}
+          forgotLink={to("forgotPassword", text.auth.forgot)}
+          signUpLink={to("signUp", text.auth.createAccount)}
           onVerify={() => setCodeOn(page)}
         />
       )}
       {!welcome && page === "signUp" && (
         <SignUpForm
-          signInLink={to("signIn", fr.signUp.signIn)}
-          forgotLink={to("forgotPassword", fr.auth.forgot)}
+          signInLink={to("signIn", text.signUp.signIn)}
+          forgotLink={to("forgotPassword", text.auth.forgot)}
           onVerify={() => setCodeOn(page)}
-          legal={LEGAL}
+          legal={legal()}
         />
       )}
       {page === "forgotPassword" && (
-        <ForgotPasswordForm signInLink={to("signIn", fr.forgot.back)} />
+        <ForgotPasswordForm signInLink={to("signIn", text.forgot.back)} />
       )}
     </AuthPage>
   );

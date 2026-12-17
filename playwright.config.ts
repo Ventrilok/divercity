@@ -10,7 +10,8 @@ const desktop = { viewport: { width: 1280, height: 800 } };
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: !!process.env.CI,
-  use: { baseURL: "http://localhost:4173", browserName: "chromium" },
+  // French browsers: the scenarios read the French interface.
+  use: { baseURL: "http://localhost:4173", browserName: "chromium", locale: "fr-CH" },
   webServer: {
     command: "npm run build && npm run preview -- --port 4173 --strictPort",
     url: "http://localhost:4173",

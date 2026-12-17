@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import type { ViewStateChangeEvent } from "react-map-gl/maplibre";
+import { useLanguage } from "../i18n/text";
 import type { LinkedView, MapCamera, MapLayer } from "../lib/map-link";
 import { useMapPalette } from "./map-palette";
 import { isSilentMove } from "./silent-move";
@@ -30,11 +31,12 @@ export function useReportedView({
   // The last view the diver chose: the map's own centre may be the diver's position after the position button.
   const camera = useRef(start);
   const palette = useMapPalette();
-  // Rebuilt only when the layer or the colours change: a new object at each render would make the map
-  // recompute its style.
+  const language = useLanguage();
+  // Rebuilt only when the layer, the colours or the language of the credit change: a new object at each render
+  // would make the map recompute its style.
   const style = useMemo(
     () => mapStyle(layer, window.location.origin, palette, lakes),
-    [layer, palette, lakes],
+    [layer, palette, lakes, language],
   );
 
   const setLayer = (next: MapLayer) => {

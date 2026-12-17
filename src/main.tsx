@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { startLanguage } from "./i18n/text";
 import { hasSignInLinkError } from "./lib/link-error";
 import { isPasswordRecoveryLink } from "./lib/recovery-link";
 import { homeRedirect, SCREEN_PATHS } from "./lib/routes";
@@ -28,6 +29,7 @@ if (linkExpired) window.history.replaceState(null, "", SCREEN_PATHS.signIn);
 const passwordRecovery = isPasswordRecoveryLink(window.location.hash);
 
 startTheme();
+startLanguage();
 
 createRoot(container).render(
   <StrictMode>

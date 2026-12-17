@@ -1,9 +1,9 @@
 import type { Pin, PinType } from "../data/pin-row";
 import type { Wgs84 } from "../lib/coords";
 import type { PinIcon } from "../lib/pin-look";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { depthText } from "../ui/depth-text";
-import { PIN_COLORS, PIN_ICONS, PIN_TYPE_LABELS } from "./pin-types";
+import { PIN_COLORS, PIN_ICONS } from "./pin-types";
 
 export type MarkerSpec = {
   id: string;
@@ -46,11 +46,11 @@ export function pinMarkers(
       color: PIN_COLORS[pin.type],
       icon: PIN_ICONS[pin.type],
       name: pin.name,
-      label: `${pin.name}, ${PIN_TYPE_LABELS[pin.type]}`,
-      kind: PIN_TYPE_LABELS[pin.type],
+      label: `${pin.name}, ${text.pinTypes[pin.type]}`,
+      kind: text.pinTypes[pin.type],
       depth: pin.depthM === null ? null : depthText(pin),
       depthSource:
-        pin.depthM === null || !pin.depthSource ? null : fr.depthSources[pin.depthSource],
+        pin.depthM === null || !pin.depthSource ? null : text.depthSources[pin.depthSource],
       selected: edited || pin.id === selectedId,
     };
   });

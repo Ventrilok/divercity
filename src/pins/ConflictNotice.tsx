@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { Editor } from "./panel-state";
 
 /**
@@ -16,13 +16,15 @@ export function ConflictNotice({ editor }: { editor: Editor }) {
   }, [key]);
 
   if (!conflict) return null;
-  const text =
+  const message =
     conflict.kind === "deleted"
-      ? fr.editor.deletedMeanwhile
-      : fr.editor.changed(conflict.fields.map((field) => fr.editor.fieldNames[field]).join(", "));
+      ? text.editor.deletedMeanwhile
+      : text.editor.changed(
+          conflict.fields.map((field) => text.editor.fieldNames[field]).join(", "),
+        );
   return (
     <p key={key} ref={notice} role="alert">
-      {text}
+      {message}
     </p>
   );
 }

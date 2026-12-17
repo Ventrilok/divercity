@@ -109,7 +109,7 @@ A single-page application built into static files: a full-screen map and a panel
 | Map | MapLibre GL JS with `react-map-gl` |
 | PMTiles reading | `pmtiles` library |
 | Supabase access | `@supabase/supabase-js` |
-| Translations | File of French texts at MVP, `react-i18next` with the second language |
+| Translations | One text file per language and a small language store in `src/i18n/`, no library |
 | Tests | Vitest, Playwright |
 
 Code structure:
@@ -120,8 +120,8 @@ Code structure:
 - `src/data/pins-repository.ts`: the only module that talks to Supabase for pins. It exposes `list`, `create`,
   `update`, `remove`.
 - `src/auth/`: sign-up, sign-in and session.
-- `src/i18n/`: one text file per language. Only the interface is translated; the content of pins stays in
-  its author's language.
+- `src/i18n/`: one text file per language, and the chosen language (`text.ts`), which code reads while drawing.
+  Only the interface is translated; the content of pins stays in its author's language.
 - `src/lib/coords.ts`: LV95 and WGS84 conversions.
 
 The map works in WGS84 (Web Mercator), like MapLibre and the swisstopo tiles. LV95 coordinates are

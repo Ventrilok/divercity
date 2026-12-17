@@ -230,7 +230,7 @@ test("shows a site's deepest pin, its pins, its description and its last editor"
   await expect(note).toHaveCSS("white-space", "pre-wrap");
   const pseudonym = await pseudonymOf(request, owner.token);
   await expect(sheet.locator(".pin-modified")).toHaveText(
-    fr.sites.modified(formatDay(new Date().toISOString()), pseudonym),
+    fr.sites.modified(formatDay(new Date().toISOString(), "fr-CH"), pseudonym),
   );
 });
 
