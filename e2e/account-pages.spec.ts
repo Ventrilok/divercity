@@ -3,7 +3,7 @@ import { fr } from "../src/i18n/fr";
 
 test("shows a picture of the map beside the account forms from 900 px", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  for (const address of ["/connexion", "/inscription", "/mot-de-passe-oublie"]) {
+  for (const address of ["/sign-in", "/sign-up", "/forgot-password"]) {
     await page.goto(address);
     const picture = page.locator(".auth-page-picture");
     await expect(picture).toBeVisible();

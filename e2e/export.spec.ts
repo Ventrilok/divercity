@@ -31,7 +31,7 @@ async function prepareShownHazard(
   await create({ name: hazard, type: "hazard" });
   await create({ name: wreck, type: "wreck" });
   // The export sits at the foot of the pins page and takes the pins its filter shows.
-  await page.goto("/boudry-plage/epingles");
+  await page.goto("/map/pins");
   const table = page.locator(".pins-table");
   await expect(table.getByText(hazard, { exact: true })).toBeVisible();
   await page.getByRole("button", { name: new RegExp(`^${fr.filters.type}`) }).click();

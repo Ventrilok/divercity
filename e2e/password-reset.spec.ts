@@ -12,7 +12,7 @@ test.beforeEach(async ({ request }) => {
 });
 
 async function askReset(page: Page, email: string): Promise<void> {
-  await page.goto("/connexion");
+  await page.goto("/sign-in");
   await page.getByRole("link", { name: fr.auth.forgot }).click();
   await page.getByLabel(fr.forgot.email).fill(email);
   const send = page.getByRole("button", { name: fr.forgot.submit });

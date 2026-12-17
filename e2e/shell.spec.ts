@@ -9,7 +9,7 @@ const styleOf = (
 
 test("links to Contact and À propos from 768 px, marking the page shown", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 800 });
-  await page.goto("/boudry-plage");
+  await page.goto("/map");
   const nav = page.getByRole("navigation", { name: fr.nav.label });
   await nav.getByRole("link", { name: "Contact" }).click();
   await expect(page.getByRole("heading", { name: "Contact" })).toBeFocused();
@@ -20,7 +20,7 @@ test("links to Contact and À propos from 768 px, marking the page shown", async
 });
 
 test("lays the map on the grey page as a rounded surface, at every size", async ({ page }) => {
-  await page.goto("/boudry-plage");
+  await page.goto("/map");
   for (const width of [768, 767]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await styleOf(page, ".map-area", "borderTopLeftRadius")).toBe("20px");
@@ -35,7 +35,7 @@ test("opens the menu wide from 1200 px and narrow below, until the diver chooses
   page,
 }) => {
   await page.setViewportSize({ width: 1200, height: 800 });
-  await page.goto("/boudry-plage");
+  await page.goto("/map");
   await expect.poll(() => widthOf(page)).toBe(248);
   await page.setViewportSize({ width: 1199, height: 800 });
   await expect.poll(() => widthOf(page)).toBe(76);
@@ -52,7 +52,7 @@ test("leads to the pins screen and back from the menu, marking the screen shown"
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/boudry-plage");
+  await page.goto("/map");
   const pins = menuOf(page).getByRole("link", { name: new RegExp(`^${fr.screens.titles.pins}`) });
   await expect(pins).toHaveAccessibleName(/^Épingles \d+$/);
   await pins.click();
@@ -71,7 +71,7 @@ test("keeps the menu off Contact and À propos", async ({ page }) => {
 
 test("keeps the pages and the theme in the ☰ menu below 768 px", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/boudry-plage");
+  await page.goto("/map");
   await expect(page.getByRole("button", { name: /^Thème/ })).toBeHidden();
   const menuButton = page.getByRole("button", { name: fr.phoneMenu.button });
   const about = page.getByRole("link", { name: "À propos" });
@@ -97,7 +97,7 @@ test("leads back to the map from the site's name", async ({ page }) => {
 
 test("puts Carte, Épingles and Moi in tabs at the foot of a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/boudry-plage");
+  await page.goto("/map");
   const tabs = page.getByRole("navigation", { name: fr.menu.label });
   const box = await tabs.boundingBox();
   expect((box?.y ?? 0) + (box?.height ?? 0)).toBe(844 - 8);
@@ -113,7 +113,7 @@ test("puts Carte, Épingles and Moi in tabs at the foot of a phone", async ({ pa
   const me = tabs.getByRole("link", { name: fr.menu.me });
   // A visitor signs in first, then lands on the profile.
   await me.click();
-  await expect(page).toHaveURL(/\/connexion\?retour=%2Fprofil$/);
+  await expect(page).toHaveURL(/\/sign-in\?return=%2Fprofile$/);
   await expect(page.getByRole("heading", { name: fr.auth.title })).toBeFocused();
   await page.setViewportSize({ width: 768, height: 844 });
   await expect(page.locator(".tab-bar")).toBeHidden();
@@ -121,7 +121,7 @@ test("puts Carte, Épingles and Moi in tabs at the foot of a phone", async ({ pa
 
 test("keeps the tabs off Contact and À propos", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/a-propos");
+  await page.goto("/about");
   await expect(page.getByRole("heading", { name: fr.about.title })).toBeVisible();
   await expect(page.locator(".tab-bar")).toHaveCount(0);
 });

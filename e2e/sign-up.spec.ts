@@ -13,7 +13,7 @@ test("creates an account with its pseudonym, active once the e-mailed code is ty
   page,
 }, testInfo) => {
   const diver = newDiver(`up-${testInfo.project.name}`);
-  await submitSignUp(page, diver, { path: "/inscription?retour=%2Fboudry-plage" });
+  await submitSignUp(page, diver, { path: "/sign-up?return=%2Fmap" });
   await expect(page.getByRole("heading", { name: fr.code.title })).toBeFocused();
   await expect(page.locator(".account-button")).toHaveText(fr.auth.signIn);
 
@@ -23,7 +23,7 @@ test("creates an account with its pseudonym, active once the e-mailed code is ty
   ).toBeFocused();
   await expect(page.locator(".account-button")).toHaveText(diver.displayName);
   await page.getByRole("button", { name: fr.welcome.explore }).click();
-  await expect(page).toHaveURL(/\/boudry-plage/);
+  await expect(page).toHaveURL(/\/map/);
 });
 
 test("refuses a wrong code and goes back to the filled form to change the address", async ({
@@ -88,11 +88,11 @@ test("refuses an address that already has an account and offers sign-in or a new
   await expect(email).toHaveAccessibleDescription(new RegExp(fr.signUp.exists));
   await expect(message.getByRole("link", { name: fr.signUp.signIn })).toHaveAttribute(
     "href",
-    /^\/connexion/,
+    /^\/sign-in/,
   );
   await expect(message.getByRole("link", { name: fr.auth.forgot })).toHaveAttribute(
     "href",
-    /^\/mot-de-passe-oublie/,
+    /^\/forgot-password/,
   );
   await context.close();
 
@@ -121,11 +121,11 @@ test("refuses two different passwords before sending anything", async ({ page },
 });
 
 test("moves focus to the title of the page it switches to", async ({ page }) => {
-  await page.goto("/connexion");
+  await page.goto("/sign-in");
   await page.getByRole("link", { name: fr.auth.createAccount }).click();
-  await expect(page).toHaveURL(/\/inscription$/);
+  await expect(page).toHaveURL(/\/sign-up$/);
   await expect(page.getByRole("heading", { name: fr.signUp.title })).toBeFocused();
   await page.getByRole("main").getByRole("link", { name: fr.signUp.signIn }).click();
-  await expect(page).toHaveURL(/\/connexion$/);
+  await expect(page).toHaveURL(/\/sign-in$/);
   await expect(page.getByRole("heading", { name: fr.auth.title })).toBeFocused();
 });

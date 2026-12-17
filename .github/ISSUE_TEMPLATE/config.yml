@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: A pin is wrong or dangerous
-    url: https://divercity.me/boudry-plage
+    url: https://divercity.me/map
     about: Fix it yourself from the pin's card on the map. The change shows for everyone right away.
   - name: A question, or anything else
     url: https://divercity.me/contact

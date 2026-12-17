@@ -1,19 +1,19 @@
 /** Each screen of the site lives at one fixed address. */
 export const SCREEN_PATHS = {
-  map: "/boudry-plage",
-  pins: "/boudry-plage/epingles",
-  signIn: "/connexion",
-  signUp: "/inscription",
-  forgotPassword: "/mot-de-passe-oublie",
-  profile: "/profil",
+  map: "/map",
+  pins: "/map/pins",
+  signIn: "/sign-in",
+  signUp: "/sign-up",
+  forgotPassword: "/forgot-password",
+  profile: "/profile",
   contact: "/contact",
-  about: "/a-propos",
-  privacy: "/confidentialite",
-  terms: "/conditions-utilisation",
+  about: "/about",
+  privacy: "/privacy",
+  terms: "/terms",
 } as const;
 
 /** The part of À propos that tells how to contribute, as the menu links to it. */
-export const HOW_IT_WORKS_ANCHOR = "comment-ca-marche";
+export const HOW_IT_WORKS_ANCHOR = "how-it-works";
 
 export type Screen = keyof typeof SCREEN_PATHS;
 
@@ -43,7 +43,7 @@ export function homeRedirect({ pathname, search, hash }: Address): string | null
 
 /** The sign-in page, with the page to come back to once signed in. */
 export function signInAddress(from: string): string {
-  return `${SCREEN_PATHS.signIn}?retour=${encodeURIComponent(from)}`;
+  return `${SCREEN_PATHS.signIn}?return=${encodeURIComponent(from)}`;
 }
 
 // Stands for this site while an address is read: only an address that stays on it is followed.
@@ -71,7 +71,7 @@ function ownPage(address: string): string | null {
  * site, or when it is an account page, which a signed-in diver would only be led away from.
  */
 export function returnAddress(search: string): string {
-  const back = ownPage(new URLSearchParams(search).get("retour") ?? "");
+  const back = ownPage(new URLSearchParams(search).get("return") ?? "");
   if (back === null || ACCOUNT_PATHS.includes(screenPath(back))) return SCREEN_PATHS.map;
   return back;
 }

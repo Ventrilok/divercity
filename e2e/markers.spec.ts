@@ -86,7 +86,7 @@ test("draws the chosen pin above a pin placed on it", async ({
     const chosen = firstIsA ? markerA : markerB;
     const chosenName = firstIsA ? nameA : nameB;
     // A click on the map would hit the pin above it, so the pin is chosen on the pins page.
-    await page.goto("/boudry-plage/epingles");
+    await page.goto("/map/pins");
     await page
       .getByRole("link", { name: fr.pinsPage.seeOnMapNamed(chosenName), exact: true })
       .click();

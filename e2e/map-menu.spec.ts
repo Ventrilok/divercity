@@ -306,7 +306,7 @@ test("shares the pressed place", async ({ browser }, testInfo) => {
       const shared = Reflect.get(window, "shared");
       return shared ? String(shared.url) : navigator.clipboard.readText();
     });
-    expect(link).toMatch(/\/boudry-plage\?lat=[\d.]+&lon=[\d.]+&zoom=14\.0&view=national$/);
+    expect(link).toMatch(/\/map\?lat=[\d.]+&lon=[\d.]+&zoom=14\.0&view=national$/);
     // The next tap on the map clears the status.
     if (mouse) {
       await tapAt(page, northOf(spot));
@@ -342,9 +342,7 @@ test("gives the link of a place to copy by hand when the copy fails", async ({
     await sharePlaceAt(page, spot);
 
     const field = page.getByLabel(fr.share.copyThis);
-    await expect(field).toHaveValue(
-      /\/boudry-plage\?lat=[\d.]+&lon=[\d.]+&zoom=14\.0&view=national$/,
-    );
+    await expect(field).toHaveValue(/\/map\?lat=[\d.]+&lon=[\d.]+&zoom=14\.0&view=national$/);
     const selected = (input: HTMLInputElement) =>
       input.selectionStart === 0 && input.selectionEnd === input.value.length;
     await expect.poll(() => field.evaluate(selected)).toBe(true);

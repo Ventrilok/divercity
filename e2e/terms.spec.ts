@@ -10,7 +10,7 @@ async function expectPage(page: Page, title: string, sections: readonly { title:
 }
 
 test("tells the rules of the map and the licence of the pins", async ({ page }) => {
-  await page.goto("/conditions-utilisation");
+  await page.goto("/terms");
   await expectPage(page, fr.screens.titles.terms, fr.terms.sections);
   await expect(page.getByRole("link", { name: "Creative Commons BY-SA 4.0" })).toHaveAttribute(
     "href",
@@ -22,7 +22,7 @@ test("tells the rules of the map and the licence of the pins", async ({ page }) 
 });
 
 test("leads from À propos to the privacy policy and the terms of use", async ({ page }) => {
-  await page.goto("/a-propos");
+  await page.goto("/about");
   await page.getByRole("link", { name: "politique de confidentialité" }).click();
   await expectPage(page, fr.screens.titles.privacy, fr.privacy.sections);
   await page.goBack();
@@ -31,10 +31,10 @@ test("leads from À propos to the privacy policy and the terms of use", async ({
 });
 
 test("names both pages before an account is created, in a new tab", async ({ page }) => {
-  await page.goto("/inscription");
+  await page.goto("/sign-up");
   const terms = page.getByRole("link", { name: fr.signUp.legal.terms });
   const privacy = page.getByRole("link", { name: fr.signUp.legal.privacy });
-  await expect(terms).toHaveAttribute("href", "/conditions-utilisation");
-  await expect(privacy).toHaveAttribute("href", "/confidentialite");
+  await expect(terms).toHaveAttribute("href", "/terms");
+  await expect(privacy).toHaveAttribute("href", "/privacy");
   for (const link of [terms, privacy]) await expect(link).toHaveAttribute("target", "_blank");
 });

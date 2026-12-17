@@ -34,7 +34,7 @@ test("marks depths read from the map", async ({ browser, page, testPins }, testI
   });
   await testPins.create(token, { name: names.none, type: "landmark", at: STACK });
   try {
-    await page.goto("/boudry-plage/epingles");
+    await page.goto("/map/pins");
     const rowOf = (name: string) => page.locator(".pins-table tbody tr").filter({ hasText: name });
     await expect(rowOf(names.model)).toContainText(/≈\s6,5 m/);
     await expect(rowOf(names.measured)).toContainText("18,5 m");

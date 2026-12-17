@@ -19,6 +19,6 @@ test("shows the ways to write, each for its case", async ({ page }) => {
     `mailto:${CONTACT_ADDRESS}`,
   );
   await page.getByRole("link", { name: pin.link }).click();
-  await expect(page).toHaveURL(/\/boudry-plage(\?|$)/);
+  await expect(page).toHaveURL(/\/map(\?|$)/);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
 });
