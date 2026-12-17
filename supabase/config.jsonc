@@ -25,11 +25,11 @@
       "enable_confirmations": true,
       "template": {
         "recovery": {
-          "subject": "Nouveau mot de passe pour DiverCity",
+          "subject": "{{ if eq .Data.language `fr` }}Nouveau mot de passe pour DiverCity{{ else if eq .Data.language `de` }}Neues Passwort für DiverCity{{ else }}New password for DiverCity{{ end }}",
           "content_path": "./supabase/templates/recovery.html",
         },
         "confirmation": {
-          "subject": "Votre code pour DiverCity",
+          "subject": "{{ if eq .Data.language `fr` }}Votre code pour DiverCity{{ else if eq .Data.language `de` }}Ihr Code für DiverCity{{ else }}Your code for DiverCity{{ end }}",
           "content_path": "./supabase/templates/confirmation.html",
         },
       },

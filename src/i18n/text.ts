@@ -58,7 +58,8 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-const currentLanguage = () => language;
+/** The language shown now, for code outside drawing, such as a sign-up that tells the e-mails' language. */
+export const currentLanguage = () => language;
 
 export function useLanguage(): Language {
   return useSyncExternalStore(subscribe, currentLanguage, currentLanguage);
