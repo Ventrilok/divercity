@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { stepFocus, useMenuFocus, type MenuItem } from "./menu-focus";
 import "./menu.css";
 
@@ -14,7 +14,7 @@ type Props = {
 export function AddChoices({ choices, area, onClose }: Props) {
   useMenuFocus(area, onClose);
   return (
-    <div role="menu" aria-label={fr.add.button} className="map-menu" onKeyDown={stepFocus}>
+    <div role="menu" aria-label={text.add.button} className="map-menu" onKeyDown={stepFocus}>
       {choices.map((choice) => (
         <button
           key={choice.label}

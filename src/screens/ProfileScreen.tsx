@@ -3,7 +3,7 @@ import { AccountForm, type AccountFormProps } from "../auth/AccountForm";
 import "../auth/auth-page.css";
 import { DeleteAccount } from "../auth/DeleteAccount";
 import type { Account } from "../data/session";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { SCREEN_PATHS, signInAddress } from "../lib/routes";
 import { replaceScreen } from "../links/useScreen";
 import { useScreenTitle } from "./useScreenTitle";
@@ -14,7 +14,7 @@ type ProfileScreenProps = Omit<AccountFormProps, "account"> & {
 };
 
 export function ProfileScreen({ account, ...form }: ProfileScreenProps) {
-  useScreenTitle(fr.screens.titles.profile);
+  useScreenTitle(text.screens.titles.profile);
   const wasSignedIn = useRef(false);
   // A visitor signs in first, then comes back; a diver who signs out or deletes the account goes on to the map.
   useEffect(() => {

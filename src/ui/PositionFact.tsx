@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import { formatPosition } from "../lib/position-format";
 
@@ -6,7 +6,7 @@ import { formatPosition } from "../lib/position-format";
 export function PositionFact({ point }: { point: Wgs84 }) {
   return (
     <div className="pin-fact">
-      <span className="pin-label">{fr.position.label}</span>
+      <span className="pin-label">{text.position.label}</span>
       <span className="pin-fact-position number">{formatPosition(point)}</span>
     </div>
   );

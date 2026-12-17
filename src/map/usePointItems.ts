@@ -1,6 +1,6 @@
 import { useState, type RefObject } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import { placeLink, type MapLayer } from "../lib/map-link";
 import { shareOrCopy, type ShareStatus } from "../lib/share-or-copy";
@@ -34,7 +34,7 @@ export function usePointItems(mapRef: RefObject<MapRef | null>, actions: PointAc
     if (!map) return;
     const url = placeLink(window.location.origin, { ...point, zoom: map.getZoom(), layer });
     setShareStatus(null);
-    void shareOrCopy(fr.mapMenu.shareTitle, url).then(setShareStatus);
+    void shareOrCopy(text.mapMenu.shareTitle, url).then(setShareStatus);
   };
   const measureFrom = (point: Wgs84) => {
     measure.startAt(point);
@@ -44,22 +44,22 @@ export function usePointItems(mapRef: RefObject<MapRef | null>, actions: PointAc
   const pinItems = (pinId: string): MenuItem[] =>
     pinMenu
       ? [
-          { label: fr.pins.edit, onChoose: () => pinMenu.onEdit(pinId) },
-          { label: fr.pins.remove, onChoose: () => pinMenu.onAskDelete(pinId) },
+          { label: text.pins.edit, onChoose: () => pinMenu.onEdit(pinId) },
+          { label: text.pins.remove, onChoose: () => pinMenu.onAskDelete(pinId) },
         ]
       : [];
   const itemsFor = (target: MenuTarget): MenuItem[] => {
     const { point } = target;
-    const measureItem = { label: fr.mapMenu.measureFrom, onChoose: () => measureFrom(point) };
+    const measureItem = { label: text.mapMenu.measureFrom, onChoose: () => measureFrom(point) };
     if (target.kind === "pin") {
       const { pinId } = target;
-      const shareItem = { label: fr.mapMenu.share, onChoose: () => onPinShare(pinId) };
+      const shareItem = { label: text.mapMenu.share, onChoose: () => onPinShare(pinId) };
       return [...pinItems(pinId), measureItem, shareItem];
     }
     return [
-      ...(onPlaceStart ? [{ label: fr.pins.add, onChoose: () => onPlaceStart(point) }] : []),
+      ...(onPlaceStart ? [{ label: text.pins.add, onChoose: () => onPlaceStart(point) }] : []),
       measureItem,
-      { label: fr.mapMenu.sharePlace, onChoose: () => share(point) },
+      { label: text.mapMenu.sharePlace, onChoose: () => share(point) },
     ];
   };
   return { itemsFor, measureFrom, shareStatus, clearShare: () => setShareStatus(null) };

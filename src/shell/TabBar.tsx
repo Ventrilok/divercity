@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { SCREEN_PATHS, type Screen } from "../lib/routes";
 import { Link } from "../links/Link";
 import { Icon } from "../ui/Icon";
@@ -12,12 +12,12 @@ type Tab = { target: Screen; icon: IconName; label: string; count?: number | nul
 /** Below 768 px, the side menu becomes these tabs. « Moi » opens the profile until « Mes contributions » exists. */
 export function TabBar({ screen, pinCount }: TabBarProps) {
   const tabs: Tab[] = [
-    { target: "map", icon: "map", label: fr.menu.map },
-    { target: "pins", icon: "list", label: fr.screens.titles.pins, count: pinCount },
-    { target: "profile", icon: "person", label: fr.menu.me },
+    { target: "map", icon: "map", label: text.menu.map },
+    { target: "pins", icon: "list", label: text.screens.titles.pins, count: pinCount },
+    { target: "profile", icon: "person", label: text.menu.me },
   ];
   return (
-    <nav className="tab-bar" aria-label={fr.menu.label}>
+    <nav className="tab-bar" aria-label={text.menu.label}>
       {tabs.map((tab) => (
         <Link
           key={tab.target}

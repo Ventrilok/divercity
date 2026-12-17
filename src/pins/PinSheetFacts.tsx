@@ -1,5 +1,5 @@
 import type { Pin } from "../data/pin-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { depthText } from "../ui/depth-text";
 import { PositionFact } from "../ui/PositionFact";
 
@@ -8,12 +8,12 @@ export function PinSheetFacts({ pin }: { pin: Pin }) {
   return (
     <div className="pin-facts">
       <div className="pin-fact">
-        <span className="pin-label">{fr.pins.depthLabel}</span>
+        <span className="pin-label">{text.pins.depthLabel}</span>
         <span className={pin.depthM === null ? "pin-fact-none" : "pin-fact-depth number"}>
           {depthText(pin)}
         </span>
         {pin.depthM !== null && pin.depthSource && (
-          <span className="pin-fact-source">{fr.depthSources[pin.depthSource]}</span>
+          <span className="pin-fact-source">{text.depthSources[pin.depthSource]}</span>
         )}
       </div>
       <PositionFact point={pin.point} />

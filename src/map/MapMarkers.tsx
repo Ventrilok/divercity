@@ -1,5 +1,5 @@
 import { Marker } from "react-map-gl/maplibre";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { PinIcon } from "../lib/pin-look";
 import { placePreview } from "./place-preview";
 import { PinPreview } from "./PinPreview";
@@ -58,7 +58,7 @@ export function MapMarkers({ markers, onSelect, namesShown, inert }: MapMarkersP
         <PinShape color={color} icon={icon} selected={selected} />
         {(selected || namesShown) && <span className="pin-marker-name">{name}</span>}
         <span id={`pin-depth-${id}`} className="visually-hidden">
-          {preview.kind} · {preview.depth ?? fr.pins.noDepth}
+          {preview.kind} · {preview.depth ?? text.pins.noDepth}
         </span>
         <PinPreview color={color} icon={icon} name={name} {...preview} />
       </button>

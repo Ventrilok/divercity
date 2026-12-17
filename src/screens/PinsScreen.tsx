@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { Pin } from "../data/pin-row";
 import type { Site } from "../data/site-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { LakeTiles } from "../lib/lake-tiles";
 import { SCREEN_PATHS } from "../lib/routes";
 import { Link } from "../links/Link";
@@ -14,7 +14,7 @@ import { useScreenTitle } from "./useScreenTitle";
 type Props = { board: PinsBoard; lakes: readonly LakeTiles[]; sites: readonly Site[] };
 
 export function PinsScreen({ board, lakes, sites }: Props) {
-  useScreenTitle(fr.screens.titles.pins);
+  useScreenTitle(text.screens.titles.pins);
   const heading = useRef<HTMLHeadingElement>(null);
   // A screen reader starts reading the new screen at its title.
   useEffect(() => heading.current?.focus(), []);
@@ -24,11 +24,11 @@ export function PinsScreen({ board, lakes, sites }: Props) {
   const seeOnMap = (pin: Pin) => (
     <Link
       href={`${SCREEN_PATHS.map}?pin=${pin.id}`}
-      aria-label={fr.pinsPage.seeOnMapNamed(pin.name)}
+      aria-label={text.pinsPage.seeOnMapNamed(pin.name)}
       onNavigate={() => onSelect(pin)}
     >
       <Icon name="map" />
-      {fr.pinsPage.seeOnMap}
+      {text.pinsPage.seeOnMap}
     </Link>
   );
   return (

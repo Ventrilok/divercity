@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import type { IconName } from "../ui/icon-paths";
 import { CONTACT_ADDRESS } from "./contact-address";
@@ -32,11 +32,11 @@ function Way({ icon, title, text, children }: WayProps) {
 
 /** The ways to reach the site's owner, each for its case: the map, the public code or an e-mail. */
 export function ContactPage({ heading, mapLink }: Props) {
-  const { contact } = fr;
+  const { contact } = text;
   return (
     <main className="contact-page">
       <h2 ref={heading} tabIndex={-1}>
-        {fr.screens.titles.contact}
+        {text.screens.titles.contact}
       </h2>
       <p className="contact-intro">{contact.intro}</p>
       <ul className="contact-ways">

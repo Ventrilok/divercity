@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import { parsePosition } from "../lib/parse-position";
 
@@ -31,7 +31,7 @@ export function PositionEntry({ id, point, shown, onPoint, problem = null }: Pro
   // Refused, the field is invalid for its form: the click on « Enregistrer » that left it saves nothing, and the
   // browser brings the diver back to it. Set before that click arrives, in the update the leaving made. A refused
   // position is announced at once; a problem of the point politely, as it changes while the map moves.
-  const message = refused ? fr.position.unknown : problem;
+  const message = refused ? text.position.unknown : problem;
   useLayoutEffect(() => field.current?.setCustomValidity(message ?? ""), [message]);
 
   const read = () => {

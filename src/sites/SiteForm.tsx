@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Failure } from "../data/write-result";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import { PositionField } from "../ui/PositionField";
 import type { SiteDraft, SiteForm as Form } from "./site-panel-state";
@@ -46,24 +46,24 @@ export function SiteForm(props: SiteFormProps) {
       }}
     >
       <h3 ref={title} tabIndex={-1}>
-        {isNew ? fr.sites.newTitle : fr.sites.editTitle}
+        {isNew ? text.sites.newTitle : text.sites.editTitle}
       </h3>
       <SiteTextFields draft={draft} onChange={onChange} />
       {draft.entry && (
         <PositionField
           point={draft.entry}
-          hint={isNew ? fr.sites.addPrompt : fr.sites.movePrompt}
+          hint={isNew ? text.sites.addPrompt : text.sites.movePrompt}
           following={following}
           move={move}
           onPoint={props.onPoint}
-          problem={props.strandedPins > 0 ? fr.sites.stranded(props.strandedPins) : null}
+          problem={props.strandedPins > 0 ? text.sites.stranded(props.strandedPins) : null}
         />
       )}
       {failure && <p role="alert">{siteFailureText(failure)}</p>}
       {/* While a save is under way both buttons are off: a cancel then would race the reload. */}
       <div className="pin-actions">
         <button type="submit" className="pin-save button-primary" disabled={busy}>
-          {fr.sites.save}
+          {text.sites.save}
         </button>
         <button
           type="button"
@@ -71,7 +71,7 @@ export function SiteForm(props: SiteFormProps) {
           disabled={busy}
           onClick={onCancel}
         >
-          {fr.sites.cancel}
+          {text.sites.cancel}
         </button>
       </div>
     </form>

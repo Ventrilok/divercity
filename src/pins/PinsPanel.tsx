@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { PinEditor, type PinEditorProps } from "./PinEditor";
 import { PinSheet, type PinSheetProps } from "./PinSheet";
 import "./pins.css";
@@ -49,7 +49,7 @@ export function PinsPanel({ other, ...pins }: Props) {
   if (!form && !sheet) return null;
   const title = form ? editorTitle(form) : (sheet?.pin.name ?? "");
   return (
-    <PanelFrame title={title} label={fr.pins.title} open={pins.open} onToggle={pins.onToggle}>
+    <PanelFrame title={title} label={text.pins.title} open={pins.open} onToggle={pins.onToggle}>
       {form ? <PinEditor {...form} /> : sheet && <PinSheet key={sheet.pin.id} {...sheet} />}
     </PanelFrame>
   );
@@ -83,5 +83,5 @@ function PanelFrame({ title, label, open, onToggle, children }: FrameProps) {
 }
 
 function editorTitle(form: PinEditorProps): string {
-  return form.editor.base ? fr.editor.editTitle : fr.editor.newTitle;
+  return form.editor.base ? text.editor.editTitle : text.editor.newTitle;
 }

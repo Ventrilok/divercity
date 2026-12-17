@@ -1,5 +1,5 @@
 import { useId, useRef, type MouseEvent, type ReactNode } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { Screen } from "../lib/routes";
 import { Icon } from "../ui/Icon";
 import { MainNav } from "./MainNav";
@@ -23,7 +23,7 @@ export function PhoneMenu({ screen, theme }: PhoneMenuProps) {
       <button
         type="button"
         className="phone-menu-button"
-        aria-label={fr.phoneMenu.button}
+        aria-label={text.phoneMenu.button}
         popoverTarget={menuId}
       >
         <Icon name="menu" />
@@ -37,7 +37,7 @@ export function PhoneMenu({ screen, theme }: PhoneMenuProps) {
       >
         <MainNav screen={screen} />
         <p className="phone-menu-heading" id={headingId}>
-          {fr.theme.heading}
+          {text.theme.heading}
         </p>
         <div role="group" className="phone-menu-themes" aria-labelledby={headingId}>
           {theme}

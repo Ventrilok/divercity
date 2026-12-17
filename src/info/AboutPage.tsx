@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import "./about-sections.css";
 import "./about.css";
@@ -18,11 +18,11 @@ const RELEASE = releaseOf(import.meta.env["VITE_RELEASE_TAG"]);
 
 /** What DiverCity is, how to take part, where the data comes from and who runs it, under a picture of the map. */
 export function AboutPage({ heading, pageLink }: Props) {
-  const { about } = fr;
+  const { about } = text;
   return (
     <main className="about-page">
       <div className="about-hero">
-        <span className="about-hero-credit">{fr.attribution}</span>
+        <span className="about-hero-credit">{text.attribution}</span>
         <div className="about-hero-card">
           <h2 ref={heading} tabIndex={-1}>
             {about.title}

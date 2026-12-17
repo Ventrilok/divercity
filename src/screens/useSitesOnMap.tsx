@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Pin } from "../data/pin-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { LakeTiles } from "../lib/lake-tiles";
 import { SiteMarkers } from "../map/SiteMarkers";
 import type { MapFollow } from "../map/useCentreReading";
@@ -46,8 +46,8 @@ function addButtonOf(board: PinsBoard, view: SiteView, formOpen: boolean) {
   const pin = board.add;
   if (!pin || formOpen) return null;
   const choices = [
-    { label: fr.add.pin, onChoose: pin.onAdd },
-    { label: fr.add.site, onChoose: view.add },
+    { label: text.add.pin, onChoose: pin.onAdd },
+    { label: text.add.site, onChoose: view.add },
   ];
   const onFocused = () => {
     pin.onFocused();
@@ -119,7 +119,7 @@ export function useSitesOnMap(
     shown && !board.panel.form
       ? {
           ...shown,
-          label: fr.sites.panelLabel,
+          label: text.sites.panelLabel,
           open: fold.open,
           onToggle: () => view.setFolded(fold.open),
         }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { SCREEN_PATHS } from "../lib/routes";
 import { Link } from "../links/Link";
 import "./header.css";
@@ -21,7 +21,7 @@ export function AppHeader({ nav, theme, account, phoneMenu }: AppHeaderProps) {
       <h1 className="app-name">
         <Link href={SCREEN_PATHS.map} className="brand">
           <Logo />
-          {fr.appName}
+          {text.appName}
         </Link>
       </h1>
       {nav}

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Pin } from "../data/pin-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { ShareStatus as Status } from "../lib/share-or-copy";
 import { Icon } from "../ui/Icon";
 import { depthText } from "../ui/depth-text";
@@ -40,22 +40,22 @@ export function PinSummary({
       <p className="pin-summary-depth">
         <span className="number">{depthText(pin)}</span>
         {pin.depthM !== null && pin.depthSource && (
-          <span data-source={pin.depthSource}>{fr.depthSources[pin.depthSource]}</span>
+          <span data-source={pin.depthSource}>{text.depthSources[pin.depthSource]}</span>
         )}
       </p>
       <div className="pin-summary-actions">
         <button type="button" className="button-inverse" onClick={onOpen}>
-          {fr.pins.openSheet}
+          {text.pins.openSheet}
         </button>
         {onEdit && (
           <button type="button" className="button-secondary" onClick={onEdit}>
-            {fr.pins.edit}
+            {text.pins.edit}
           </button>
         )}
         <button
           type="button"
           className="button-secondary pin-summary-share"
-          aria-label={fr.share.button}
+          aria-label={text.share.button}
           onClick={onShare}
         >
           <Icon name="link" />

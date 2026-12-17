@@ -1,5 +1,5 @@
 import type { Pin } from "../data/pin-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { pinsCsv } from "./export-csv";
 import { downloadFile, exportFileName } from "./export-file";
 import { pinsGeoJson } from "./export-geojson";
@@ -18,7 +18,7 @@ export function PinExport({ pins }: Props) {
           downloadFile(pinsCsv(pins), "text/csv;charset=utf-8", exportFileName(new Date(), "csv"))
         }
       >
-        {fr.export.csv}
+        {text.export.csv}
       </button>
       <button
         type="button"
@@ -31,7 +31,7 @@ export function PinExport({ pins }: Props) {
           )
         }
       >
-        {fr.export.geoJson}
+        {text.export.geoJson}
       </button>
     </div>
   );

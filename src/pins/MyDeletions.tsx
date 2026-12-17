@@ -1,5 +1,5 @@
 import type { Pin } from "../data/pin-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import "./my-deletions.css";
 import "../ui/sheet.css";
 
@@ -15,7 +15,7 @@ export function MyDeletions({ pins, disabled, onRestore }: MyDeletionsProps) {
   if (pins.length === 0) return null;
   return (
     <section className="my-deletions">
-      <h3>{fr.deletion.myDeletions}</h3>
+      <h3>{text.deletion.myDeletions}</h3>
       <ul>
         {pins.map((pin) => (
           <li key={pin.id}>
@@ -23,11 +23,11 @@ export function MyDeletions({ pins, disabled, onRestore }: MyDeletionsProps) {
             <button
               type="button"
               className="pin-restore"
-              aria-label={fr.deletion.restoreNamed(pin.name)}
+              aria-label={text.deletion.restoreNamed(pin.name)}
               disabled={disabled}
               onClick={() => onRestore(pin)}
             >
-              {fr.deletion.restore}
+              {text.deletion.restore}
             </button>
           </li>
         ))}

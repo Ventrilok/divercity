@@ -1,5 +1,5 @@
 import { useId, useRef } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import { useThemeChoice } from "./theme-store";
 import { ThemeChoices } from "./ThemeChoices";
@@ -15,7 +15,7 @@ export function ThemeButton() {
       <button
         type="button"
         className="theme-button button-secondary"
-        aria-label={fr.theme.label(fr.theme.choices[choice])}
+        aria-label={text.theme.label(text.theme.choices[choice])}
         popoverTarget={menuId}
       >
         {/* The icon of the theme drawn now, which in automatic mode is the device's. */}

@@ -1,5 +1,5 @@
 import type { Pin } from "../data/pin-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { wgs84ToLv95 } from "../lib/coords";
 
 function round6(degrees: number): number {
@@ -28,7 +28,7 @@ function feature(pin: Pin) {
 export function pinsGeoJson(pins: readonly Pin[]): string {
   return JSON.stringify({
     type: "FeatureCollection",
-    attribution: fr.export.attribution,
+    attribution: text.export.attribution,
     features: pins.map(feature),
   });
 }

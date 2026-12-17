@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { HOW_IT_WORKS_ANCHOR, SCREEN_PATHS, type Screen } from "../lib/routes";
 import { Icon } from "../ui/Icon";
 import "./side-menu.css";
@@ -11,23 +11,23 @@ type SideMenuProps = { screen: Screen | null; pinCount: number | null };
 /** From 768 px, beside the map and the pins: the site, its screens and how to contribute. */
 export function SideMenu({ screen, pinCount }: SideMenuProps) {
   const [expanded, setExpanded] = useMenuExpanded();
-  const toggle = expanded ? fr.menu.collapse : fr.menu.expand;
+  const toggle = expanded ? text.menu.collapse : text.menu.expand;
   const narrow = !expanded;
   return (
-    <nav className="side-menu" aria-label={fr.menu.label} data-expanded={expanded}>
+    <nav className="side-menu" aria-label={text.menu.label} data-expanded={expanded}>
       <SideMenuSite narrow={narrow} />
       <ul className="side-menu-list">
         <SideMenuEntry
           href={SCREEN_PATHS.map}
           icon="map"
-          label={fr.menu.map}
+          label={text.menu.map}
           current={screen === "map"}
           narrow={narrow}
         />
         <SideMenuEntry
           href={SCREEN_PATHS.pins}
           icon="list"
-          label={fr.screens.titles.pins}
+          label={text.screens.titles.pins}
           current={screen === "pins"}
           count={pinCount}
           narrow={narrow}
@@ -37,7 +37,7 @@ export function SideMenu({ screen, pinCount }: SideMenuProps) {
         <SideMenuEntry
           href={`${SCREEN_PATHS.about}#${HOW_IT_WORKS_ANCHOR}`}
           icon="help"
-          label={fr.menu.howToContribute}
+          label={text.menu.howToContribute}
           narrow={narrow}
         />
         <li>

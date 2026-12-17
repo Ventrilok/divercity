@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { ResendButton } from "./ResendButton";
 import { Turnstile } from "./Turnstile";
 
@@ -21,13 +21,13 @@ export function CodeResend({ busy, onResend }: CodeResendProps) {
 
   return (
     <>
-      <div role="group" aria-label={fr.auth.captcha}>
+      <div role="group" aria-label={text.auth.captcha}>
         <Turnstile key={widgetRun} siteKey={SITE_KEY} onToken={setToken} />
       </div>
       <ResendButton
         ready={token !== null && !busy}
         onResend={() => void sendAgain()}
-        text={fr.code.resend}
+        text={text.code.resend}
       />
     </>
   );

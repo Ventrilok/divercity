@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { DeleteConfirm } from "./DeleteConfirm";
 import { Icon } from "./Icon";
 
@@ -56,11 +56,11 @@ export function SheetActions({ onEdit, remove, question, before, children }: Pro
       {before}
       <button type="button" className="pin-edit button-inverse" onClick={onEdit}>
         <Icon name="edit" />
-        {fr.pins.edit}
+        {text.pins.edit}
       </button>
       {children}
       <button type="button" ref={askButton} className="pin-ask" onClick={remove.onAsk}>
-        {fr.pins.remove}
+        {text.pins.remove}
       </button>
     </div>
   );

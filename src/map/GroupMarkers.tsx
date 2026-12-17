@@ -1,5 +1,5 @@
 import { Marker, useMap } from "react-map-gl/maplibre";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { zoomToSplit, type PinGroup } from "../lib/pin-groups";
 import type { MapMarker } from "./MapMarkers";
 import { GROUP_RADIUS_PX } from "./usePinGroups";
@@ -31,7 +31,7 @@ export function GroupMarkers({ groups, inert }: GroupMarkersProps) {
         type="button"
         className="pin-group"
         inert={inert}
-        aria-label={fr.map.group(members.length)}
+        aria-label={text.map.group(members.length)}
         // A pin let go into a group gives the keyboard to the group (see focusMarker).
         data-pin-ids={members.map(({ id }) => id).join(" ")}
       >

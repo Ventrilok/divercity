@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { AddChoices } from "./AddChoices";
 import { Icon } from "./Icon";
 import type { MenuItem } from "./menu-focus";
@@ -51,7 +51,7 @@ export function AddMenu({ choices, takeFocus, onFocused }: Props) {
         }}
       >
         <Icon name="plus" />
-        <span className="add-label">{fr.add.button}</span>
+        <span className="add-label">{text.add.button}</span>
       </button>
       {open && <AddChoices choices={choices} area={area} onClose={close} />}
     </div>

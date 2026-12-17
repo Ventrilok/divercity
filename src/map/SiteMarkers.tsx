@@ -1,5 +1,5 @@
 import { Marker } from "react-map-gl/maplibre";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import "./site-marker.css";
 
@@ -40,7 +40,7 @@ export function SiteMarkers({ sites, counts, onSelect, inert }: SiteMarkersProps
         <button
           type="button"
           className="site-marker"
-          aria-label={count === undefined ? name : `${name}, ${fr.sites.pinCount(count)}`}
+          aria-label={count === undefined ? name : `${name}, ${text.sites.pinCount(count)}`}
           data-site-id={id}
           inert={inert}
         >

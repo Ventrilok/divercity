@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import { formatPosition } from "../lib/position-format";
 import { PositionEntry } from "./PositionEntry";
@@ -27,10 +27,10 @@ export function PositionLine({ point, onPoint, children, problem }: Props) {
       <div className="position-head">
         {onPoint ? (
           <label htmlFor={field} className="position-label">
-            {fr.position.label}
+            {text.position.label}
           </label>
         ) : (
-          <span className="position-label">{fr.position.label}</span>
+          <span className="position-label">{text.position.label}</span>
         )}
       </div>
       {/* The text gives way to the field in the same place, so a button after it keeps the keyboard. */}
