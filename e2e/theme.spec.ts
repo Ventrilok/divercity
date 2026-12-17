@@ -87,7 +87,7 @@ test("follows a theme chosen in another tab of the site", async ({ page }) => {
 
 test("keeps dark text on orange in the dark theme", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/connexion");
+  await page.goto("/sign-in");
   const send = page.getByRole("main").getByRole("button", { name: fr.auth.submit });
   await expect(send).toHaveCSS("color", "rgb(17, 17, 17)");
 });

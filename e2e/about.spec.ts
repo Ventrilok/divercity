@@ -4,7 +4,7 @@ import { fr } from "../src/i18n/fr";
 test("tells what DiverCity is, how to take part and where the data comes from", async ({
   page,
 }) => {
-  await page.goto("/a-propos");
+  await page.goto("/about");
   await expect(page).toHaveTitle(`${fr.screens.titles.about} · DiverCity`);
   await expect(page.getByRole("heading", { level: 2, name: fr.about.title })).toBeFocused();
   for (const step of Object.values(fr.about.how.steps)) {
@@ -26,12 +26,12 @@ test("tells what DiverCity is, how to take part and where the data comes from", 
 });
 
 test("opens at its title when the address names a part it cannot read", async ({ page }) => {
-  await page.goto("/a-propos#100%");
+  await page.goto("/about#100%");
   await expect(page.getByRole("heading", { level: 2, name: fr.about.title })).toBeFocused();
 });
 
 test("opens at « Comment ça marche » from its address", async ({ page }) => {
-  await page.goto("/a-propos#comment-ca-marche");
+  await page.goto("/about#how-it-works");
   const how = page.getByRole("heading", { name: fr.about.how.title });
   await expect(how).toBeFocused();
   await expect(how).toBeInViewport();
@@ -39,7 +39,7 @@ test("opens at « Comment ça marche » from its address", async ({ page }) => {
 
 test("shows the map in the colours of the theme", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/a-propos");
+  await page.goto("/about");
   const hero = page.locator(".about-hero");
   await expect(hero).toHaveCSS("background-image", /a-propos-sombre\.webp/);
   await page.emulateMedia({ colorScheme: "light" });

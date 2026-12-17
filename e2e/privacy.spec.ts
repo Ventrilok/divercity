@@ -11,7 +11,7 @@ async function expectPage(page: Page, title: string, sections: readonly { title:
 }
 
 test("tells what DiverCity knows of a diver and whom to write to", async ({ page }) => {
-  await page.goto("/confidentialite");
+  await page.goto("/privacy");
   await expectPage(page, fr.screens.titles.privacy, fr.privacy.sections);
   await expect(page.getByRole("link", { name: CONTACT_ADDRESS }).first()).toHaveAttribute(
     "href",

@@ -59,12 +59,12 @@ test("reads back what it writes", () => {
 });
 
 test("links a pin on the map screen", () => {
-  expect(pinLink("https://divercity.me", PIN)).toBe(`https://divercity.me/boudry-plage?pin=${PIN}`);
+  expect(pinLink("https://divercity.me", PIN)).toBe(`https://divercity.me/map?pin=${PIN}`);
 });
 
 test("links a place at the zoom and on the basemap of the moment, with no pin", () => {
   const view = { lat: 46.95, lon: 6.85, zoom: 15.234, layer: "aerial" } as const;
   expect(placeLink("https://divercity.me", view)).toBe(
-    "https://divercity.me/boudry-plage?lat=46.95000&lon=6.85000&zoom=15.2&view=aerial",
+    "https://divercity.me/map?lat=46.95000&lon=6.85000&zoom=15.2&view=aerial",
   );
 });

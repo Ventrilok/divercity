@@ -5,7 +5,7 @@ import { emailCodeFor } from "./mailpit";
 
 // Opens the sign-in page, fills the address and the password, waits for the captcha and submits.
 export async function fillSignIn(page: Page, diver: Diver): Promise<void> {
-  await page.goto("/connexion");
+  await page.goto("/sign-in");
   await page.getByLabel(fr.auth.email).fill(diver.email);
   await page.getByLabel(fr.auth.password, { exact: true }).fill(diver.password);
   const send = page.getByRole("main").getByRole("button", { name: fr.auth.submit });
@@ -24,7 +24,7 @@ type SignUpOptions = { passwordAgain?: string; path?: string };
 export async function submitSignUp(
   page: Page,
   diver: Diver,
-  { passwordAgain = diver.password, path = "/inscription" }: SignUpOptions = {},
+  { passwordAgain = diver.password, path = "/sign-up" }: SignUpOptions = {},
 ): Promise<void> {
   await page.goto(path);
   await page.getByLabel(fr.signUp.displayName).fill(diver.displayName);

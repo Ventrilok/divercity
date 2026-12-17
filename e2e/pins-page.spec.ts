@@ -42,7 +42,7 @@ test("lists the site's pins in a table, filtered by type", async ({
       depthM: 18.5,
       depthSource: "measured",
     });
-    await page.goto("/boudry-plage/epingles");
+    await page.goto("/map/pins");
     await expect(page.getByRole("heading", { name: fr.screens.titles.pins })).toBeFocused();
     await expect(page.getByText(`${fr.map.title} · `)).toBeVisible();
     const row = rowsWith(page, stamp);
@@ -82,7 +82,7 @@ test("sorts the pins by last change, name or depth", async ({
       depthM: 30,
       depthSource: "measured",
     });
-    await page.goto("/boudry-plage/epingles");
+    await page.goto("/map/pins");
     const names = rowsWith(page, stamp).locator("strong");
     await expect(names).toHaveText([`A ${stamp}`, `B ${stamp}`]);
     const sort = page.getByLabel(fr.pinsPage.sort);
@@ -100,9 +100,9 @@ test("opens a pin on the map from its line", async ({ browser, page, testPins },
   const diver = await openAsDiver(browser, testInfo, "b");
   try {
     const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK });
-    await page.goto("/boudry-plage/epingles");
+    await page.goto("/map/pins");
     await page.getByRole("link", { name: fr.pinsPage.seeOnMapNamed(name) }).click();
-    await expect(page).toHaveURL(new RegExp(`/boudry-plage\\?.*pin=${id}`));
+    await expect(page).toHaveURL(new RegExp(`/map\\?.*pin=${id}`));
     await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
     const marker = page.locator(".map-area").getByRole("button", { name: `${name}, Épave` });
     await expect(marker).toHaveAttribute("data-selected", "true");
@@ -125,7 +125,7 @@ test("centres the map on the pin it opens, from wherever the map was left", asyn
     await expect(page).toHaveURL(/zoom=18\.0$/);
     // The pins page opens by a link of the site, so the map is left where it was.
     await page.evaluate(() => {
-      history.pushState(null, "", "/boudry-plage/epingles");
+      history.pushState(null, "", "/map/pins");
       dispatchEvent(new PopStateEvent("popstate"));
     });
     await page.getByRole("link", { name: fr.pinsPage.seeOnMapNamed(name), exact: true }).click();
@@ -154,9 +154,9 @@ test("starts a new pin on the map from the page", async ({ browser }, testInfo) 
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
-    await page.goto("/boudry-plage/epingles");
+    await page.goto("/map/pins");
     await page.getByRole("button", { name: fr.pins.add }).click();
-    await expect(page).toHaveURL(/\/boudry-plage(\?|$)/);
+    await expect(page).toHaveURL(/\/map(\?|$)/);
     // The form reads the place under the fixed pin even though the map opened with the form.
     await placementForm(page);
     await settledPosition(page);
@@ -168,7 +168,7 @@ test("starts a new pin on the map from the page", async ({ browser }, testInfo) 
 test("counts the pins only once they are read", async ({ page }) => {
   const pinsRequests = /\/rest\/v1\/pins\?/;
   await page.route(pinsRequests, (route) => route.abort());
-  await page.goto("/boudry-plage/epingles");
+  await page.goto("/map/pins");
   // The Supabase client retries a failed read a few times with growing pauses before it gives up.
   await expect(page.getByText(fr.pins.loadFailed)).toBeVisible({ timeout: 20_000 });
   await expect(page.locator(".pins-page-summary")).toHaveCount(0);
@@ -178,7 +178,7 @@ test("counts the pins only once they are read", async ({ page }) => {
 });
 
 test("offers no new pin to a visitor", async ({ page }) => {
-  await page.goto("/boudry-plage/epingles");
+  await page.goto("/map/pins");
   await expect(page.getByRole("heading", { name: fr.screens.titles.pins })).toBeVisible();
   await expect(page.getByRole("button", { name: fr.pins.add })).toHaveCount(0);
 });
@@ -217,7 +217,7 @@ test("narrows the pins and the export to the chosen site", async ({
       at: OTHER_SITES[size],
       siteId,
     });
-    await page.goto("/boudry-plage/epingles");
+    await page.goto("/map/pins");
     const here = rowsWith(page, `Ici ${stamp}`);
     const there = rowsWith(page, `Là ${stamp}`);
     await expect(here).toHaveCount(1);

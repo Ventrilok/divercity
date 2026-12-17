@@ -31,7 +31,7 @@ body:
     attributes:
       label: Page address
       description: Copy the address from your browser. It brings back the same map view and the same open pin.
-      placeholder: https://divercity.me/boudry-plage?…
+      placeholder: https://divercity.me/map?…
   - type: dropdown
     id: device
     attributes:

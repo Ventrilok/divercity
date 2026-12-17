@@ -11,7 +11,7 @@ export async function openPanel(page: Page): Promise<void> {
 
 /** Opens a pin's sheet on the map the way a diver finds a pin by its name: from the pins page, « Voir sur la carte ». */
 export async function openPinSheet(page: Page, name: string): Promise<void> {
-  await page.goto("/boudry-plage/epingles");
+  await page.goto("/map/pins");
   await page.getByRole("link", { name: fr.pinsPage.seeOnMapNamed(name), exact: true }).click();
   await showWholeSheet(page, name);
 }

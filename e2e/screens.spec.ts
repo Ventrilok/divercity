@@ -27,7 +27,7 @@ test("leads from an unknown address back to the map, without reloading", async (
   await expect(page.getByRole("heading", { name: fr.screens.notFound.title })).toBeFocused();
   await markPage(page);
   await page.getByRole("link", BACK_TO_MAP).click();
-  await expect(page).toHaveURL(/\/boudry-plage(\?|$)/);
+  await expect(page).toHaveURL(/\/map(\?|$)/);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
   await expect(page).toHaveTitle("Carte des lacs · DiverCity");
   expect(await isSamePage(page)).toBe(true);
@@ -49,7 +49,7 @@ test("keeps the address and the history when the map's own link is followed on t
 
 test("opens the map from /index.html", async ({ page }) => {
   await page.goto("/index.html");
-  await expect(page).toHaveURL(/\/boudry-plage$/);
+  await expect(page).toHaveURL(/\/map$/);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
 });
 
@@ -57,7 +57,7 @@ test("follows the back and forward buttons, back to the last map view", async ({
   await page.goto(viewLink(viewAt(MEASURE.centre, 17), "aerial"));
   await expect(page).toHaveURL(/zoom=17\.0&view=aerial$/);
   const mapAddress = page.url();
-  await page.goto("/a-propos");
+  await page.goto("/about");
   await page.getByRole("link", { name: fr.appName, exact: true }).click();
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
   await page.goBack();

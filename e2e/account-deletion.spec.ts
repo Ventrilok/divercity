@@ -52,7 +52,7 @@ test("deletes the account and keeps its pins under a divers- name", async ({
   await profile.getByRole("button", { name: fr.account.deleteAccount }).click();
   await profile.getByRole("button", { name: fr.account.deleteConfirm }).click();
   await expect(page.getByRole("link", { name: fr.auth.signIn })).toBeVisible();
-  await expect(page).toHaveURL(/\/boudry-plage$/);
+  await expect(page).toHaveURL(/\/map$/);
 
   await page.goto(`/?pin=${id}`);
   await showWholeSheet(page, name);

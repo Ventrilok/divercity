@@ -262,7 +262,7 @@ test("shares a pin from the menu", async ({ browser, testSites, testPins }, test
 
     const sheet = chosenPinOf(page);
     await expect(sheet.getByRole("heading", { name })).toBeVisible();
-    const link = `${String(testInfo.project.use.baseURL)}/boudry-plage?pin=${id}`;
+    const link = `${String(testInfo.project.use.baseURL)}/map?pin=${id}`;
     if (mouse) {
       await expect(sheet.getByText(fr.share.copied)).toBeVisible();
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);

@@ -71,7 +71,7 @@ test("keeps the sign-in button inside the header and the screen", async ({ page 
 
 test("keeps the sign-in form 16 px from the edges of a phone screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("/connexion");
+  await page.goto("/sign-in");
   const box = await page.getByRole("main").locator("form").boundingBox();
   if (!box) throw new Error("The sign-in form is not displayed");
   expect(box.x).toBeGreaterThanOrEqual(16);
@@ -82,7 +82,7 @@ test("explains an expired link", async ({ page }) => {
   await page.goto(
     "/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired",
   );
-  await expect(page).toHaveURL(/\/connexion$/);
+  await expect(page).toHaveURL(/\/sign-in$/);
   await expect(page.getByRole("main")).toContainText(fr.auth.linkExpired);
   await expect(page.getByRole("heading", { name: fr.auth.title })).toBeFocused();
   // The message belongs to the page the link opened: back on sign-in later, it is gone.
@@ -98,8 +98,8 @@ test("leads a signed-in diver to the map from a crafted way back off the site", 
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
     // « /%09/site » is read by the browser as « //site », another site: the map takes its place.
-    await diver.page.goto("/connexion?retour=%2F%09%2Fexample.com");
-    await expect(diver.page).toHaveURL(/\/boudry-plage$/);
+    await diver.page.goto("/sign-in?return=%2F%09%2Fexample.com");
+    await expect(diver.page).toHaveURL(/\/map$/);
     await expect(diver.page.locator(".maplibregl-canvas")).toBeVisible();
   } finally {
     await diver.close();
@@ -108,21 +108,21 @@ test("leads a signed-in diver to the map from a crafted way back off the site", 
 
 test("leads back to the page « Se connecter » was pressed on", async ({ page }, testInfo) => {
   const diver = await readDiver(sizeOf(testInfo), "a");
-  await page.goto("/boudry-plage/epingles");
+  await page.goto("/map/pins");
   await page.getByRole("banner").getByRole("link", { name: fr.auth.signIn }).click();
-  await expect(page).toHaveURL(/\/connexion\?retour=%2Fboudry-plage%2Fepingles$/);
+  await expect(page).toHaveURL(/\/sign-in\?return=%2Fmap%2Fpins$/);
   // The way back goes along to the other account pages.
   await page.getByRole("link", { name: fr.auth.createAccount }).click();
   await page.getByRole("main").getByRole("link", { name: fr.signUp.signIn }).click();
-  await expect(page).toHaveURL(/\/connexion\?retour=%2Fboudry-plage%2Fepingles$/);
+  await expect(page).toHaveURL(/\/sign-in\?return=%2Fmap%2Fpins$/);
   await page.getByLabel(fr.auth.email).fill(diver.email);
   await page.getByLabel(fr.auth.password, { exact: true }).fill(diver.password);
   const send = page.getByRole("main").getByRole("button", { name: fr.auth.submit });
   await expect(send).toBeEnabled({ timeout: 20_000 });
   await send.click();
-  await expect(page).toHaveURL(/\/boudry-plage\/epingles$/);
+  await expect(page).toHaveURL(/\/map\/pins$/);
   await expect(page.locator(".account-button")).toHaveText(diver.displayName);
   // Back passes the account pages by: signed in, they lead on to the same page.
   await page.goBack();
-  await expect(page).toHaveURL(/\/boudry-plage\/epingles$/);
+  await expect(page).toHaveURL(/\/map\/pins$/);
 });

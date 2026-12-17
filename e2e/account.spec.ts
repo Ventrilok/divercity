@@ -11,7 +11,7 @@ test.beforeEach(async ({ request }) => {
 
 async function openAccount(page: Page) {
   await page.locator(".account-button").click();
-  await expect(page).toHaveURL(/\/profil$/);
+  await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByRole("heading", { name: fr.account.title })).toBeFocused();
   return page.getByRole("main");
 }
@@ -110,7 +110,7 @@ test("opens the profile from its address, the pseudonym in its field", async ({
 }, testInfo) => {
   const diver = await readDiver(sizeOf(testInfo), "a");
   await signIn(page, diver);
-  await page.goto("/profil");
+  await page.goto("/profile");
   await expect(page.getByRole("heading", { name: fr.account.title })).toBeFocused();
   await expect(page.getByLabel("Pseudonyme")).toHaveValue(diver.displayName);
 });
@@ -120,7 +120,7 @@ test("signs the diver out", async ({ page }, testInfo) => {
   const profile = await openAccount(page);
   await profile.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
-  await expect(page).toHaveURL(/\/boudry-plage$/);
+  await expect(page).toHaveURL(/\/map$/);
   await page.reload();
   await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
 });
