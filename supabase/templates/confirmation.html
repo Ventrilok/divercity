@@ -1,16 +1,26 @@
 <!doctype html>
-<html lang="fr">
+<html
+  lang="{{ if eq .Data.language `fr` }}fr{{ else if eq .Data.language `de` }}de{{ else }}en{{ end }}"
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <meta name="supported-color-schemes" content="light" />
+    {{ if eq .Data.language "fr" }}
     <title>Votre code DiverCity</title>
+    {{ else if eq .Data.language "de" }}
+    <title>Ihr DiverCity-Code</title>
+    {{ else }}
+    <title>Your DiverCity code</title>
+    {{ end }}
   </head>
   <body style="margin: 0; padding: 0; background: #eceef0">
     <!-- The line a mail app shows under the subject, before the message is opened. -->
     <div style="display: none; max-height: 0; overflow: hidden">
-      Votre code pour activer votre compte DiverCity.
+      {{ if eq .Data.language "fr" }} Votre code pour activer votre compte DiverCity. {{ else if eq
+      .Data.language "de" }} Ihr Code, um Ihr DiverCity-Konto zu aktivieren. {{ else }} Your code to
+      activate your DiverCity account. {{ end }}
     </div>
     <table
       role="presentation"
@@ -130,11 +140,17 @@
                 <h1
                   style="margin: 0 0 12px 0; font-size: 22px; line-height: 28px; font-weight: 700"
                 >
-                  Confirmez votre adresse
+                  {{ if eq .Data.language "fr" }} Confirmez votre adresse {{ else if eq
+                  .Data.language "de" }} Bestätigen Sie Ihre Adresse {{ else }} Confirm your address
+                  {{ end }}
                 </h1>
                 <p style="margin: 0; font-size: 15px; line-height: 23px">
-                  Bienvenue sur DiverCity. Pour activer votre compte, saisissez ce code sur la page
-                  d'inscription&nbsp;:
+                  {{ if eq .Data.language "fr" }} Bienvenue sur DiverCity. Pour activer votre
+                  compte, saisissez ce code sur la page d'inscription&nbsp;: {{ else if eq
+                  .Data.language "de" }} Willkommen bei DiverCity. Um Ihr Konto zu aktivieren, geben
+                  Sie diesen Code auf der Seite «Konto erstellen» ein: {{ else }} Welcome to
+                  DiverCity. To activate your account, enter this code on the sign-up page: {{ end
+                  }}
                 </p>
               </td>
             </tr>
@@ -170,8 +186,12 @@
                   color: #555555;
                 "
               >
-                Ce code ne sert qu'une fois et expire au bout d'une heure. Si vous n'avez pas créé
-                de compte sur DiverCity, ignorez ce message.
+                {{ if eq .Data.language "fr" }} Ce code ne sert qu'une fois et expire au bout d'une
+                heure. Si vous n'avez pas créé de compte sur DiverCity, ignorez ce message. {{ else
+                if eq .Data.language "de" }} Dieser Code gilt einmal und läuft nach einer Stunde ab.
+                Falls Sie kein Konto bei DiverCity erstellt haben, ignorieren Sie diese Nachricht.
+                {{ else }} This code works once and expires after one hour. If you did not create a
+                DiverCity account, ignore this message. {{ end }}
               </td>
             </tr>
           </table>
@@ -190,7 +210,9 @@
               color: #555555;
             "
           >
-            DiverCity, la carte collaborative des sites de plongée&nbsp;:
+            {{ if eq .Data.language "fr" }} DiverCity, la carte collaborative des sites de
+            plongée&nbsp;: {{ else if eq .Data.language "de" }} DiverCity, die gemeinsame Karte der
+            Tauchplätze: {{ else }} DiverCity, the collaborative map of dive sites: {{ end }}
             <a href="https://divercity.me" style="color: #555555">divercity.me</a>
           </p>
         </td>

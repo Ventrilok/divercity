@@ -4,6 +4,7 @@ import {
   passwordResetFailure,
   type AuthFailure,
 } from "./auth-result";
+import { currentLanguage } from "../i18n/text";
 import { supabase } from "./supabase";
 
 /** `language` is the interface language saved with the account, unchecked: any text, or null when none is saved. */
@@ -83,7 +84,8 @@ export async function verifyEmailCode(
 
 export type NewAccount = { displayName: string; email: string; password: string };
 
-// The pseudonym travels with the sign-up and is read once, when the database creates the profile.
+// The pseudonym travels with the sign-up and is read once, when the database creates the profile. The language picks
+// the language of the e-mails, in the templates.
 export async function signUp(
   account: NewAccount,
   captchaToken: string,
@@ -93,7 +95,7 @@ export async function signUp(
       email: account.email,
       password: account.password,
       options: {
-        data: { display_name: account.displayName },
+        data: { display_name: account.displayName, language: currentLanguage() },
         captchaToken,
         emailRedirectTo: window.location.origin + "/",
       },
