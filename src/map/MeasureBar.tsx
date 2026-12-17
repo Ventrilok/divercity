@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import { formatBearingDeg, formatDistanceM } from "../lib/format";
 import type { Measurement } from "../lib/measure";
@@ -20,16 +20,16 @@ type Props = {
 };
 
 function alongBottomText(bottom: BottomReading | null) {
-  if (bottom?.status !== "done") return fr.measure.alongBottomReading;
+  if (bottom?.status !== "done") return text.measure.alongBottomReading;
   return bottom.alongBottomM === null
-    ? fr.measure.alongBottomUnknown
-    : fr.measure.alongBottom(formatDistanceM(bottom.alongBottomM));
+    ? text.measure.alongBottomUnknown
+    : text.measure.alongBottom(formatDistanceM(bottom.alongBottomM));
 }
 
 function bearingText({ magneticDeg, returnDeg }: Measurement) {
   return magneticDeg === null || returnDeg === null
-    ? fr.measure.tooClose
-    : fr.measure.bearing(formatBearingDeg(magneticDeg), formatBearingDeg(returnDeg));
+    ? text.measure.tooClose
+    : text.measure.bearing(formatBearingDeg(magneticDeg), formatBearingDeg(returnDeg));
 }
 
 export function MeasureBar({ reading, points, measurement, bottom, onFinish }: Props) {
@@ -48,12 +48,12 @@ export function MeasureBar({ reading, points, measurement, bottom, onFinish }: P
 
 function MeasureFigures({ points, measurement, bottom, onFinish }: Omit<Props, "reading">) {
   return (
-    <section className="map-card measure-bar" aria-label={fr.measure.label}>
+    <section className="map-card measure-bar" aria-label={text.measure.label}>
       <div aria-live="polite">
         {measurement ? (
           <>
             <p>
-              <NumberText text={fr.measure.flat(formatDistanceM(measurement.flatM))} />
+              <NumberText text={text.measure.flat(formatDistanceM(measurement.flatM))} />
             </p>
             <p>
               <NumberText text={alongBottomText(bottom)} />
@@ -64,22 +64,22 @@ function MeasureFigures({ points, measurement, bottom, onFinish }: Omit<Props, "
             {bottom?.status === "done" && (
               <p>
                 <NumberText
-                  text={fr.measure.depths(
+                  text={text.measure.depths(
                     depthOrDash(bottom.fromDepthM),
                     depthOrDash(bottom.toDepthM),
                   )}
                 />
               </p>
             )}
-            <p>{fr.measure.again}</p>
+            <p>{text.measure.again}</p>
           </>
         ) : (
-          <p>{points ? fr.measure.to : fr.measure.from}</p>
+          <p>{points ? text.measure.to : text.measure.from}</p>
         )}
       </div>
       <button type="button" className="button-secondary measure-finish" onClick={onFinish}>
         <Icon name="close" />
-        {fr.measure.finish}
+        {text.measure.finish}
       </button>
     </section>
   );

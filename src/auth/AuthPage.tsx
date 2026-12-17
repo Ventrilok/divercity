@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import "./auth-page.css";
 
 type AuthPageProps = { pinCount: number | null; children: ReactNode };
@@ -13,10 +13,10 @@ export function AuthPage({ pinCount, children }: AuthPageProps) {
       </section>
       {/* Decoration: the same words are on the map and the pins page. */}
       <section className="auth-page-picture" aria-hidden="true">
-        <span className="auth-page-credit">{fr.attribution}</span>
+        <span className="auth-page-credit">{text.attribution}</span>
         <div className="auth-page-caption">
-          <strong>{fr.authPage.pictureTitle}</strong>
-          <span>{fr.authPage.pictureText(fr.map.title, pinCount)}</span>
+          <strong>{text.authPage.pictureTitle}</strong>
+          <span>{text.authPage.pictureText(text.map.title, pinCount)}</span>
         </div>
       </section>
     </main>

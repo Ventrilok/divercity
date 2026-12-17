@@ -1,5 +1,5 @@
 import type { Pin, PinType } from "../data/pin-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import { PinFilters } from "./PinFilters";
 import { typeFilterSummary } from "./type-filter-summary";
@@ -17,7 +17,7 @@ export function PinTypeFilter({ types, allPins, onChange }: PinTypeFilterProps) 
   return (
     <div className="type-filter">
       <button type="button" className="type-filter-button" popoverTarget="pin-type-filter">
-        {fr.filters.type}
+        {text.filters.type}
         <span className="type-filter-value">{typeFilterSummary(types)}</span>
         <Icon name="chevronDown" />
       </button>

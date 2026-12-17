@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { Icon } from "./Icon";
 import "./sheet.css";
 
@@ -24,7 +24,7 @@ export function SheetHead({ kind, name, titleRef, onClose, children }: Props) {
         </h3>
         {children}
       </div>
-      <button type="button" className="pin-close" aria-label={fr.pins.close} onClick={onClose}>
+      <button type="button" className="pin-close" aria-label={text.pins.close} onClick={onClose}>
         <Icon name="close" />
       </button>
     </div>

@@ -221,7 +221,7 @@ test("edits a pin and shows the new version", async ({ browser, request, testPin
     await expect(sheet.getByText("Revue", { exact: true })).toBeVisible();
     const author = await pseudonymOf(request, diver.token);
     await expect(
-      sheet.getByText(fr.pins.modified(formatDay(new Date().toISOString()), author)),
+      sheet.getByText(fr.pins.modified(formatDay(new Date().toISOString(), "fr-CH"), author)),
     ).toBeVisible();
   } finally {
     await diver.close();

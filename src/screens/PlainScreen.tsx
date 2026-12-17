@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { SCREEN_PATHS } from "../lib/routes";
 import { Link } from "../links/Link";
 import "./screens.css";
@@ -7,7 +7,7 @@ import { useScreenTitle } from "./useScreenTitle";
 
 /** The page for an address where no screen lives. */
 export function PlainScreen() {
-  const page = fr.screens.notFound;
+  const page = text.screens.notFound;
   useScreenTitle(page.title);
   const heading = useRef<HTMLHeadingElement>(null);
   // A screen reader starts reading the new screen at its title.
@@ -20,7 +20,7 @@ export function PlainScreen() {
       </h2>
       <p>{page.text}</p>
       <Link href={SCREEN_PATHS.map} className="button-secondary">
-        {fr.screens.backToMap}
+        {text.screens.backToMap}
       </Link>
     </main>
   );

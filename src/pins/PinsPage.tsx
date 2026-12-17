@@ -1,6 +1,6 @@
 import { useState, type ReactNode, type RefObject } from "react";
 import type { Pin } from "../data/pin-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import { MyDeletions, type MyDeletionsProps } from "./MyDeletions";
 import { PinExport } from "./PinExport";
@@ -32,19 +32,19 @@ type Props = {
 type BodyProps = Pick<Props, "load" | "onRetry" | "seeOnMap"> & { pins: readonly Pin[] };
 
 function PinsPageBody({ load, pins, onRetry, seeOnMap }: BodyProps) {
-  if (load.status === "loading") return <p>{fr.pins.loading}</p>;
+  if (load.status === "loading") return <p>{text.pins.loading}</p>;
   if (load.status === "failed") {
     return (
       <>
-        <p>{fr.pins.loadFailed}</p>
+        <p>{text.pins.loadFailed}</p>
         <button type="button" className="button-secondary" onClick={onRetry}>
-          {fr.pins.retry}
+          {text.pins.retry}
         </button>
       </>
     );
   }
-  if (load.pins.length === 0) return <p>{fr.pins.empty}</p>;
-  if (pins.length === 0) return <p>{fr.pins.noMatch}</p>;
+  if (load.pins.length === 0) return <p>{text.pins.empty}</p>;
+  if (pins.length === 0) return <p>{text.pins.noMatch}</p>;
   return <PinsTable pins={pins} seeOnMap={seeOnMap} />;
 }
 
@@ -60,19 +60,19 @@ export function PinsPage(props: Props) {
       <div className="pins-page-head">
         <div>
           <h2 ref={heading} tabIndex={-1}>
-            {fr.screens.titles.pins}
+            {text.screens.titles.pins}
           </h2>
           {/* Counted once the pins are read: « 0 épingle » would be wrong while loading or after a failure. */}
           {load.status === "loaded" && (
             <p className="pins-page-summary">
-              {fr.pinsPage.summary(fr.map.title, all.length, measured)}
+              {text.pinsPage.summary(text.map.title, all.length, measured)}
             </p>
           )}
         </div>
         {onAdd && (
           <button type="button" className="button-primary pins-page-add" onClick={onAdd}>
             <Icon name="plus" />
-            {fr.pins.add}
+            {text.pins.add}
           </button>
         )}
       </div>

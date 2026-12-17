@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { ShareStatus } from "../lib/share-or-copy";
 import "./map-menu.css";
 
@@ -18,10 +18,10 @@ export function PlaceShareStatus({ status }: { status: ShareStatus }) {
 
   return (
     <div role="status" className={status ? "map-card" : undefined}>
-      {status?.kind === "copied" && fr.share.copied}
+      {status?.kind === "copied" && text.share.copied}
       {status?.kind === "manual" && (
         <label>
-          {fr.share.copyThis}
+          {text.share.copyThis}
           <input ref={field} className="place-share-link" type="text" readOnly value={status.url} />
         </label>
       )}

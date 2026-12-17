@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { SiteDraft } from "./site-panel-state";
 
 type Props = { draft: SiteDraft; onChange: (draft: SiteDraft) => void };
@@ -8,7 +8,7 @@ export function SiteTextFields({ draft, onChange }: Props) {
   return (
     <>
       <label className="pin-field">
-        <span className="pin-label">{fr.sites.name}</span>
+        <span className="pin-label">{text.sites.name}</span>
         <input
           type="text"
           required
@@ -18,7 +18,7 @@ export function SiteTextFields({ draft, onChange }: Props) {
         />
       </label>
       <label className="pin-field">
-        <span className="pin-label">{fr.sites.description}</span>
+        <span className="pin-label">{text.sites.description}</span>
         <textarea
           rows={3}
           maxLength={2000}

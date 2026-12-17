@@ -1,5 +1,5 @@
 import type { DepthSource } from "../data/pin-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { depthEdited, type PinDraft } from "./draft";
 
 type Props = {
@@ -7,29 +7,26 @@ type Props = {
   onChange: (draft: PinDraft) => void;
 };
 
-const SOURCES: readonly { value: DepthSource; label: string }[] = [
-  { value: "model", label: fr.editor.model },
-  { value: "measured", label: fr.editor.measured },
-];
+const SOURCES: readonly DepthSource[] = ["model", "measured"];
 
 export function DepthFields({ draft, onChange }: Props) {
   const hasDepth = draft.depthText !== "";
   return (
     <>
       <label className="pin-field">
-        <span className="pin-label">{fr.editor.depth}</span>
+        <span className="pin-label">{text.editor.depth}</span>
         <input
           type="text"
           inputMode="decimal"
           pattern="0[.,][1-9]|[1-9][0-9]{0,2}([.,][0-9])?"
-          title={fr.editor.depthFormat}
+          title={text.editor.depthFormat}
           value={draft.depthText}
           onChange={(event) => onChange(depthEdited(draft, event.target.value))}
         />
       </label>
       <fieldset className="pin-sources" disabled={!hasDepth}>
-        <legend className="pin-label">{fr.editor.depthSource}</legend>
-        {SOURCES.map(({ value, label }) => (
+        <legend className="pin-label">{text.editor.depthSource}</legend>
+        {SOURCES.map((value) => (
           <label key={value} className="pin-source">
             <input
               type="radio"
@@ -38,7 +35,7 @@ export function DepthFields({ draft, onChange }: Props) {
               checked={draft.depthSource === value}
               onChange={() => onChange({ ...draft, depthSource: value })}
             />
-            {label}
+            {text.editor[value]}
           </label>
         ))}
       </fieldset>

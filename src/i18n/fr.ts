@@ -25,7 +25,6 @@ export const fr = {
   },
   // « + Ajouter » in the map's tools, and the choices of its menu.
   add: { button: "Ajouter", pin: "Une épingle", site: "Un site" },
-  language: { button: "FR", label: "Langue\u00a0: FR", french: "Français" },
   theme: {
     label: (current: string) => `Thème\u00a0: ${current}`,
     heading: "Thème",

@@ -1,8 +1,8 @@
 import type { Pin } from "../data/pin-row";
+// The spreadsheet export stays French, like its column names, whatever the interface language (owner, 2026-12-17).
 import { fr } from "../i18n/fr";
 import { wgs84ToLv95 } from "../lib/coords";
 import { zurichDay } from "../lib/format";
-import { PIN_TYPE_LABELS } from "./pin-types";
 
 const BOM = "\uFEFF";
 const HEADER = [
@@ -40,7 +40,7 @@ function pinRow(pin: Pin): string {
   const lv95 = wgs84ToLv95(pin.point);
   return [
     field(pin.name),
-    PIN_TYPE_LABELS[pin.type],
+    fr.pinTypes[pin.type],
     ...depthFields(pin),
     String(Math.round(lv95.e)),
     String(Math.round(lv95.n)),

@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { HOW_IT_WORKS_ANCHOR } from "../lib/routes";
 import { Icon } from "../ui/Icon";
 import type { IconName } from "../ui/icon-paths";
@@ -7,11 +7,11 @@ const STEPS = [
   ["explore", "compass"],
   ["add", "plus"],
   ["fix", "history"],
-] as const satisfies readonly (readonly [keyof typeof fr.about.how.steps, IconName])[];
+] as const satisfies readonly (readonly [keyof typeof text.about.how.steps, IconName])[];
 
 /** « Comment ça marche » in three numbered steps: explore, add, fix. The menu's « Comment contribuer » leads here. */
 export function AboutSteps() {
-  const { how } = fr.about;
+  const { how } = text.about;
   return (
     <section className="about-steps">
       <h3 id={HOW_IT_WORKS_ANCHOR} tabIndex={-1}>

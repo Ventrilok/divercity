@@ -22,15 +22,14 @@ export function formatBearingDeg(bearingDeg: number): string {
   return `${Math.round(bearingDeg) % 360}°`;
 }
 
-const dayFormat = new Intl.DateTimeFormat("fr-CH", {
-  timeZone: "Europe/Zurich",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-
-export function formatDay(instant: string): string {
-  return dayFormat.format(new Date(instant));
+/** The day of an instant in Zurich, written in full in the locale given, such as "fr-CH". */
+export function formatDay(instant: string, locale: string): string {
+  return new Date(instant).toLocaleDateString(locale, {
+    timeZone: "Europe/Zurich",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 }
 
 // The Swedish locale writes dates as YYYY-MM-DD.

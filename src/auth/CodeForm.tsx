@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { StepTitle } from "./StepTitle";
 import { CodeResend } from "./CodeResend";
 import { useEmailCode, type EmailCodeStatus } from "./useEmailCode";
 
-const PROBLEMS: Partial<Record<EmailCodeStatus, string>> = {
-  "wrong-code": fr.code.wrong,
-  limited: fr.auth.limited,
-  failed: fr.code.failed,
-};
+const problems = (): Partial<Record<EmailCodeStatus, string>> => ({
+  "wrong-code": text.code.wrong,
+  limited: text.auth.limited,
+  failed: text.code.failed,
+});
 
 type CodeFormProps = {
   /** The address the code was sent to. */
@@ -23,7 +23,7 @@ type CodeFormProps = {
 export function CodeForm({ email, onVerify, backText, onBack }: CodeFormProps) {
   const [code, setCode] = useState("");
   const { status, verify, resend } = useEmailCode(email);
-  const problem = PROBLEMS[status] ?? null;
+  const problem = problems()[status] ?? null;
 
   function check(event: FormEvent) {
     event.preventDefault();
@@ -33,9 +33,9 @@ export function CodeForm({ email, onVerify, backText, onBack }: CodeFormProps) {
 
   return (
     <form onSubmit={check}>
-      <StepTitle>{fr.code.title}</StepTitle>
-      <p>{fr.code.sent(email)}</p>
-      <label htmlFor="email-code">{fr.code.label}</label>
+      <StepTitle>{text.code.title}</StepTitle>
+      <p>{text.code.sent(email)}</p>
+      <label htmlFor="email-code">{text.code.label}</label>
       <input
         id="email-code"
         required
@@ -47,14 +47,14 @@ export function CodeForm({ email, onVerify, backText, onBack }: CodeFormProps) {
         onChange={(event) => setCode(event.target.value)}
       />
       <button type="submit" className="button-primary" disabled={status === "checking"}>
-        {status === "checking" ? fr.code.checking : fr.code.submit}
+        {status === "checking" ? text.code.checking : text.code.submit}
       </button>
       {problem && (
         <p id="email-code-message" role="alert">
           {problem}
         </p>
       )}
-      {status === "resent" && <p role="status">{fr.code.resent(email)}</p>}
+      {status === "resent" && <p role="status">{text.code.resent(email)}</p>}
       <CodeResend busy={status === "sending"} onResend={resend} />
       <button type="button" className="auth-switch" onClick={onBack}>
         {backText}

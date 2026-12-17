@@ -1,5 +1,5 @@
 import type { RasterSourceSpecification } from "maplibre-gl";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 
 export function swisstopoSource(layer: string, maxzoom: number): RasterSourceSpecification {
   return {
@@ -7,6 +7,6 @@ export function swisstopoSource(layer: string, maxzoom: number): RasterSourceSpe
     tiles: [`https://wmts.geo.admin.ch/1.0.0/${layer}/default/current/3857/{z}/{x}/{y}.jpeg`],
     tileSize: 256,
     maxzoom,
-    attribution: fr.attribution,
+    attribution: text.attribution,
   };
 }

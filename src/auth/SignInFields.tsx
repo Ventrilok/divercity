@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 
 type SignInFieldsProps = {
   email: string;
@@ -10,7 +10,7 @@ type SignInFieldsProps = {
 export function SignInFields({ email, password, onEmail, onPassword }: SignInFieldsProps) {
   return (
     <>
-      <label htmlFor="sign-in-email">{fr.auth.email}</label>
+      <label htmlFor="sign-in-email">{text.auth.email}</label>
       <input
         id="sign-in-email"
         type="email"
@@ -19,7 +19,7 @@ export function SignInFields({ email, password, onEmail, onPassword }: SignInFie
         value={email}
         onChange={(event) => onEmail(event.target.value)}
       />
-      <label htmlFor="sign-in-password">{fr.auth.password}</label>
+      <label htmlFor="sign-in-password">{text.auth.password}</label>
       <input
         id="sign-in-password"
         type="password"

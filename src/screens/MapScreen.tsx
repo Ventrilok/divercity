@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { LakeTiles } from "../lib/lake-tiles";
 import type { LinkedView, MapLink } from "../lib/map-link";
 import { useAddressBar } from "../links/useAddressBar";
@@ -38,7 +38,7 @@ const pinShareOf = (board: PinsBoard, siteForm: boolean) =>
 export function MapScreen(props: MapScreenProps) {
   const { board, lakes, link, view, onViewChange } = props;
   useAddressBar(view, board.linkedPinId);
-  useScreenTitle(fr.map.title);
+  useScreenTitle(text.map.title);
   const failed = board.load.status === "failed";
   const retry = failed ? board.retry : null;
   const place = sheetPlace(board.panel, useWideScreen());
@@ -59,7 +59,7 @@ export function MapScreen(props: MapScreenProps) {
     <div className="app-body">
       <div className="map-area">
         <h2 ref={heading} tabIndex={-1} className="visually-hidden">
-          {fr.map.title}
+          {text.map.title}
         </h2>
         <MapView
           markers={board.markers}

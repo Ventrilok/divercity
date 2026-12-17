@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import { MapControlSlot } from "./MapControlSlot";
 import { VIEW_CHOICES_ID } from "./ViewSwitcher";
@@ -10,8 +10,8 @@ export function LayersButton() {
       <button
         type="button"
         className="layers-button"
-        aria-label={fr.views.layers}
-        title={fr.views.layers}
+        aria-label={text.views.layers}
+        title={text.views.layers}
         popoverTarget={VIEW_CHOICES_ID}
       >
         <Icon name="map" />

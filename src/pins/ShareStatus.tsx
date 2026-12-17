@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { ShareStatus as Status } from "../lib/share-or-copy";
 
 /**
@@ -14,12 +14,12 @@ export function ShareStatus({ status }: { status: Status }) {
     if (manual) field.current?.select();
   }, [manual]);
 
-  if (status?.kind === "copied") return <p>{fr.share.copied}</p>;
+  if (status?.kind === "copied") return <p>{text.share.copied}</p>;
   if (status?.kind !== "manual") return null;
   return (
     <p>
       <label>
-        {fr.share.copyThis}
+        {text.share.copyThis}
         <input ref={field} className="pin-share-link" type="text" readOnly value={status.url} />
       </label>
     </p>
@@ -34,8 +34,8 @@ export function ShareStatus({ status }: { status: Status }) {
 export function ShareAnnouncement({ status }: { status: Status }) {
   return (
     <p role="status" className="visually-hidden">
-      {status?.kind === "copied" && fr.share.copied}
-      {status?.kind === "manual" && `${fr.share.copyThis} ${status.url}`}
+      {status?.kind === "copied" && text.share.copied}
+      {status?.kind === "manual" && `${text.share.copyThis} ${status.url}`}
     </p>
   );
 }

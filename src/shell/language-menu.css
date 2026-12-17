@@ -1,0 +1,101 @@
+/* Below 768 px the languages open as a sheet at the bottom of the screen, the page dimmed behind. */
+.language-menu {
+  box-sizing: border-box;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 80vh;
+  margin: 0;
+  padding: 8px 16px 28px;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.language-menu::backdrop {
+  background: var(--scrim);
+}
+
+/* Only while open: a display set on a closed popover would show it. */
+.language-menu:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The grab handle. */
+.language-menu::before {
+  content: "";
+  flex: none;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 12px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.language-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 8px;
+}
+
+.language-menu-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.language-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--surface-soft);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.language-close:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* From 768 px, a list under the button. */
+@media (min-width: 768px) {
+  .language-menu {
+    position-anchor: --language;
+    inset: auto;
+    top: anchor(bottom);
+    right: anchor(right);
+    width: 280px;
+    max-height: 70vh;
+    margin: 4px 0 0;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-popover);
+  }
+
+  .language-menu::backdrop {
+    background: none;
+  }
+
+  .language-menu::before,
+  .language-close {
+    display: none;
+  }
+
+  .language-menu-head {
+    padding: 8px 12px 6px;
+  }
+
+  .language-menu-title {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+}

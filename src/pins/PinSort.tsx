@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { PIN_ORDERS, type PinOrder } from "./sort-pins";
 
 type Props = { order: PinOrder; onChange: (order: PinOrder) => void };
@@ -6,7 +6,7 @@ type Props = { order: PinOrder; onChange: (order: PinOrder) => void };
 export function PinSort({ order, onChange }: Props) {
   return (
     <label className="pins-sort">
-      {fr.pinsPage.sort}
+      {text.pinsPage.sort}
       <select
         value={order}
         onChange={(event) => {
@@ -16,7 +16,7 @@ export function PinSort({ order, onChange }: Props) {
       >
         {PIN_ORDERS.map((one) => (
           <option key={one} value={one}>
-            {fr.pinsPage.orders[one]}
+            {text.pinsPage.orders[one]}
           </option>
         ))}
       </select>

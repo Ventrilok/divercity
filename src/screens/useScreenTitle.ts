@@ -1,9 +1,9 @@
 import { useEffect } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 
 /** Names the browser tab after the screen. */
 export function useScreenTitle(screen: string): void {
   useEffect(() => {
-    document.title = fr.pageTitle(screen);
+    document.title = text.pageTitle(screen);
   }, [screen]);
 }

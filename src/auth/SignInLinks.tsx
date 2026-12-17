@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 
 export function SignInLinks({ forgot, signUp }: { forgot: ReactNode; signUp: ReactNode }) {
   return (
     <>
       {forgot}
       <p>
-        {fr.auth.noAccount} {signUp}
+        {text.auth.noAccount} {signUp}
       </p>
     </>
   );

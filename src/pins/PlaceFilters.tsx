@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { byPlaceName, NO_LAKE, sitesOfLake, type PlaceLake, type PlaceSite } from "./place-filter";
 
 export type PlaceFiltersProps = {
@@ -16,23 +16,23 @@ export function PlaceFilters({ lakes, sites, lakeId, siteId, onLake, onSite }: P
   return (
     <>
       <label className="pins-sort">
-        {fr.pinsPage.lake}
+        {text.pinsPage.lake}
         <select value={lakeId} onChange={(event) => onLake(event.target.value)}>
-          <option value="">{fr.pinsPage.allLakes}</option>
+          <option value="">{text.pinsPage.allLakes}</option>
           {[...lakes].sort(byPlaceName).map((lake) => (
             <option key={lake.id} value={lake.id}>
               {lake.name}
             </option>
           ))}
           {sites.some((site) => site.lakeId === null) && (
-            <option value={NO_LAKE}>{fr.pinsPage.noLake}</option>
+            <option value={NO_LAKE}>{text.pinsPage.noLake}</option>
           )}
         </select>
       </label>
       <label className="pins-sort">
-        {fr.pinsPage.site}
+        {text.pinsPage.site}
         <select value={siteId} onChange={(event) => onSite(event.target.value)}>
-          <option value="">{fr.pinsPage.allSites}</option>
+          <option value="">{text.pinsPage.allSites}</option>
           {sitesOfLake(sites, lakeId).map((site) => (
             <option key={site.id} value={site.id}>
               {site.name}

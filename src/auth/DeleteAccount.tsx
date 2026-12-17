@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { deleteMyAccount } from "../data/session";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { DeleteConfirmation } from "./DeleteConfirmation";
 
 type Status = "idle" | "confirming" | "deleting" | "failed";
@@ -44,7 +44,7 @@ export function DeleteAccount() {
         className="auth-switch delete-link"
         onClick={() => setStatus("confirming")}
       >
-        {fr.account.deleteAccount}
+        {text.account.deleteAccount}
       </button>
     </div>
   );

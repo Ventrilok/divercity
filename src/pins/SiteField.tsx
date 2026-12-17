@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef } from "react";
 import type { Site } from "../data/site-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import { siteChoice } from "./site-choice";
 
@@ -13,14 +13,12 @@ type Props = {
   onChange: (site: string | null) => void;
 };
 
-const PROBLEM_TEXT = { none: fr.editor.noSite, "too-far": fr.editor.siteTooFar };
-
 /** The pin's site, among those within 1 km: a new site is made on the map, before its pins. */
 export function SiteField({ site, sites, point, onChange }: Props) {
   const hint = useId();
   const field = useRef<HTMLSelectElement>(null);
   const { inReach, tooFar, unlisted, problem: why } = siteChoice(site, sites, point);
-  const problem = why && PROBLEM_TEXT[why];
+  const problem = why && { none: text.editor.noSite, "too-far": text.editor.siteTooFar }[why];
   // As a refused position: the field is invalid for its form, so « Enregistrer » sends nothing and the browser
   // brings the diver back to it.
   useLayoutEffect(() => {
@@ -29,7 +27,7 @@ export function SiteField({ site, sites, point, onChange }: Props) {
   return (
     <>
       <label className="pin-field">
-        <span className="pin-label">{fr.editor.site}</span>
+        <span className="pin-label">{text.editor.site}</span>
         <select
           ref={field}
           required
@@ -38,9 +36,9 @@ export function SiteField({ site, sites, point, onChange }: Props) {
           aria-describedby={problem ? hint : undefined}
           onChange={({ target: { value } }) => onChange(value === "" ? null : value)}
         >
-          {site === null && <option value="">{fr.editor.chooseSite}</option>}
+          {site === null && <option value="">{text.editor.chooseSite}</option>}
           {/* Without its own option the browser would show another site than the one the pin is saved to. */}
-          {unlisted && <option value={site ?? ""}>{fr.editor.currentSite}</option>}
+          {unlisted && <option value={site ?? ""}>{text.editor.currentSite}</option>}
           {tooFar && <option value={tooFar.id}>{tooFar.name}</option>}
           {inReach.map(({ id, name }) => (
             <option key={id} value={id}>

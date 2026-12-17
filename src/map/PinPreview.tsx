@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { PIN_ICON_COLOR, PIN_ICON_PATHS, type PinIcon } from "../lib/pin-look";
 import "../ui/sheet.css";
 import "./pin-preview.css";
@@ -16,7 +16,7 @@ type Props = {
 export function PinPreview({ color, icon, name, kind, depth, depthSource }: Props) {
   // The unit follows the last space, smaller as on the pin's design.
   const unitAt = depth === null ? -1 : depth.lastIndexOf(" ");
-  const aside = depth === null ? fr.pins.noDepth : depthSource;
+  const aside = depth === null ? text.pins.noDepth : depthSource;
   return (
     <span className="pin-marker-preview" aria-hidden="true">
       <span className="pin-preview-head">
@@ -32,7 +32,7 @@ export function PinPreview({ color, icon, name, kind, depth, depthSource }: Prop
       </span>
       <span className="pin-preview-depth">
         <span>
-          <span className="pin-label">{fr.pins.depthLabel}</span>
+          <span className="pin-label">{text.pins.depthLabel}</span>
           {aside && <span className="pin-fact-source">{aside}</span>}
         </span>
         {depth !== null && (

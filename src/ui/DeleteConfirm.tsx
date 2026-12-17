@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 
 type Props = {
   /** Such as « Supprimer cette épingle ? ». */
@@ -25,10 +25,10 @@ export function DeleteConfirm({ question, removing, onRemove, onKeep }: Props) {
       </p>
       <div className="pin-actions">
         <button type="button" className="pin-remove" disabled={removing} onClick={onRemove}>
-          {fr.deletion.remove}
+          {text.deletion.remove}
         </button>
         <button type="button" className="pin-keep" disabled={removing} onClick={onKeep}>
-          {fr.deletion.keep}
+          {text.deletion.keep}
         </button>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 
 type Props = { active: boolean; onPress: () => void };
 
@@ -8,8 +8,8 @@ export function MeasureButton({ active, onPress }: Props) {
     <button
       type="button"
       className="measure-button"
-      aria-label={fr.measure.start}
-      title={fr.measure.start}
+      aria-label={text.measure.start}
+      title={text.measure.start}
       aria-pressed={active}
       onClick={onPress}
     >

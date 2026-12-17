@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { StepTitle } from "./StepTitle";
 
 type WelcomeProps = { displayName: string | null; onExplore: () => void };
@@ -7,10 +7,10 @@ type WelcomeProps = { displayName: string | null; onExplore: () => void };
 export function Welcome({ displayName, onExplore }: WelcomeProps) {
   return (
     <section className="auth-welcome" aria-labelledby="auth-title">
-      <StepTitle>{fr.welcome.title(displayName)}</StepTitle>
-      <p>{fr.welcome.text}</p>
+      <StepTitle>{text.welcome.title(displayName)}</StepTitle>
+      <p>{text.welcome.text}</p>
       <button type="button" className="button-primary" onClick={onExplore}>
-        {fr.welcome.explore}
+        {text.welcome.explore}
       </button>
     </section>
   );

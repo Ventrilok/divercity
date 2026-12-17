@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 
 type DeleteConfirmationProps = {
   deleting: boolean;
@@ -18,10 +18,10 @@ export function DeleteConfirmation({
 }: DeleteConfirmationProps) {
   return (
     <div className="delete-account" role="group" aria-labelledby="delete-title">
-      <h3 id="delete-title">{fr.account.deleteTitle}</h3>
-      <p>{fr.account.deleteExplain}</p>
+      <h3 id="delete-title">{text.account.deleteTitle}</h3>
+      <p>{text.account.deleteExplain}</p>
       <button type="button" className="button-danger" disabled={deleting} onClick={onDelete}>
-        {fr.account.deleteConfirm}
+        {text.account.deleteConfirm}
       </button>
       <button
         ref={keepRef}
@@ -30,9 +30,9 @@ export function DeleteConfirmation({
         disabled={deleting}
         onClick={onKeep}
       >
-        {fr.account.deleteKeep}
+        {text.account.deleteKeep}
       </button>
-      {failed && <p role="alert">{fr.account.deleteFailed}</p>}
+      {failed && <p role="alert">{text.account.deleteFailed}</p>}
     </div>
   );
 }

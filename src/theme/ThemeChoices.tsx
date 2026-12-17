@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { THEME_CHOICES } from "../lib/theme-choice";
 import { setThemeChoice, useThemeChoice } from "./theme-store";
 
@@ -18,7 +18,7 @@ export function ThemeChoices({ onChosen }: { onChosen?: () => void }) {
             onChosen?.();
           }}
         >
-          {fr.theme.choices[option]}
+          {text.theme.choices[option]}
         </button>
       ))}
     </>

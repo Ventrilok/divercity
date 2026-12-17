@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Site } from "../data/site-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { DepthFields } from "./DepthFields";
 import { ConflictNotice } from "./ConflictNotice";
 import { EditorActions } from "./EditorActions";
@@ -42,7 +42,7 @@ export function PinEditor(props: PinEditorProps) {
       }}
     >
       <h3 ref={title} tabIndex={-1}>
-        {editor.base ? fr.editor.editTitle : fr.editor.newTitle}
+        {editor.base ? text.editor.editTitle : text.editor.newTitle}
       </h3>
       <ConflictNotice editor={editor} />
       <SiteField
@@ -52,7 +52,7 @@ export function PinEditor(props: PinEditorProps) {
         onChange={(site) => onChange({ ...draft, site })}
       />
       <label className="pin-field">
-        <span className="pin-label">{fr.editor.name}</span>
+        <span className="pin-label">{text.editor.name}</span>
         <input
           type="text"
           required
@@ -64,7 +64,7 @@ export function PinEditor(props: PinEditorProps) {
       <TypeField value={draft.type} onChange={(type) => onChange({ ...draft, type })} />
       <DepthFields draft={draft} onChange={onChange} />
       <NoteField value={draft.note} onChange={(note) => onChange({ ...draft, note })} />
-      <PositionField point={draft.point} hint={fr.editor.follow} {...props.position} />
+      <PositionField point={draft.point} hint={text.editor.follow} {...props.position} />
       <EditorActions
         failure={failure}
         saving={saving}

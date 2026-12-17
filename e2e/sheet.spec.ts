@@ -57,7 +57,7 @@ test("opens a pin's sheet and gives the keyboard back to its marker", async ({
       await note.evaluate((element) => element instanceof HTMLElement && element.innerText),
     ).toBe("Ligne 1\nLigne 2");
     await expect(
-      sheet.getByText(fr.pins.modified(formatDay(new Date().toISOString()), author)),
+      sheet.getByText(fr.pins.modified(formatDay(new Date().toISOString(), "fr-CH"), author)),
     ).toBeVisible();
 
     await sheet.getByRole("button", CLOSE_SHEET).click();

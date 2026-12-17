@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { SignUpField } from "./SignUpField";
 import type { SignUpValues } from "./useSignUp";
 
@@ -23,23 +23,23 @@ export function SignUpFields({ values, onChange, refusedField, problem }: SignUp
     <>
       <SignUpField
         id="sign-up-display-name"
-        label={fr.signUp.displayName}
-        hint={fr.signUp.displayNameHint}
+        label={text.signUp.displayName}
+        hint={text.signUp.displayNameHint}
         autoComplete="nickname"
         {...bind("displayName")}
       />
       <SignUpField
         id="sign-up-email"
-        label={fr.signUp.email}
-        hint={fr.signUp.emailHint}
+        label={text.signUp.email}
+        hint={text.signUp.emailHint}
         type="email"
         autoComplete="email"
         {...bind("email")}
       />
       <SignUpField
         id="sign-up-password"
-        label={fr.signUp.password}
-        hint={fr.signUp.passwordHint}
+        label={text.signUp.password}
+        hint={text.signUp.passwordHint}
         type="password"
         minLength={8}
         autoComplete="new-password"
@@ -47,7 +47,7 @@ export function SignUpFields({ values, onChange, refusedField, problem }: SignUp
       />
       <SignUpField
         id="sign-up-password-again"
-        label={fr.signUp.passwordAgain}
+        label={text.signUp.passwordAgain}
         type="password"
         autoComplete="new-password"
         {...bind("passwordAgain")}

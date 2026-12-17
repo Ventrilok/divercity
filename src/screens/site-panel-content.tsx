@@ -1,5 +1,5 @@
 import type { Pin } from "../data/pin-row";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import { deepestPin } from "../lib/deepest-pin";
 import { pinsOutOfReach } from "../lib/nearest-sites";
@@ -38,7 +38,7 @@ export function siteFormContent(panel: SitePanel, context: FormContext) {
       onPoint={context.goTo}
     />
   );
-  return { title: state.form.isNew ? fr.sites.newTitle : fr.sites.editTitle, content };
+  return { title: state.form.isNew ? text.sites.newTitle : text.sites.editTitle, content };
 }
 
 type SheetContext = {

@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { MapMarker } from "./MapMarkers";
 import { useMapMenu, type MenuTarget } from "./useMapMenu";
 import { usePointItems, type PointActions } from "./usePointItems";
@@ -8,7 +8,7 @@ import { usePressMenu } from "./usePressMenu";
 
 /** The menu's name for screen readers. */
 const labelOf = (target: MenuTarget | undefined) =>
-  target?.kind === "pin" ? fr.mapMenu.pinLabel(target.name) : fr.mapMenu.pointLabel;
+  target?.kind === "pin" ? text.mapMenu.pinLabel(target.name) : text.mapMenu.pointLabel;
 
 /**
  * The menu of a point of the map or of a pin: a press asks for it, and it offers what `usePointItems` gives.

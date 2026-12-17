@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Marker, useMap } from "react-map-gl/maplibre";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import { createLocateButton } from "./locate-button";
 import { SILENT_MOVE } from "./silent-move";
@@ -46,7 +46,8 @@ export function LocateControl() {
         { enableHighAccuracy: true, timeout: LOCATE_TIMEOUT_MS },
       );
     };
-    const button = createLocateButton(fr.mapLibre["GeolocateControl.FindMyLocation"], locate);
+    // Like MapLibre's own controls, its tooltip follows a new language at the next page load.
+    const button = createLocateButton(text.mapLibre["GeolocateControl.FindMyLocation"], locate);
     map.addControl(button.control, "top-right");
     return () => {
       if (map.hasControl(button.control)) map.removeControl(button.control);
@@ -70,9 +71,9 @@ type Message = "refused" | "not-found";
 function LocateMessage({ message, onDismiss }: { message: Message; onDismiss: () => void }) {
   return (
     <div className="locate-message" role="alert">
-      <p>{message === "refused" ? fr.locate.unavailable : fr.locate.notFound}</p>
+      <p>{message === "refused" ? text.locate.unavailable : text.locate.notFound}</p>
       <button type="button" onClick={onDismiss}>
-        {fr.locate.dismiss}
+        {text.locate.dismiss}
       </button>
     </div>
   );

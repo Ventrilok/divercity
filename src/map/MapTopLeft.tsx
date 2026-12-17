@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import type { MapLayer } from "../lib/map-link";
 import { ViewSwitcher } from "./ViewSwitcher";
@@ -19,7 +19,7 @@ export function MapTopLeft({ filters, layer, onLayerChange }: Props) {
         <span className="map-site-icon">
           <Icon name="place" />
         </span>
-        {fr.map.title}
+        {text.map.title}
       </p>
       {filters}
       <ViewSwitcher view={layer} onChange={onLayerChange} />

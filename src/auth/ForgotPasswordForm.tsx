@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { StepTitle } from "./StepTitle";
 import { Turnstile } from "./Turnstile";
 import { useForgotPassword } from "./useForgotPassword";
@@ -26,9 +26,9 @@ export function ForgotPasswordForm({ signInLink }: ForgotPasswordFormProps) {
 
   return (
     <form onSubmit={(event) => void send(event)}>
-      <StepTitle>{fr.forgot.title}</StepTitle>
-      <p>{fr.forgot.intro}</p>
-      <label htmlFor="forgot-email">{fr.forgot.email}</label>
+      <StepTitle>{text.forgot.title}</StepTitle>
+      <p>{text.forgot.intro}</p>
+      <label htmlFor="forgot-email">{text.forgot.email}</label>
       <input
         id="forgot-email"
         type="email"
@@ -37,15 +37,15 @@ export function ForgotPasswordForm({ signInLink }: ForgotPasswordFormProps) {
         value={email}
         onChange={(event) => setEmail(event.target.value)}
       />
-      <div role="group" aria-label={fr.auth.captcha}>
+      <div role="group" aria-label={text.auth.captcha}>
         <Turnstile key={widgetRun} siteKey={SITE_KEY} onToken={setToken} />
       </div>
       <button type="submit" className="button-primary" disabled={!token || status === "sending"}>
-        {status === "sending" ? fr.forgot.sending : fr.forgot.submit}
+        {status === "sending" ? text.forgot.sending : text.forgot.submit}
       </button>
-      {status === "sent" && <p role="status">{fr.forgot.sent(sentTo)}</p>}
-      {status === "limited" && <p role="alert">{fr.auth.limited}</p>}
-      {status === "failed" && <p role="alert">{fr.forgot.failed}</p>}
+      {status === "sent" && <p role="status">{text.forgot.sent(sentTo)}</p>}
+      {status === "limited" && <p role="alert">{text.auth.limited}</p>}
+      {status === "failed" && <p role="alert">{text.forgot.failed}</p>}
       {signInLink}
     </form>
   );

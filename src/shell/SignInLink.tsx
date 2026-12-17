@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import { SCREEN_PATHS, signInAddress, type Screen } from "../lib/routes";
 import { Link } from "../links/Link";
 import { Icon } from "../ui/Icon";
@@ -20,7 +20,7 @@ export function SignInLink({ screen }: { screen: Screen | null }) {
   return (
     <Link href={href} className="account-button button-secondary" current={screen === "signIn"}>
       <Icon name="person" className="account-person" />
-      <span className="account-sign-in">{fr.auth.signIn}</span>
+      <span className="account-sign-in">{text.auth.signIn}</span>
     </Link>
   );
 }

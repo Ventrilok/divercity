@@ -1,4 +1,4 @@
-import { fr } from "../i18n/fr";
+import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import { PositionLine } from "./PositionLine";
 
@@ -32,7 +32,7 @@ export function PositionField({ point, following, move, onPoint, hint, problem }
             className="pin-move"
             onClick={following ? move.onCancel : move.onStart}
           >
-            {following ? fr.editor.moveCancel : fr.editor.move}
+            {following ? text.editor.moveCancel : text.editor.move}
           </button>
         )}
       </PositionLine>
