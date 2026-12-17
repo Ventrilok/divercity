@@ -1,5 +1,5 @@
 import type { Pin } from "../data/pin-row";
-// The export is a data file: its words stay French, like its column names, whatever the interface language.
+// The spreadsheet export stays French, like its column names, whatever the interface language (owner, 2026-12-17).
 import { fr } from "../i18n/fr";
 import { wgs84ToLv95 } from "../lib/coords";
 import { zurichDay } from "../lib/format";
