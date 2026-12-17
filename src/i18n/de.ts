@@ -28,7 +28,6 @@ export const de: Texts<typeof fr> = {
   },
   // « + Hinzufügen » in the map's tools, and the choices of its menu.
   add: { button: "Hinzufügen", pin: "Pin", site: "Tauchplatz" },
-  language: { button: "DE", label: "Sprache: DE", french: "Français" },
   theme: {
     label: (current: string) => `Design: ${current}`,
     heading: "Design",

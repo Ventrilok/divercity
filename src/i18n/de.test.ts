@@ -6,7 +6,6 @@ import { fr } from "./fr";
 const SAME_IN_BOTH = new Set([
   "appName",
   "readout/noDepth",
-  "language/french",
   "mapMenu/shareTitle",
   "pinTypes/relief",
   "screens/titles/profile",
