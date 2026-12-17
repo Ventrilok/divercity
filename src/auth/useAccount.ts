@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { getDisplayName } from "../data/profiles";
 import { watchAccount, type Account } from "../data/session";
-import { useAccountLanguage } from "./useAccountLanguage";
 
 type LoadedName = { userId: string; displayName: string | null };
 
@@ -15,7 +14,6 @@ export function useAccount(): {
   const [loaded, setLoaded] = useState<LoadedName | null>(null);
 
   useEffect(() => watchAccount(setAccount), []);
-  useAccountLanguage(account);
 
   const userId = account?.userId;
   useEffect(() => {
