@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { AccountForm, type AccountFormProps } from "../auth/AccountForm";
 import "../auth/auth-page.css";
 import { DeleteAccount } from "../auth/DeleteAccount";
+import { PasswordForm } from "../auth/PasswordForm";
 import type { Account } from "../data/session";
 import { text } from "../i18n/text";
 import { SCREEN_PATHS, signInAddress } from "../lib/routes";
@@ -30,10 +31,11 @@ export function ProfileScreen({ account, ...form }: ProfileScreenProps) {
   }, [ready]);
 
   return (
-    <main className="auth-page">
+    <main className="auth-page profile-page">
       <section className="auth-page-form">
         <div>
           {account && <AccountForm account={account} {...form} />}
+          {account && <PasswordForm />}
           {account && <DeleteAccount />}
         </div>
       </section>

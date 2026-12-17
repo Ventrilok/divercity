@@ -105,6 +105,12 @@ export const deAuth: Texts<typeof frAuth> = {
       "2 bis 30 Zeichen, ohne Leerzeichen am Anfang oder Ende und ohne «divers-» am Anfang. Einige Emojis werden nicht akzeptiert.",
     failed: "Speichern nicht möglich. Versuchen Sie es später erneut.",
     signOut: "Abmelden",
+    currentPassword: "Aktuelles Passwort",
+    newPassword: "Neues Passwort",
+    newPasswordAgain: "Neues Passwort bestätigen",
+    changePassword: "Passwort ändern",
+    passwordSaved: "Passwort geändert.",
+    wrongPassword: "Aktuelles Passwort falsch.",
     deleteAccount: "Mein Konto löschen",
     deleteTitle: "Ihr Konto löschen?",
     deleteExplain:

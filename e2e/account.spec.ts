@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { expectInBannerAtEverySize } from "./layout";
-import { newDiver, readDiver, sizeOf } from "./divers";
+import { newDiver, readDiver, sizeOf, type Diver } from "./divers";
 import { signIn, signUp } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -18,7 +18,7 @@ async function openAccount(page: Page) {
 
 async function rename(page: Page, name: string) {
   const profile = await openAccount(page);
-  await profile.getByLabel("Pseudonyme").fill(name);
+  await profile.getByLabel(fr.account.displayName).fill(name);
   await profile.getByRole("button", { name: "Enregistrer" }).click();
   return profile;
 }
@@ -45,7 +45,7 @@ test("refuses a pseudonym already taken, whatever the case", async ({ page }, te
   const taken = (await readDiver(sizeOf(testInfo), "b")).displayName;
   await signUp(page, newDiver(`first-${testInfo.project.name}`));
   const profile = await rename(page, taken.toUpperCase());
-  const field = profile.getByLabel("Pseudonyme");
+  const field = profile.getByLabel(fr.account.displayName);
   await expect(profile.getByText("Ce pseudonyme est déjà pris.")).toBeVisible();
   // The message describes the field, which is marked invalid while it shows.
   await expect(field).toHaveAccessibleDescription(/Ce pseudonyme est déjà pris\./);
@@ -112,7 +112,7 @@ test("opens the profile from its address, the pseudonym in its field", async ({
   await signIn(page, diver);
   await page.goto("/profile");
   await expect(page.getByRole("heading", { name: fr.account.title })).toBeFocused();
-  await expect(page.getByLabel("Pseudonyme")).toHaveValue(diver.displayName);
+  await expect(page.getByLabel(fr.account.displayName)).toHaveValue(diver.displayName);
 });
 
 test("signs the diver out", async ({ page }, testInfo) => {
@@ -123,4 +123,68 @@ test("signs the diver out", async ({ page }, testInfo) => {
   await expect(page).toHaveURL(/\/map$/);
   await page.reload();
   await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
+});
+
+async function changePassword(page: Page, current: string, next: string, again = next) {
+  const profile = await openAccount(page);
+  await profile.getByLabel(fr.account.currentPassword).fill(current);
+  await profile.getByLabel(fr.account.newPassword, { exact: true }).fill(next);
+  await profile.getByLabel(fr.account.newPasswordAgain).fill(again);
+  await profile.getByRole("button", { name: fr.account.changePassword }).click();
+  return profile;
+}
+
+// Counts the password changes sent to the server, to prove a refusal made none.
+function countPasswordCalls(page: Page) {
+  const calls = { count: 0 };
+  page.on("request", (request) => {
+    const isUserUpdate = request.url().endsWith("/auth/v1/user") && request.method() === "PUT";
+    if (isUserUpdate && (request.postData() ?? "").includes('"password"')) calls.count += 1;
+  });
+  return calls;
+}
+
+test("changes the password with the current one", async ({ page }, testInfo) => {
+  const diver = newDiver(`password-${testInfo.project.name}`);
+  await signUp(page, diver);
+  const changed: Diver = { ...diver, password: `${diver.password}-new` };
+  const profile = await changePassword(page, diver.password, changed.password);
+  await expect(profile.getByText(fr.account.passwordSaved)).toBeVisible();
+  await expect(profile.getByLabel(fr.account.currentPassword)).toHaveValue("");
+
+  await profile.getByRole("button", { name: fr.account.signOut }).click();
+  await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
+  await signIn(page, changed);
+});
+
+test("refuses a wrong current password", async ({ page }, testInfo) => {
+  await signIn(page, await readDiver(sizeOf(testInfo), "a"));
+  const profile = await changePassword(page, "not-the-password", "another-password-1");
+  await expect(profile.getByRole("alert")).toHaveText(fr.account.wrongPassword);
+  await expect(profile.getByLabel(fr.account.currentPassword)).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+});
+
+test("refuses two new passwords that differ, before asking the server", async ({
+  page,
+}, testInfo) => {
+  const diver = await readDiver(sizeOf(testInfo), "a");
+  await signIn(page, diver);
+  const calls = countPasswordCalls(page);
+  const profile = await changePassword(page, diver.password, "another-password-1", "another-2");
+  await expect(profile.getByRole("alert")).toHaveText(fr.signUp.passwordMismatch);
+  expect(calls.count).toBe(0);
+});
+
+test("refuses a new password shorter than 8 characters", async ({ page }, testInfo) => {
+  const diver = await readDiver(sizeOf(testInfo), "a");
+  await signIn(page, diver);
+  const calls = countPasswordCalls(page);
+  const profile = await changePassword(page, diver.password, "1234567");
+  const field = profile.getByLabel(fr.account.newPassword, { exact: true });
+  expect(await field.evaluate((input: HTMLInputElement) => input.validity.tooShort)).toBe(true);
+  await expect(profile.getByText(fr.account.passwordSaved)).toBeHidden();
+  expect(calls.count).toBe(0);
 });
