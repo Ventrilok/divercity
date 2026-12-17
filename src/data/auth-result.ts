@@ -47,3 +47,12 @@ export function passwordResetFailure(error: {
 }): "sent" | AuthFailure {
   return error.code === "over_email_send_rate_limit" ? "sent" : authFailure(error);
 }
+
+// The auth server checks the current password itself (`require_current_password`); it exempts a session opened by a
+// recovery link or an e-mailed code.
+export function passwordChangeFailure(error: {
+  code?: string | undefined;
+  status?: number | undefined;
+}): "wrong-password" | AuthFailure {
+  return error.code === "current_password_invalid" ? "wrong-password" : authFailure(error);
+}

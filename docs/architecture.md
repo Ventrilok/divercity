@@ -214,6 +214,9 @@ Authentication:
   confirmed by a link sent by email before the first sign-in.
 - Sign-in by email address and password. « Mot de passe oublié » sends a link to choose a new one.
   The messages are the same whether or not an address has an account.
+- A signed-in diver changes their password in « Mon compte » by typing the current one. The auth server checks it
+  (`require_current_password`, set by hand online); a session opened by a reset link or an e-mailed code is exempt,
+  so « Mot de passe oublié » still works.
 - Bot protection (Supabase Auth CAPTCHA) at sign-up, at sign-in and on every link
   request.
 - Write limit: 60 pin edits, and 60 site edits, per account in 10 minutes. It is checked on every

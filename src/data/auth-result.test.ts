@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { authFailure, isNewUserRefusal, passwordResetFailure } from "./auth-result";
+import {
+  authFailure,
+  isNewUserRefusal,
+  passwordChangeFailure,
+  passwordResetFailure,
+} from "./auth-result";
 
 describe("authFailure", () => {
   it("tells a too weak password", () => {
@@ -69,5 +74,19 @@ describe("passwordResetFailure", () => {
 
   it("maps other errors like any sign-in error", () => {
     expect(passwordResetFailure({ code: "captcha_failed", status: 400 })).toBe("failed");
+  });
+});
+
+describe("passwordChangeFailure", () => {
+  it("tells a wrong current password", () => {
+    expect(passwordChangeFailure({ code: "current_password_invalid", status: 400 })).toBe(
+      "wrong-password",
+    );
+  });
+
+  it("maps other errors like any sign-in error", () => {
+    expect(passwordChangeFailure({ code: "weak_password", status: 422 })).toBe("weak-password");
+    expect(passwordChangeFailure({ code: "same_password", status: 422 })).toBe("same-password");
+    expect(passwordChangeFailure({})).toBe("failed");
   });
 });

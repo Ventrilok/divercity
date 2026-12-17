@@ -1,6 +1,7 @@
 import {
   authFailure,
   isNewUserRefusal,
+  passwordChangeFailure,
   passwordResetFailure,
   type AuthFailure,
 } from "./auth-result";
@@ -141,6 +142,22 @@ export async function setNewPassword(password: string): Promise<"saved" | AuthFa
   try {
     const { error } = await supabase.auth.updateUser({ password });
     return error ? authFailure(error) : "saved";
+  } catch {
+    return "failed";
+  }
+}
+
+// A signed-in diver proves the account is theirs with the current password; the server checks it.
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<"saved" | "wrong-password" | AuthFailure> {
+  try {
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword,
+      current_password: currentPassword,
+    });
+    return error ? passwordChangeFailure(error) : "saved";
   } catch {
     return "failed";
   }

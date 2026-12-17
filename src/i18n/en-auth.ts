@@ -104,6 +104,12 @@ export const enAuth: Texts<typeof frAuth> = {
       "Between 2 and 30 characters, no space at the start or end, and not starting with “divers-”. Some emoji are not accepted.",
     failed: "Could not save. Try again in a moment.",
     signOut: "Sign out",
+    currentPassword: "Current password",
+    newPassword: "New password",
+    newPasswordAgain: "Confirm the new password",
+    changePassword: "Change password",
+    passwordSaved: "Password changed.",
+    wrongPassword: "Wrong current password.",
     deleteAccount: "Delete my account",
     deleteTitle: "Delete your account?",
     deleteExplain:

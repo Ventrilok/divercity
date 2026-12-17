@@ -1,0 +1,34 @@
+/* Label left, field right, a thin line between rows. */
+.profile-row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+/* The label sits level with the first line of its field. */
+.profile-row .profile-row-label {
+  margin: 0;
+  padding-top: 14px;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* On a phone the label sits above its field. */
+@media (max-width: 599px) {
+  .profile-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .profile-row .profile-row-label {
+    padding-top: 0;
+  }
+}

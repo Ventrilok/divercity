@@ -23,6 +23,9 @@
     },
     "email": {
       "enable_confirmations": true,
+      // A signed-in diver types the current password to change it; a recovery link or e-mailed code is exempt.
+      // Online the owner sets it by hand.
+      "require_current_password": true,
       "template": {
         "recovery": {
           "subject": "{{ if eq .Data.language `fr` }}Nouveau mot de passe pour DiverCity{{ else if eq .Data.language `de` }}Neues Passwort für DiverCity{{ else }}New password for DiverCity{{ end }}",

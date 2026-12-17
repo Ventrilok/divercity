@@ -105,6 +105,20 @@
   font-weight: 600;
 }
 
+/* The profile's rows need room for a label beside each field. */
+.profile-page .auth-page-form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 640px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.profile-page .password-form {
+  gap: 0;
+}
+
 .auth-page-picture {
   position: relative;
   flex: 1 1 480px;
