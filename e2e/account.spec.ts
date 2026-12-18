@@ -113,6 +113,10 @@ test("opens the profile from its address, the pseudonym in its field", async ({
   await page.goto("/profile");
   await expect(page.getByRole("heading", { name: fr.account.title })).toBeFocused();
   await expect(page.getByLabel(fr.account.displayName)).toHaveValue(diver.displayName);
+  // The header says whose account it is.
+  const header = page.getByRole("main").locator(".profile-identity");
+  await expect(header.getByText(diver.displayName, { exact: true })).toBeVisible();
+  await expect(header.getByText(diver.email)).toBeVisible();
 });
 
 test("signs the diver out", async ({ page }, testInfo) => {

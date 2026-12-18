@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { saveDisplayName } from "../data/profiles";
 import { text } from "../i18n/text";
-import { ProfileRow } from "../ui/ProfileRow";
 
 export type DisplayNameFormProps = {
   userId: string;
@@ -49,26 +48,25 @@ export function DisplayNameForm({ userId, displayName, onRenamed }: DisplayNameF
 
   return (
     <form onSubmit={(event) => void submit(event)}>
-      <ProfileRow label={text.account.displayName} htmlFor="account-display-name">
-        <input
-          id="account-display-name"
-          required
-          autoComplete="nickname"
-          aria-describedby={fieldError ? "account-hint account-message" : "account-hint"}
-          aria-invalid={fieldError}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
-        <p id="account-hint">{text.account.hint}</p>
-        {status !== "idle" && status !== "saving" && (
-          <p id="account-message" role={status === "saved" ? "status" : "alert"}>
-            {messages()[status]}
-          </p>
-        )}
-        <button type="submit" className="button-primary" disabled={status === "saving"}>
-          {text.account.save}
-        </button>
-      </ProfileRow>
+      <label htmlFor="account-display-name">{text.account.displayName}</label>
+      <input
+        id="account-display-name"
+        required
+        autoComplete="nickname"
+        aria-describedby={fieldError ? "account-hint account-message" : "account-hint"}
+        aria-invalid={fieldError}
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+      />
+      <p id="account-hint">{text.account.hint}</p>
+      {status !== "idle" && status !== "saving" && (
+        <p id="account-message" role={status === "saved" ? "status" : "alert"}>
+          {messages()[status]}
+        </p>
+      )}
+      <button type="submit" className="button-primary" disabled={status === "saving"}>
+        {text.account.save}
+      </button>
     </form>
   );
 }

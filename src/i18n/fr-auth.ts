@@ -92,8 +92,7 @@ export const frAuth = {
   },
   account: {
     title: "Mon compte",
-    signedInWith: "Connecté avec",
-    displayName: "Pseudo",
+    displayName: "Pseudonyme",
     hint: "Visible par tous, 2 à 30 caractères.",
     save: "Enregistrer",
     saved: "Pseudonyme enregistré.",

@@ -94,7 +94,6 @@ export const enAuth: Texts<typeof frAuth> = {
   },
   account: {
     title: "My account",
-    signedInWith: "Signed in with",
     displayName: "Display name",
     hint: "Shown to everyone, 2 to 30 characters.",
     save: "Save",

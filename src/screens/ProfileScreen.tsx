@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 import "../auth/auth-page.css";
+import "../auth/profile.css";
 import { DeleteAccount } from "../auth/DeleteAccount";
 import { DisplayNameForm, type DisplayNameFormProps } from "../auth/DisplayNameForm";
-import { LanguageRow } from "../auth/LanguageRow";
 import { PasswordForm } from "../auth/PasswordForm";
 import { signOut, type Account } from "../data/session";
 import { text } from "../i18n/text";
+import { initials } from "../lib/initials";
 import { SCREEN_PATHS, signInAddress } from "../lib/routes";
 import { replaceScreen } from "../links/useScreen";
 import { useScreenTitle } from "./useScreenTitle";
@@ -39,16 +40,19 @@ export function ProfileScreen({ account, ...form }: ProfileScreenProps) {
             <h2 id="account-title" tabIndex={-1}>
               {text.account.title}
             </h2>
-            <p>
-              {text.account.signedInWith} {account.email}
-            </p>
+            <div className="profile-identity">
+              <span className="profile-initials" aria-hidden="true">
+                {initials(form.displayName)}
+              </span>
+              <p className="profile-name">{form.displayName}</p>
+              <p className="profile-email">{account.email}</p>
+            </div>
             <DisplayNameForm userId={account.userId} {...form} />
             <PasswordForm />
-            <LanguageRow />
-            <button type="button" className="button-secondary" onClick={() => void signOut()}>
-              {text.account.signOut}
-            </button>
-            <div className="danger-zone">
+            <div className="profile-actions">
+              <button type="button" className="button-secondary" onClick={() => void signOut()}>
+                {text.account.signOut}
+              </button>
               <DeleteAccount />
             </div>
           </div>
