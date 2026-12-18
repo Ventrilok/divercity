@@ -35,6 +35,9 @@ phone.
 - Never `supabase db reset` the local stack (the owner's test data lives there): apply new migrations with
   `supabase migration up`.
 - End-to-end scenarios run one at a time across the whole run: they share the local stack and port 4173.
+- The local stack reads `supabase/` (config, e-mail templates) from the folder it was started in. Restart it
+  (`supabase stop`, then `supabase start`) from a pull request's worktree only to test that branch's config, and from
+  the 5173 preview (`.claude/worktrees/step-1`) again once it is merged, before that worktree is removed.
 - The owner merges and publishes. `.claude/hooks/guard.sh` refuses the owner-only commands: take the route it names.
   Write pull request and comment bodies to a file in the ledger with the file-writing tool, not a shell heredoc, and
   pass `--body-file`: the guard reads the whole command text, so a body that names an owner-only command is refused.
@@ -134,6 +137,10 @@ The owner merges each pull request. After each merge: bring the other open pull 
 run `npm run check`, push at once (GitHub shows the pull request in conflict until the merge is pushed, and CI runs the
 end-to-end scenarios), then run them locally too when the merge brought site changes. Move merged issues to "Done", and the epic when all its issues are closed. Remove the worktrees of
 merged pull requests. Move the 5173 preview (`.claude/worktrees/step-1`) to `origin/main` if its status is clean.
+
+Pull requests checked one by one can break each other once all are merged, whatever the order. After the owner's
+merges, run `npm run check` on `origin/main`; if it fails, fix it at once in a new pull request from `origin/main`.
+Commits planned for after a merge go in that same kind of pull request when their target is already merged.
 
 ## 7. Release — pause
 
