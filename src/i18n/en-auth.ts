@@ -38,6 +38,7 @@ export const enAuth: Texts<typeof frAuth> = {
     passwordHint: "At least 8 characters.",
     passwordAgain: "Confirm the password",
     passwordMismatch: "The two passwords do not match.",
+    passwordsMatch: "The two passwords match.",
     exists: "This address already has an account.",
     submit: "Create the account",
     submitting: "Creating…",

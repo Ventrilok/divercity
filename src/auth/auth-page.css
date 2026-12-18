@@ -82,6 +82,28 @@
   font-weight: 600;
 }
 
+/* What a new password still needs, said as it is typed. */
+.auth-page .field-check {
+  display: flex;
+  gap: 6px;
+  min-height: 20px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.auth-page .field-check .icon {
+  flex: none;
+}
+
+.auth-page .field-check[data-state="met"] {
+  color: var(--success);
+}
+
+.auth-page .field-check[data-state="unmet"] {
+  color: var(--danger);
+}
+
 .auth-page input:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;

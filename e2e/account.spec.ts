@@ -178,7 +178,8 @@ test("refuses two new passwords that differ, before asking the server", async ({
   await signIn(page, diver);
   const calls = countPasswordCalls(page);
   const profile = await changePassword(page, diver.password, "another-password-1", "another-2");
-  await expect(profile.getByRole("alert")).toHaveText(fr.signUp.passwordMismatch);
+  await expect(profile.getByText(fr.signUp.passwordMismatch)).toBeVisible();
+  await expect(profile.getByRole("alert")).toBeHidden();
   expect(calls.count).toBe(0);
 });
 
