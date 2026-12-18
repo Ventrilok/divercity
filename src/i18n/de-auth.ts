@@ -98,7 +98,6 @@ export const deAuth: Texts<typeof frAuth> = {
   },
   account: {
     title: "Mein Konto",
-    signedInWith: "Angemeldet mit",
     displayName: "Pseudonym",
     hint: "Für alle sichtbar, 2 bis 30 Zeichen.",
     save: "Speichern",

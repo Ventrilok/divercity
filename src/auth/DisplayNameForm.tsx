@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { saveDisplayName } from "../data/profiles";
-import { signOut, type Account } from "../data/session";
 import { text } from "../i18n/text";
 
-export type AccountFormProps = {
-  account: Account;
+export type DisplayNameFormProps = {
+  userId: string;
   displayName: string | null;
   onRenamed: (displayName: string) => void;
 };
@@ -31,7 +30,7 @@ function useNameField(displayName: string | null) {
   return [name, setName] as const;
 }
 
-export function AccountForm({ account, displayName, onRenamed }: AccountFormProps) {
+export function DisplayNameForm({ userId, displayName, onRenamed }: DisplayNameFormProps) {
   const [name, setName] = useNameField(displayName);
   const [status, setStatus] = useState<Status>("idle");
   // A taken or invalid pseudonym is the field's error; a failed save is not.
@@ -41,7 +40,7 @@ export function AccountForm({ account, displayName, onRenamed }: AccountFormProp
     event.preventDefault();
     const trimmed = name.trim();
     setStatus("saving");
-    const result = await saveDisplayName(account.userId, trimmed);
+    const result = await saveDisplayName(userId, trimmed);
     if (result === "saved") onRenamed(trimmed);
     setName(trimmed);
     setStatus(result);
@@ -49,12 +48,6 @@ export function AccountForm({ account, displayName, onRenamed }: AccountFormProp
 
   return (
     <form onSubmit={(event) => void submit(event)}>
-      <h2 id="account-title" tabIndex={-1}>
-        {text.account.title}
-      </h2>
-      <p>
-        {text.account.signedInWith} {account.email}
-      </p>
       <label htmlFor="account-display-name">{text.account.displayName}</label>
       <input
         id="account-display-name"
@@ -73,9 +66,6 @@ export function AccountForm({ account, displayName, onRenamed }: AccountFormProp
       )}
       <button type="submit" className="button-primary" disabled={status === "saving"}>
         {text.account.save}
-      </button>
-      <button type="button" className="button-secondary" onClick={() => void signOut()}>
-        {text.account.signOut}
       </button>
     </form>
   );
