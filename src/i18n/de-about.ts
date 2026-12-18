@@ -45,7 +45,7 @@ const sites: Section = {
     [
       "Der erste Tauchplatz ist ",
       { strong: "Boudry plage" },
-      " am Neuenburgersee. Weitere Seen folgen. Möchten Sie Ihren Tauchplatz hier sehen? ",
+      " am Neuenburgersee. Die Karte umfasst heute 22 Schweizer Seen. Möchten Sie Ihren Tauchplatz hier sehen? ",
       { link: "Schlagen Sie ihn vor", to: "contact" },
       ".",
     ],
