@@ -16,7 +16,10 @@ files:
 ## Data
 
 - Source: [swissBATHY3D](https://www.swisstopo.admin.ch/en/height-model-swissbathy3d), 1 km² tiles in ESRI ASCII
-  format, 1 m cells, heights in metres.
+  format, heights in metres. Cells are 1 m wide for most lakes, 2 m for Lake Geneva and Lake Maggiore, 3 m for Lake
+  Constance.
+- 1 m and 2 m data keeps its cells. Coarser data is resampled to 2 m, which adds no detail: the bounds need not line up
+  with its grid, and memory stays low.
 - Not every tile has 1000 by 1000 cells: some, at the lake's edge, are cut short.
 - Raw files go in `data/` and the website's tiles in `public/tiles/<lake>/` (option `--out`); Git ignores both.
 
@@ -52,7 +55,7 @@ From the repository root, for Boudry:
 - `--lake-level`: lake level in metres, in the tiles' height system (LN02).
 - Output files: `public/tiles/boudry/isobaths.pmtiles` (layer `isobaths`) and `public/tiles/boudry/depth.pmtiles`.
   They are replaced on every run and served by the local website; Git ignores them.
-- Smoothing and contours are computed in blocks of 2,000 × 2,000 metres: the result is the same as over the whole
+- Smoothing and contours are computed in blocks of 2,000 × 2,000 cells: the result is the same as over the whole
   bounds at once, but memory stays reasonable.
 - To check them: open the files on https://pmtiles.io.
 

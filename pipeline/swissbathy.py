@@ -19,9 +19,8 @@ class Bounds:
     east: int
     north: int
 
-    @property
-    def shape(self) -> tuple[int, int]:
-        return self.north - self.south, self.east - self.west
+    def shape(self, cell_m: int) -> tuple[int, int]:
+        return (self.north - self.south) // cell_m, (self.east - self.west) // cell_m
 
 
 @dataclass(frozen=True)
@@ -30,6 +29,11 @@ class Tile:
 
     bounds: Bounds
     elevation_m: np.ndarray
+
+
+def cell_size_m(grid: np.ndarray, bounds: Bounds) -> int:
+    """Side of the square cells of a grid that fills the bounds."""
+    return (bounds.east - bounds.west) // grid.shape[1]
 
 
 def _parse_header(file: TextIO) -> dict[str, float]:
@@ -45,11 +49,12 @@ def _read_header(file: TextIO, path: Path) -> tuple[dict[str, float], Bounds]:
         header = _parse_header(file)
     except ValueError as error:
         raise ValueError(f"{path}: cannot read the tile header ({error})") from error
-    if header["cellsize"] != 1:
-        raise ValueError(f"{path}: expected 1 m cells, got {header['cellsize']}")
+    if header["cellsize"] < 1 or header["cellsize"] % 1 != 0:
+        raise ValueError(f"{path}: expected cells of whole metres, got {header['cellsize']}")
+    cell_m = int(header["cellsize"])
     west, south = int(header["xllcorner"]), int(header["yllcorner"])
     rows, columns = int(header["nrows"]), int(header["ncols"])
-    return header, Bounds(west, south, west + columns, south + rows)
+    return header, Bounds(west, south, west + columns * cell_m, south + rows * cell_m)
 
 
 def read_bounds(path: Path) -> Bounds:
@@ -78,10 +83,25 @@ def read_tile(path: Path) -> Tile:
     return Tile(bounds, elevation_m)
 
 
+def covering_bounds(tiles: list[Tile]) -> Bounds:
+    """The smallest rectangle that holds every tile."""
+    return Bounds(
+        min(tile.bounds.west for tile in tiles),
+        min(tile.bounds.south for tile in tiles),
+        max(tile.bounds.east for tile in tiles),
+        max(tile.bounds.north for tile in tiles),
+    )
+
+
 def mosaic(tiles: list[Tile], bounds: Bounds) -> np.ndarray:
-    """Assemble the part of the tiles that falls inside the bounds into one elevation grid."""
-    grid = np.full(bounds.shape, np.nan, dtype=np.float32)
+    """Assemble the part of the tiles that falls inside the bounds into one elevation grid, at the tiles' cell size."""
+    cell_m = cell_size_m(tiles[0].elevation_m, tiles[0].bounds)
+    grid = np.full(bounds.shape(cell_m), np.nan, dtype=np.float32)
+    sides_m = (bounds.east - bounds.west, bounds.north - bounds.south)
     for tile in tiles:
+        offsets_m = (tile.bounds.west - bounds.west, tile.bounds.north - bounds.north, *sides_m)
+        if cell_size_m(tile.elevation_m, tile.bounds) != cell_m or any(offset_m % cell_m for offset_m in offsets_m):
+            raise ValueError(f"{tile.bounds}: the tiles and the bounds do not share one {cell_m} m grid")
         west = max(tile.bounds.west, bounds.west)
         east = min(tile.bounds.east, bounds.east)
         south = max(tile.bounds.south, bounds.south)
@@ -89,10 +109,13 @@ def mosaic(tiles: list[Tile], bounds: Bounds) -> np.ndarray:
         if west >= east or south >= north:
             continue
         source = tile.elevation_m[
-            tile.bounds.north - north : tile.bounds.north - south,
-            west - tile.bounds.west : east - tile.bounds.west,
+            (tile.bounds.north - north) // cell_m : (tile.bounds.north - south) // cell_m,
+            (west - tile.bounds.west) // cell_m : (east - tile.bounds.west) // cell_m,
         ]
-        grid[bounds.north - north : bounds.north - south, west - bounds.west : east - bounds.west] = source
+        grid[
+            (bounds.north - north) // cell_m : (bounds.north - south) // cell_m,
+            (west - bounds.west) // cell_m : (east - bounds.west) // cell_m,
+        ] = source
     return grid
 
 

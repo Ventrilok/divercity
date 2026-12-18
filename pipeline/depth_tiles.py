@@ -8,7 +8,7 @@ from coords import bounds_to_lonlat, web_mercator_to_lv95
 from PIL import Image
 from pmtiles.tile import Compression, TileType, zxy_to_tileid
 from pmtiles.writer import Writer
-from swissbathy import ATTRIBUTION, Bounds, to_depth
+from swissbathy import ATTRIBUTION, Bounds, cell_size_m, to_depth
 from terrain_rgb import encode
 from web_tiles import pixel_centers, tiles_covering
 
@@ -23,11 +23,12 @@ def sample_bilinear(
 ) -> np.ndarray:
     """Interpolate the grid at LV95 points; NaN outside the cell centres or next to a missing cell.
 
-    Cell (r, c) is centred at (west + c + 0.5, north - r - 0.5).
+    Cell (r, c) is centred at (west + (c + 0.5) * cell, north - (r + 0.5) * cell).
     """
     row_count, col_count = grid_m.shape
-    col = e_m - bounds.west - 0.5
-    row = bounds.north - n_m - 0.5
+    cell_m = cell_size_m(grid_m, bounds)
+    col = (e_m - bounds.west) / cell_m - 0.5
+    row = (bounds.north - n_m) / cell_m - 0.5
     inside = (col >= 0) & (col <= col_count - 1) & (row >= 0) & (row <= row_count - 1)
     # Outside points are parked on cell (0, 0) so indexing stays valid; they are masked at the end.
     col = np.where(inside, col, 0.0)
