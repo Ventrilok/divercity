@@ -36,6 +36,7 @@ export const frAuth = {
     passwordHint: "8 caractères au moins.",
     passwordAgain: "Confirmer le mot de passe",
     passwordMismatch: "Les deux mots de passe ne sont pas identiques.",
+    passwordsMatch: "Les deux mots de passe sont identiques.",
     exists: "Cette adresse a déjà un compte.",
     submit: "Créer le compte",
     submitting: "Création…",

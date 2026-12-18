@@ -10,7 +10,6 @@ const problems = (): Partial<Record<SignUpStatus, string>> => ({
   taken: text.account.taken,
   invalid: text.account.invalid,
   "name-refused": text.signUp.nameRefused,
-  mismatch: text.signUp.passwordMismatch,
   "weak-password": text.signUp.weakPassword,
   limited: text.auth.limited,
   failed: text.signUp.failed,
