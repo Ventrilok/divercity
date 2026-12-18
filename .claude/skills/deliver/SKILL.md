@@ -74,12 +74,21 @@ a release.
 
 ## 2. Plan — pause
 
-Write the detailed task plan with superpowers:writing-plans into the ledger folder (not committed). Then post the
-plan for the owner as a GitHub comment: on the epic, on the issue when there is one, or on the first issue of a group
-with a link from the others. The comment has: one row per issue (branch, dependency, model, how it is checked, what
-the owner will test; "only after a release" is a valid answer for deployment and CI changes), the risks, and the owner's open questions.
+Write the detailed task plan with superpowers:writing-plans into the ledger folder (not committed). Then reread it with
+ponytail, issue by issue: remove every task, option, abstraction or file the issue does not ask for, and reuse what the
+codebase already has. Keep the tests, and the checks on security, data loss and accessibility.
 
-Notify, summarise in chat in French, and wait for "go" or corrections.
+Then post the plan for the owner as a GitHub comment: on the epic, on the issue when there is one, or on the first issue
+of a group with a link from the others. The comment has:
+
+- One row per issue: branch, dependency, model, how it is checked, what the owner will test ("only after a release" is a
+  valid answer for deployment and CI changes).
+- The approach per issue, in two or three plain sentences without code identifiers: what changes, how it will be done,
+  and the simpler or heavier option set aside, with the reason. When there was no real alternative, say so instead of
+  inventing one.
+- The risks, and the owner's open questions.
+
+Notify, summarise in chat in French (the approach of each issue included), and wait for "go" or corrections.
 
 ## 3. Build
 
