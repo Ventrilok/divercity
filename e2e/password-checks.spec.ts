@@ -50,3 +50,19 @@ test("checks the new password as it is typed on the profile", async ({
     page.getByLabel(fr.account.newPasswordAgain),
   );
 });
+
+test("does not flag a password being typed when the diver presses the eye", async ({
+  page,
+  request,
+}, testInfo) => {
+  await expectSupabaseRunning(request);
+  await signIn(page, await readDiver(sizeOf(testInfo), "a"));
+  await page.goto("/profile");
+  await page.getByRole("button", { name: new RegExp(`^${fr.auth.password}`) }).click();
+  const password = page.getByLabel(fr.account.newPassword, { exact: true });
+  await password.pressSequentially("1234");
+  await page.getByRole("button", { name: fr.account.showPassword }).nth(1).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(password).toBeFocused();
+  await expect(password).toHaveAttribute("aria-invalid", "false");
+});

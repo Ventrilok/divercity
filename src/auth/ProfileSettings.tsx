@@ -2,9 +2,10 @@ import { useState } from "react";
 import { text } from "../i18n/text";
 import { ProfileRow } from "../ui/ProfileRow";
 import { DisplayNameRow, type DisplayNameRowProps } from "./DisplayNameRow";
+import { LanguageRow } from "./LanguageRow";
 import { PasswordForm } from "./PasswordForm";
 
-type Row = "display-name" | "password";
+type Row = "display-name" | "language" | "password";
 
 /** The profile's cards of settings. One row opens at a time: opening one closes the other. */
 export function ProfileSettings(props: DisplayNameRowProps) {
@@ -20,6 +21,10 @@ export function ProfileSettings(props: DisplayNameRowProps) {
       <section className="profile-card">
         <h3>{text.account.personalInfo}</h3>
         <DisplayNameRow {...props} {...row("display-name")} />
+      </section>
+      <section className="profile-card">
+        <h3>{text.account.preferences}</h3>
+        <LanguageRow {...row("language")} />
       </section>
       <section className="profile-card">
         <h3>{text.account.security}</h3>
