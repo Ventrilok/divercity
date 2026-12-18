@@ -19,15 +19,18 @@ test("opens the map on the view the diver chose in the profile, unless a link na
   const diver = newDiver(`view-${testInfo.project.name}`);
   await signUp(page, diver);
   await page.goto("/profile");
-  const row = page.getByLabel(fr.account.mapView);
-  await expect(row).toHaveValue("national");
+  const row = page.getByRole("button", { name: fr.account.mapView, expanded: false });
+  await expect(row).toContainText(fr.views.national);
   const saved = page.waitForResponse(
     (response) =>
       response.url().endsWith("/auth/v1/user") &&
       response.request().method() === "PUT" &&
       (response.request().postData() ?? "").includes('"aerial"'),
   );
-  await row.selectOption({ label: fr.views.aerial });
+  await row.click();
+  const list = page.getByRole("list", { name: fr.account.mapView });
+  await list.getByRole("button", { name: fr.views.aerial }).click();
+  await expect(row).toContainText(fr.views.aerial);
   expect((await saved).ok()).toBe(true);
 
   await page.goto("/");
@@ -38,7 +41,7 @@ test("opens the map on the view the diver chose in the profile, unless a link na
   // Switching on the map leaves the saved default alone.
   await chooseView(page, fr.views.national);
   await page.goto("/profile");
-  await expect(page.getByLabel(fr.account.mapView)).toHaveValue("aerial");
+  await expect(row).toContainText(fr.views.aerial);
 
   // Another device follows the account.
   const other = await browser.newContext({ ...testInfo.project.use });

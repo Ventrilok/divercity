@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { saveLanguage, type Account } from "../data/session";
+import { savePreference, type Account } from "../data/session";
 import { LANGUAGE_CODES } from "../i18n/languages";
 import { setLanguage, useLanguage } from "../i18n/text";
 import { languageOnSignIn } from "../lib/sign-in-language";
@@ -16,6 +16,6 @@ export function useAccountLanguage(account: Account | null | undefined): void {
     if (!userId) return;
     const next = languageOnSignIn(saved, current, LANGUAGE_CODES);
     if ("show" in next) setLanguage(next.show);
-    else void saveLanguage(next.save);
+    else void savePreference({ language: next.save });
   }, [userId]);
 }

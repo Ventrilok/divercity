@@ -6,6 +6,7 @@ import {
   type AuthFailure,
 } from "./auth-result";
 import { currentLanguage } from "../i18n/text";
+import { coordinateFormatOf, type CoordinateFormat } from "../lib/position-format";
 import { LAYERS, type MapLayer } from "../lib/map-link";
 import { supabase } from "./supabase";
 
@@ -15,6 +16,7 @@ export type Account = {
   userId: string;
   email: string;
   language: string | null;
+  coordinateFormat: CoordinateFormat;
   mapView: MapLayer | null;
 };
 
@@ -28,6 +30,7 @@ function toAccount(user: SessionUser): Account | null {
     userId: user.id,
     email: user.email ?? "",
     language: typeof language === "string" ? language : null,
+    coordinateFormat: coordinateFormatOf(user.user_metadata["coordinate_format"]),
     mapView: LAYERS.find((name) => name === user.user_metadata["map_view"]) ?? null,
   };
 }
@@ -136,21 +139,15 @@ export async function askPasswordReset(
   }
 }
 
-// Kept with the account, so the diver's other devices follow. Silent on failure: the choice still applies here.
-export async function saveLanguage(language: string): Promise<void> {
-  try {
-    await supabase.auth.updateUser({ data: { language } });
-  } catch {
-    // Offline: the account keeps its previous language.
-  }
-}
+type Preference =
+  { language: string } | { coordinate_format: CoordinateFormat } | { map_view: MapLayer };
 
-// Like the language: kept with the account, silent on failure.
-export async function saveMapView(mapView: MapLayer): Promise<void> {
+// Kept with the account, so the diver's other devices follow. Silent on failure: the choice still applies here.
+export async function savePreference(preference: Preference): Promise<void> {
   try {
-    await supabase.auth.updateUser({ data: { map_view: mapView } });
+    await supabase.auth.updateUser({ data: preference });
   } catch {
-    // Offline: the account keeps its previous default view.
+    // Offline: the account keeps its previous choice.
   }
 }
 

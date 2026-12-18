@@ -51,7 +51,7 @@ test("opens a pin's sheet and gives the keyboard back to its marker", async ({
     await expect(sheet.getByText(fr.pinTypes.wreck, { exact: true })).toBeVisible();
     await expect(sheet.getByText("12,5 m", { exact: true })).toBeVisible();
     await expect(sheet.getByText(fr.position.label, { exact: true })).toBeVisible();
-    await expect(sheet.getByText(formatPosition(lv95ToWgs84(STACK)))).toBeVisible();
+    await expect(sheet.getByText(formatPosition(lv95ToWgs84(STACK), "wgs84"))).toBeVisible();
     const note = sheet.locator(".pin-note");
     expect(
       await note.evaluate((element) => element instanceof HTMLElement && element.innerText),

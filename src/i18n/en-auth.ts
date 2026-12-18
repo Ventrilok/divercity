@@ -38,6 +38,7 @@ export const enAuth: Texts<typeof frAuth> = {
     passwordHint: "At least 8 characters.",
     passwordAgain: "Confirm the password",
     passwordMismatch: "The two passwords do not match.",
+    passwordsMatch: "The two passwords match.",
     exists: "This address already has an account.",
     submit: "Create the account",
     submitting: "Creating…",
@@ -94,11 +95,11 @@ export const enAuth: Texts<typeof frAuth> = {
   },
   account: {
     title: "My account",
-    signedInWith: "Signed in with",
     displayName: "Display name",
     hint: "Shown to everyone, 2 to 30 characters.",
     save: "Save",
     saved: "Display name saved.",
+    choiceSaved: "Saved.",
     taken: "This display name is already taken.",
     invalid:
       "Between 2 and 30 characters, no space at the start or end, and not starting with “divers-”. Some emoji are not accepted.",
@@ -118,5 +119,11 @@ export const enAuth: Texts<typeof frAuth> = {
     deleteConfirm: "Delete permanently",
     deleteKeep: "Keep my account",
     deleteFailed: "Could not delete. Try again in a moment.",
+    personalInfo: "Personal information",
+    preferences: "Preferences",
+    security: "Security",
+    editDisplayName: "Change display name",
+    passwordSummary: "Change your password",
+    showPassword: "Show password",
   },
 };

@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from "react";
 import { AccountButton } from "./auth/AccountButton";
 import { useAccount } from "./auth/useAccount";
+import { useAccountCoordinateFormat } from "./auth/useAccountCoordinateFormat";
 import { useAccountLanguage } from "./auth/useAccountLanguage";
 import { setLanguage, useLanguage } from "./i18n/text";
 import { useScreen } from "./links/useScreen";
 import { readMapLink, type LinkedView } from "./lib/map-link";
 import type { Screen } from "./lib/routes";
-import { saveLanguage, type Account } from "./data/session";
+import { savePreference, type Account } from "./data/session";
 import { usePinsPanel } from "./pins/usePinsPanel";
 import { useLakes } from "./sites/useLakes";
 import { useSites } from "./sites/useSites";
@@ -81,6 +82,7 @@ type HeaderProps = {
 
 function Header({ screen, account, passwordRecovery, displayName }: HeaderProps) {
   useAccountLanguage(account);
+  useAccountCoordinateFormat(account);
   return (
     <AppHeader
       nav={<MainNav screen={screen} />}
@@ -88,7 +90,7 @@ function Header({ screen, account, passwordRecovery, displayName }: HeaderProps)
       onChooseLanguage={(language) => {
         setLanguage(language);
         // Signed in, the choice goes with the account to the diver's other devices.
-        if (account) void saveLanguage(language);
+        if (account) void savePreference({ language });
       }}
       phoneMenu={<PhoneMenu screen={screen} theme={<ThemeChoices />} />}
       account={

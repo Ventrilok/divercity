@@ -16,9 +16,15 @@ async function openAccount(page: Page) {
   return page.getByRole("main");
 }
 
+// A row of the profile opens in place on what changes it.
+async function openProfileRow(page: Page, label: string) {
+  await page.getByRole("main").getByRole("button", { name: label, expanded: false }).click();
+}
+
 async function rename(page: Page, name: string) {
   const profile = await openAccount(page);
-  await profile.getByLabel(fr.account.displayName).fill(name);
+  await openProfileRow(page, fr.account.displayName);
+  await profile.getByLabel(fr.account.editDisplayName).fill(name);
   await profile.getByRole("button", { name: "Enregistrer" }).click();
   return profile;
 }
@@ -31,7 +37,9 @@ test("changes the pseudonym and keeps it after a reload", async ({ page }, testI
   const name = `${"W".repeat(16)}${testInfo.project.name.slice(0, 1)}${stamp}`;
   const profile = await rename(page, `  ${name}  `);
   await expect(profile.getByText("Pseudonyme enregistré.")).toBeVisible();
-  // The header shows the new pseudonym at once.
+  // The row closes on the new pseudonym, and the header shows it at once.
+  const row = profile.getByRole("button", { name: fr.account.displayName, expanded: false });
+  await expect(row).toContainText(name);
   await expect(page.locator(".account-button")).toHaveText(name);
 
   await page.reload();
@@ -45,7 +53,7 @@ test("refuses a pseudonym already taken, whatever the case", async ({ page }, te
   const taken = (await readDiver(sizeOf(testInfo), "b")).displayName;
   await signUp(page, newDiver(`first-${testInfo.project.name}`));
   const profile = await rename(page, taken.toUpperCase());
-  const field = profile.getByLabel(fr.account.displayName);
+  const field = profile.getByLabel(fr.account.editDisplayName);
   await expect(profile.getByText("Ce pseudonyme est déjà pris.")).toBeVisible();
   // The message describes the field, which is marked invalid while it shows.
   await expect(field).toHaveAccessibleDescription(/Ce pseudonyme est déjà pris\./);
@@ -105,14 +113,65 @@ test("never shows « Se connecter » to a signed-in diver while the page loads",
   await expect(page.locator("html")).not.toHaveAttribute("data-saw-sign-in", "true");
 });
 
-test("opens the profile from its address, the pseudonym in its field", async ({
+test("opens the profile from its address, the pseudonym in its row and its field", async ({
   page,
 }, testInfo) => {
   const diver = await readDiver(sizeOf(testInfo), "a");
   await signIn(page, diver);
   await page.goto("/profile");
   await expect(page.getByRole("heading", { name: fr.account.title })).toBeFocused();
-  await expect(page.getByLabel(fr.account.displayName)).toHaveValue(diver.displayName);
+  // The header says whose account it is.
+  const header = page.getByRole("main").locator(".profile-identity");
+  await expect(header.getByText(diver.displayName, { exact: true })).toBeVisible();
+  await expect(header.getByText(diver.email)).toBeVisible();
+  const row = page.getByRole("button", { name: fr.account.displayName, expanded: false });
+  await expect(row).toContainText(diver.displayName);
+  await openProfileRow(page, fr.account.displayName);
+  await expect(page.getByLabel(fr.account.editDisplayName)).toHaveValue(diver.displayName);
+});
+
+test("opens one row at a time and drops what was typed in the one it closes", async ({
+  page,
+}, testInfo) => {
+  const diver = await readDiver(sizeOf(testInfo), "a");
+  await signIn(page, diver);
+  const profile = await openAccount(page);
+  const field = profile.getByLabel(fr.account.editDisplayName);
+  await openProfileRow(page, fr.account.displayName);
+  await field.fill("not-saved");
+  await openProfileRow(page, fr.auth.password);
+  await expect(field).toBeHidden();
+  await expect(profile.getByLabel(fr.account.currentPassword)).toBeVisible();
+  await expect(profile.getByRole("button", { expanded: true })).toHaveCount(1);
+
+  await openProfileRow(page, fr.account.displayName);
+  await expect(field).toHaveValue(diver.displayName);
+  await expect(profile.getByLabel(fr.account.currentPassword)).toBeHidden();
+  // « Annuler » closes the row and gives the focus back to it.
+  await field.fill("not-saved");
+  await profile.getByRole("button", { name: fr.editor.cancel }).click();
+  const row = profile.getByRole("button", { name: fr.account.displayName, expanded: false });
+  await expect(row).toBeFocused();
+  await expect(row).toContainText(diver.displayName);
+});
+
+test("shows the typed password with the eye button, and hides it again", async ({
+  page,
+}, testInfo) => {
+  await signIn(page, await readDiver(sizeOf(testInfo), "a"));
+  const profile = await openAccount(page);
+  await openProfileRow(page, fr.auth.password);
+  const field = profile.getByLabel(fr.account.currentPassword);
+  await field.fill("secret-words");
+  await expect(field).toHaveAttribute("type", "password");
+  const eye = profile.getByRole("button", { name: fr.account.showPassword }).first();
+  await eye.click();
+  await expect(eye).toHaveAttribute("aria-pressed", "true");
+  await expect(field).toHaveAttribute("type", "text");
+  await expect(field).toHaveValue("secret-words");
+  await eye.click();
+  await expect(eye).toHaveAttribute("aria-pressed", "false");
+  await expect(field).toHaveAttribute("type", "password");
 });
 
 test("signs the diver out", async ({ page }, testInfo) => {
@@ -127,6 +186,7 @@ test("signs the diver out", async ({ page }, testInfo) => {
 
 async function changePassword(page: Page, current: string, next: string, again = next) {
   const profile = await openAccount(page);
+  await openProfileRow(page, fr.auth.password);
   await profile.getByLabel(fr.account.currentPassword).fill(current);
   await profile.getByLabel(fr.account.newPassword, { exact: true }).fill(next);
   await profile.getByLabel(fr.account.newPasswordAgain).fill(again);
@@ -174,7 +234,8 @@ test("refuses two new passwords that differ, before asking the server", async ({
   await signIn(page, diver);
   const calls = countPasswordCalls(page);
   const profile = await changePassword(page, diver.password, "another-password-1", "another-2");
-  await expect(profile.getByRole("alert")).toHaveText(fr.signUp.passwordMismatch);
+  await expect(profile.getByText(fr.signUp.passwordMismatch)).toBeVisible();
+  await expect(profile.getByRole("alert")).toBeHidden();
   expect(calls.count).toBe(0);
 });
 
