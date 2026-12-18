@@ -32,9 +32,12 @@ test("shows positions in the format chosen in the profile, kept with the account
       response.request().method() === "PUT" &&
       (response.request().postData() ?? "").includes('"lv95"'),
   );
-  const choice = page.getByLabel(fr.position.format.label, { exact: true });
-  await expect(choice).toHaveValue("wgs84");
-  await choice.selectOption({ label: fr.position.format.lv95 });
+  const row = page.getByRole("button", { name: fr.position.format.label, expanded: false });
+  await expect(row).toContainText(fr.position.format.wgs84);
+  await row.click();
+  const list = page.getByRole("list", { name: fr.position.format.label });
+  await list.getByRole("button", { name: new RegExp(`^${fr.position.format.lv95}`) }).click();
+  await expect(row).toContainText(fr.position.format.lv95);
   expect((await saved).ok()).toBe(true);
 
   const lv95 = formatPosition(lv95ToWgs84(STACK), "lv95");

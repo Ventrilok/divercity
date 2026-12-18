@@ -1,16 +1,17 @@
 import { useEffect, useRef } from "react";
-import { AccountForm, type AccountFormProps } from "../auth/AccountForm";
-import { CoordinateFormatRow } from "../auth/CoordinateFormatRow";
 import "../auth/auth-page.css";
+import "../auth/profile.css";
 import { DeleteAccount } from "../auth/DeleteAccount";
-import { PasswordForm } from "../auth/PasswordForm";
-import type { Account } from "../data/session";
+import type { DisplayNameRowProps } from "../auth/DisplayNameRow";
+import { ProfileSettings } from "../auth/ProfileSettings";
+import { signOut, type Account } from "../data/session";
 import { text } from "../i18n/text";
+import { initials } from "../lib/initials";
 import { SCREEN_PATHS, signInAddress } from "../lib/routes";
 import { replaceScreen } from "../links/useScreen";
 import { useScreenTitle } from "./useScreenTitle";
 
-type ProfileScreenProps = Omit<AccountFormProps, "account"> & {
+type ProfileScreenProps = Omit<DisplayNameRowProps, "userId"> & {
   /** `undefined` until the stored session has been read. */
   account: Account | null | undefined;
 };
@@ -34,12 +35,27 @@ export function ProfileScreen({ account, ...form }: ProfileScreenProps) {
   return (
     <main className="auth-page profile-page">
       <section className="auth-page-form">
-        <div>
-          {account && <AccountForm account={account} {...form} />}
-          {account && <PasswordForm />}
-          {account && <CoordinateFormatRow />}
-          {account && <DeleteAccount />}
-        </div>
+        {account && (
+          <div>
+            <h2 id="account-title" tabIndex={-1}>
+              {text.account.title}
+            </h2>
+            <div className="profile-identity">
+              <span className="profile-initials" aria-hidden="true">
+                {initials(form.displayName)}
+              </span>
+              <p className="profile-name">{form.displayName}</p>
+              <p className="profile-email">{account.email}</p>
+            </div>
+            <ProfileSettings userId={account.userId} {...form} />
+            <div className="profile-actions">
+              <button type="button" className="button-secondary" onClick={() => void signOut()}>
+                {text.account.signOut}
+              </button>
+              <DeleteAccount />
+            </div>
+          </div>
+        )}
       </section>
     </main>
   );

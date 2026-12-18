@@ -1,21 +1,30 @@
 import { useEffect, useRef, type InputHTMLAttributes, type ReactNode } from "react";
+import { FieldCheck } from "./FieldCheck";
+import type { FieldCheckProps } from "./usePasswordChecks";
 
 type SignUpFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   id: string;
   label: string;
   hint?: string;
-  /** Why the last send was refused because of this field; its message sits right under it. */
+  check?: FieldCheckProps;
+  /** The last send was refused because of this field. */
+  refused: boolean;
+  /** Why it was refused, right under the field; a check says it by itself. */
   problem: ReactNode;
 };
 
-export function SignUpField({ id, label, hint, problem, ...input }: SignUpFieldProps) {
+function describedBy({ id, hint, check, problem }: SignUpFieldProps) {
+  const ids = [hint && `${id}-hint`, check && `${id}-check`, problem && `${id}-message`];
+  return ids.filter(Boolean).join(" ") || undefined;
+}
+
+export function SignUpField(props: SignUpFieldProps) {
+  const { id, label, hint, check, refused, problem, ...input } = props;
   const field = useRef<HTMLInputElement>(null);
-  const refused = Boolean(problem);
   // The refused field takes focus: the page scrolls to its message and a screen reader reads it.
   useEffect(() => {
     if (refused) field.current?.focus();
   }, [refused]);
-  const described = [hint && `${id}-hint`, refused && `${id}-message`].filter(Boolean).join(" ");
   return (
     <>
       <label htmlFor={id}>{label}</label>
@@ -23,12 +32,14 @@ export function SignUpField({ id, label, hint, problem, ...input }: SignUpFieldP
         id={id}
         ref={field}
         required
-        aria-describedby={described || undefined}
-        aria-invalid={refused}
+        aria-describedby={describedBy(props)}
+        aria-invalid={Boolean(problem) || check?.state === "unmet"}
         {...input}
+        {...check?.field}
       />
       {hint && <p id={`${id}-hint`}>{hint}</p>}
-      {refused && (
+      {check && <FieldCheck id={`${id}-check`} check={check} />}
+      {problem && (
         <p id={`${id}-message`} role="alert">
           {problem}
         </p>

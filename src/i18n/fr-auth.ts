@@ -36,6 +36,7 @@ export const frAuth = {
     passwordHint: "8 caractères au moins.",
     passwordAgain: "Confirmer le mot de passe",
     passwordMismatch: "Les deux mots de passe ne sont pas identiques.",
+    passwordsMatch: "Les deux mots de passe sont identiques.",
     exists: "Cette adresse a déjà un compte.",
     submit: "Créer le compte",
     submitting: "Création…",
@@ -92,11 +93,11 @@ export const frAuth = {
   },
   account: {
     title: "Mon compte",
-    signedInWith: "Connecté avec",
-    displayName: "Pseudonyme",
+    displayName: "Pseudo",
     hint: "Visible par tous, 2 à 30 caractères.",
     save: "Enregistrer",
     saved: "Pseudonyme enregistré.",
+    choiceSaved: "Enregistré.",
     taken: "Ce pseudonyme est déjà pris.",
     invalid:
       "Entre 2 et 30 caractères, sans espace au début ni à la fin, et sans «\u00a0divers-\u00a0» au début. Certains emoji ne sont pas acceptés.",
@@ -115,5 +116,11 @@ export const frAuth = {
     deleteConfirm: "Supprimer définitivement",
     deleteKeep: "Garder mon compte",
     deleteFailed: "Suppression impossible. Réessayez dans un moment.",
+    personalInfo: "Informations personnelles",
+    preferences: "Préférences",
+    security: "Sécurité",
+    editDisplayName: "Modifier le pseudo",
+    passwordSummary: "Modifier le mot de passe",
+    showPassword: "Afficher le mot de passe",
   },
 } as const;
