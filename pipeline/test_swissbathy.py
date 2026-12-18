@@ -2,13 +2,13 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from swissbathy import Bounds, mosaic, read_bounds, read_tile, tiles_in_bounds, to_depth
+from swissbathy import Bounds, covering_bounds, mosaic, read_bounds, read_tile, tiles_in_bounds, to_depth
 
 
-def write_tile(path: Path, west: int, south: int, rows: list[list[float]]) -> Path:
+def write_tile(path: Path, west: int, south: int, rows: list[list[float]], cell_m: int = 1) -> Path:
     header = (
         f"ncols {len(rows[0])}\nnrows {len(rows)}\n"
-        f"xllcorner {west}\nyllcorner {south}\ncellsize 1\nnodata_value -9999\n"
+        f"xllcorner {west}\nyllcorner {south}\ncellsize {cell_m}\nnodata_value -9999\n"
     )
     body = "\n".join(" ".join(str(value) for value in row) for row in rows)
     path.write_text(header + body + "\n")
@@ -42,6 +42,32 @@ def test_mosaic_crops_to_the_bounds_and_leaves_gaps_empty(tmp_path: Path) -> Non
 
     assert grid[0, 0] == 4
     assert np.isnan(grid[0, 1])
+
+
+def test_mosaic_places_coarse_tiles_by_their_cell_size(tmp_path: Path) -> None:
+    west_tile = read_tile(write_tile(tmp_path / "west.asc", 100, 200, [[1, 2], [3, 4]], cell_m=2))
+    east_tile = read_tile(write_tile(tmp_path / "east.asc", 104, 202, [[5]], cell_m=2))
+
+    assert west_tile.bounds == Bounds(100, 200, 104, 204)
+    assert covering_bounds([west_tile, east_tile]) == Bounds(100, 200, 106, 204)
+    grid = mosaic([west_tile, east_tile], Bounds(102, 200, 106, 204))
+    np.testing.assert_array_equal(grid, [[2, 5], [4, np.nan]])
+
+
+@pytest.mark.parametrize(("west", "cell_m"), [(105, 2), (104, 1)])
+def test_mosaic_refuses_tiles_that_do_not_share_one_grid(tmp_path: Path, west: int, cell_m: int) -> None:
+    tile = read_tile(write_tile(tmp_path / "tile.asc", 100, 200, [[1, 2], [3, 4]], cell_m=2))
+    other = read_tile(write_tile(tmp_path / "other.asc", west, 200, [[1, 2], [3, 4]], cell_m))
+
+    with pytest.raises(ValueError, match="one 2 m grid"):
+        mosaic([tile, other], Bounds(100, 200, 110, 204))
+
+
+def test_read_bounds_refuses_a_cell_size_that_is_not_whole_metres(tmp_path: Path) -> None:
+    path = write_tile(tmp_path / "tile.asc", 0, 0, [[1]], cell_m=0)
+
+    with pytest.raises(ValueError, match="whole metres"):
+        read_bounds(path)
 
 
 def test_to_depth_measures_from_the_lake_level_and_drops_land() -> None:

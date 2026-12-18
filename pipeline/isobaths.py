@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from contourpy import LineType, contour_generator
 from coords import lv95_to_wgs84
-from swissbathy import ATTRIBUTION, Bounds
+from swissbathy import ATTRIBUTION, Bounds, cell_size_m
 
 # Depth rank -> first zoom at which the line is drawn.
 MIN_ZOOM_BY_RANK = {10: 10, 5: 14, 1: 15}
@@ -38,8 +38,9 @@ def isobath_lines(
         return []
 
     rows, columns = elevation_m.shape
-    easting_m = bounds.west + np.arange(columns) + 0.5
-    northing_m = bounds.north - np.arange(rows) - 0.5
+    cell_m = cell_size_m(elevation_m, bounds)
+    easting_m = bounds.west + (np.arange(columns) + 0.5) * cell_m
+    northing_m = bounds.north - (np.arange(rows) + 0.5) * cell_m
     generator = contour_generator(
         x=easting_m,
         y=northing_m,

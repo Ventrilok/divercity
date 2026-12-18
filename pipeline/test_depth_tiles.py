@@ -27,6 +27,15 @@ def test_sample_bilinear_is_exact_on_a_plane() -> None:
     assert np.allclose(sample_bilinear(plane(), BOUNDS, e_m, n_m), 2.0 * e_m + 3.0 * n_m)
 
 
+def test_sample_bilinear_is_exact_on_two_metre_cells() -> None:
+    bounds = Bounds(100, 200, 108, 206)
+    cell_e_m, cell_n_m = np.meshgrid([101.0, 103.0, 105.0, 107.0], [205.0, 203.0, 201.0])
+
+    value = sample_bilinear(2.0 * cell_e_m + 3.0 * cell_n_m, bounds, np.array([104.5]), np.array([202.2]))
+
+    assert value[0] == pytest.approx(2.0 * 104.5 + 3.0 * 202.2)
+
+
 def test_sample_bilinear_has_no_value_outside_the_cell_centres() -> None:
     assert np.isnan(sample_bilinear(plane(), BOUNDS, np.array([100.2]), np.array([201.0]))[0])
 
