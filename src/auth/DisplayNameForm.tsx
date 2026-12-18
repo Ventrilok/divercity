@@ -2,24 +2,23 @@ import { useState, type FormEvent } from "react";
 import { saveDisplayName } from "../data/profiles";
 import { text } from "../i18n/text";
 
-export type DisplayNameFormProps = {
+type DisplayNameFormProps = {
   userId: string;
   displayName: string | null;
-  onRenamed: (displayName: string) => void;
+  onSaved: (displayName: string) => void;
+  onCancel: () => void;
 };
 
-type Status = "idle" | "saving" | "saved" | "taken" | "invalid" | "failed";
+type Status = "idle" | "saving" | "taken" | "invalid" | "failed";
 
 const messages = () =>
   ({
-    saved: text.account.saved,
     taken: text.account.taken,
     invalid: text.account.invalid,
     failed: text.account.failed,
   }) as const;
 
-// Opened from its address, the page shows before the pseudonym is read: the field takes it when it comes,
-// unless the diver has started typing.
+// Opened before the pseudonym is read, the field takes it when it comes, unless the diver has started typing.
 function useNameField(displayName: string | null) {
   const [name, setName] = useState(displayName ?? "");
   const [shownName, setShownName] = useState(displayName);
@@ -30,7 +29,7 @@ function useNameField(displayName: string | null) {
   return [name, setName] as const;
 }
 
-export function DisplayNameForm({ userId, displayName, onRenamed }: DisplayNameFormProps) {
+export function DisplayNameForm({ userId, displayName, onSaved, onCancel }: DisplayNameFormProps) {
   const [name, setName] = useNameField(displayName);
   const [status, setStatus] = useState<Status>("idle");
   // A taken or invalid pseudonym is the field's error; a failed save is not.
@@ -41,14 +40,15 @@ export function DisplayNameForm({ userId, displayName, onRenamed }: DisplayNameF
     const trimmed = name.trim();
     setStatus("saving");
     const result = await saveDisplayName(userId, trimmed);
-    if (result === "saved") onRenamed(trimmed);
+    // Saved, the row closes on the new pseudonym and this form is gone.
+    if (result === "saved") return onSaved(trimmed);
     setName(trimmed);
     setStatus(result);
   }
 
   return (
     <form onSubmit={(event) => void submit(event)}>
-      <label htmlFor="account-display-name">{text.account.displayName}</label>
+      <label htmlFor="account-display-name">{text.account.editDisplayName}</label>
       <input
         id="account-display-name"
         required
@@ -60,13 +60,18 @@ export function DisplayNameForm({ userId, displayName, onRenamed }: DisplayNameF
       />
       <p id="account-hint">{text.account.hint}</p>
       {status !== "idle" && status !== "saving" && (
-        <p id="account-message" role={status === "saved" ? "status" : "alert"}>
+        <p id="account-message" role="alert">
           {messages()[status]}
         </p>
       )}
-      <button type="submit" className="button-primary" disabled={status === "saving"}>
-        {text.account.save}
-      </button>
+      <div className="profile-form-actions">
+        <button type="button" className="button-secondary" onClick={onCancel}>
+          {text.editor.cancel}
+        </button>
+        <button type="submit" className="button-primary" disabled={status === "saving"}>
+          {text.account.save}
+        </button>
+      </div>
     </form>
   );
 }

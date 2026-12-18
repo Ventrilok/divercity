@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import "../auth/auth-page.css";
 import "../auth/profile.css";
 import { DeleteAccount } from "../auth/DeleteAccount";
-import { DisplayNameForm, type DisplayNameFormProps } from "../auth/DisplayNameForm";
-import { PasswordForm } from "../auth/PasswordForm";
+import type { DisplayNameRowProps } from "../auth/DisplayNameRow";
+import { ProfileSettings } from "../auth/ProfileSettings";
 import { signOut, type Account } from "../data/session";
 import { text } from "../i18n/text";
 import { initials } from "../lib/initials";
@@ -11,7 +11,7 @@ import { SCREEN_PATHS, signInAddress } from "../lib/routes";
 import { replaceScreen } from "../links/useScreen";
 import { useScreenTitle } from "./useScreenTitle";
 
-type ProfileScreenProps = Omit<DisplayNameFormProps, "userId"> & {
+type ProfileScreenProps = Omit<DisplayNameRowProps, "userId"> & {
   /** `undefined` until the stored session has been read. */
   account: Account | null | undefined;
 };
@@ -47,8 +47,7 @@ export function ProfileScreen({ account, ...form }: ProfileScreenProps) {
               <p className="profile-name">{form.displayName}</p>
               <p className="profile-email">{account.email}</p>
             </div>
-            <DisplayNameForm userId={account.userId} {...form} />
-            <PasswordForm />
+            <ProfileSettings userId={account.userId} {...form} />
             <div className="profile-actions">
               <button type="button" className="button-secondary" onClick={() => void signOut()}>
                 {text.account.signOut}

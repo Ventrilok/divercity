@@ -44,6 +44,7 @@ test("checks the new password as it is typed on the profile", async ({
   await expectSupabaseRunning(request);
   await signIn(page, await readDiver(sizeOf(testInfo), "a"));
   await page.goto("/profile");
+  await page.getByRole("button", { name: new RegExp(`^${fr.auth.password}`) }).click();
   await expectLiveChecks(
     page.getByLabel(fr.account.newPassword, { exact: true }),
     page.getByLabel(fr.account.newPasswordAgain),
