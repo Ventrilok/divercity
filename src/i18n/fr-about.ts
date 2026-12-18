@@ -61,7 +61,7 @@ const sites: Section = {
     [
       "Le premier site est ",
       { strong: "Boudry plage" },
-      ", sur le lac de Neuchâtel. D’autres lacs suivront. Vous aimeriez voir votre site\u00a0? ",
+      ", sur le lac de Neuchâtel. La carte couvre aujourd’hui 22 lacs suisses. Vous aimeriez voir votre site\u00a0? ",
       { link: "Proposez-le", to: "contact" },
       ".",
     ],

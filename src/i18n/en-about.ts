@@ -45,7 +45,7 @@ const sites: Section = {
     [
       "The first site is ",
       { strong: "Boudry plage" },
-      ", on Lake Neuchâtel. Other lakes will follow. Would you like to see your site here? ",
+      ", on Lake Neuchâtel. The map now covers 22 Swiss lakes. Would you like to see your site here? ",
       { link: "Suggest it", to: "contact" },
       ".",
     ],
