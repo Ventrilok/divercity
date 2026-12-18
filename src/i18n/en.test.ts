@@ -62,6 +62,8 @@ const SAME_IN_BOTH = new Set([
   "menu.label",
   "sites.description",
   "locate.dismiss",
+  "position.format.lv95",
+  "position.format.lv03",
 ]);
 
 function strings(value: unknown, path: string, found: Map<string, string>) {

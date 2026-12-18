@@ -10,6 +10,8 @@ const SAME_IN_BOTH = new Set([
   "pinTypes/relief",
   "screens/titles/profile",
   "locate/dismiss",
+  "position/format/lv95",
+  "position/format/lv03",
 ]);
 // The long pages have their own test.
 const LONG_PAGES = new Set(["about", "contact", "privacy", "terms"]);
