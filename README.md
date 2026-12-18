@@ -57,8 +57,8 @@ compte » : nickname (2 to 30 characters, unique regardless of capitals or lette
 email address and password (at least 8 characters). The anti-robot check uses Cloudflare's test key, which always
 succeeds. The confirmation link is not sent: it arrives in Mailpit (`http://127.0.0.1:54324`). Once opened, the
 diver is signed in and their nickname replaces the button; after that, address and password are enough. A click
-on the nickname opens « Mon compte », where the diver changes nickname and password (the current one is asked), and
-signs out. An expired or already used link opens the sign-in window with an explanation.
+on the nickname opens « Mon compte », where the diver changes nickname, password (the current one is asked) and
+language, and signs out. An expired or already used link opens the sign-in window with an explanation.
 
 « Mot de passe oublié ? », under the sign-in form, sends a single-use link by email (Mailpit locally): opening it
 signs the diver in and opens « Nouveau mot de passe ». An account created before passwords existed, through the old

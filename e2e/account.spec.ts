@@ -155,6 +155,25 @@ test("opens one row at a time and drops what was typed in the one it closes", as
   await expect(row).toContainText(diver.displayName);
 });
 
+test("shows the typed password with the eye button, and hides it again", async ({
+  page,
+}, testInfo) => {
+  await signIn(page, await readDiver(sizeOf(testInfo), "a"));
+  const profile = await openAccount(page);
+  await openProfileRow(page, fr.auth.password);
+  const field = profile.getByLabel(fr.account.currentPassword);
+  await field.fill("secret-words");
+  await expect(field).toHaveAttribute("type", "password");
+  const eye = profile.getByRole("button", { name: fr.account.showPassword }).first();
+  await eye.click();
+  await expect(eye).toHaveAttribute("aria-pressed", "true");
+  await expect(field).toHaveAttribute("type", "text");
+  await expect(field).toHaveValue("secret-words");
+  await eye.click();
+  await expect(eye).toHaveAttribute("aria-pressed", "false");
+  await expect(field).toHaveAttribute("type", "password");
+});
+
 test("signs the diver out", async ({ page }, testInfo) => {
   await signIn(page, await readDiver(sizeOf(testInfo), "a"));
   const profile = await openAccount(page);

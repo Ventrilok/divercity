@@ -102,6 +102,7 @@ export const deAuth: Texts<typeof frAuth> = {
     hint: "Für alle sichtbar, 2 bis 30 Zeichen.",
     save: "Speichern",
     saved: "Pseudonym gespeichert.",
+    choiceSaved: "Gespeichert.",
     taken: "Dieses Pseudonym ist bereits vergeben.",
     invalid:
       "2 bis 30 Zeichen, ohne Leerzeichen am Anfang oder Ende und ohne «divers-» am Anfang. Einige Emojis werden nicht akzeptiert.",
@@ -121,8 +122,10 @@ export const deAuth: Texts<typeof frAuth> = {
     deleteKeep: "Konto behalten",
     deleteFailed: "Löschen nicht möglich. Versuchen Sie es später erneut.",
     personalInfo: "Persönliche Angaben",
+    preferences: "Einstellungen",
     security: "Sicherheit",
     editDisplayName: "Pseudonym ändern",
     passwordSummary: "Ihr Passwort ändern",
+    showPassword: "Passwort anzeigen",
   },
 };
