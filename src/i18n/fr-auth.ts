@@ -93,7 +93,7 @@ export const frAuth = {
   },
   account: {
     title: "Mon compte",
-    displayName: "Pseudonyme",
+    displayName: "Pseudo",
     hint: "Visible par tous, 2 à 30 caractères.",
     save: "Enregistrer",
     saved: "Pseudonyme enregistré.",
@@ -115,5 +115,9 @@ export const frAuth = {
     deleteConfirm: "Supprimer définitivement",
     deleteKeep: "Garder mon compte",
     deleteFailed: "Suppression impossible. Réessayez dans un moment.",
+    personalInfo: "Informations personnelles",
+    security: "Sécurité",
+    editDisplayName: "Modifier le pseudo",
+    passwordSummary: "Modifier le mot de passe",
   },
 } as const;

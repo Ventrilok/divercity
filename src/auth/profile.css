@@ -1,4 +1,4 @@
-/* The profile: who is signed in, the settings, then signing out and deleting the account. */
+/* The profile: who is signed in, cards of settings, then signing out and deleting the account. */
 .profile-page .auth-page-form > div {
   display: flex;
   flex-direction: column;
@@ -6,10 +6,6 @@
   max-width: 640px;
   color: var(--text);
   font-size: 15px;
-}
-
-.profile-page .password-form {
-  gap: 0;
 }
 
 .profile-identity {
@@ -45,6 +41,47 @@
   overflow: hidden;
   color: var(--text-muted);
   text-overflow: ellipsis;
+}
+
+.profile-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+}
+
+.profile-card h3 {
+  margin: 0;
+  padding: 14px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.profile-page .profile-row-note {
+  padding: 0 16px 12px;
+  color: var(--success);
+  font-weight: 600;
+}
+
+.profile-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* The form's buttons sit at its right end. */
+.profile-page form > [type="submit"] {
+  align-self: flex-end;
+}
+
+.auth-page .profile-form-actions button,
+.profile-page form > [type="submit"] {
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 24px;
+  font-weight: 600;
 }
 
 .profile-actions {

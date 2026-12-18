@@ -120,5 +120,9 @@ export const deAuth: Texts<typeof frAuth> = {
     deleteConfirm: "Endgültig löschen",
     deleteKeep: "Konto behalten",
     deleteFailed: "Löschen nicht möglich. Versuchen Sie es später erneut.",
+    personalInfo: "Persönliche Angaben",
+    security: "Sicherheit",
+    editDisplayName: "Pseudonym ändern",
+    passwordSummary: "Ihr Passwort ändern",
   },
 };

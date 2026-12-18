@@ -117,5 +117,9 @@ export const enAuth: Texts<typeof frAuth> = {
     deleteConfirm: "Delete permanently",
     deleteKeep: "Keep my account",
     deleteFailed: "Could not delete. Try again in a moment.",
+    personalInfo: "Personal information",
+    security: "Security",
+    editDisplayName: "Change display name",
+    passwordSummary: "Change your password",
   },
 };

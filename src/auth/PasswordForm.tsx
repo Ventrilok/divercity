@@ -54,7 +54,7 @@ export function PasswordForm() {
   }
 
   return (
-    <form className="password-form" onSubmit={(event) => void submit(event)}>
+    <form onSubmit={(event) => void submit(event)}>
       <PasswordField
         id="current-password"
         label={text.account.currentPassword}
@@ -74,12 +74,11 @@ export function PasswordForm() {
         label={text.account.newPasswordAgain}
         check={checks.match}
         {...typed("again")}
-      >
-        <PasswordMessage status={status} />
-        <button type="submit" className="button-primary" disabled={status === "saving"}>
-          {text.account.changePassword}
-        </button>
-      </PasswordField>
+      />
+      <PasswordMessage status={status} />
+      <button type="submit" className="button-primary" disabled={status === "saving"}>
+        {text.account.changePassword}
+      </button>
     </form>
   );
 }
