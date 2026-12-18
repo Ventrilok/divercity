@@ -40,6 +40,7 @@ export const deAuth: Texts<typeof frAuth> = {
     passwordHint: "Mindestens 8 Zeichen.",
     passwordAgain: "Passwort bestätigen",
     passwordMismatch: "Die beiden Passwörter stimmen nicht überein.",
+    passwordsMatch: "Die beiden Passwörter stimmen überein.",
     exists: "Für diese Adresse besteht bereits ein Konto.",
     submit: "Konto erstellen",
     submitting: "Wird erstellt…",
