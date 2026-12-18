@@ -1,15 +1,20 @@
 import { useState } from "react";
+import type { MapLayer } from "../lib/map-link";
 import { text } from "../i18n/text";
 import { ProfileRow } from "../ui/ProfileRow";
 import { CoordinateFormatRow } from "./CoordinateFormatRow";
 import { DisplayNameRow, type DisplayNameRowProps } from "./DisplayNameRow";
 import { LanguageRow } from "./LanguageRow";
+import { MapViewRow } from "./MapViewRow";
 import { PasswordForm } from "./PasswordForm";
 
-type Row = "display-name" | "coordinate-format" | "language" | "password";
+type Row = "display-name" | "coordinate-format" | "map-view" | "language" | "password";
 
 /** The profile's cards of settings. One row opens at a time: opening one closes the other. */
-export function ProfileSettings(props: DisplayNameRowProps) {
+export function ProfileSettings({
+  mapView,
+  ...props
+}: DisplayNameRowProps & { mapView: MapLayer | null }) {
   const [open, setOpen] = useState<Row | null>(null);
   const row = (id: Row) => ({
     open: open === id,
@@ -26,6 +31,7 @@ export function ProfileSettings(props: DisplayNameRowProps) {
       <section className="profile-card">
         <h3>{text.account.preferences}</h3>
         <CoordinateFormatRow {...row("coordinate-format")} />
+        <MapViewRow saved={mapView} {...row("map-view")} />
         <LanguageRow {...row("language")} />
       </section>
       <section className="profile-card">

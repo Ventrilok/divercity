@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { mapLinkSearch, pinLink, placeLink, readMapLink } from "./map-link";
+import { mapLinkSearch, pinLink, placeLink, readMapLink, shownLayer } from "./map-link";
 
 const PIN = "6f1c2b8e-3d4a-4e5f-9a0b-1c2d3e4f5a6b";
 
@@ -23,9 +23,25 @@ test("keeps a zoom of 20 and clamps a higher one to 20", () => {
   expect(readMapLink("?lat=46.95&lon=6.87&zoom=21").camera?.zoom).toBe(20);
 });
 
-test("opens on the national map when the link names no view or an unknown one", () => {
-  expect(readMapLink("").layer).toBe("national");
-  expect(readMapLink("?view=sonar").layer).toBe("national");
+test("names no view when the link has none or an unknown one", () => {
+  expect(readMapLink("").layer).toBeNull();
+  expect(readMapLink("?view=sonar").layer).toBeNull();
+});
+
+test("shows the view a link names, over the diver's saved one", () => {
+  expect(shownLayer(null, "bathymetry", "aerial")).toBe("bathymetry");
+});
+
+test("shows the diver's saved view when the link names none", () => {
+  expect(shownLayer(null, null, "aerial")).toBe("aerial");
+});
+
+test("opens on the national map with no link view and no saved one", () => {
+  expect(shownLayer(null, null, null)).toBe("national");
+});
+
+test("keeps the view the diver picked on the map when the saved one arrives", () => {
+  expect(shownLayer("bathymetry", null, "aerial")).toBe("bathymetry");
 });
 
 test("keeps the bathymetry a link names", () => {

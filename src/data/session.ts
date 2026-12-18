@@ -7,14 +7,17 @@ import {
 } from "./auth-result";
 import { currentLanguage } from "../i18n/text";
 import { coordinateFormatOf, type CoordinateFormat } from "../lib/position-format";
+import { LAYERS, type MapLayer } from "../lib/map-link";
 import { supabase } from "./supabase";
 
-/** `language` is the interface language saved with the account, unchecked: any text, or null when none is saved. */
+/** `language` is the interface language saved with the account, unchecked: any text, or null when none is saved.
+ * `mapView` is the map's default view, null when none or an unknown one is saved. */
 export type Account = {
   userId: string;
   email: string;
   language: string | null;
   coordinateFormat: CoordinateFormat;
+  mapView: MapLayer | null;
 };
 
 type SessionUser =
@@ -28,6 +31,7 @@ function toAccount(user: SessionUser): Account | null {
     email: user.email ?? "",
     language: typeof language === "string" ? language : null,
     coordinateFormat: coordinateFormatOf(user.user_metadata["coordinate_format"]),
+    mapView: LAYERS.find((name) => name === user.user_metadata["map_view"]) ?? null,
   };
 }
 
@@ -135,21 +139,15 @@ export async function askPasswordReset(
   }
 }
 
-// Kept with the account, so the diver's other devices follow. Silent on failure: the choice still applies here.
-export async function saveLanguage(language: string): Promise<void> {
-  try {
-    await supabase.auth.updateUser({ data: { language } });
-  } catch {
-    // Offline: the account keeps its previous language.
-  }
-}
+type Preference =
+  { language: string } | { coordinate_format: CoordinateFormat } | { map_view: MapLayer };
 
-// Like the language: kept with the account for the diver's other devices, silent on failure.
-export async function saveCoordinateFormat(format: CoordinateFormat): Promise<void> {
+// Kept with the account, so the diver's other devices follow. Silent on failure: the choice still applies here.
+export async function savePreference(preference: Preference): Promise<void> {
   try {
-    await supabase.auth.updateUser({ data: { coordinate_format: format } });
+    await supabase.auth.updateUser({ data: preference });
   } catch {
-    // Offline: the account keeps its previous format.
+    // Offline: the account keeps its previous choice.
   }
 }
 

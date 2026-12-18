@@ -1,4 +1,4 @@
-import { saveLanguage } from "../data/session";
+import { savePreference } from "../data/session";
 import { LANGUAGE_CODES, LANGUAGE_DETAILS } from "../i18n/languages";
 import { setLanguage, text, useLanguage } from "../i18n/text";
 import { ChoiceRow } from "../ui/ChoiceRow";
@@ -24,7 +24,7 @@ export function LanguageRow({ open, onOpenChange }: LanguageRowProps) {
       onOpenChange={onOpenChange}
       onChoose={(chosen) => {
         setLanguage(chosen);
-        void saveLanguage(chosen);
+        void savePreference({ language: chosen });
       }}
     />
   );

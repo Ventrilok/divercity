@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AccountButton } from "./auth/AccountButton";
 import { useAccount } from "./auth/useAccount";
 import { useAccountCoordinateFormat } from "./auth/useAccountCoordinateFormat";
@@ -7,10 +7,9 @@ import { setLanguage, useLanguage } from "./i18n/text";
 import { useScreen } from "./links/useScreen";
 import { readMapLink, type LinkedView } from "./lib/map-link";
 import type { Screen } from "./lib/routes";
-import { listLakes } from "./data/lakes-repository";
-import { saveLanguage, type Account } from "./data/session";
-import type { LakeTiles } from "./lib/lake-tiles";
+import { savePreference, type Account } from "./data/session";
 import { usePinsPanel } from "./pins/usePinsPanel";
+import { useLakes } from "./sites/useLakes";
 import { useSites } from "./sites/useSites";
 import { MapScreen } from "./screens/MapScreen";
 import { PinsScreen } from "./screens/PinsScreen";
@@ -91,7 +90,7 @@ function Header({ screen, account, passwordRecovery, displayName }: HeaderProps)
       onChooseLanguage={(language) => {
         setLanguage(language);
         // Signed in, the choice goes with the account to the diver's other devices.
-        if (account) void saveLanguage(language);
+        if (account) void savePreference({ language });
       }}
       phoneMenu={<PhoneMenu screen={screen} theme={<ThemeChoices />} />}
       account={
@@ -114,11 +113,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
   const [link] = useState(() => readMapLink(window.location.search));
   const sites = useSites();
   const board = usePinsPanel(link.pinId, sites);
-  // Read once; until it arrives the map shows the basemap alone.
-  const [lakes, setLakes] = useState<readonly LakeTiles[]>([]);
-  useEffect(() => {
-    void listLakes().then((read) => read && setLakes(read));
-  }, []);
+  const lakes = useLakes();
   const [view, setView] = useState<LinkedView | null>(null);
   const pinCount = board.load.status === "loaded" ? board.load.pins.length : null;
   const { account, displayName, setDisplayName } = useAccount();
@@ -145,6 +140,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
               sites={sites}
               signedIn={account === undefined ? undefined : account !== null}
               link={link}
+              savedLayer={account?.mapView ?? null}
               view={view}
               onViewChange={setView}
             />

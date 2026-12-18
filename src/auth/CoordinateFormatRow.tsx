@@ -1,4 +1,4 @@
-import { saveCoordinateFormat } from "../data/session";
+import { savePreference } from "../data/session";
 import { setCoordinateFormat, useCoordinateFormat } from "../i18n/coordinate-format";
 import { text } from "../i18n/text";
 import { COORDINATE_FORMATS, formatPosition } from "../lib/position-format";
@@ -27,7 +27,7 @@ export function CoordinateFormatRow({ open, onOpenChange }: CoordinateFormatRowP
       onOpenChange={onOpenChange}
       onChoose={(chosen) => {
         setCoordinateFormat(chosen);
-        void saveCoordinateFormat(chosen);
+        void savePreference({ coordinate_format: chosen });
       }}
     />
   );

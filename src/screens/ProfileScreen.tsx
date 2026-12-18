@@ -47,7 +47,7 @@ export function ProfileScreen({ account, ...form }: ProfileScreenProps) {
               <p className="profile-name">{form.displayName}</p>
               <p className="profile-email">{account.email}</p>
             </div>
-            <ProfileSettings userId={account.userId} {...form} />
+            <ProfileSettings userId={account.userId} mapView={account.mapView} {...form} />
             <div className="profile-actions">
               <button type="button" className="button-secondary" onClick={() => void signOut()}>
                 {text.account.signOut}

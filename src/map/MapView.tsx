@@ -65,7 +65,9 @@ type MapViewProps = {
   card: MapCard | null;
   /** The view a link named, or `null` for the default view of the site. */
   initialCamera: MapCamera | null;
-  initialLayer: MapLayer;
+  initialLayer: MapLayer | null;
+  /** The view saved with the diver's account, shown when neither the link nor the diver names one. */
+  savedLayer: MapLayer | null;
   /** The lakes drawn, each with its own tiles; the basemap alone until they are known. */
   lakes: readonly LakeTiles[];
   /** Called after each move and each basemap change. */

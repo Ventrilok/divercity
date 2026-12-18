@@ -4,7 +4,8 @@ import { MAX_ZOOM } from "./zoom";
 export type MapLayer = "bathymetry" | "aerial" | "national";
 export type MapCamera = { lat: number; lon: number; zoom: number };
 export type LinkedView = MapCamera & { layer: MapLayer };
-export type MapLink = { camera: MapCamera | null; layer: MapLayer; pinId: string | null };
+/** `layer` is `null` when the link names no view, or an unknown one. */
+export type MapLink = { camera: MapCamera | null; layer: MapLayer | null; pinId: string | null };
 
 export const LAYERS: readonly MapLayer[] = ["national", "bathymetry", "aerial"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -26,13 +27,22 @@ function cameraOf(params: URLSearchParams): MapCamera | null {
 
 export function readMapLink(search: string): MapLink {
   const params = new URLSearchParams(search);
-  const layer = LAYERS.find((name) => name === params.get("view")) ?? "national";
+  const layer = LAYERS.find((name) => name === params.get("view")) ?? null;
   const pin = params.get("pin");
   return {
     camera: cameraOf(params),
     layer,
     pinId: pin !== null && UUID.test(pin) ? pin.toLowerCase() : null,
   };
+}
+
+/** The basemap shown: the one the diver picked on the map, else the link's, else the account's saved one. */
+export function shownLayer(
+  picked: MapLayer | null,
+  linked: MapLayer | null,
+  saved: MapLayer | null,
+): MapLayer {
+  return picked ?? linked ?? saved ?? "national";
 }
 
 export function mapLinkSearch(view: LinkedView, pinId: string | null): string {
