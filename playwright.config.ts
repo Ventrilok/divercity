@@ -15,11 +15,9 @@ export default defineConfig({
     baseURL: "http://localhost:4173",
     browserName: "chromium",
     locale: "fr-CH",
-    // The trace of every failed try. A copy of the page at each step would add half as much time to the scenarios on a
-    // runner: the trace keeps the steps, the requests and the console, with one picture of the end.
-    trace: process.env.CI
-      ? { mode: "retain-on-failure", screenshots: false, snapshots: false }
-      : "off",
+    // Recording every first try made the checks a third longer or more and upset slow scenarios: a failed first try
+    // leaves a picture and the text of the page, and the second try is recorded.
+    trace: process.env.CI ? "on-first-retry" : "off",
     screenshot: process.env.CI ? "only-on-failure" : "off",
   },
   webServer: {

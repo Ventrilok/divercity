@@ -111,7 +111,7 @@ jobs:
       - if: steps.scope.outputs.site == 'true'
         run: bash .github/scripts/fetch-tiles.sh
       # A shared runner is slower than a desk: a scenario that misses a short wait gets one more try, and the
-      # report counts it as flaky. Every failed try leaves its trace in test-results/.
+      # report counts it as flaky. Failed and second tries leave their evidence in test-results/.
       - if: steps.scope.outputs.site == 'true'
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/scenarios.json
@@ -121,7 +121,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: traces-${{ matrix.size }}
-          path: test-results/**/trace.zip
+          path: test-results/
           retention-days: 7
           if-no-files-found: ignore
       - if: ${{ !cancelled() && steps.scope.outputs.site == 'true' }}
