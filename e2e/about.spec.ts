@@ -37,6 +37,20 @@ test("opens at « Comment ça marche » from its address", async ({ page }) => {
   await expect(how).toBeInViewport();
 });
 
+test("moves to « Comment ça marche » from the menu, À propos being open", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/about");
+  const how = page.getByRole("heading", { name: fr.about.how.title });
+  // The second time, the address already names the part.
+  for (let press = 0; press < 2; press += 1) {
+    await page.getByRole("main").evaluate((main) => main.scrollTo(0, main.scrollHeight));
+    await expect(how).not.toBeInViewport();
+    await page.getByRole("link", { name: fr.menu.howToContribute }).click();
+    await expect(how).toBeFocused();
+    await expect(how).toBeInViewport();
+  }
+});
+
 test("shows the map in the colours of the theme", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/about");
