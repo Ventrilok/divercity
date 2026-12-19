@@ -134,10 +134,12 @@ export function useSitesOnMap(
     footCard: place.footCard,
     /** A site's form is open: no pin can be started meanwhile. */
     formOpen: form !== null,
+    /** A site chosen in the search. */
+    showAround: view.showAround,
     /** Closes the open sheet, as a tap on the map does, and shows the whole lake. */
     showLake: (bounds: Bounds) => {
       mapProps.onMapTap();
-      view.fit(bounds);
+      view.showExtent(bounds);
     },
     onMeasureStart: () => {
       board.fold();
