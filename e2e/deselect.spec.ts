@@ -78,8 +78,8 @@ test("keeps the form open when the map is touched", async ({ browser, testPins }
     // The touch started a reading: the form must still be there once its depth is shown.
     const depth = page.locator(".depth-readout .depth-readout-value");
     await expect(depth).toHaveCount(1);
-    // A phone hides the depth label while a form is open.
-    await expect(depth).toBeVisible({ visible: size !== "phone" });
+    // Below the map, an open form takes the place of the depth label.
+    await expect(depth).toBeVisible({ visible: panelBeside(size) });
     await expect(page.locator(".pin-editor")).toBeVisible();
   } finally {
     await diver.close();

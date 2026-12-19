@@ -459,7 +459,8 @@ test("asks to finish a site's form before a pin opens", async ({
     await notPinShown();
     expect(await page.evaluate(() => Reflect.get(window, "shared"))).toBeUndefined();
 
-    await pinMarkerOf(page, pinName).click();
+    // With the keyboard: on a phone's short map, the notice lies over the pin.
+    await pinMarkerOf(page, pinName).press("Enter");
     await notPinShown();
   } finally {
     await diver.close();

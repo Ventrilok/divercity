@@ -50,11 +50,9 @@
   color: var(--on-label-muted);
 }
 
-/* A phone has no room for it beside an open sheet or form. */
-@media (max-width: 767px) {
-  .app-body:has(.pins-panel) .depth-readout {
-    display: none;
-  }
+/* Above an open sheet or form, the map has no room for it. */
+.app-body[data-panel="below"]:has(.pins-panel) .depth-readout {
+  display: none;
 }
 
 /* The measure's card holds the readout and the measure, which lose their own card. */
