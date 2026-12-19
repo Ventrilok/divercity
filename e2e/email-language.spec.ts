@@ -3,6 +3,7 @@ import { de } from "../src/i18n/de";
 import { fr } from "../src/i18n/fr";
 import { newDiver } from "./divers";
 import { emailSubjectFor } from "./mailpit";
+import { pressSignUp } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
@@ -22,7 +23,7 @@ test("sends the code and the new password e-mails in the language of the site", 
   await page.getByLabel(de.signUp.passwordAgain).fill(diver.password);
   const create = page.getByRole("button", { name: de.signUp.submit });
   await expect(create).toBeEnabled({ timeout: 20_000 });
-  await create.click();
+  await pressSignUp(create);
   await expect(page.getByText(de.code.sent(diver.email))).toBeVisible();
   expect(await emailSubjectFor(diver.email)).toBe("Ihr Code für DiverCity");
 
