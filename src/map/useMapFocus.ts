@@ -1,10 +1,13 @@
 import { useEffect, type RefObject } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
+import type { Bounds } from "../lib/bounds";
 import { cardLiftPx } from "./card-lift";
+import { fitPaddingPx } from "./fit-padding";
 
 /**
  * A request to centre the map on a point; each new request moves the map, even to the same point. `instant` moves
  * it at once, with no easing; `minZoom` zooms in to it if the map is further out, `zoom` shows it at that zoom.
+ * `fit` shows this whole extent instead of centring on the point.
  */
 export type MapFocus = {
   point: { lat: number; lon: number };
@@ -12,6 +15,7 @@ export type MapFocus = {
   instant?: boolean;
   minZoom?: number;
   zoom?: number;
+  fit?: Bounds;
 };
 
 /** `ready` once the map has loaded; `roomBelow` when a card will hang under the point. */
@@ -30,6 +34,15 @@ export function useMapFocus(
   useEffect(() => {
     const map = mapRef.current;
     if (!focus || !ready || !map) return;
+    if (focus.fit) {
+      const { west, south, east, north } = focus.fit;
+      // The sheet just closed left its room to the map, which would only take it after the move.
+      map.resize();
+      const padding = fitPaddingPx(map.getContainer().clientHeight);
+      // Flat, as a tilted map would cut the extent.
+      map.fitBounds([west, south, east, north], { padding, pitch: 0, linear: true });
+      return onFocused();
+    }
     const lift = roomBelow ? cardLiftPx(map.getContainer().clientHeight) : 0;
     map.easeTo({
       center: [focus.point.lon, focus.point.lat],

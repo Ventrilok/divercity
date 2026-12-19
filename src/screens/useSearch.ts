@@ -1,14 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type RefObject } from "react";
+import type { Lake } from "../data/lake-row";
 import type { Site } from "../data/site-row";
+import type { Bounds } from "../lib/bounds";
 import { SCREEN_PATHS } from "../lib/routes";
 import { navigate } from "../links/useScreen";
 import type { PinsLoad } from "../pins/usePins";
 import type { PinsBoard } from "../pins/usePinsPanel";
 import type { SearchSource } from "../search/SearchField";
+import { lakeResults } from "./lake-results";
 import { pinResults, type MapChoice } from "./pin-results";
 
 /** What the top bar searches, and the result chosen: a request the map screen takes once it shows. */
-export function useSearch(load: PinsLoad, sites: readonly Site[]) {
+export function useSearch(load: PinsLoad, sites: readonly Site[], lakes: readonly Lake[]) {
   const [choice, setChoice] = useState<MapChoice | null>(null);
   const choose = (chosen: MapChoice) => {
     setChoice(chosen);
@@ -16,7 +19,10 @@ export function useSearch(load: PinsLoad, sites: readonly Site[]) {
   };
   const source: SearchSource = {
     status: load.status,
-    find: (query) => (load.status === "loaded" ? pinResults(load.pins, sites, query, choose) : []),
+    find: (query) => [
+      ...lakeResults(lakes, query, choose),
+      ...(load.status === "loaded" ? pinResults(load.pins, sites, query, choose) : []),
+    ],
   };
   return { source, request: { choice, onChosen: () => setChoice(null) } };
 }
@@ -28,12 +34,19 @@ const FOUND_PIN_ZOOM = 18;
 export function useMapChoice(
   { choice, onChosen }: ReturnType<typeof useSearch>["request"],
   board: PinsBoard,
-  siteFormOpen: boolean,
+  onMap: { formOpen: boolean; showLake: (bounds: Bounds) => void },
+  mapTitle: RefObject<HTMLElement | null>,
 ): void {
-  const formOpen = siteFormOpen || board.placing || board.panel.form !== null;
+  const formOpen = onMap.formOpen || board.placing || board.panel.form !== null;
   useEffect(() => {
     if (!choice) return;
-    if (!formOpen) board.selectPin(choice.pin, FOUND_PIN_ZOOM);
+    if (!formOpen) {
+      if (choice.kind === "lake") {
+        onMap.showLake(choice.bounds);
+        // No sheet takes the keyboard: left in the field, a tablet's on-screen one would cover the lake.
+        mapTitle.current?.focus();
+      } else board.selectPin(choice.pin, FOUND_PIN_ZOOM);
+    }
     choice.settle(!formOpen);
     onChosen();
     // Only a new choice acts: the callbacks change at each render.

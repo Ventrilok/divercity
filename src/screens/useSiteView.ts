@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Pin } from "../data/pin-row";
 import type { Site } from "../data/site-row";
+import type { Bounds } from "../lib/bounds";
 import type { Wgs84 } from "../lib/coords";
 import { NEAR_FROM_ZOOM } from "../map/site";
 import type { MapFocus } from "../map/useMapFocus";
@@ -9,6 +10,11 @@ import type { SitePanel } from "../sites/useSitePanel";
 
 /** What showed when « Un site » was chosen, for « Annuler »: a pin's sheet, and the fold of a site's. */
 type Before = { pin: Pin | null; folded: boolean };
+
+const centreOf = ({ west, south, east, north }: Bounds): Wgs84 => ({
+  lat: (south + north) / 2,
+  lon: (west + east) / 2,
+});
 
 /**
  * Around a site's sheet and form, as around a pin's: the map comes to the chosen site, the panel folds or unfolds as
@@ -40,6 +46,8 @@ export function useSiteView(board: PinsBoard, panel: SitePanel) {
       moveTo(site.entry, false, NEAR_FROM_ZOOM);
       setFolded(!sheetUnfolded);
     },
+    fit: (fit: Bounds) =>
+      setFocus((current) => ({ point: centreOf(fit), key: (current?.key ?? 0) + 1, fit })),
     add: () => {
       setBefore({ pin: board.panel.sheet?.pin ?? null, folded });
       board.deselect();

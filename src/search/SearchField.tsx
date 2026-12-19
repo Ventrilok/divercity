@@ -11,11 +11,12 @@ export type SearchSource = {
   find: (query: string) => SearchResult[];
 };
 
-/** Why the list is empty, or nothing when it is not. */
+/** Why the list is empty, or nothing when it is not: lakes are found while the pins load. */
 function messageOf(status: SearchSource["status"], found: number): string {
+  if (found > 0) return "";
   if (status === "loading") return text.search.loading;
   if (status === "failed") return text.pins.loadFailed;
-  return found === 0 ? text.search.none : "";
+  return text.search.none;
 }
 
 /** What is typed, the results it finds while the list is open, and the one the arrows are on. */
