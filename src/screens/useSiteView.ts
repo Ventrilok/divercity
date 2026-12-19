@@ -13,6 +13,11 @@ import type { SitePanel } from "../sites/useSitePanel";
 /** What showed when « Un site » was chosen, for « Annuler »: a pin's sheet, and the fold of a site's. */
 type Before = { pin: Pin | null; folded: boolean };
 
+const centreOf = ({ west, south, east, north }: Bounds): Wgs84 => ({
+  lat: (south + north) / 2,
+  lon: (west + east) / 2,
+});
+
 /**
  * Around a site's sheet and form, as around a pin's: the map comes to the chosen site, the panel folds or unfolds as
  * for a pin, and « Annuler » on a new site brings back the sheet that showed before.
@@ -46,6 +51,7 @@ export function useSiteView(board: PinsBoard, panel: SitePanel) {
     choose: (site: Site) => open(site),
     /** Found in the search: the map shows the whole area its pins may lie in. */
     showAround: (site: Site) => open(site, boundsAround(site.entry, SITE_RADIUS_M)),
+    showExtent: (extent: Bounds) => moveTo({ point: centreOf(extent), extent }),
     add: () => {
       setBefore({ pin: board.panel.sheet?.pin ?? null, folded });
       board.deselect();

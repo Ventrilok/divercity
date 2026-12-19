@@ -1,5 +1,6 @@
 import type { Pin } from "../data/pin-row";
 import type { Site } from "../data/site-row";
+import type { Bounds } from "../lib/bounds";
 import { searchNames } from "../lib/search-names";
 import { PinBadge } from "../pins/PinBadge";
 import type { SearchResult } from "../search/SearchList";
@@ -7,7 +8,7 @@ import { depthText } from "../ui/depth-text";
 
 /** A search result chosen, for the map to open. */
 export type MapChoice = { settle: (opened: boolean) => void } & (
-  { kind: "pin"; pin: Pin } | { kind: "site"; site: Site }
+  { kind: "lake"; bounds: Bounds } | { kind: "site"; site: Site } | { kind: "pin"; pin: Pin }
 );
 
 /** The pins whose name holds the text; their site and depth tell apart those of the same name. */

@@ -11,7 +11,7 @@ export type SearchSource = {
   find: (query: string) => SearchResult[];
 };
 
-/** Why the list is empty, or nothing when it is not: a site may be found while the pins load. */
+/** Why the list is empty, or nothing when it is not: lakes and sites are found while the pins load. */
 function messageOf(status: SearchSource["status"], found: number): string {
   if (found > 0) return "";
   if (status === "loading") return text.search.loading;

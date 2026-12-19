@@ -2,11 +2,13 @@ import { useEffect, type RefObject } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import type { Bounds } from "../lib/bounds";
 import { cardLiftPx, footCardLiftPx } from "./card-lift";
+import { fitPaddingPx } from "./fit-padding";
 
 /**
  * A request to centre the map on a point; each new request moves the map, even to the same point. `instant` moves
  * it at once, with no easing; `minZoom` zooms in to it if the map is further out, `zoom` shows it at that zoom. `fit`
  * shows these bounds instead of the point, as large as the map and its cards allow, but never further out than `minZoom`.
+ * `extent` shows this whole extent instead, flat and clear of the controls, with no card.
  */
 export type MapFocus = {
   point: { lat: number; lon: number };
@@ -15,6 +17,7 @@ export type MapFocus = {
   minZoom?: number;
   zoom?: number;
   fit?: Bounds;
+  extent?: Bounds;
 };
 
 /** `ready` once the map has loaded; `roomBelow` when a card will hang under the point, `footCard` at the map's foot. */
@@ -56,6 +59,15 @@ export function useMapFocus(
   useEffect(() => {
     const map = mapRef.current;
     if (!focus || !state.ready || !map) return;
+    if (focus.extent) {
+      const { west, south, east, north } = focus.extent;
+      // The sheet just closed left its room to the map, which would only take it after the move.
+      map.resize();
+      const padding = fitPaddingPx(map.getContainer().clientHeight);
+      // Flat, as a tilted map would cut the extent.
+      map.fitBounds([west, south, east, north], { padding, pitch: 0, linear: true });
+      return onFocused();
+    }
     const lift = liftOf(map, focus, state);
     map.easeTo({
       ...cameraOf(map, focus, lift),
