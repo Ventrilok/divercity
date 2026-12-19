@@ -110,77 +110,9 @@
   text-align: center;
 }
 
-/* Narrow */
-.side-menu[data-expanded="false"] {
-  align-items: center;
-  width: 76px;
-  padding: 16px 0;
-}
-
-.side-menu[data-expanded="false"] .side-menu-site {
-  justify-content: center;
-  box-sizing: border-box;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface);
-}
-
-.side-menu[data-expanded="false"] .side-menu-site-icon {
-  background: transparent;
-  color: var(--text);
-}
-
-.side-menu[data-expanded="false"] .side-menu-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.side-menu[data-expanded="false"] .side-menu-list {
-  align-items: center;
-  gap: 10px;
-}
-
-.side-menu[data-expanded="false"] .side-menu-foot {
-  border-top: 0;
-}
-
-.side-menu[data-expanded="false"] .side-menu-entry {
-  position: relative;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border-radius: 50%;
-  background: var(--surface-soft);
-}
-
-.side-menu[data-expanded="false"] .side-menu-entry[aria-current="page"] {
-  background: var(--inverse);
-}
-
-.side-menu[data-expanded="false"] .side-menu-toggle {
-  background: transparent;
-}
-
-.side-menu[data-expanded="false"] .side-menu-count {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 11px;
-  font-weight: 600;
+/* Open over a tablet's page: 248 px wide, it takes the narrow menu's 76 px. Above all the map holds. */
+.side-menu[data-over="true"] {
+  z-index: 4;
+  margin-right: -172px;
+  box-shadow: var(--shadow-popover);
 }
