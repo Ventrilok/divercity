@@ -5,7 +5,7 @@
 @media (min-width: 768px) {
   /* On the map's left edge beside the wide menu: its 248 px and the two gaps, less the bar's own. The name gives that
      room back last, after the pseudonym. */
-  .app:has(.side-menu[data-expanded="true"]) .app-name {
+  .app:has(.side-menu[data-expanded="true"][data-over="false"]) .app-name {
     flex: 0 1 252px;
     min-width: max-content;
   }
@@ -92,10 +92,10 @@
   outline-offset: 2px;
 }
 
-/* Over the map and all it holds; as wide as the field, and readable under the narrowest one. */
+/* Over the map, all it holds and the tablet's open menu; as wide as the field, and readable under the narrowest one. */
 .search-drop {
   position: absolute;
-  z-index: 4;
+  z-index: 5;
   top: 100%;
   left: 0;
   box-sizing: border-box;

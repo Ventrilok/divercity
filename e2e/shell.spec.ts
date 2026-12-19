@@ -33,19 +33,22 @@ test("lays the map on the grey page as a rounded surface, at every size", async 
 const menuOf = (page: Page) => page.getByRole("navigation", { name: fr.menu.label });
 const widthOf = async (page: Page) => (await menuOf(page).boundingBox())?.width;
 
-test("opens the menu wide from 1200 px and narrow below, until the diver chooses", async ({
-  page,
-}) => {
+const expandOf = (page: Page) => menuOf(page).getByRole("button", { name: fr.menu.expand });
+const collapseOf = (page: Page) => menuOf(page).getByRole("button", { name: fr.menu.collapse });
+
+test("opens the menu wide from 1200 px, until the diver chooses", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 800 });
   await page.goto("/map");
   await expect.poll(() => widthOf(page)).toBe(248);
+  await collapseOf(page).click();
+  await expect.poll(() => widthOf(page)).toBe(76);
+  await page.reload();
+  await expect(expandOf(page)).toBeVisible();
+  await expandOf(page).click();
+  await page.reload();
+  await expect(collapseOf(page)).toBeVisible();
   await page.setViewportSize({ width: 1199, height: 800 });
   await expect.poll(() => widthOf(page)).toBe(76);
-  await menuOf(page).getByRole("button", { name: fr.menu.expand }).click();
-  await expect.poll(() => widthOf(page)).toBe(248);
-  await page.reload();
-  await expect(menuOf(page).getByRole("button", { name: fr.menu.collapse })).toBeVisible();
-  await expect.poll(() => widthOf(page)).toBe(248);
   await page.setViewportSize({ width: 767, height: 800 });
   await expect(page.locator(".side-menu")).toBeHidden();
 });

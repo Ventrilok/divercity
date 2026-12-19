@@ -16,17 +16,17 @@ test("shows a picture of the map beside the account forms on a wide page", async
   await expect(page.getByRole("heading", { name: fr.forgot.title })).toBeVisible();
 });
 
-test("never drops the picture under the form beside the wide menu", async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 800 });
+test("never drops the picture under the form beside the menu", async ({ page }) => {
   await page.goto("/sign-in");
-  await page.getByRole("button", { name: fr.menu.expand }).click();
-  await expect(page.getByRole("button", { name: fr.menu.collapse })).toBeVisible();
   const form = page.locator(".auth-page-form");
   const picture = page.locator(".auth-page-picture");
-  for (const width of [900, 1024, 1104, 1159, 1160, 1280]) {
+  // The menu is narrow below 1200 px and wide from there: the page is at its tightest right after each change.
+  for (const width of [900, 987, 988, 1199, 1200, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    if (width === 1280) await expect(picture).toBeVisible();
-    if (!(await picture.isVisible())) continue;
+    const toggle = width < 1200 ? fr.menu.expand : fr.menu.collapse;
+    await expect(page.getByRole("button", { name: toggle })).toBeVisible();
+    await expect(picture).toBeVisible({ visible: width >= 988 });
+    if (width < 988) continue;
     expect((await picture.boundingBox())?.y, `at ${width} px`).toBe((await form.boundingBox())?.y);
   }
 });

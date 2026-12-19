@@ -41,10 +41,12 @@
 
 .side-menu[data-expanded="false"] .side-menu-entry {
   position: relative;
-  justify-content: center;
+  anchor-name: --menu-entry;
+  anchor-scope: --menu-entry;
   width: 48px;
   height: 48px;
-  padding: 0;
+  /* The 20 px icon in the middle, and the label placed from it. */
+  padding: 0 14px;
   border-radius: 50%;
   background: var(--surface-soft);
 }
@@ -71,4 +73,32 @@
   color: var(--on-accent);
   font-size: 11px;
   font-weight: 600;
+}
+
+/* Under the mouse or the keyboard, the icon's name right of the menu. Fixed, so that the menu does not cut it, and
+   anchored, so that it follows the menu's scroll; without anchors it only stands right in a menu not scrolled. */
+.side-menu[data-expanded="false"] .side-menu-entry:is(:hover, :focus-visible) .side-menu-label {
+  position: fixed;
+  z-index: 4;
+  left: calc(anchor(left) + 14px);
+  align-self: anchor-center;
+  width: auto;
+  height: auto;
+  margin-left: 52px;
+  padding: 6px 10px;
+  clip-path: none;
+  border-radius: 8px;
+  background: var(--inverse);
+  color: var(--on-inverse);
+  font-size: 13px;
+  font-weight: 500;
+  pointer-events: none;
+  position-anchor: --menu-entry;
+}
+
+/* A finger leaves :hover behind it. */
+@media (hover: none) {
+  .side-menu[data-expanded="false"] .side-menu-entry:not(:focus-visible) .side-menu-label {
+    clip-path: inset(50%);
+  }
 }

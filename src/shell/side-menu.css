@@ -109,3 +109,10 @@
   font-size: 12px;
   text-align: center;
 }
+
+/* Open over a tablet's page: 248 px wide, it takes the narrow menu's 76 px. Above all the map holds. */
+.side-menu[data-over="true"] {
+  z-index: 4;
+  margin-right: -172px;
+  box-shadow: var(--shadow-popover);
+}
