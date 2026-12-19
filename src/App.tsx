@@ -20,6 +20,8 @@ import { PlainScreen } from "./screens/PlainScreen";
 import { PrivacyScreen } from "./screens/PrivacyScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
 import { TermsScreen } from "./screens/TermsScreen";
+import { useSearch } from "./screens/useSearch";
+import { SearchField } from "./search/SearchField";
 import { AppHeader } from "./shell/AppHeader";
 import { MainNav } from "./shell/MainNav";
 import { PhoneMenu } from "./shell/PhoneMenu";
@@ -74,17 +76,19 @@ function CurrentScreen({ screen, map, pins, profile, linkExpired, pinCount }: Cu
 }
 
 type HeaderProps = {
+  search: ReactNode;
   screen: Screen | null;
   account: Account | null | undefined;
   passwordRecovery: boolean;
   displayName: string | null;
 };
 
-function Header({ screen, account, passwordRecovery, displayName }: HeaderProps) {
+function Header({ search, screen, account, passwordRecovery, displayName }: HeaderProps) {
   useAccountLanguage(account);
   useAccountCoordinateFormat(account);
   return (
     <AppHeader
+      search={search}
       nav={<MainNav screen={screen} />}
       theme={<ThemeButton />}
       onChooseLanguage={(language) => {
@@ -105,6 +109,13 @@ function Header({ screen, account, passwordRecovery, displayName }: HeaderProps)
   );
 }
 
+/** The expired link's message belongs to the sign-in page it opened: once the diver leaves it, it is gone. */
+function useExpiredLink(linkExpired: boolean, screen: Screen | null): boolean {
+  const [shown, setShown] = useState(linkExpired);
+  if (shown && screen !== "signIn") setShown(false);
+  return shown;
+}
+
 // The pins, the last map view and the account live here, above the screens, so changing screen loses none of them.
 export function App({ linkExpired, passwordRecovery }: AppProps) {
   // Every screen reads its text while drawing: a new language draws the whole tree again.
@@ -113,17 +124,17 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
   const [link] = useState(() => readMapLink(window.location.search));
   const sites = useSites();
   const board = usePinsPanel(link.pinId, sites);
+  const search = useSearch(board.load, sites.sites);
   const lakes = useLakes();
   const [view, setView] = useState<LinkedView | null>(null);
   const pinCount = board.load.status === "loaded" ? board.load.pins.length : null;
   const { account, displayName, setDisplayName } = useAccount();
-  // The expired link's message belongs to the sign-in page it opened: once the diver leaves it, it is gone.
-  const [expiredShown, setExpiredShown] = useState(linkExpired);
-  if (expiredShown && screen !== "signIn") setExpiredShown(false);
+  const expiredShown = useExpiredLink(linkExpired, screen);
 
   return (
     <div className="app">
       <Header
+        search={<SearchField source={search.source} />}
         screen={screen}
         account={account}
         passwordRecovery={passwordRecovery}
@@ -143,6 +154,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
               savedLayer={account?.mapView ?? null}
               view={view}
               onViewChange={setView}
+              {...search.request}
             />
           }
           pins={<PinsScreen board={board} lakes={lakes} sites={sites.sites} />}

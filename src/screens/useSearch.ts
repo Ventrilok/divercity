@@ -1,0 +1,41 @@
+import { useEffect, useState } from "react";
+import type { Site } from "../data/site-row";
+import { SCREEN_PATHS } from "../lib/routes";
+import { navigate } from "../links/useScreen";
+import type { PinsLoad } from "../pins/usePins";
+import type { PinsBoard } from "../pins/usePinsPanel";
+import type { SearchSource } from "../search/SearchField";
+import { pinResults, type MapChoice } from "./pin-results";
+
+/** What the top bar searches, and the result chosen: a request the map screen takes once it shows. */
+export function useSearch(load: PinsLoad, sites: readonly Site[]) {
+  const [choice, setChoice] = useState<MapChoice | null>(null);
+  const choose = (chosen: MapChoice) => {
+    setChoice(chosen);
+    navigate(SCREEN_PATHS.map);
+  };
+  const source: SearchSource = {
+    status: load.status,
+    find: (query) => (load.status === "loaded" ? pinResults(load.pins, sites, query, choose) : []),
+  };
+  return { source, request: { choice, onChosen: () => setChoice(null) } };
+}
+
+/** The zoom at which the map shows a pin found: close enough that no other pin hides it. */
+const FOUND_PIN_ZOOM = 18;
+
+/** Opens a choice on the map, unless a form is in progress: the search then says to finish it, and nothing moves. */
+export function useMapChoice(
+  { choice, onChosen }: ReturnType<typeof useSearch>["request"],
+  board: PinsBoard,
+  siteFormOpen: boolean,
+): void {
+  const formOpen = siteFormOpen || board.placing || board.panel.form !== null;
+  useEffect(() => {
+    if (!choice) return;
+    if (!formOpen) board.selectPin(choice.pin, FOUND_PIN_ZOOM);
+    choice.settle(!formOpen);
+    onChosen();
+    // Only a new choice acts: the callbacks change at each render.
+  }, [choice]);
+}
