@@ -32,7 +32,7 @@ const resultsOf = (page: Page) => page.locator(".search").getByRole("option");
 const messageOf = (page: Page, text: string) =>
   page.getByRole("banner").getByRole("status").filter({ hasText: text });
 const sheetTitle = (page: Page, name: string) =>
-  page.locator(".site-sheet, .site-summary").getByRole("heading", { level: 3, name });
+  page.locator(".site-sheet, .site-summary").getByRole("heading", { level: 3, name, exact: true });
 
 /** Types in the field, behind the magnifying glass on a phone. */
 async function search(page: Page, query: string) {
@@ -54,7 +54,9 @@ async function kmAround(page: Page, entry: Lv95) {
   const zoom = Number(params.get("zoom"));
   const centre = { lat: Number(params.get("lat")), lon: Number(params.get("lon")) };
   const map = await mapBox(page);
-  const foot = await page.locator(".site-summary").boundingBox();
+  // Only a phone shows the short card at the foot of the map.
+  const summary = page.locator(".site-summary");
+  const foot = (await summary.isVisible()) ? await summary.boundingBox() : null;
   const at = (e: number, n: number) =>
     screenPositionInView({ e: entry.e + e, n: entry.n + n }, map, { centre, zoom });
   expect(zoom).toBeGreaterThanOrEqual(NEAR_FROM_ZOOM);
