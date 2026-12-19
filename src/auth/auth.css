@@ -5,27 +5,17 @@ a.account-button {
   text-decoration: none;
 }
 
-/* Signed in: a pale disc with the initials in a 44 px target, then (from 600 px) the pseudonym. The initials come from the
-   attribute so the button's text stays the pseudonym alone. */
+/* Signed in, on a phone: a pale disc with the initials in a 44 px target. The initials come from the attribute so the
+   button's text stays the pseudonym alone, for screen readers. */
 .account-button[data-initials] {
   display: flex;
-  /* It gives way to the header's other buttons: the pseudonym is cut, never the header cut off. */
-  flex: 0 1 auto;
+  flex: none;
   align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  min-width: 44px;
-  max-width: 16rem;
+  width: 44px;
   height: 44px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  overflow: hidden;
   color: var(--text);
-  font: inherit;
-  font-size: 14px;
-  white-space: nowrap;
-  cursor: pointer;
+  font-size: 0;
 }
 
 .account-button[data-initials]::before {
@@ -42,15 +32,6 @@ a.account-button {
   background: var(--accent-softer);
   font-size: 12px;
   font-weight: 600;
-}
-
-/* Below 768 px the account is a 44 px disc: the initials. */
-@media (max-width: 767.98px) {
-  .account-button[data-initials] {
-    width: 44px;
-    overflow: hidden;
-    font-size: 0;
-  }
 }
 
 /* « Se connecter » is a person while the bar has no room for its words beside the search. */
@@ -78,28 +59,15 @@ a.account-button {
   }
 }
 
-/* From 768 px the header's controls are white pills on the page's grey; « Se connecter » is plain text. */
+/* From 768 px the side menu has the profile, and « Se connecter » ends the header. */
 @media (min-width: 768px) {
   .account-button[data-initials] {
-    padding-right: 14px;
-    border-radius: 22px;
-    background: var(--surface);
+    display: none;
   }
 
-  .account-button[data-initials]::before {
-    margin-right: 0;
+  .app-header .account-button {
+    margin-left: auto;
   }
-
-  .app-header .account-button.button-secondary {
-    background: transparent;
-  }
-}
-
-/* The ellipsis needs a block of its own: it does not apply to loose text inside a flex container. */
-.account-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .account-button:focus-visible,

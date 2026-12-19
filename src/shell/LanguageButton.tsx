@@ -1,12 +1,12 @@
 import { useId, useRef } from "react";
-import { LANGUAGE_CODES, type Language } from "../i18n/languages";
+import { LANGUAGE_CODES, LANGUAGE_DETAILS, type Language } from "../i18n/languages";
 import { text, useLanguage } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import { LanguageChoice } from "./LanguageChoice";
 import "./language-menu.css";
 
-// A native popover: Escape closes it and gives the focus back to the button. A list under the button from 768 px,
-// a sheet at the bottom of the screen below.
+// A native popover: Escape closes it and gives the focus back to the button. A list above the button from
+// 768 px, a sheet at the bottom of the screen below.
 export function LanguageButton({ onChoose }: { onChoose: (language: Language) => void }) {
   const menuId = useId();
   const headingId = useId();
@@ -20,12 +20,12 @@ export function LanguageButton({ onChoose }: { onChoose: (language: Language) =>
     <div className="language">
       <button
         type="button"
-        className="language-button button-secondary"
+        className="language-button"
         aria-label={text.language.label}
         popoverTarget={menuId}
       >
         <Icon name="globe" className="language-globe" />
-        {text.language.button}
+        <span className="language-name">{LANGUAGE_DETAILS[current].name}</span>
         <Icon name="chevronDown" className="language-chevron" />
       </button>
       <div ref={menu} id={menuId} popover="auto" className="language-menu">

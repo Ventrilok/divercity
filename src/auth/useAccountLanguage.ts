@@ -10,7 +10,7 @@ export function useAccountLanguage(account: Account | null | undefined): void {
   const current = useLanguage();
   const userId = account?.userId;
   const saved = account?.language ?? null;
-  // Once per account: later changes come from the top bar picker, which saves them itself. Running again on every
+  // Once per account: later changes come from the picker, which saves them itself. Running again on every
   // session update could bring back a language older than the one just picked.
   useEffect(() => {
     if (!userId) return;

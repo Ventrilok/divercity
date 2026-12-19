@@ -5,7 +5,7 @@ import { Link } from "../links/Link";
 
 type ProfileLinkProps = { screen: Screen | null; displayName: string | null };
 
-/** The header's way to the profile of a signed-in diver: the pseudonym, behind its initials on a phone. */
+/** The phone header's way to the profile of a signed-in diver: the initials, named by the pseudonym. */
 export function ProfileLink({ screen, displayName }: ProfileLinkProps) {
   // Until the pseudonym is read, or if it cannot be, the link still has a name.
   const label = displayName ?? text.account.title;
@@ -17,7 +17,7 @@ export function ProfileLink({ screen, displayName }: ProfileLinkProps) {
       data-initials={initials(displayName)}
       current={screen === "profile"}
     >
-      <span className="account-name">{label}</span>
+      {label}
     </Link>
   );
 }

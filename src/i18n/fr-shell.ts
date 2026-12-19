@@ -1,7 +1,6 @@
 export const frShell = {
   language: {
-    button: "FR",
-    label: "Langue\u00a0: FR",
+    label: "Langue\u00a0: Français",
     heading: "Langue",
     close: "Fermer la liste des langues",
     // Each language's name in the interface's language, under its own name.
@@ -20,6 +19,7 @@ export const frShell = {
     map: "Carte",
     me: "Moi",
     howToContribute: "Comment contribuer",
+    information: "Informations",
     collapse: "Réduire le menu",
     expand: "Étendre le menu",
   },

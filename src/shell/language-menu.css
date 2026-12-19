@@ -1,3 +1,17 @@
+/* One button in the menu, one in the phone's header: each list keeps to its own. */
+.language {
+  anchor-scope: --language;
+}
+
+.language-button {
+  anchor-name: --language;
+}
+
+.language-chevron {
+  width: 14px;
+  height: 14px;
+}
+
 /* Below 768 px the languages open as a sheet at the bottom of the screen, the page dimmed behind. */
 .language-menu {
   box-sizing: border-box;
@@ -65,16 +79,17 @@
   outline-offset: 2px;
 }
 
-/* From 768 px, a list under the button. */
+/* From 768 px, a list above the button, or below it in a low window that has more room there. */
 @media (min-width: 768px) {
   .language-menu {
     position-anchor: --language;
+    position-area: top span-right;
+    position-try: most-height flip-block;
     inset: auto;
-    top: anchor(bottom);
-    right: anchor(right);
     width: 280px;
-    max-height: 70vh;
-    margin: 4px 0 0;
+    /* Of the room between the button and the window's edge. */
+    max-height: calc(100% - 8px);
+    margin: 4px 0;
     padding: 8px;
     border: 1px solid var(--line);
     border-radius: 16px;

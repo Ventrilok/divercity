@@ -2,8 +2,7 @@ import type { frShell } from "./fr-shell";
 
 export const deShell: typeof frShell = {
   language: {
-    button: "DE",
-    label: "Sprache: DE",
+    label: "Sprache: Deutsch",
     heading: "Sprache",
     close: "Sprachliste schliessen",
     // Each language's name in German, under its own name.
@@ -22,6 +21,7 @@ export const deShell: typeof frShell = {
     map: "Karte",
     me: "Ich",
     howToContribute: "Mitmachen",
+    information: "Informationen",
     collapse: "Menü einklappen",
     expand: "Menü ausklappen",
   },

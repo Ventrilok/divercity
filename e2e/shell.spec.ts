@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
+import { themeSelectOf } from "./menu";
 import { viewAt, viewLink } from "./pointer";
 import { MEASURE } from "./spots";
 import { chooseView } from "./views";
@@ -13,13 +14,13 @@ const styleOf = (
 test("links to Contact and À propos from 768 px, marking the page shown", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 800 });
   await page.goto("/map");
-  const nav = page.getByRole("navigation", { name: fr.nav.label });
+  const nav = menuOf(page);
   await nav.getByRole("link", { name: "Contact" }).click();
   await expect(page.getByRole("heading", { name: "Contact" })).toBeFocused();
   await expect(nav.getByRole("link", { name: "Contact" })).toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("link", { name: "À propos" })).not.toHaveAttribute("aria-current");
-  await page.setViewportSize({ width: 767, height: 800 });
-  await expect(nav).toBeHidden();
+  await nav.getByRole("link", { name: "À propos" }).click();
+  await expect(nav.getByRole("link", { name: "À propos" })).toHaveAttribute("aria-current", "page");
 });
 
 test("lays the map on the grey page as a rounded surface, at every size", async ({ page }) => {
@@ -126,7 +127,7 @@ test("keeps the menu in place while a long page scrolls", async ({ page }) => {
 test("keeps the pages and the theme in the ☰ menu below 768 px", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/map");
-  await expect(page.getByRole("button", { name: /^Thème/ })).toBeHidden();
+  await expect(themeSelectOf(page)).toBeHidden();
   const menuButton = page.getByRole("button", { name: fr.phoneMenu.button });
   const about = page.getByRole("link", { name: "À propos" });
   const dark = page.getByRole("button", { name: fr.theme.choices.dark, exact: true });

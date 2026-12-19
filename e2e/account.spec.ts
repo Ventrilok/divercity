@@ -44,7 +44,6 @@ test("changes the pseudonym and keeps it after a reload", async ({ page }, testI
 
   await page.reload();
   await expectSignedInAs(page, name);
-  await expect(page.getByTitle(name)).toBeVisible();
   await expectProfileFitsAtEverySize(page);
 });
 
@@ -100,8 +99,8 @@ test("never shows « Se connecter » to a signed-in diver while the page loads",
   await signIn(page, diver);
   await page.addInitScript(() => {
     new MutationObserver(() => {
-      const seen = [...document.querySelectorAll("button")].some(
-        (button) => button.textContent === "Se connecter",
+      const seen = [...document.querySelectorAll("a, button")].some(
+        (control) => control.textContent === "Se connecter",
       );
       if (seen) document.documentElement.setAttribute("data-saw-sign-in", "true");
     }).observe(document, { childList: true, subtree: true, characterData: true });

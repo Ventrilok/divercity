@@ -9,24 +9,15 @@ import { Logo } from "./Logo";
 
 type AppHeaderProps = {
   search: ReactNode;
-  nav: ReactNode;
-  theme: ReactNode;
   account: ReactNode;
-  /** The ☰ menu, below 768 px. */
+  /** The ☰ menu, below 768 px: from there the side menu holds what it has, and the language. */
   phoneMenu: ReactNode;
-  /** The diver picks a language in the top bar. */
+  /** The diver picks a language, below 768 px. */
   onChooseLanguage: (language: Language) => void;
 };
 
 // The name leads back to the map, the home of the site until a home page is drawn.
-export function AppHeader({
-  search,
-  nav,
-  theme,
-  account,
-  phoneMenu,
-  onChooseLanguage,
-}: AppHeaderProps) {
+export function AppHeader({ search, account, phoneMenu, onChooseLanguage }: AppHeaderProps) {
   return (
     <header className="app-header">
       <h1 className="app-name">
@@ -36,8 +27,6 @@ export function AppHeader({
         </Link>
       </h1>
       {search}
-      {nav}
-      {theme}
       <LanguageButton onChoose={onChooseLanguage} />
       {account}
       {phoneMenu}

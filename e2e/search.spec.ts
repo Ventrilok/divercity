@@ -1,11 +1,11 @@
 import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
-import { newDiver, openAsDiver, sizeOf } from "./divers";
+import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { chosenPinOf, CLOSE_SHEET } from "./panel";
 import { chooseAdd, stillCentre } from "./placement";
 import { removePinAs } from "./pins-api";
-import { expectReadyAsDiver, signUp } from "./session";
+import { expectReadyAsDiver } from "./session";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -186,11 +186,7 @@ test("says that the pins load, then that they cannot be read", async ({ page }) 
 });
 
 test("lines up with the map beside the wide menu, and fits 768 px", async ({ page }, testInfo) => {
-  // 30 characters, the longest pseudonym; a diver of its own, as the shared ones keep theirs.
-  const size = sizeOf(testInfo);
-  test.skip(size === "phone", "From 768 px only");
-  const displayName = `${"W".repeat(16)}${size.slice(0, 1)}${Date.now()}`;
-  await signUp(page, { ...newDiver(`search-${size}`), displayName });
+  test.skip(sizeOf(testInfo) === "phone", "From 768 px only");
   await page.goto("/map");
   const boxOf = async (selector: string) => {
     const box = await page.locator(selector).boundingBox();
@@ -200,8 +196,8 @@ test("lines up with the map beside the wide menu, and fits 768 px", async ({ pag
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect.poll(async () => (await boxOf(".search")).x).toBe((await boxOf(".map-area")).x);
   const map = await boxOf(".map-area");
-  const account = await boxOf(".account-button");
-  expect(account.x + account.width).toBeCloseTo(map.x + map.width, 0);
+  const signIn = await boxOf(".account-button");
+  expect(signIn.x + signIn.width).toBeCloseTo(map.x + map.width, 0);
 
   await page.setViewportSize({ width: 768, height: 800 });
   for (const toggle of [fr.menu.expand, fr.menu.collapse]) {
@@ -223,7 +219,7 @@ test("opens over the whole bar of a phone, and closes by the arrow or Escape", a
   const field = await openSearch(page);
   await expect(field).toBeFocused();
   await expect(brand).toBeHidden();
-  await expect(page.locator(".language-button")).toBeHidden();
+  await expect(page.getByRole("button", { name: fr.language.label })).toBeHidden();
   expect((await page.locator(".search").boundingBox())?.width).toBeGreaterThanOrEqual(370);
 
   await field.fill("zzzz");

@@ -5,22 +5,6 @@
   padding: 16px 0;
 }
 
-.side-menu[data-expanded="false"] .side-menu-site {
-  justify-content: center;
-  box-sizing: border-box;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface);
-}
-
-.side-menu[data-expanded="false"] .side-menu-site-icon {
-  background: transparent;
-  color: var(--text);
-}
-
 .side-menu[data-expanded="false"] .side-menu-label {
   position: absolute;
   width: 1px;
@@ -36,7 +20,13 @@
 }
 
 .side-menu[data-expanded="false"] .side-menu-foot {
-  border-top: 0;
+  gap: 10px;
+}
+
+/* The icons already stand 10 px apart. */
+.side-menu[data-expanded="false"] .menu-group + .menu-group {
+  margin-top: 0;
+  padding-top: 10px;
 }
 
 .side-menu[data-expanded="false"] .side-menu-entry {
