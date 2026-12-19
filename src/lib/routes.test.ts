@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { fragmentId, homeRedirect, returnAddress, screenAt, signInAddress } from "./routes";
+import {
+  fragmentId,
+  homeRedirect,
+  returnAddress,
+  screenAt,
+  signInAddress,
+  sitePinsAddress,
+  siteIdIn,
+} from "./routes";
 
 describe("screenAt", () => {
   it.each([
@@ -52,6 +60,15 @@ describe("homeRedirect", () => {
   it("leaves every other address alone", () => {
     expect(homeRedirect({ pathname: "/contact", search: "", hash: "" })).toBeNull();
     expect(homeRedirect({ pathname: "/nulle-part", search: "?pin=abc", hash: "" })).toBeNull();
+  });
+});
+
+describe("sitePinsAddress", () => {
+  it("names the site whose pins the pins page lists", () => {
+    const address = sitePinsAddress("abc");
+    expect(address).toBe("/map/pins?site=abc");
+    expect(siteIdIn(new URL(address, "https://x.test").search)).toBe("abc");
+    expect(siteIdIn("")).toBeNull();
   });
 });
 

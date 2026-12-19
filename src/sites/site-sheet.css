@@ -1,6 +1,25 @@
-.site-sheet-count {
+.site-sheet-pins {
   font-size: 14px;
   color: var(--text-muted);
+}
+
+.site-sheet-pins a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Drawn only: a screen reader hears a link. */
+.site-sheet-pins a::after {
+  content: "→" / "";
+  margin-left: 6px;
+}
+
+.site-sheet-pins a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .site-sheet [role="alert"] {

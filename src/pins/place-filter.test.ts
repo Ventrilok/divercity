@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
-import { filterByPlace, NO_LAKE, sitesOfLake, type PlaceSite } from "./place-filter";
+import { filterByPlace, linkedPlace, NO_LAKE, sitesOfLake, type PlaceSite } from "./place-filter";
 
 const sites: PlaceSite[] = [
   { id: "s1", lakeId: "l1", name: "Étoile" },
@@ -31,6 +31,20 @@ describe("sitesOfLake", () => {
 
   it("groups the sites off every lake under their own choice", () => {
     expect(sitesOfLake(sites, NO_LAKE).map((s) => s.name)).toEqual(["Aar"]);
+  });
+});
+
+describe("linkedPlace", () => {
+  it("is the site the address names, with its lake", () => {
+    expect(linkedPlace(sites, "s3")).toEqual({ lakeId: "l2", siteId: "s3" });
+    expect(linkedPlace(sites, "s4")).toEqual({ lakeId: NO_LAKE, siteId: "s4" });
+  });
+
+  it("is everything with no site, an unknown one, or before the sites are read", () => {
+    const all = { lakeId: "", siteId: "" };
+    expect(linkedPlace(sites, null)).toEqual(all);
+    expect(linkedPlace(sites, "gone")).toEqual(all);
+    expect(linkedPlace([], "s3")).toEqual(all);
   });
 });
 

@@ -41,6 +41,12 @@ export function homeRedirect({ pathname, search, hash }: Address): string | null
   return pathname === "/" || pathname === "/index.html" ? SCREEN_PATHS.map + search + hash : null;
 }
 
+/** The pins page, its lists set on one site and its lake. */
+export const sitePinsAddress = (siteId: string) => `${SCREEN_PATHS.pins}?site=${siteId}`;
+
+/** The site the pins page's address names, or null. */
+export const siteIdIn = (search: string) => new URLSearchParams(search).get("site");
+
 /** The sign-in page, with the page to come back to once signed in. */
 export function signInAddress(from: string): string {
   return `${SCREEN_PATHS.signIn}?return=${encodeURIComponent(from)}`;

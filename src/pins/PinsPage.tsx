@@ -20,6 +20,8 @@ type Props = {
   filter: PinTypeFilterProps;
   lakes: readonly PlaceLake[];
   sites: readonly PlaceSite[];
+  /** The site the address names: the lists start on it and its lake. */
+  linkedSiteId: string | null;
   onRetry: () => void;
   /** The screen focuses the title on arrival. */
   heading: RefObject<HTMLHeadingElement | null>;
@@ -50,9 +52,10 @@ function PinsPageBody({ load, pins, onRetry, seeOnMap }: BodyProps) {
 
 /** Every pin in a table, filtered by lake, site and type and sorted as the diver chooses. */
 export function PinsPage(props: Props) {
-  const { load, visiblePins, filter, lakes, sites, heading, onAdd, myDeletions, ...body } = props;
+  const { load, visiblePins, filter, lakes, sites, heading, onAdd, myDeletions, ...rest } = props;
+  const { linkedSiteId, ...body } = rest;
   const [order, setOrder] = useState<PinOrder>("updated");
-  const { shown, filters: place } = usePlaceFilter(visiblePins, lakes, sites);
+  const { shown, filters: place } = usePlaceFilter(visiblePins, lakes, sites, linkedSiteId);
   const all = load.status === "loaded" ? load.pins : [];
   const measured = all.filter((pin) => pin.depthSource === "measured").length;
   return (

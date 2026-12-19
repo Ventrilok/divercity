@@ -10,7 +10,11 @@ export const frSites = {
     editTitle: "Modifier le site",
     pinCount: (count: number) =>
       count === 0 ? "Aucune épingle" : `${count} épingle${count > 1 ? "s" : ""}`,
+    // The link from a site to its pins, at least one.
+    seePins: (count: number) => (count > 1 ? `Voir les ${count} épingles` : "Voir l'épingle"),
     maxDepthLabel: "Profondeur max",
+    // On the short card, right after the depth.
+    maxDepthAside: "profondeur max",
     noDepth: "Aucune profondeur",
     // As a pin's line, with « site » in the masculine.
     modified: (day: string, author: string | null) =>

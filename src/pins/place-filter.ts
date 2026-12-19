@@ -2,6 +2,8 @@ import type { Pin } from "../data/pin-row";
 
 export type PlaceSite = { id: string; lakeId: string | null; name: string };
 export type PlaceLake = { id: string; name: string };
+/** `""` is « all ». */
+export type Place = { lakeId: string; siteId: string };
 
 /** The lake list's choice for the sites off every lake: no lake id holds an underscore (lakes_id_format). */
 export const NO_LAKE = "_none";
@@ -16,6 +18,12 @@ export const byPlaceName = (a: { name: string }, b: { name: string }) =>
 /** The sites of the lake by name, or those off every lake (NO_LAKE); every site when no lake is chosen (`""`). */
 export function sitesOfLake(sites: readonly PlaceSite[], lakeId: string): PlaceSite[] {
   return sites.filter((site) => !lakeId || lakeOf(site) === lakeId).sort(byPlaceName);
+}
+
+/** The site the address names, with its lake; all of them with none, an unknown one, or before the sites are read. */
+export function linkedPlace(sites: readonly PlaceSite[], siteId: string | null): Place {
+  const site = sites.find(({ id }) => id === siteId);
+  return site ? { lakeId: lakeOf(site), siteId: site.id } : { lakeId: "", siteId: "" };
 }
 
 /** `""` means « all »: a pin belongs to the lake of its site. */
