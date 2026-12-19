@@ -67,9 +67,10 @@ export const fr = {
       author ? `Modifiée le ${day} par ${author}` : `Modifiée le ${day}`,
   },
   links: { missing: "Cette épingle n'existe pas ou a été supprimée." },
+  // Under a sheet's icons on a touch screen, with « measure.start »: short, as five stand side by side.
+  sheetWords: { edit: "Modifier", move: "Déplacer", link: "Lien", remove: "Supprimer" },
   share: {
     button: "Copier le lien",
-    short: "Lien",
     copied: "Lien copié.",
     copyThis: "Copiez ce lien\u00a0:",
   },

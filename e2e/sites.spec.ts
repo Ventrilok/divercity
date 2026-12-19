@@ -338,9 +338,14 @@ test("lets a diver change a site's name, description and entry, and delete it", 
     if (!kept) throw new Error("The site has no entry point");
     expect(distanceM(kept, lv95ToWgs84(at))).toBeLessThan(1);
 
-    // Again: the map slides the entry back under the ring first.
-    await sheet.getByRole("button", { name: fr.pins.edit }).click();
-    await form.getByRole("button", { name: fr.editor.move }).click();
+    // Again, straight from the sheet: the map slides the entry back under the ring first. « Annuler » gives the sheet
+    // back.
+    const moveFromSheet = sheet.getByRole("button", { name: fr.pins.move });
+    await moveFromSheet.click();
+    await expect(ringOf(page)).toBeVisible();
+    await form.getByRole("button", { name: fr.sites.cancel, exact: true }).click();
+    await expect(sheet.getByRole("heading", { level: 3, name: renamed })).toBeFocused();
+    await moveFromSheet.click();
     await expectCentreOn(page, at);
     await tapInView(page, target, view);
     await expectCentreOn(page, target);

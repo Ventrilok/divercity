@@ -5,7 +5,7 @@ import { dateLocale, text } from "../i18n/text";
 import { formatDay } from "../lib/format";
 import { depthText } from "../ui/depth-text";
 import { PositionFact } from "../ui/PositionFact";
-import { SheetActions, type RemoveControl } from "../ui/SheetActions";
+import { SheetActions, type RemoveControl, type SheetAction } from "../ui/SheetActions";
 import { SheetHead } from "../ui/SheetHead";
 import { siteFailureText } from "./site-failures";
 import "../ui/sheet.css";
@@ -13,6 +13,9 @@ import "./site-sheet.css";
 
 /** A depth as a pin carries it: a depth read from the map is an estimate. */
 export type DepthReading = { depthM: number | null; depthSource: string | null };
+
+/** What a signed-in diver does from a site's sheet. « Déplacer » opens its form with its entry following the map. */
+export type SiteSheetActions = { onEdit: () => void; onMove: () => void; remove: RemoveControl };
 
 export type SiteSheetProps = {
   site: Site;
@@ -23,7 +26,7 @@ export type SiteSheetProps = {
   /** The site's live pins. */
   pinCount: number;
   /** `null` for a visitor, and while the session is unknown. */
-  actions: { onEdit: () => void; remove: RemoveControl } | null;
+  actions: SiteSheetActions | null;
   /** A visitor is invited to sign in; not while the session is unknown. */
   invite: boolean;
   /** Why the last deletion was refused, such as pins still on the site. */
@@ -31,7 +34,18 @@ export type SiteSheetProps = {
   onClose: () => void;
 };
 
-/** A site's sheet, laid out as a pin's: what it is, its lake, its deepest pin, its entry, its pins and its text. */
+const actionsOf = ({ onEdit, onMove }: SiteSheetActions): SheetAction[] => [
+  {
+    icon: "edit",
+    name: text.pins.edit,
+    word: text.sheetWords.edit,
+    tone: "dark",
+    onPress: onEdit,
+  },
+  { icon: "move", name: text.pins.move, word: text.sheetWords.move, onPress: onMove },
+];
+
+/** A site's sheet, laid out as a pin's: what it is, its lake, its deepest pin, its entry, its actions, its pins and its text. */
 export function SiteSheet(props: SiteSheetProps) {
   const { site, deepest, actions, failure } = props;
   const title = useRef<HTMLHeadingElement>(null);
@@ -58,20 +72,20 @@ export function SiteSheet(props: SiteSheetProps) {
         </div>
         <PositionFact point={site.entry} />
       </div>
-      <p className="site-sheet-count">{text.sites.pinCount(props.pinCount)}</p>
-      {site.description !== "" && <p className="pin-note">{site.description}</p>}
-      <p className="pin-modified">
-        {text.sites.modified(formatDay(site.updatedAt, dateLocale()), site.authorName)}
-      </p>
       {actions && (
         <SheetActions
-          onEdit={actions.onEdit}
+          actions={actionsOf(actions)}
           remove={actions.remove}
           question={text.sites.confirmRemove}
         />
       )}
       {failure && <p role="alert">{siteFailureText(failure)}</p>}
       {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
+      <p className="site-sheet-count">{text.sites.pinCount(props.pinCount)}</p>
+      {site.description !== "" && <p className="pin-note">{site.description}</p>}
+      <p className="pin-modified">
+        {text.sites.modified(formatDay(site.updatedAt, dateLocale()), site.authorName)}
+      </p>
     </article>
   );
 }

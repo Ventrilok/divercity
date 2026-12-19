@@ -192,8 +192,8 @@ test("measures from the pin sheet", async ({ browser, page, testSites, testPins 
   try {
     await page.goto(`/?pin=${id}`);
     await showWholeSheet(page, name);
-    const measure = sheetOf(page).locator(".pin-actions button").first();
-    await expect(measure).toHaveText(fr.mapMenu.measureFrom);
+    const measure = sheetOf(page).locator(".sheet-actions button").first();
+    await expect(measure).toHaveAccessibleName(fr.mapMenu.measureFrom);
     await measure.click();
     const bar = page.getByRole("region", { name: fr.measure.label });
     await expect(bar).toContainText(fr.measure.to);

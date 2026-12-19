@@ -24,11 +24,11 @@ export function DeleteConfirm({ question, removing, onRemove, onKeep }: Props) {
         {question}
       </p>
       <div className="pin-actions">
-        <button type="button" className="pin-remove" disabled={removing} onClick={onRemove}>
-          {text.deletion.remove}
-        </button>
         <button type="button" className="pin-keep" disabled={removing} onClick={onKeep}>
           {text.deletion.keep}
+        </button>
+        <button type="button" className="pin-remove" disabled={removing} onClick={onRemove}>
+          {text.deletion.remove}
         </button>
       </div>
     </div>

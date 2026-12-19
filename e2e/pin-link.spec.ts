@@ -1,7 +1,7 @@
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { CLOSE_SHEET, SHARE_BUTTON, showWholeSheet } from "./panel";
+import { CLOSE_SHEET, showWholeSheet } from "./panel";
 import { SPOTS, STATUS_B } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -57,7 +57,7 @@ test("shares the link of a pin", async ({ browser, context, page, testPins }, te
     }
     await page.goto(`/?pin=${id}`);
     await showWholeSheet(page, name);
-    const button = page.getByRole("button", { name: SHARE_BUTTON });
+    const button = page.getByRole("button", { name: fr.share.button });
     await expect(button).toBeVisible();
     expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await button.click();
@@ -116,7 +116,7 @@ test("does not bring a pin's share status back after another pin", async ({
     });
     await page.goto(`/?pin=${idA}`);
     await showWholeSheet(page, nameA);
-    await page.getByRole("button", { name: SHARE_BUTTON }).click();
+    await page.getByRole("button", { name: fr.share.button }).click();
     await expect(page.locator(".pin-sheet").getByText(fr.share.copied)).toBeVisible();
 
     const marker = (name: string) =>

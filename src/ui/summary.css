@@ -73,7 +73,7 @@
 }
 
 /* Above the name's button, which covers the card. */
-.pin-summary .pin-close,
+.pin-summary .icon-button,
 .pin-summary-depth > p {
   position: relative;
   z-index: 1;

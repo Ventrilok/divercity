@@ -84,6 +84,10 @@ describe("startMove", () => {
     expect(entryFollowed(moving, point).form?.draft.entry).toEqual(point);
   });
 
+  it("gives the sheet back on « Annuler », its entry as it was", () => {
+    expect(cancelForm(entryFollowed(moving, point))).toEqual(open);
+  });
+
   it("puts the entry back and stops it following on « Annuler le déplacement », keeping the typed name", () => {
     const renamed = draftChanged(entryFollowed(moving, point), {
       name: "Autre",
