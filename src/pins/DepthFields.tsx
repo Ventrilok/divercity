@@ -33,7 +33,7 @@ export function DepthFields({ draft, onChange }: Props) {
                 type="radio"
                 name="depthSource"
                 required={hasDepth}
-                checked={draft.depthSource === value}
+                checked={hasDepth && draft.depthSource === value}
                 onChange={() => onChange({ ...draft, depthSource: value })}
               />
               {text.editor[value]}

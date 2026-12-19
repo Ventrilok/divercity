@@ -32,10 +32,11 @@ describe("movedDraft", () => {
     expect(moved).toEqual({ ...typed, point: elsewhere, depthText: "30,0", depthSource: "model" });
   });
 
-  it("leaves no depth when the model has none at the new point", () => {
+  it("leaves no depth when the model has none at the new point, but still follows the model", () => {
     const moved = movedDraft(typed, { point: elsewhere, depthM: null });
     expect(moved.depthText).toBe("");
-    expect(moved.depthSource).toBeNull();
+    // The saved pin has no source without a depth: see panel-state-move.test.ts.
+    expect(moved.depthSource).toBe("model");
   });
 
   it("keeps a measured depth and its source", () => {
