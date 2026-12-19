@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
@@ -50,6 +50,27 @@ test("previews a pin when the pointer rests on it or the keyboard reaches it", a
     for (const text of [fr.pinTypes.wreck, name, "12,5", fr.depthSources.measured]) {
       await expect(preview).toContainText(text);
     }
+    // Drawn as the short card a press opens: same box, same type, same name, same place, same depth.
+    const look = (card: Locator) =>
+      card.evaluate((element) => {
+        const parts = [
+          ".pin-type",
+          ".pin-badge",
+          ".pin-summary-name",
+          ".pin-place",
+          ".number",
+          "[data-source]",
+        ];
+        const boxes = [element, ...parts.map((part) => element.querySelector(part))];
+        return boxes.map((box) => {
+          if (!box) return null;
+          const { fontSize, fontWeight, color, lineHeight } = getComputedStyle(box);
+          return { text: box.textContent, fontSize, fontWeight, color, lineHeight };
+        });
+      });
+    const hovered = await look(preview);
+    expect(hovered).not.toContain(null);
+    const hoveredBox = await preview.boundingBox();
     // The note stays on the pin's sheet: the card keeps to what fits at a glance.
     await expect(preview).not.toContainText(NOTE);
     await page.mouse.move(0, 0);
@@ -69,6 +90,15 @@ test("previews a pin when the pointer rests on it or the keyboard reaches it", a
     await marker.click();
     await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
     await expect(preview).toBeHidden();
+    const card = page.locator(".pin-summary");
+    const pressed = await look(card);
+    // The card's own text also holds its buttons' hint.
+    expect(pressed.slice(1)).toEqual(hovered.slice(1));
+    const pressedBox = await card.boundingBox();
+    expect([pressedBox?.width, pressedBox?.height]).toEqual([
+      hoveredBox?.width,
+      hoveredBox?.height,
+    ]);
   } finally {
     await diver.close();
   }

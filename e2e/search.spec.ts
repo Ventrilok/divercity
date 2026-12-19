@@ -89,7 +89,9 @@ test("opens a pin from another page, shows its hidden type, and forgets a delete
   const diver = await openAsDiver(browser, testInfo, "e");
   await diver.close();
   const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK });
-  const marker = page.locator(".map-area").getByRole("button", { name: new RegExp(`^${name}`) });
+  const marker = page
+    .locator(".map-area")
+    .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
   for (const path of ["/map/pins", "/contact"]) {
     await page.goto(path);
     await fieldOf(page).fill(name);

@@ -48,11 +48,11 @@ describe("pinMarkers", () => {
     const read: Pin = { ...wreck, depthM: 12.5, depthSource: "model" };
     expect(pinMarkers([measured], null, null, null)[0]).toMatchObject({
       depth: "12,5 m",
-      depthSource: "mesurée en plongée",
+      depthSource: "measured",
     });
     expect(pinMarkers([read], null, null, null)[0]).toMatchObject({
       depth: "≈\u00a012,5 m",
-      depthSource: "lue sur la carte",
+      depthSource: "model",
     });
   });
 

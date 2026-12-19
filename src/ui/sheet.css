@@ -58,6 +58,16 @@
   margin: 8px 0;
 }
 
+.pin-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
 .pin-type .pin-badge {
   margin-right: 8px;
 }
@@ -70,7 +80,8 @@
 }
 
 .pin-sheet .pin-type,
-.pin-summary .pin-type {
+.pin-summary .pin-type,
+.pin-marker-preview .pin-type {
   margin: 0;
   font-size: 12px;
   letter-spacing: 0.06em;
@@ -79,7 +90,9 @@
 
 /* The site under a pin's name, the lake under a site's. */
 .pin-sheet .pin-place,
-.pin-summary .pin-place {
+.pin-summary .pin-place,
+.pin-marker-preview .pin-place {
+  display: block;
   margin: 2px 0 0;
   color: var(--text-muted);
   font-size: 14px;

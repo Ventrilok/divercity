@@ -38,7 +38,9 @@ test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
     await expect(notice).toBeInViewport();
     await expect(addButtonOf(diver.page)).toBeFocused();
     await expect(
-      diver.page.locator(".map-area").getByRole("button", { name: new RegExp(name) }),
+      diver.page
+        .locator(".map-area")
+        .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` }),
     ).toHaveCount(0);
 
     await page.goto("/map/pins");
@@ -87,7 +89,9 @@ test("brings a deleted pin back", async ({ browser, page, testPins }, testInfo) 
     ).toHaveCount(0);
     await diver.page.goForward();
     await expect(
-      diver.page.locator(".map-area").getByRole("button", { name: new RegExp(name) }),
+      diver.page
+        .locator(".map-area")
+        .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` }),
     ).toBeVisible();
 
     // The visitor sees it again once the page is read anew.
