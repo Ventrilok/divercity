@@ -184,6 +184,7 @@ export const fr = {
   pinTypes: {
     wreck: "Épave",
     structure: "Structure",
+    statue: "Statue",
     relief: "Relief",
     fauna_flora: "Faune et flore",
     landmark: "Repère",

@@ -181,7 +181,7 @@ Six tables. A lake's map is shared by all divers; there is no notion of project.
 Model details:
 
 - `geom` is a PostGIS point in WGS84 (`geography(Point, 4326)`).
-- `type` is an enumeration: wreck, structure, relief, fauna or flora, landmark, hazard, other.
+- `type` is an enumeration: wreck, structure, statue, relief, fauna or flora, landmark, hazard, other.
 - A site's lake is computed by the database: the smallest lake whose extent covers the entry point. A site
   outside any lake (a river, for example) has no lake.
 - A site's name is unique on its lake, regardless of capitals, accents or look-alike letters. Sites outside any

@@ -68,6 +68,37 @@ test("filters the map by type", async ({ browser, page, testPins }, testInfo) =>
   }
 });
 
+test("shows a statue alone when only its type is checked", async ({
+  browser,
+  page,
+  testPins,
+}, testInfo) => {
+  const stamp = `${sizeOf(testInfo)} ${Date.now()}`;
+  const statue = `Filtre statue ${stamp}`;
+  const structure = `Filtre structure ${stamp}`;
+  const diver = await openAsDiver(browser, testInfo, "d");
+  await testPins.create(diver.token, { name: statue, type: "statue", at: STACK });
+  await testPins.create(diver.token, { name: structure, type: "structure", at: STACK });
+  try {
+    await page.goto(STACK_CLOSE_UP);
+    const map = page.locator(".map-area");
+    const statueMarker = map.getByRole("button", { name: `${statue}, ${fr.pinTypes.statue}` });
+    const structureMarker = map.getByRole("button", {
+      name: `${structure}, ${fr.pinTypes.structure}`,
+    });
+    await expect(statueMarker).toBeVisible();
+    await expect(structureMarker).toBeVisible();
+
+    const types = await openTypes(page);
+    await types.getByRole("button", { name: fr.filters.uncheckAll }).click();
+    await types.getByRole("checkbox", { name: fr.pinTypes.statue }).check();
+    await expect(statueMarker).toBeVisible();
+    await expect(structureMarker).toHaveCount(0);
+  } finally {
+    await diver.close();
+  }
+});
+
 test("hides every pin when no type is checked", async ({ browser, page, testPins }, testInfo) => {
   const name = `Filtre tout ${sizeOf(testInfo)} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "d");
@@ -129,7 +160,7 @@ test("says on « Type » which types show", async ({ page }) => {
   await expect(button).toHaveText(`${fr.filters.type}${fr.filters.all}`);
   const types = await openTypes(page);
   await types.getByRole("checkbox", { name: fr.pinTypes.wreck }).uncheck();
-  await expect(button).toHaveText(`${fr.filters.type}${fr.filters.some(6)}`);
+  await expect(button).toHaveText(`${fr.filters.type}${fr.filters.some(7)}`);
   for (const label of Object.values(fr.pinTypes)) {
     if (label !== fr.pinTypes.hazard) await types.getByRole("checkbox", { name: label }).uncheck();
   }

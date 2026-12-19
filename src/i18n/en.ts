@@ -181,6 +181,7 @@ export const en: Texts<typeof fr> = {
   pinTypes: {
     wreck: "Wreck",
     structure: "Structure",
+    statue: "Statue",
     relief: "Terrain",
     fauna_flora: "Fauna and flora",
     landmark: "Landmark",

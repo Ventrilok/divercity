@@ -184,7 +184,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "depth_source": "model"|"measured","pin_type": "wreck"|"structure"|"relief"|"fauna_flora"|"landmark"|"hazard"|"other","revision_action": "create"|"update"|"delete"
+            "depth_source": "model"|"measured","pin_type": "wreck"|"structure"|"statue"|"relief"|"fauna_flora"|"landmark"|"hazard"|"other","revision_action": "create"|"update"|"delete"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -304,7 +304,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "depth_source": ["model", "measured"],"pin_type": ["wreck", "structure", "relief", "fauna_flora", "landmark", "hazard", "other"],"revision_action": ["create", "update", "delete"]
+            "depth_source": ["model", "measured"],"pin_type": ["wreck", "structure", "statue", "relief", "fauna_flora", "landmark", "hazard", "other"],"revision_action": ["create", "update", "delete"]
           }
         }
 } as const

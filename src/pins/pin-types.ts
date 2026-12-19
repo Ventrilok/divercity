@@ -5,6 +5,7 @@ import type { PinIcon } from "../lib/pin-look";
 export const PIN_TYPES: readonly PinType[] = [
   "wreck",
   "structure",
+  "statue",
   "relief",
   "fauna_flora",
   "landmark",
@@ -16,6 +17,7 @@ export const PIN_TYPES: readonly PinType[] = [
 export const PIN_COLORS: Record<PinType, string> = {
   wreck: "var(--pin-epave)",
   structure: "var(--pin-structure)",
+  statue: "var(--pin-statue)",
   relief: "var(--pin-relief)",
   fauna_flora: "var(--pin-faune)",
   landmark: "var(--pin-repere)",
@@ -26,6 +28,7 @@ export const PIN_COLORS: Record<PinType, string> = {
 export const PIN_ICONS: Record<PinType, PinIcon> = {
   wreck: "anchor",
   structure: "cube",
+  statue: "bust",
   relief: "peak",
   fauna_flora: "fish",
   landmark: "flag",
