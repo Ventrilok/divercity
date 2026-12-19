@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
-import { newDiver, openAsDiver, sizeOf } from "./divers";
+import { newDiver, openAsDiver } from "./divers";
 import {
   expectSignedInAs,
   languagesOf,
@@ -39,16 +39,16 @@ test("closes the language menu when French is chosen", async ({ page }) => {
 async function expectFits360(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   const banner = page.getByRole("banner");
-  for (const control of await banner.locator("button:visible, .account-button").all()) {
+  for (const control of await banner.locator("a:visible, button:visible").all()) {
     const box = await control.boundingBox();
-    if (!box) throw new Error("A header button has no box");
+    if (!box) throw new Error("A header control has no box");
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(360);
   }
   const brand = await banner.getByRole("link", { name: fr.appName }).boundingBox();
-  const search = await banner.getByRole("button", { name: fr.search.label }).boundingBox();
+  const search = await banner.getByRole("combobox", { name: fr.search.label }).boundingBox();
   expect((brand?.x ?? 0) + (brand?.width ?? 0)).toBeLessThanOrEqual(search?.x ?? 0);
 }
 
@@ -78,14 +78,14 @@ test("signs in from the header", async ({ page }) => {
   await expect(page.getByRole("heading", { name: fr.auth.title })).toBeFocused();
 });
 
-test("cuts a long pseudonym with an ellipsis from 768 px", async ({ page }, testInfo) => {
+test("cuts a long pseudonym with an ellipsis at every size", async ({ page }, testInfo) => {
   // A diver of its own: the shared divers keep their pseudonym.
   const stamp = Date.now();
   // The project's initial keeps parallel projects from picking the same pseudonym.
   const name = `${"W".repeat(16)}${testInfo.project.name.slice(0, 1)}${stamp}`;
   await signUp(page, { ...newDiver(`ellipsis-${testInfo.project.name}`), displayName: name });
 
-  for (const width of [768, 1024, 1280]) {
+  for (const width of [320, 768, 1024, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await openMenu(page);
     const shown = profileOf(page).locator(".side-menu-label");
@@ -102,7 +102,7 @@ test("cuts a long pseudonym with an ellipsis from 768 px", async ({ page }, test
     });
     await expect(page.getByRole("link", { name })).toHaveAttribute("title", name);
     const { scrollWidth, clientWidth } = await page
-      .locator(".side-menu")
+      .locator(width < 768 ? ".menu-panel" : ".side-menu")
       .evaluate(({ scrollWidth, clientWidth }) => ({ scrollWidth, clientWidth }));
     expect(scrollWidth, `at ${width} px`).toBe(clientWidth);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -113,6 +113,7 @@ test("draws the account as a pale disc inside a 44 px target", async ({ browser 
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
     await diver.page.goto("/");
+    await openMenu(diver.page);
     const button = profileOf(diver.page);
     await expect(button).toHaveAttribute("data-initials", /.+/);
     const box = await button.boundingBox();
@@ -122,8 +123,7 @@ test("draws the account as a pale disc inside a 44 px target", async ({ browser 
       const style = getComputedStyle(element, "::before");
       return { width: style.width, height: style.height, background: style.backgroundColor };
     });
-    const size = sizeOf(testInfo) === "phone" ? "32px" : "28px";
-    expect(disc).toEqual({ width: size, height: size, background: "rgb(255, 228, 207)" });
+    expect(disc).toEqual({ width: "28px", height: "28px", background: "rgb(255, 228, 207)" });
   } finally {
     await diver.close();
   }

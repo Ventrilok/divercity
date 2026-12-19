@@ -5,35 +5,6 @@ a.account-button {
   text-decoration: none;
 }
 
-/* Signed in, on a phone: a pale disc with the initials in a 44 px target. The initials come from the attribute so the
-   button's text stays the pseudonym alone, for screen readers. */
-.account-button[data-initials] {
-  display: flex;
-  flex: none;
-  align-items: center;
-  width: 44px;
-  height: 44px;
-  overflow: hidden;
-  color: var(--text);
-  font-size: 0;
-}
-
-.account-button[data-initials]::before {
-  content: attr(data-initials);
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 32px;
-  height: 32px;
-  margin: 6px;
-  border-radius: 50%;
-  background: var(--accent-softer);
-  font-size: 12px;
-  font-weight: 600;
-}
-
 /* « Se connecter » is a person while the bar has no room for its words beside the search. */
 @media (max-width: 839.98px) {
   .account-button.button-secondary {
@@ -59,12 +30,8 @@ a.account-button {
   }
 }
 
-/* From 768 px the side menu has the profile, and « Se connecter » ends the header. */
+/* From 768 px « Se connecter » ends the header. */
 @media (min-width: 768px) {
-  .account-button[data-initials] {
-    display: none;
-  }
-
   .app-header .account-button {
     margin-left: auto;
   }

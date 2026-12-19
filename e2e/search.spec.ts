@@ -14,19 +14,11 @@ test.beforeEach(async ({ request }) => {
 });
 
 const fieldOf = (page: Page) => page.getByRole("combobox", { name: fr.search.label });
-const openerOf = (page: Page) => page.getByRole("button", { name: fr.search.label });
-const backOf = (page: Page) => page.getByRole("button", { name: fr.search.close });
 const resultsOf = (page: Page) => page.locator(".search").getByRole("option");
 const messageOf = (page: Page, text: string) =>
   page.getByRole("banner").getByRole("status").filter({ hasText: text });
 const sheetTitle = (page: Page, name: string) =>
   chosenPinOf(page).getByRole("heading", { level: 3, name });
-
-/** The field, behind the magnifying glass on a phone. */
-async function openSearch(page: Page) {
-  if ((page.viewportSize()?.width ?? 0) < 768) await openerOf(page).click();
-  return fieldOf(page);
-}
 
 test("tells two pins of the same name apart, with the mouse and the keyboard", async ({
   browser,
@@ -40,7 +32,7 @@ test("tells two pins of the same name apart, with the mouse and the keyboard", a
   await testPins.create(diver.token, { ...pin, depthM: 12.3, depthSource: "measured" });
   await testPins.create(diver.token, { ...pin, depthM: 20, depthSource: "measured" });
   await page.goto("/map");
-  const field = await openSearch(page);
+  const field = fieldOf(page);
   await field.fill(`epave jumelle ${stamp}`);
   const results = resultsOf(page);
   await expect(results).toHaveCount(2);
@@ -60,7 +52,7 @@ test("tells two pins of the same name apart, with the mouse and the keyboard", a
   // The sheet takes the keyboard a frame after it opens: typing before that would close the list.
   await expect(sheetTitle(page, pin.name)).toBeFocused();
 
-  await expect(await openSearch(page)).toHaveValue("");
+  await expect(fieldOf(page)).toHaveValue("");
   await field.fill(`epave jumelle ${stamp}`);
   await results.filter({ hasNotText: firstDepth }).click();
   await expect(chosenPinOf(page)).not.toContainText(firstDepth);
@@ -68,7 +60,7 @@ test("tells two pins of the same name apart, with the mouse and the keyboard", a
 
 test("says when nothing matches, and closes on Escape, a press outside and ✕", async ({ page }) => {
   await page.goto("/map");
-  const field = await openSearch(page);
+  const field = fieldOf(page);
   const clear = page.getByRole("button", { name: fr.search.clear });
   const none = messageOf(page, fr.search.none);
   await expect(clear).toBeHidden();
@@ -100,7 +92,7 @@ test("opens a pin from another page, shows its hidden type, and forgets a delete
   const marker = page.locator(".map-area").getByRole("button", { name: new RegExp(`^${name}`) });
   for (const path of ["/map/pins", "/contact"]) {
     await page.goto(path);
-    await (await openSearch(page)).fill(name);
+    await fieldOf(page).fill(name);
     await resultsOf(page).click();
     await expect(sheetTitle(page, name)).toBeVisible();
     await expect(marker).toBeInViewport();
@@ -110,7 +102,7 @@ test("opens a pin from another page, shows its hidden type, and forgets a delete
   await page.getByRole("button", { name: new RegExp(`^${fr.filters.type}`) }).click();
   await page.getByRole("button", { name: fr.filters.uncheckAll }).click();
   await expect(marker).toHaveCount(0);
-  await (await openSearch(page)).fill(name);
+  await fieldOf(page).fill(name);
   await resultsOf(page).click();
   await expect(marker).toBeInViewport();
   await page.getByRole("button", CLOSE_SHEET).click();
@@ -119,7 +111,7 @@ test("opens a pin from another page, shows its hidden type, and forgets a delete
   // A measure outlives the Escape that closes the list, and ends with the choice.
   await page.getByRole("button", { name: fr.measure.start }).click();
   const bar = page.getByRole("region", { name: fr.measure.label });
-  await (await openSearch(page)).fill(name);
+  await fieldOf(page).fill(name);
   await fieldOf(page).press("Escape");
   await expect(resultsOf(page)).toHaveCount(0);
   await expect(bar).toBeVisible();
@@ -130,7 +122,7 @@ test("opens a pin from another page, shows its hidden type, and forgets a delete
 
   await removePinAs(request, diver.token, id);
   await page.reload();
-  await (await openSearch(page)).fill(name);
+  await fieldOf(page).fill(name);
   await expect(messageOf(page, fr.search.none)).toBeVisible();
 });
 
@@ -152,7 +144,7 @@ test("moves nothing while a pin's or a site's form is open", async ({
       await chooseAdd(page, choice);
       await expect(page.locator(form)).toBeVisible();
       const centre = await stillCentre(page);
-      await (await openSearch(page)).fill(name);
+      await fieldOf(page).fill(name);
       await resultsOf(page).click();
       await expect(messageOf(page, fr.pins.finishEditing)).toBeVisible();
       await expect(page.locator(form)).toBeVisible();
@@ -179,7 +171,7 @@ test("says that the pins load, then that they cannot be read", async ({ page }) 
     await route.abort();
   });
   await page.goto("/map");
-  await (await openSearch(page)).fill("epa");
+  await fieldOf(page).fill("epa");
   await expect(messageOf(page, fr.search.loading)).toBeVisible();
   fail();
   await expect(messageOf(page, fr.pins.loadFailed)).toBeVisible({ timeout: 20_000 });
@@ -209,50 +201,40 @@ test("lines up with the map beside the wide menu, and fits 768 px", async ({ pag
   }
 });
 
-test("opens over the whole bar of a phone, and closes by the arrow or Escape", async ({
+test("spans a phone's screen above its keyboard, and closes on Escape or a result", async ({
   page,
+  testPins,
+  browser,
 }, testInfo) => {
   test.skip(sizeOf(testInfo) !== "phone", "Phone only");
+  const name = `Large ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "e");
+  await diver.close();
+  await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   await page.goto("/contact");
-  const brand = page.getByRole("banner").getByRole("link", { name: fr.appName });
-  const none = messageOf(page, fr.search.none);
-  const field = await openSearch(page);
-  await expect(field).toBeFocused();
-  await expect(brand).toBeHidden();
-  await expect(page.getByRole("button", { name: fr.language.label })).toBeHidden();
-  expect((await page.locator(".search").boundingBox())?.width).toBeGreaterThanOrEqual(370);
-
-  await field.fill("zzzz");
-  await expect(none).toBeVisible();
-  await field.press("Escape");
-  await expect(none).toBeHidden();
-  await expect(field).toBeVisible();
-  await field.press("Escape");
-  await expect(field).toBeHidden();
-  await expect(openerOf(page)).toBeFocused();
-
-  // The text kept finds its results again, above the on-screen keyboard.
-  await openerOf(page).click();
-  await expect(none).toBeVisible();
+  const field = fieldOf(page);
+  await field.fill(name);
+  await expect(resultsOf(page)).toHaveCount(1);
+  const list = page.locator("ul.search-drop");
+  const box = await list.boundingBox();
+  expect(box?.x).toBe(8);
+  expect(box?.width).toBe(390 - 16);
   await page.evaluate(() => {
     Object.defineProperty(window.visualViewport, "height", { value: 300 });
     window.visualViewport?.dispatchEvent(new Event("resize"));
   });
-  await expect(none).toHaveCSS("max-height", "234px");
-  await backOf(page).click();
-  await expect(brand).toBeVisible();
-  await expect(openerOf(page)).toBeFocused();
+  await expect(list).toHaveCSS("max-height", "234px");
 
-  // Turned to a wider screen and back, open or closed, the bar stays whole.
-  for (const open of [false, true]) {
-    if (open) await openerOf(page).click();
-    await page.setViewportSize({ width: 800, height: 390 });
-    await expect(brand).toBeVisible();
-    await expect(field).toBeVisible();
-    await expect(openerOf(page)).toBeHidden();
-    await expect(backOf(page)).toBeHidden();
-    await page.setViewportSize({ width: 390, height: 844 });
-    await expect(field).toBeVisible({ visible: open });
-    await expect(brand).toBeVisible({ visible: !open });
+  await field.press("Escape");
+  await expect(list).toBeHidden();
+  await expect(field).toBeFocused();
+
+  // The second time the pin is already open: the field lets the keyboard go all the same.
+  for (let time = 0; time < 2; time += 1) {
+    await field.fill(name);
+    await resultsOf(page).click();
+    await expect(sheetTitle(page, name)).toBeVisible();
+    await expect(field).toHaveValue("");
+    await expect(field).not.toBeFocused();
   }
 });

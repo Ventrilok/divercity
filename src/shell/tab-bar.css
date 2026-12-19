@@ -20,13 +20,20 @@
   justify-content: center;
   gap: 3px;
   min-height: 56px;
+  padding: 0;
+  border: 0;
   border-radius: 14px;
+  background: none;
   color: var(--text-muted);
+  font: inherit;
   font-size: 11px;
   text-decoration: none;
+  cursor: pointer;
 }
 
-.tab-bar-entry[aria-current="page"] {
+/* The page shown, or « Menu » alone while its panel is open. */
+.tab-bar:not(:has(.menu-panel:popover-open)) > [aria-current="page"],
+.tab-bar-entry:has(+ .menu-panel:popover-open) {
   color: var(--text);
   font-weight: 600;
 }
@@ -45,7 +52,8 @@
   border-radius: 14px;
 }
 
-.tab-bar-entry[aria-current="page"] .tab-bar-icon {
+.tab-bar:not(:has(.menu-panel:popover-open)) > [aria-current="page"] .tab-bar-icon,
+.tab-bar-entry:has(+ .menu-panel:popover-open) .tab-bar-icon {
   background: var(--inverse);
   color: var(--on-inverse);
 }

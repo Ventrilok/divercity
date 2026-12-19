@@ -1,6 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
-import { themeSelectOf } from "./menu";
 import { viewAt, viewLink } from "./pointer";
 import { MEASURE } from "./spots";
 import { chooseView } from "./views";
@@ -124,54 +123,10 @@ test("keeps the menu in place while a long page scrolls", async ({ page }) => {
   expect(await menuOf(page).boundingBox()).toEqual(before);
 });
 
-test("keeps the pages and the theme in the ☰ menu below 768 px", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/map");
-  await expect(themeSelectOf(page)).toBeHidden();
-  const menuButton = page.getByRole("button", { name: fr.phoneMenu.button });
-  const about = page.getByRole("link", { name: "À propos" });
-  const dark = page.getByRole("button", { name: fr.theme.choices.dark, exact: true });
-  await menuButton.click();
-  await about.click();
-  await expect(page.getByRole("heading", { name: fr.about.title })).toBeFocused();
-  await expect(about).toBeHidden();
-  await menuButton.click();
-  await expect(about).toHaveAttribute("aria-current", "page");
-  await dark.click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(dark).toBeHidden();
-  await page.setViewportSize({ width: 768, height: 844 });
-  await expect(menuButton).toBeHidden();
-});
-
 test("leads back to the map from the site's name", async ({ page }) => {
   await page.goto("/contact");
   await page.getByRole("link", { name: fr.appName, exact: true }).click();
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
-});
-
-test("puts Carte, Épingles and Moi in tabs at the foot of a phone", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/map");
-  const tabs = page.getByRole("navigation", { name: fr.menu.label });
-  const box = await tabs.boundingBox();
-  expect((box?.y ?? 0) + (box?.height ?? 0)).toBe(844 - 8);
-  await expect(tabs.getByRole("link", { name: fr.menu.map })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  for (const tab of await tabs.getByRole("link").all()) {
-    const tabBox = await tab.boundingBox();
-    expect(tabBox?.width).toBeGreaterThanOrEqual(44);
-    expect(tabBox?.height).toBeGreaterThanOrEqual(44);
-  }
-  const me = tabs.getByRole("link", { name: fr.menu.me });
-  // A visitor signs in first, then lands on the profile.
-  await me.click();
-  await expect(page).toHaveURL(/\/sign-in\?return=%2Fprofile$/);
-  await expect(page.getByRole("heading", { name: fr.auth.title })).toBeFocused();
-  await page.setViewportSize({ width: 768, height: 844 });
-  await expect(page.locator(".tab-bar")).toBeHidden();
 });
 
 test("never covers the field being typed in with the tabs", async ({ page }) => {

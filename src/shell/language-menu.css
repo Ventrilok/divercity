@@ -1,4 +1,4 @@
-/* One button in the menu, one in the phone's header: each list keeps to its own. */
+/* One button in the side menu, one in the phone's: each list keeps to its own. */
 .language {
   anchor-scope: --language;
 }

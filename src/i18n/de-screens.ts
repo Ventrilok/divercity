@@ -1,7 +1,6 @@
 import type { frScreens } from "./fr-screens";
 
 export const deScreens: typeof frScreens = {
-  nav: { label: "Hauptnavigation" },
   pageTitle: (screen: string) => `${screen} · DiverCity`,
   screens: {
     titles: {

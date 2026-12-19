@@ -40,12 +40,7 @@ const lakeOf = (page: Page, name: string) =>
 const messageOf = (page: Page, text: string) =>
   page.getByRole("banner").getByRole("status").filter({ hasText: text });
 
-/** Types in the field, behind the magnifying glass on a phone. */
-async function search(page: Page, query: string) {
-  if ((page.viewportSize()?.width ?? 0) < 768)
-    await page.getByRole("button", { name: fr.search.label }).click();
-  await fieldOf(page).fill(query);
-}
+const search = (page: Page, query: string) => fieldOf(page).fill(query);
 
 /** Whether the map shows the whole extent, which fills at least half of its width or height. */
 async function fits(page: Page, extent: string): Promise<boolean> {

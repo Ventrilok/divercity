@@ -72,11 +72,6 @@
   outline-offset: 2px;
 }
 
-/* The header's button is a globe, the menu's row already has one. */
-.menu-setting .language-globe {
-  display: none;
-}
-
 /* The initials come from the attribute, so that the entry's text and name stay the pseudonym alone. */
 .side-menu-profile::before {
   content: attr(data-initials) / "";

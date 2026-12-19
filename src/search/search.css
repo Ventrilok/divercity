@@ -1,5 +1,7 @@
 .search {
   position: relative;
+  flex: 1;
+  min-width: 0;
 }
 
 @media (min-width: 768px) {
@@ -16,11 +18,6 @@
   .search {
     flex: 1 0 160px;
     max-width: 400px;
-  }
-
-  .search > .search-show,
-  .search > .search-hide {
-    display: none;
   }
 }
 
@@ -152,42 +149,12 @@ ul.search-drop:not(:empty) {
   font-size: 12px;
 }
 
-/* Below 768 px a magnifying glass, then the field over the whole bar. */
+/* Below 768 px the list spans the screen, 8 px from its edges: the logo and its gaps are 56 px wide. It starts 58 px
+   down the screen and ends 8 px above the on-screen keyboard. */
 @media (max-width: 767.98px) {
-  .search {
-    flex: none;
-    width: 44px;
-    height: 44px;
-  }
-
-  .search[data-shown="true"] {
-    flex: 1;
-    margin-left: -6px;
-  }
-
-  .app-header:has(.search[data-shown="true"]) > :not(.search),
-  .search[data-shown="true"] > .search-show,
-  .search[data-shown="false"] > :not(.search-show),
-  .search > .search-icon {
-    display: none;
-  }
-
-  .search input {
-    width: calc(100% - 44px);
-    margin-left: 44px;
-    padding-left: 16px;
-  }
-
-  /* The list starts 58 px down the screen and ends 8 px above the on-screen keyboard. */
   .search-drop {
-    width: 100%;
+    left: -48px;
+    width: calc(100vw - 16px);
     max-height: min(60vh, var(--keyboard-top, 100vh) - 66px);
-  }
-}
-
-/* On the narrowest phones the name's word would run under the magnifying glass: the logo stands alone. */
-@media (max-width: 349.98px) {
-  .app-header .app-name {
-    font-size: 0;
   }
 }

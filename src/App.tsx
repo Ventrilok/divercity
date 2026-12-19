@@ -24,12 +24,9 @@ import { TermsScreen } from "./screens/TermsScreen";
 import { useSearch } from "./screens/useSearch";
 import { SearchField } from "./search/SearchField";
 import { AppHeader } from "./shell/AppHeader";
-import { PhoneMenu } from "./shell/PhoneMenu";
-import { ProfileLink } from "./shell/ProfileLink";
 import { SignInLink } from "./shell/SignInLink";
 import { SideMenu } from "./shell/SideMenu";
 import { TabBar } from "./shell/TabBar";
-import { ThemeChoices } from "./theme/ThemeChoices";
 import { ThemeSelect } from "./theme/ThemeSelect";
 
 type AppProps = { linkExpired: boolean; passwordRecovery: boolean };
@@ -76,26 +73,20 @@ type HeaderProps = {
   screen: Screen | null;
   account: Account | null | undefined;
   passwordRecovery: boolean;
-  displayName: string | null;
   signedIn: boolean | undefined;
-  onChooseLanguage: (language: Language) => void;
 };
 
 function Header(props: HeaderProps) {
-  const { search, screen, passwordRecovery, displayName, signedIn, onChooseLanguage } = props;
   useAccountLanguage(props.account);
   useAccountCoordinateFormat(props.account);
   return (
     <AppHeader
-      search={search}
-      onChooseLanguage={onChooseLanguage}
-      phoneMenu={<PhoneMenu screen={screen} theme={<ThemeChoices />} />}
+      search={props.search}
       account={
         <AccountButton
-          signedIn={signedIn}
-          passwordRecovery={passwordRecovery}
-          signInLink={<SignInLink screen={screen} />}
-          profileLink={<ProfileLink screen={screen} displayName={displayName} />}
+          signedIn={props.signedIn}
+          passwordRecovery={props.passwordRecovery}
+          signInLink={<SignInLink screen={props.screen} />}
         />
       }
     />
@@ -109,7 +100,7 @@ function useExpiredLink(linkExpired: boolean, screen: Screen | null): boolean {
   return shown;
 }
 
-/** The account, its profile page, and what the header and the side menu show and change of it. */
+/** The account, its profile page, and what the menu shows and changes of it. */
 function useDiver() {
   const { account, displayName, setDisplayName } = useAccount();
   const diver = {
@@ -142,6 +133,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
   const pinCount = board.load.status === "loaded" ? board.load.pins.length : null;
   const { account, profile, diver } = useDiver();
   const expiredShown = useExpiredLink(linkExpired, screen);
+  const menu = { screen, pinCount, theme: <ThemeSelect />, ...diver };
 
   return (
     <div className="app">
@@ -150,10 +142,10 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
         screen={screen}
         account={account}
         passwordRecovery={passwordRecovery}
-        {...diver}
+        signedIn={diver.signedIn}
       />
       <div className="app-main">
-        <SideMenu screen={screen} pinCount={pinCount} theme={<ThemeSelect />} {...diver} />
+        <SideMenu {...menu} />
         <CurrentScreen
           screen={screen}
           map={
@@ -175,7 +167,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
           pinCount={pinCount}
         />
       </div>
-      <TabBar screen={screen} pinCount={pinCount} />
+      <TabBar {...menu} />
     </div>
   );
 }
