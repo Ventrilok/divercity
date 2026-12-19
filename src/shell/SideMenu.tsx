@@ -2,6 +2,7 @@ import { text } from "../i18n/text";
 import { HOW_IT_WORKS_ANCHOR, SCREEN_PATHS, type Screen } from "../lib/routes";
 import { Icon } from "../ui/Icon";
 import "./side-menu.css";
+import "./side-menu-narrow.css";
 import { SideMenuEntry } from "./SideMenuEntry";
 import { SideMenuSite } from "./SideMenuSite";
 import { useMenuExpanded } from "./useMenuExpanded";
