@@ -1,5 +1,5 @@
 begin;
-select plan(71);
+select plan(73);
 
 -- The pins' own site, at the migrated Boudry entry: the owner may have moved Boudry plage locally, and every pin
 -- must lie within 1 km of its site's entry.
@@ -40,6 +40,16 @@ select lives_ok(
     values ('pgtap-home', 'pgtap wreck', 'wreck', 'SRID=4326;POINT(6.873768 46.952388)')$$,
   'a diver creates a pin'
 );
+select lives_ok(
+  $$insert into public.pins (site_id, name, type, geom)
+    values ('pgtap-home', 'pgtap statue', 'statue', 'SRID=4326;POINT(6.873768 46.952388)')$$,
+  'a diver creates a statue'
+);
+set local role anon;
+select is(
+  (select type::text from public.pins where name = 'pgtap statue'), 'statue', 'a visitor reads a statue'
+);
+set local role authenticated;
 select ok(
   (select created_by = '11111111-1111-1111-1111-111111111111'
       and updated_by = '11111111-1111-1111-1111-111111111111'

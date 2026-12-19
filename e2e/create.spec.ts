@@ -129,7 +129,7 @@ test("shows the saved pin even when the pins cannot be read again", async ({
     await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
     await page
       .getByRole("combobox", { name: fr.editor.type })
-      .selectOption({ label: fr.pinTypes.wreck });
+      .selectOption({ label: fr.pinTypes.statue });
     // The write goes through; every read of the pins after it fails at once (a 500 is not retried).
     const pinsRequests = /\/rest\/v1\/pins\?/;
     await page.route(pinsRequests, (route) =>
@@ -148,7 +148,7 @@ test("shows the saved pin even when the pins cannot be read again", async ({
     const panel = page.locator(".pin-sheet");
     await expect(panel.getByRole("heading", { level: 3, name })).toBeVisible();
     const map = page.locator(".map-area");
-    await expect(map.getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` })).toBeVisible();
+    await expect(map.getByRole("button", { name: `${name}, ${fr.pinTypes.statue}` })).toBeVisible();
     await expect(map.getByText(fr.pins.loadFailed)).toHaveCount(0);
   } finally {
     await pinIdByName(request, diver.token, name).then(

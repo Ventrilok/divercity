@@ -35,6 +35,14 @@ describe("pinMarkers", () => {
     ]);
   });
 
+  it("draws a statue as a bust in its own colour", () => {
+    expect(pinMarkers([{ ...wreck, type: "statue" }], null, null, null)[0]).toMatchObject({
+      color: "var(--pin-statue)",
+      icon: "bust",
+      kind: "Statue",
+    });
+  });
+
   it("gives the depth and where it comes from, as the pin's sheet writes them", () => {
     const measured: Pin = { ...wreck, depthM: 12.5, depthSource: "measured" };
     const read: Pin = { ...wreck, depthM: 12.5, depthSource: "model" };

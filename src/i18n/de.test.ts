@@ -7,6 +7,7 @@ const SAME_IN_BOTH = new Set([
   "appName",
   "readout/noDepth",
   "mapMenu/shareTitle",
+  "pinTypes/statue",
   "pinTypes/relief",
   "screens/titles/profile",
   "locate/dismiss",

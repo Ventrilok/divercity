@@ -9,7 +9,17 @@ import {
 
 const WRECK = "var(--pin-epave)";
 
-const ICONS: PinIcon[] = ["anchor", "cube", "peak", "fish", "flag", "warning", "dot", "plus"];
+const ICONS: PinIcon[] = [
+  "anchor",
+  "cube",
+  "bust",
+  "peak",
+  "fish",
+  "flag",
+  "warning",
+  "dot",
+  "plus",
+];
 
 describe("PIN_ICON_PATHS", () => {
   it.each(ICONS)("has a path for %s", (icon) => {

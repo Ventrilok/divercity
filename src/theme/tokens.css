@@ -50,6 +50,7 @@
   /* Types d'épingles */
   --pin-epave: #6b4e9b;
   --pin-structure: #1f2937;
+  --pin-statue: #0f7c8c;
   --pin-relief: #8b5e34;
   --pin-faune: #2e7d4f;
   --pin-repere: #c9a227;
@@ -130,6 +131,7 @@
 
   --pin-epave: #b69ce8;
   --pin-structure: #cbd5e1;
+  --pin-statue: #5cc8d7;
   --pin-relief: #d9a574;
   --pin-faune: #5fd08e;
   --pin-repere: #e8c547;

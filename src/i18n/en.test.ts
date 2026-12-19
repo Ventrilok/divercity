@@ -57,6 +57,7 @@ const SAME_IN_BOTH = new Set([
   "filters.legend",
   "filters.type",
   "pinTypes.structure",
+  "pinTypes.statue",
   "pinsPage.columns.actions",
   "screens.titles.contact",
   "menu.label",
