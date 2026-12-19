@@ -7,7 +7,8 @@ export type SearchResult = {
   /** What tells it apart from another of the same name; `null` when nothing does. */
   detail: string | null;
   icon: ReactNode;
-  onChoose: () => void;
+  /** Asks for the result; `settle` then says whether it opened, or was refused as a form is in progress. */
+  onChoose: (settle: (opened: boolean) => void) => void;
 };
 
 type SearchListProps = {

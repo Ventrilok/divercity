@@ -113,6 +113,21 @@ ul.search-drop:not(:empty) {
   padding: 4px;
 }
 
+/* Right under the eyes of the diver who chose: a form in progress comes first. */
+.search-drop.search-refused {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--warning-border);
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  font-weight: 600;
+}
+
+.search-refused .icon {
+  flex: none;
+}
+
 .search-result {
   display: flex;
   align-items: center;
