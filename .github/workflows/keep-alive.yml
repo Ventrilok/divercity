@@ -1,4 +1,4 @@
-name: Keep the database awake
+name: Daily upkeep
 
 # Free Supabase projects pause after a week without requests: one read a day keeps divercity.me working.
 on:
@@ -10,9 +10,25 @@ permissions: {}
 
 jobs:
   read:
+    name: Keep the database awake
     runs-on: ubuntu-latest
     steps:
       - run: >-
           curl --fail --silent --show-error --output /dev/null
           --header "apikey: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}"
           "https://${{ vars.SUPABASE_PROJECT_REF }}.supabase.co/rest/v1/sites?select=id&limit=1"
+
+  # Pull requests share only a cache saved from main, where no check runs. Reading it every day also keeps it from
+  # expiring after a week unused.
+  tiles:
+    name: Keep the map tiles for the checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: public/tiles/neuchatel
+          key: tiles-${{ hashFiles('.github/tiles.sha256') }}
+      - run: bash .github/scripts/fetch-tiles.sh
