@@ -55,7 +55,7 @@ A feature is in if it helps find a point underwater or trust a pin.
 | My position on the map | MVP |
 | Multilingual interface | Right after |
 | Route drawing: bearing, distance and depths per leg, total distance | Right after |
-| Pin search by name | Right after |
+| Pin search by name | Built, from 768 px |
 | Reporting a pin | Right after |
 | « vu le… » confirmation | Later |
 | History screen and restoration by contributors | Later |

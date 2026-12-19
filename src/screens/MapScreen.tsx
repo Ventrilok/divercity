@@ -10,8 +10,10 @@ import { PinTypeFilter } from "../pins/PinTypeFilter";
 import { ShareAnnouncement } from "../pins/ShareStatus";
 import type { PinsBoard } from "../pins/usePinsPanel";
 import type { SitesState } from "../sites/useSites";
+import type { MapChoice } from "./pin-results";
 import { sheetPlace } from "./sheet-place";
 import { useScreenTitle } from "./useScreenTitle";
+import { useMapChoice } from "./useSearch";
 import { useSitesOnMap } from "./useSitesOnMap";
 import { useWideScreen } from "./useWideScreen";
 
@@ -27,6 +29,9 @@ type MapScreenProps = {
   /** The last view the map reported, kept while another screen is open. */
   view: LinkedView | null;
   onViewChange: (view: LinkedView) => void;
+  /** A search result chosen on any page: the map opens it once, then calls `onChosen`. */
+  choice: MapChoice | null;
+  onChosen: () => void;
 };
 
 // « Modifier » and « Supprimer » in a pin's menu, for a signed-in diver only, and not while a site's form is open.
@@ -41,10 +46,10 @@ export function MapScreen(props: MapScreenProps) {
   const { board, lakes, link, view, onViewChange } = props;
   useAddressBar(view, board.linkedPinId);
   useScreenTitle(text.map.title);
-  const failed = board.load.status === "failed";
-  const retry = failed ? board.retry : null;
+  const retry = board.load.status === "failed" ? board.retry : null;
   const place = sheetPlace(board.panel, useWideScreen());
   const onMap = useSitesOnMap(board, props.sites, props.signedIn, lakes);
+  useMapChoice(props.choice, props.onChosen, onMap.mapProps.onMarkerSelect);
   const heading = useRef<HTMLHeadingElement>(null);
   // Arriving by a link of the page just left, the keyboard lands on the map's title rather than nowhere; a sheet
   // opened on arrival keeps it.
@@ -72,7 +77,7 @@ export function MapScreen(props: MapScreenProps) {
           pinMenu={pinMenuOf(board, onMap.formOpen)}
           onPinShare={pinShareOf(board, onMap.formOpen)}
           filters={<PinTypeFilter {...board.filter} />}
-          notice={(board.notice || failed) && <PinsNotice notice={board.notice} onRetry={retry} />}
+          notice={(board.notice || retry) && <PinsNotice notice={board.notice} onRetry={retry} />}
           footCard={place.footCard ?? onMap.footCard}
           card={place.mapCard ?? onMap.card}
           {...onMap.mapProps}

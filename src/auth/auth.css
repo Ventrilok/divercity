@@ -44,14 +44,17 @@ a.account-button {
   font-weight: 600;
 }
 
-/* Below 768 px the account is a 44 px disc: the initials, or a person for « Se connecter ». */
+/* Below 768 px the account is a 44 px disc: the initials. */
 @media (max-width: 767.98px) {
   .account-button[data-initials] {
     width: 44px;
     overflow: hidden;
     font-size: 0;
   }
+}
 
+/* « Se connecter » is a person while the bar has no room for its words beside the search. */
+@media (max-width: 839.98px) {
   .account-button.button-secondary {
     display: grid;
     place-items: center;
@@ -69,7 +72,7 @@ a.account-button {
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 840px) {
   .account-person {
     display: none;
   }
