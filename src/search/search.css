@@ -148,6 +148,12 @@ ul.search-drop:not(:empty) {
   background: var(--surface-soft);
 }
 
+/* As wide as a pin's badge, so the names line up. */
+.search-result > .icon {
+  flex: none;
+  margin: 0 2px;
+}
+
 .search-result-text {
   min-width: 0;
   overflow-wrap: anywhere;
