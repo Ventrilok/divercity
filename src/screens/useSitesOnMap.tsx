@@ -146,6 +146,7 @@ export function useSitesOnMap(
       view.setFolded(true);
     },
     focus: view.focus ?? board.focus,
+    // A pin's request left behind the site's goes with it, or it would move the map next.
     focused: () => {
       board.focused();
       view.clearFocus();

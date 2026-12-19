@@ -14,9 +14,11 @@ describe("folding the panel", () => {
 });
 
 describe("the map's focus request", () => {
+  const point = { lat: 46.95, lon: 6.87 };
+  const asked = { ...INITIAL_PANEL, focus: { point, key: 3 } };
+
   it("is cleared once the map has moved, so a return to the map keeps its view", () => {
-    const asked = { ...INITIAL_PANEL, focus: { point: { lat: 46.95, lon: 6.87 }, key: 3 } };
-    expect(focused(asked).focus).toBeNull();
-    expect(focused(INITIAL_PANEL)).toBe(INITIAL_PANEL);
+    expect(focused(asked, asked.focus).focus).toBeNull();
+    expect(focused(INITIAL_PANEL, null)).toBe(INITIAL_PANEL);
   });
 });

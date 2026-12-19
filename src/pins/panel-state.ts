@@ -3,6 +3,7 @@ import type { Site } from "../data/site-row";
 import type { WriteFailure } from "../data/write-result";
 import type { Wgs84 } from "../lib/coords";
 import { samePoint } from "../lib/same-point";
+import { unlessServed } from "../lib/unless-served";
 import { changedFields, type PinField } from "./changed-fields";
 import {
   depthAwaited,
@@ -222,9 +223,10 @@ export function saved(state: PanelState, pin: Pin): PanelState {
   return { ...selectPin({ ...state, view: { kind: "list" } }, pin), open: state.open };
 }
 
-/** The map has moved to the focus request: a later return to the map keeps the view the diver leaves. */
-export function focused(state: PanelState): PanelState {
-  return state.focus ? { ...state, focus: null } : state;
+/** The map has moved to the request `served`: a later return to the map keeps the view the diver leaves. */
+export function focused(state: PanelState, served: FocusRequest | null): PanelState {
+  const focus = unlessServed(state.focus, served);
+  return focus === state.focus ? state : { ...state, focus };
 }
 
 // "Add a pin" has taken the keyboard back: a later remount must not do it again.

@@ -5,6 +5,7 @@ import type { Bounds } from "../lib/bounds";
 import type { Wgs84 } from "../lib/coords";
 import { boundsAround } from "../lib/geodesy";
 import { SITE_RADIUS_M } from "../lib/nearest-sites";
+import { unlessServed } from "../lib/unless-served";
 import { NEAR_FROM_ZOOM } from "../map/site";
 import type { MapFocus } from "../map/useMapFocus";
 import type { PinsBoard } from "../pins/usePinsPanel";
@@ -43,7 +44,8 @@ export function useSiteView(board: PinsBoard, panel: SitePanel) {
 
   return {
     focus,
-    clearFocus: () => setFocus(null),
+    /** The map has moved to this `focus`: a request made since then stays. */
+    clearFocus: () => setFocus((current) => unlessServed(current, focus)),
     folded,
     setFolded,
     takeAddFocus,

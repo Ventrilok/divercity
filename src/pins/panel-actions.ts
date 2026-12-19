@@ -18,6 +18,7 @@ import {
   startPlacing,
   startPlacingAt,
   togglePanel,
+  type FocusRequest,
   type PanelState,
 } from "./panel-state";
 
@@ -41,6 +42,6 @@ export function panelActions(setState: Dispatch<SetStateAction<PanelState>>) {
     place: (place: Place, sites: readonly Site[]) =>
       setState((current) => placed(current, place, sites)),
     addFocused: () => setState(addFocused),
-    focused: () => setState(focused),
+    focused: (served: FocusRequest | null) => setState((current) => focused(current, served)),
   };
 }

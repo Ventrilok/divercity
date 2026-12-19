@@ -6,6 +6,7 @@ import {
   cancelEditor,
   cancelMove,
   editDraft,
+  focused,
   moveFromSheet,
   openEditor,
   placed,
@@ -148,5 +149,18 @@ describe("a move started from the sheet", () => {
 
   it("centres the map on the pin", () => {
     expect(moving.focus?.point).toEqual(pin.point);
+  });
+});
+
+describe("the map's way to a pin being moved", () => {
+  const onSheet = selectPin(INITIAL_PANEL, pin);
+  const moving = moveFromSheet(onSheet, pin);
+
+  it("is kept when « Déplacer » is pressed while the map serves the sheet's request", () => {
+    expect(focused(moving, onSheet.focus).focus).toEqual({ point: pin.point, key: 2 });
+  });
+
+  it("is cleared once the map has served it", () => {
+    expect(focused(moving, moving.focus).focus).toBeNull();
   });
 });
