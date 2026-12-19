@@ -33,6 +33,7 @@ const newForm = {
     failure: null,
     conflict: null,
     siteChosen: false,
+    depthCleared: false,
   },
 };
 

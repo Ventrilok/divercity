@@ -2,6 +2,7 @@ import type { Pin } from "../data/pin-row";
 import type { Site } from "../data/site-row";
 import type { WriteFailure } from "../data/write-result";
 import type { Wgs84 } from "../lib/coords";
+import { samePoint } from "../lib/same-point";
 import { changedFields, type PinField } from "./changed-fields";
 import {
   depthAwaited,
@@ -16,9 +17,9 @@ import {
 
 /**
  * A request to centre the map on a point; a new key makes a repeated point count as a new request. `instant` moves
- * the map at once, with no easing.
+ * the map at once, with no easing; `zoom` is the zoom to show the point at, the map's own without it.
  */
-export type FocusRequest = { point: Wgs84; key: number; instant?: boolean };
+export type FocusRequest = { point: Wgs84; key: number; instant?: boolean; zoom?: number };
 /** Someone else changed the pin (`fields` may be empty: only its date moved) or deleted it. */
 export type Conflict = { kind: "changed"; fields: PinField[] } | { kind: "deleted" };
 export type Editor = {
@@ -31,7 +32,11 @@ export type Editor = {
   conflict: Conflict | null;
   /** The diver chose the site: a new pin's site no longer follows its point. */
   siteChosen: boolean;
+  /** The diver emptied the depth: a new pin gets no suggestion again until its point moves. */
+  depthCleared: boolean;
 };
+// A form just opened.
+const UNTOUCHED = { failure: null, conflict: null, siteChosen: false, depthCleared: false };
 export type PanelView =
   | { kind: "list" }
   | { kind: "sheet"; pinId: string; confirmingDelete: boolean }
@@ -78,14 +83,14 @@ export function askToFinishEditing(state: PanelState): PanelState {
 }
 
 /** Unfolded on a sheet, the panel shows the new one; otherwise it folds, and on a phone the map shows its card. */
-export function selectPin(state: PanelState, pin: Pin): PanelState {
+export function selectPin(state: PanelState, pin: Pin, zoom?: number): PanelState {
   // A form in progress is never replaced by a sheet.
   if (state.view.kind === "editor") return askToFinishEditing(state);
   return {
     ...state,
     view: { kind: "sheet", pinId: pin.id, confirmingDelete: false },
     open: state.open && state.view.kind === "sheet",
-    focus: { point: pin.point, key: (state.focus?.key ?? 0) + 1 },
+    focus: { point: pin.point, key: (state.focus?.key ?? 0) + 1, zoom },
     placing: null,
     notice: null,
   };
@@ -143,19 +148,19 @@ export function placed(state: PanelState, place: Place, sites: readonly Site[]):
       pinId: null,
       base: null,
       draft: newDraft(place, sites),
-      failure: null,
-      conflict: null,
-      siteChosen: false,
+      ...UNTOUCHED,
     };
     return { ...state, view: { kind: "editor", editor } };
   }
   return withEditor(state, (editor) => {
     // A failure belongs to the point it was refused at; its depth arriving later is the same point.
-    const { lat, lon } = editor.draft.point;
-    const failure = lat === place.point.lat && lon === place.point.lon ? editor.failure : null;
+    const still = samePoint(editor.draft.point, place.point);
+    const failure = still ? editor.failure : null;
     if (placing === "move") return { ...editor, draft: movedDraft(editor.draft, place), failure };
-    const followed = followedDraft(editor.draft, place, editor.siteChosen ? null : sites);
-    return { ...editor, draft: followed, failure };
+    const depthCleared = editor.depthCleared && still;
+    const suggested = depthCleared ? { ...place, depthM: undefined } : place;
+    const followed = followedDraft(editor.draft, suggested, editor.siteChosen ? null : sites);
+    return { ...editor, draft: followed, failure, depthCleared };
   });
 }
 
@@ -181,7 +186,9 @@ export function cancelMove(state: PanelState): PanelState {
 export function editDraft(state: PanelState, draft: PinDraft): PanelState {
   return withEditor(state, (editor) => {
     const siteChosen = editor.siteChosen || draft.site !== editor.draft.site;
-    return { ...editor, draft, failure: null, siteChosen };
+    const depthCleared =
+      draft.depthText === "" && (editor.depthCleared || editor.draft.depthText !== "");
+    return { ...editor, draft, failure: null, siteChosen, depthCleared };
   });
 }
 
@@ -230,9 +237,7 @@ export function openEditor(state: PanelState, pin: Pin): PanelState {
     pinId: pin.id,
     base: pin,
     draft: draftFromPin(pin),
-    failure: null,
-    conflict: null,
-    siteChosen: false,
+    ...UNTOUCHED,
   };
   return { ...state, view: { kind: "editor", editor }, open: true, placing: null, notice: null };
 }
