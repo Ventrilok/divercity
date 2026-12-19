@@ -71,8 +71,22 @@ schema or the scope.
 - An issue opened with `gh issue create` skips the forms in `.github/ISSUE_TEMPLATE/`: write its body with the form's
   field labels as `###` headings, in the same order, leave out empty fields, and add the form's label (`bug` or
   `enhancement`). Write it for a diver, not a developer: what happens on screen, not which file.
+- GitHub issues are the single source of truth. Write a design straight into the epic (intent, shared choices, options
+  ruled out and why) and its stories (what the diver sees, acceptance criteria, data and security rules). Commit no spec
+  or plan file, even when a skill asks for one; `docs/superpowers/` is an archive.
+- A later decision is written into the issue's description, not only in a comment. Issues are public: no secret, no
+  personal data, no detail of an unfixed security flaw.
+- `docs/architecture.md` describes the system as built. Update it when a story is delivered.
 - When the owner asks for a release, prepare a draft GitHub release pinned to a commit of `main`, with notes in English for
   divers ("New", "Fixes"). Never publish a release and never push a tag: only the owner publishes.
+
+## Pull requests and merging
+
+- Open every pull request directly against `main`. Do not stack pull requests on intermediate branches unless the owner
+  asks for it.
+- The owner merges. When several pull requests are ready, propose a merge order first. After each merge, bring the next
+  branch up to date with `git merge origin/main` and run `npm run check` before the owner merges it.
+- When a CI check fails, say whether the cause is our code or the runner/network before rerunning it.
 
 ## Sensitive points
 
@@ -87,4 +101,4 @@ schema or the scope.
 
 - Code, identifiers, comments, commit messages, GitHub issues and pull requests: English.
 - Interface text: French, always in `src/i18n/`, never hard-coded in a component.
-- Repository documentation: English, like the code. New specs, plans and docs are written in English.
+- Repository documentation: English, like the code. New docs are written in English.
