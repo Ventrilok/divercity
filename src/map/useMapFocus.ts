@@ -4,13 +4,14 @@ import { cardLiftPx } from "./card-lift";
 
 /**
  * A request to centre the map on a point; each new request moves the map, even to the same point. `instant` moves
- * it at once, with no easing; `minZoom` zooms in to it if the map is further out.
+ * it at once, with no easing; `minZoom` zooms in to it if the map is further out, `zoom` shows it at that zoom.
  */
 export type MapFocus = {
   point: { lat: number; lon: number };
   key: number;
   instant?: boolean;
   minZoom?: number;
+  zoom?: number;
 };
 
 /** `ready` once the map has loaded; `roomBelow` when a card will hang under the point. */
@@ -33,7 +34,7 @@ export function useMapFocus(
     map.easeTo({
       center: [focus.point.lon, focus.point.lat],
       offset: [0, -lift],
-      zoom: Math.max(map.getZoom(), focus.minZoom ?? 0),
+      zoom: focus.zoom ?? Math.max(map.getZoom(), focus.minZoom ?? 0),
       animate: !focus.instant,
     });
     onFocused();
