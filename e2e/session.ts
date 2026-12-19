@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { tokenOf, type Diver } from "./divers";
 import { emailCodeFor } from "./mailpit";
@@ -19,6 +19,16 @@ export async function signIn(page: Page, diver: Diver): Promise<void> {
   await expectSignedInAs(page, diver.displayName);
 }
 
+// On a phone the form scrolls first. Pressed within the same frame, the press would go to the captcha's frame, which
+// was there before: two frames let the browser draw the page where it now is.
+export async function pressSignUp(send: Locator): Promise<void> {
+  await send.scrollIntoViewIfNeeded();
+  await send.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+  await send.click();
+}
+
 type SignUpOptions = { passwordAgain?: string; path?: string };
 
 // Opens the sign-up page, fills it, waits for the captcha and presses « Créer le compte ».
@@ -34,13 +44,7 @@ export async function submitSignUp(
   await page.getByLabel(fr.signUp.passwordAgain).fill(passwordAgain);
   const send = page.getByRole("button", { name: fr.signUp.submit });
   await expect(send).toBeEnabled({ timeout: 20_000 });
-  // On a phone the form scrolls first. Pressed within the same frame, the press would go to the captcha's frame,
-  // which was there before: two frames let the browser draw the page where it now is.
-  await send.scrollIntoViewIfNeeded();
-  await page.evaluate(
-    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-  );
-  await send.click();
+  await pressSignUp(send);
 }
 
 export async function fillSignUp(page: Page, diver: Diver): Promise<void> {
