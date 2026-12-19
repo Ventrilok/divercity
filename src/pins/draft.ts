@@ -55,11 +55,14 @@ export function draftFromPin(pin: Pin): PinDraft {
   };
 }
 
-/** A model depth belongs to a point, so it is read again at the new one; a measured depth stays. */
+/**
+ * A model depth belongs to a point, so it is read again at the new one; a measured depth stays. Where the model has
+ * none, such as on land, the source is kept: the map may only be passing there, and the next point is read again.
+ */
 export function movedDraft(draft: PinDraft, place: Place): PinDraft {
   const moved = { ...draft, point: place.point };
   if (draft.depthSource !== "model" || place.depthM === undefined) return moved;
-  return { ...moved, ...modelDepth(place) };
+  return { ...moved, depthText: modelDepth(place).depthText };
 }
 
 /** « Annuler le déplacement »: the pin's own point and depth come back; a depth the diver typed stays. */
