@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lv95ToWgs84 } from "./coords";
-import { bearingDeg, distanceM } from "./geodesy";
+import { bearingDeg, boundsAround, distanceM } from "./geodesy";
 
 const A = lv95ToWgs84({ e: 2_557_240, n: 1_201_120 });
 const B = lv95ToWgs84({ e: 2_557_300, n: 1_201_200 });
@@ -29,5 +29,18 @@ describe("geodesy", () => {
   it("writes north as 0 and west as 270", () => {
     expect(bearingDeg({ lat: 46.95, lon: 6.87 }, { lat: 46.96, lon: 6.87 })).toBe(0);
     expect(bearingDeg({ lat: 46.95, lon: 6.88 }, { lat: 46.95, lon: 6.87 })).toBeCloseTo(270, 6);
+  });
+
+  it("bounds the square that reaches a distance on each side of a point", () => {
+    const { west, south, east, north } = boundsAround(S1, 1000);
+    const sides = [
+      { lat: S1.lat, lon: west },
+      { lat: S1.lat, lon: east },
+      { lat: south, lon: S1.lon },
+      { lat: north, lon: S1.lon },
+    ];
+    for (const side of sides) expect(distanceM(S1, side)).toBeCloseTo(1000, 0);
+    expect(west).toBeLessThan(east);
+    expect(south).toBeLessThan(north);
   });
 });

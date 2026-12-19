@@ -124,8 +124,8 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
   const [link] = useState(() => readMapLink(window.location.search));
   const sites = useSites();
   const board = usePinsPanel(link.pinId, sites);
-  const search = useSearch(board.load, sites.sites);
   const lakes = useLakes();
+  const search = useSearch(board.load, sites.sites, lakes);
   const [view, setView] = useState<LinkedView | null>(null);
   const pinCount = board.load.status === "loaded" ? board.load.pins.length : null;
   const { account, displayName, setDisplayName } = useAccount();

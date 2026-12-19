@@ -132,6 +132,8 @@ export function useSitesOnMap(
     footCard: place.footCard,
     /** A site's form is open: no pin can be started meanwhile. */
     formOpen: form !== null,
+    /** A site chosen in the search. */
+    showAround: view.showAround,
     onMeasureStart: () => {
       board.fold();
       view.setFolded(true);
