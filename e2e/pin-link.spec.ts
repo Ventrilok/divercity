@@ -20,7 +20,7 @@ test("opens the pin a link names, for a visitor", async ({ browser, page, testPi
     await page.goto(`/?pin=${id}`);
     await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
     await expect(
-      page.locator(".map-area").getByRole("button", { name: new RegExp(`^${name}`) }),
+      page.locator(".map-area").getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` }),
     ).toBeInViewport();
   } finally {
     await diver.close();
