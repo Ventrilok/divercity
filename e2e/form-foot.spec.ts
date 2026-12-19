@@ -27,13 +27,16 @@ async function expectFootInSight(page: Page): Promise<void> {
   const cancel = formOf(page).getByRole("button", { name: fr.editor.cancel, exact: true });
   for (const to of [0, 10_000]) {
     await page.locator(".pin-fields").evaluate((fields, top) => fields.scrollTo(0, top), to);
-    const panel = await boxOf(page.locator(".pins-panel"));
-    const [left, right] = [await boxOf(cancel), await boxOf(saveOf(page))];
-    expect(left.right).toBeLessThanOrEqual(right.x);
-    expect(left.y).toBeCloseTo(right.y, 0);
-    expect(left.y).toBeGreaterThanOrEqual(panel.y);
-    expect(left.bottom).toBeLessThanOrEqual(panel.bottom);
-    expect(right.right).toBeLessThanOrEqual(panel.right);
+    // Read again if the page was still taking a new size between two reads.
+    await expect(async () => {
+      const panel = await boxOf(page.locator(".pins-panel"));
+      const [left, right] = [await boxOf(cancel), await boxOf(saveOf(page))];
+      expect(left.right).toBeLessThanOrEqual(right.x);
+      expect(left.y).toBeCloseTo(right.y, 0);
+      expect(left.y).toBeGreaterThanOrEqual(panel.y);
+      expect(left.bottom).toBeLessThanOrEqual(panel.bottom);
+      expect(right.right).toBeLessThanOrEqual(panel.right);
+    }).toPass({ timeout: 5_000 });
   }
 }
 
