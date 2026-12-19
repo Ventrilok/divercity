@@ -26,7 +26,7 @@ import { usePinForm, type FormSites } from "./usePinForm";
 import { useShare, type PinShare } from "./useShare";
 import { usePins, type PinsLoad } from "./usePins";
 import { useSessionUser } from "./useSessionUser";
-import { visiblePins } from "./visible-pins";
+import { visiblePins, withChosen } from "./visible-pins";
 
 /** A new pin's form, from « + Ajouter » on the map. */
 export type PinAddProps = {
@@ -41,8 +41,8 @@ export type PinsBoard = {
   load: PinsLoad;
   /** The pins the type filter shows. */
   visiblePins: readonly Pin[];
-  /** A pin chosen, here or on the pins page: its sheet opens and the map comes to it. */
-  selectPin: (pin: Pin) => void;
+  /** A pin chosen, here, in the search or on the pins page: its sheet opens and the map comes to it, at `zoom` if given. */
+  selectPin: (pin: Pin, zoom?: number) => void;
   /** How the last share of the chosen pin went, wherever its sheet shows. */
   shareStatus: ShareStatus;
   markers: MarkerSpec[];
@@ -90,7 +90,7 @@ const NO_PINS: readonly Pin[] = [];
 
 function markersOf(
   shown: readonly Pin[],
-  selectedId: string | null,
+  chosen: Pin | null,
   editor: Editor | null,
   placing: PanelState["placing"],
 ): MarkerSpec[] {
@@ -99,7 +99,7 @@ function markersOf(
     point: editor.draft.point,
     type: editor.draft.type,
   };
-  return pinMarkers(shown, selectedId, draft, placing);
+  return pinMarkers(withChosen(shown, chosen), chosen?.id ?? null, draft, placing);
 }
 
 type SheetControls = {
@@ -192,10 +192,10 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
     visiblePins: shown,
     selectPin: actions.select,
     shareStatus: sheetShare.status,
-    markers: markersOf(shown, sheetPin?.id ?? null, form?.editor ?? null, state.placing),
+    markers: markersOf(shown, sheetPin, form?.editor ?? null, state.placing),
     focus: state.focus,
     focused: actions.focused,
-    selectMarker: (id) => actOnPin(pins, id, actions.select),
+    selectMarker: (id) => actOnPin(pins, id, (pin) => actions.select(pin)),
     placing: state.placing !== null,
     place: userId ? (place) => actions.place(place, sites.sites) : null,
     placeStart: userId ? actions.startPlacingAt : null,

@@ -1,0 +1,206 @@
+.search {
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  /* On the map's left edge beside the wide menu: its 248 px and the two gaps, less the bar's own. The name gives that
+     room back last, after the pseudonym. */
+  .app:has(.side-menu[data-expanded="true"]) .app-name {
+    flex: 0 1 252px;
+    min-width: max-content;
+  }
+
+  .app-header .account-button[data-initials] {
+    flex-shrink: 9999;
+  }
+
+  .app-header > .main-nav,
+  .app-header > .button-secondary {
+    flex: none;
+  }
+
+  .search {
+    flex: 1 0 160px;
+    max-width: 400px;
+  }
+
+  .search > .search-show,
+  .search > .search-hide {
+    display: none;
+  }
+}
+
+/* German's longer links fit a 768 px bar. */
+@media (min-width: 768px) and (max-width: 899.98px) {
+  .app > .app-header {
+    gap: 8px;
+  }
+}
+
+.search-icon {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.search input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 0 44px 0 42px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.search button {
+  position: absolute;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.search .search-clear {
+  right: 0;
+}
+
+/* Without a ✕, the hint takes its room in the narrowest field. */
+.search input:placeholder-shown {
+  padding-right: 8px;
+}
+
+.search input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.search :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Over the map and all it holds; as wide as the field, and readable under the narrowest one. */
+.search-drop {
+  position: absolute;
+  z-index: 4;
+  top: 100%;
+  left: 0;
+  box-sizing: border-box;
+  width: max(100%, 320px);
+  max-height: 60vh;
+  margin: 6px 0 0;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.search-drop:not(:empty) {
+  padding: 12px 14px;
+}
+
+ul.search-drop:not(:empty) {
+  padding: 4px;
+}
+
+/* Right under the eyes of the diver who chose: a form in progress comes first. */
+.search-drop.search-refused {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--warning-border);
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  font-weight: 600;
+}
+
+.search-refused .icon {
+  flex: none;
+}
+
+.search-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.search-result:hover,
+.search-result[aria-selected="true"] {
+  background: var(--surface-soft);
+}
+
+/* As wide as a pin's badge, so the names line up. */
+.search-result > .icon {
+  flex: none;
+  margin: 0 2px;
+}
+
+.search-result-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.search-result-detail {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Below 768 px a magnifying glass, then the field over the whole bar. */
+@media (max-width: 767.98px) {
+  .search {
+    flex: none;
+    width: 44px;
+    height: 44px;
+  }
+
+  .search[data-shown="true"] {
+    flex: 1;
+    margin-left: -6px;
+  }
+
+  .app-header:has(.search[data-shown="true"]) > :not(.search),
+  .search[data-shown="true"] > .search-show,
+  .search[data-shown="false"] > :not(.search-show),
+  .search > .search-icon {
+    display: none;
+  }
+
+  .search input {
+    width: calc(100% - 44px);
+    margin-left: 44px;
+    padding-left: 16px;
+  }
+
+  /* The list starts 58 px down the screen and ends 8 px above the on-screen keyboard. */
+  .search-drop {
+    width: 100%;
+    max-height: min(60vh, var(--keyboard-top, 100vh) - 66px);
+  }
+}
+
+/* On the narrowest phones the name's word would run under the magnifying glass: the logo stands alone. */
+@media (max-width: 349.98px) {
+  .app-header .app-name {
+    font-size: 0;
+  }
+}

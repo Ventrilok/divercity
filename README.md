@@ -31,7 +31,7 @@ npm run check   # lint, types, tests, formatting
 For the end-to-end test, install Playwright's browser once with `npx playwright install chromium`, then run
 `npm run e2e` with the local stack running. It builds the site, serves it on port 4173 and tests it on phone,
 tablet and desktop. Without the tiles, it fails and says to run the pipeline; without the local stack, it says to
-run `supabase start`. The GitHub check runs it too, with the tiles served by divercity.me.
+run `supabase start`. The GitHub check runs it too, with a saved copy of the tiles served by divercity.me.
 It signs up three divers per screen size (nine per run) and then signs them in with a password; their sessions and
 credentials are kept in `e2e/.auth/`. The pins the tests create are deleted at the end of each test, even after a
 timeout, and each run starts by deleting the leftover test pins of its screen size;
@@ -89,14 +89,15 @@ A merge into `main` puts nothing online. The site goes online when the owner pub
    last number, a new feature the second), with notes in English for divers ("New", "Fixes").
 2. The owner reads the notes, corrects them if needed and clicks « Publish release ».
 3. Publishing reruns all the checks on that commit, builds the site with the online values and the version number
-   (shown on « À propos »), pushes the migrations to the online Supabase database, then uploads the site to the
-   Infomaniak hosting.
+   (shown on « À propos »), checks that the Infomaniak hosting answers, pushes the migrations to the online
+   Supabase database, then uploads the site to the hosting.
 
 After a temporary failure (unstable scenario, interrupted upload), « Re-run jobs » reruns the same release. A
 release older than the last published one refuses to go out, so the site does not roll back. A release is always
 published as the latest (box « Set as latest release » ticked), never as a pre-release: otherwise this check refuses
 it with a misleading message (« X is newer than Y ») and nothing goes online. The map files (`tiles/`) are uploaded by
-hand and are never erased by this upload. A daily read query keeps the free Supabase project from being paused.
+hand and are never erased by this upload. Replacing the Neuchâtel tiles online means updating their checksums in
+`.github/tiles.sha256`. A daily read query keeps the free Supabase project from being paused.
 
 GitHub repository settings (Settings, Secrets and variables, Actions):
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Pin } from "../data/pin-row";
 import { text } from "../i18n/text";
+import type { Bounds } from "../lib/bounds";
 import type { LakeTiles } from "../lib/lake-tiles";
 import { SiteMarkers } from "../map/SiteMarkers";
 import type { MapFollow } from "../map/useCentreReading";
@@ -124,14 +125,22 @@ export function useSitesOnMap(
           onToggle: () => view.setFolded(fold.open),
         }
       : null;
+  const mapProps = mapPropsOf(board, panel, view);
   return {
     follow: followOf(board, panel),
-    mapProps: mapPropsOf(board, panel, view),
+    mapProps,
     panel: panelContent,
     card: place.mapCard,
     footCard: place.footCard,
     /** A site's form is open: no pin can be started meanwhile. */
     formOpen: form !== null,
+    /** A site chosen in the search. */
+    showAround: view.showAround,
+    /** Closes the open sheet, as a tap on the map does, and shows the whole lake. */
+    showLake: (bounds: Bounds) => {
+      mapProps.onMapTap();
+      view.showExtent(bounds);
+    },
     onMeasureStart: () => {
       board.fold();
       view.setFolded(true);

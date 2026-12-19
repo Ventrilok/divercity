@@ -1,3 +1,4 @@
+import type { Bounds } from "./bounds";
 import type { Wgs84 } from "./coords";
 
 const SEMI_MAJOR_AXIS_M = 6_378_137;
@@ -27,4 +28,13 @@ export function distanceM(from: Wgs84, to: Wgs84): number {
 export function bearingDeg(from: Wgs84, to: Wgs84): number {
   const { eastM, northM } = localOffsetsM(from, to);
   return (Math.atan2(eastM, northM) / RAD_PER_DEG + 360) % 360;
+}
+
+/** The square that reaches `radiusM` north, south, east and west of the point. */
+export function boundsAround({ lat, lon }: Wgs84, radiusM: number): Bounds {
+  // One degree each way, the point at its mean latitude: the offsets are metres per degree there.
+  const perDegree = localOffsetsM({ lat: lat - 0.5, lon }, { lat: lat + 0.5, lon: lon + 1 });
+  const east = radiusM / perDegree.eastM;
+  const north = radiusM / perDegree.northM;
+  return { west: lon - east, south: lat - north, east: lon + east, north: lat + north };
 }

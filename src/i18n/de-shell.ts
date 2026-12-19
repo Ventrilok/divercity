@@ -9,6 +9,13 @@ export const deShell: typeof frShell = {
     // Each language's name in German, under its own name.
     names: { fr: "Französisch", de: "Deutsch", en: "Englisch" },
   },
+  search: {
+    label: "Suchen…",
+    clear: "Suche löschen",
+    close: "Suche schliessen",
+    none: "Keine Ergebnisse",
+    loading: "Wird geladen…",
+  },
   phoneMenu: { button: "Menü: Kontakt, Über DiverCity, Design" },
   menu: {
     label: "Menü",

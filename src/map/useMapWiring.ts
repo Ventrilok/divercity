@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect, type ReactNode, type RefObject } from "react";
 import type { MapMouseEvent, MapRef } from "react-map-gl/maplibre";
 import type { Wgs84 } from "../lib/coords";
 import type { MapLayer } from "../lib/map-link";
@@ -27,6 +27,7 @@ type Wiring = {
   pinMenu: PinMenu | null;
   onPinShare: (id: string) => void;
   card: MapCard | null;
+  footCard: ReactNode;
 };
 
 /** What the map does with a tap, a press, a point following it and a measure, and what it reads under the cursor. */
@@ -44,7 +45,12 @@ export function useMapWiring(
   const { reading, readAt } = useDepthReading(placing || measure.active);
   useCentreReading(mapRef, follow, ready);
   const roomBelow = wiring.card !== null && !placing;
-  useMapFocus(mapRef, focus, { ready, roomBelow }, wiring.onFocused);
+  const footCard = Boolean(wiring.footCard);
+  useMapFocus(mapRef, focus, { ready, roomBelow, footCard }, wiring.onFocused);
+  // The map goes to a chosen pin or site: a measure under way ends.
+  useEffect(() => {
+    if (focus) measure.finish();
+  }, [focus]);
   const pressable = !placing && !measure.active;
   const pointMenu = usePointMenu(mapRef, {
     pressable,

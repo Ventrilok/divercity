@@ -69,6 +69,7 @@ describe("adding a new pin", () => {
         failure: null,
         conflict: null,
         siteChosen: false,
+        depthCleared: false,
       },
     });
     expect(form.placing).toBe("new");

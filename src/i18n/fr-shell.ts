@@ -7,6 +7,13 @@ export const frShell = {
     // Each language's name in the interface's language, under its own name.
     names: { fr: "Français", de: "Allemand", en: "Anglais" },
   },
+  search: {
+    label: "Rechercher…",
+    clear: "Effacer la recherche",
+    close: "Fermer la recherche",
+    none: "Aucun résultat",
+    loading: "Chargement…",
+  },
   phoneMenu: { button: "Menu\u00a0: Contact, À propos, thème" },
   menu: {
     label: "Menu",

@@ -29,7 +29,7 @@ export function panelActions(setState: Dispatch<SetStateAction<PanelState>>) {
     askToFinish: () => setState(askToFinishEditing),
     deselect: () => setState(deselectPin),
     back: () => setState(showList),
-    select: (pin: Pin) => setState((current) => selectPin(current, pin)),
+    select: (pin: Pin, zoom?: number) => setState((current) => selectPin(current, pin, zoom)),
     edit: (pin: Pin) => setState((current) => openEditor(current, pin)),
     move: (pin: Pin) => setState((current) => moveFromSheet(current, pin)),
     editFromMenu: (pin: Pin | undefined) => setState((current) => editFromMenu(current, pin)),

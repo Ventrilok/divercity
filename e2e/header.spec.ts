@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { newDiver, openAsDiver } from "./divers";
 import { signUp } from "./session";
@@ -36,7 +36,31 @@ test("closes the language menu when French is chosen", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Français" })).toBeHidden();
 });
 
-test("fits a 360 px phone", async ({ page }, testInfo) => {
+async function expectFits360(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  const banner = page.getByRole("banner");
+  for (const control of await banner.locator("button:visible, .account-button").all()) {
+    const box = await control.boundingBox();
+    if (!box) throw new Error("A header button has no box");
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+  }
+  const brand = await banner.getByRole("link", { name: fr.appName }).boundingBox();
+  const search = await banner.getByRole("button", { name: fr.search.label }).boundingBox();
+  expect((brand?.x ?? 0) + (brand?.width ?? 0)).toBeLessThanOrEqual(search?.x ?? 0);
+}
+
+test("fits a 360 px phone for a visitor", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "Phone only");
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await expect(page.locator(".account-button")).toBeVisible();
+  await expectFits360(page);
+});
+
+test("fits a 360 px phone for a diver", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "phone", "Phone only");
   // A diver of its own: the shared divers keep their pseudonym.
   const stamp = Date.now();
@@ -45,15 +69,7 @@ test("fits a 360 px phone", async ({ page }, testInfo) => {
 
   await page.setViewportSize({ width: 360, height: 800 });
   await expect(page.locator(".account-button")).toHaveText(name);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-  for (const button of await page.getByRole("banner").getByRole("button").all()) {
-    const box = await button.boundingBox();
-    if (!box) throw new Error("A header button has no box");
-    expect(box.width).toBeGreaterThanOrEqual(44);
-    expect(box.height).toBeGreaterThanOrEqual(44);
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(360);
-  }
+  await expectFits360(page);
 });
 
 test("signs in from the header", async ({ page }) => {
