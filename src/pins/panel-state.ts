@@ -41,7 +41,7 @@ export type Editor = {
 // A form just opened.
 const UNTOUCHED = { failure: null, conflict: null, siteChosen: false, depthCleared: false };
 /**
- * How a pin is chosen: `zoom` is the zoom to show it at; `open` shows its whole sheet at once, as when the panel holds
+ * How a pin is chosen: `zoom` is the zoom the map goes to it at; `open` shows its whole sheet at once, as when the panel holds
  * a site's.
  */
 export type Choosing = { zoom?: number; open?: boolean };
@@ -91,7 +91,7 @@ export function askToFinishEditing(state: PanelState): PanelState {
   return { ...state, notice: "finishEditing", open: true };
 }
 
-/** Unfolded on a sheet, the panel shows the new one; otherwise the map shows the pin's short card. */
+/** Unfolded on a sheet, the panel shows the new one; otherwise the map shows the pin's short card. The map stays still. */
 export function selectPin(state: PanelState, pin: Pin, choosing: Choosing = {}): PanelState {
   // A form in progress is never replaced by a sheet.
   if (state.view.kind === "editor") return askToFinishEditing(state);
@@ -99,10 +99,19 @@ export function selectPin(state: PanelState, pin: Pin, choosing: Choosing = {}):
     ...state,
     view: { kind: "sheet", pinId: pin.id, confirmingDelete: false },
     open: choosing.open || (state.open && state.view.kind === "sheet"),
-    focus: { point: pin.point, key: (state.focus?.key ?? 0) + 1, zoom: choosing.zoom },
+    // A way to another pin, still waiting for the map to open, is given up.
+    focus: null,
     placing: null,
     notice: null,
   };
+}
+
+/** A pin chosen elsewhere than on the map, such as in the search: the map centres on it. */
+export function goToPin(state: PanelState, pin: Pin, choosing: Choosing = {}): PanelState {
+  const chosen = selectPin(state, pin, choosing);
+  if (chosen.view.kind === "editor") return chosen;
+  const focus = { point: pin.point, key: (state.focus?.key ?? 0) + 1, zoom: choosing.zoom };
+  return { ...chosen, focus };
 }
 
 /**

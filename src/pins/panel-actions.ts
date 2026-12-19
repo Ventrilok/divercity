@@ -10,6 +10,7 @@ import {
   deselectPin,
   focused,
   foldPanel,
+  goToPin,
   moveFromSheet,
   openEditor,
   placed,
@@ -33,6 +34,7 @@ export function panelActions(setState: Dispatch<SetStateAction<PanelState>>) {
     back: () => setState(showList),
     select: (pin: Pin, choosing?: Choosing) =>
       setState((current) => selectPin(current, pin, choosing)),
+    goTo: (pin: Pin, choosing?: Choosing) => setState((current) => goToPin(current, pin, choosing)),
     edit: (pin: Pin) => setState((current) => openEditor(current, pin)),
     move: (pin: Pin) => setState((current) => moveFromSheet(current, pin)),
     editFromMenu: (pin: Pin | undefined, choosing?: Choosing) =>

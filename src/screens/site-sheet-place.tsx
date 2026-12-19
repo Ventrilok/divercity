@@ -9,10 +9,14 @@ type SiteSheetPlace = {
   panelSheet: ReactNode;
   footCard: ReactNode;
   mapCard: MapCard | null;
+  /** What the cross does, for Escape; `null` with no site chosen. */
+  onClose: (() => void) | null;
 };
 
 /** The panel's fold: unfolded, it holds the whole sheet; a press on the short card unfolds it. */
 type Fold = { open: boolean; onOpen: () => void };
+
+const NOTHING = { panelSheet: null, footCard: null, mapCard: null };
 
 /** Where the open site shows, as a pin does. Closed by its cross, it gives the keyboard to the site's label. */
 export function siteSheetPlace(
@@ -20,7 +24,7 @@ export function siteSheetPlace(
   wide: boolean,
   fold: Fold,
 ): SiteSheetPlace {
-  if (!sheet) return { panelSheet: null, footCard: null, mapCard: null };
+  if (!sheet) return { ...NOTHING, onClose: null };
   const { site } = sheet;
   const onClose = () => {
     sheet.onClose();
@@ -28,7 +32,7 @@ export function siteSheetPlace(
   };
   if (fold.open) {
     const whole = <SiteSheet key={site.id} {...sheet} onClose={onClose} />;
-    return { panelSheet: whole, footCard: null, mapCard: null };
+    return { ...NOTHING, panelSheet: whole, onClose };
   }
   const card = (
     <SiteSummary
@@ -41,7 +45,7 @@ export function siteSheetPlace(
       onClose={onClose}
     />
   );
-  if (!wide) return { panelSheet: null, footCard: card, mapCard: null };
+  if (!wide) return { ...NOTHING, footCard: card, onClose };
   const mapCard: MapCard = { id: site.id, point: site.entry, marker: "site", content: card };
-  return { panelSheet: null, footCard: null, mapCard };
+  return { ...NOTHING, mapCard, onClose };
 }

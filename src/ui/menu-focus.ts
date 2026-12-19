@@ -31,6 +31,8 @@ export function useMenuFocus(area: RefObject<HTMLElement | null>, onClose: () =>
     };
     const escape = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      // Taken: the same key on the window ends a measure, or closes the chosen pin.
+      event.preventDefault();
       onClose();
       if (before instanceof HTMLElement) before.focus();
     };

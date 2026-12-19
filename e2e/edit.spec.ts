@@ -15,6 +15,7 @@ import {
   pressToPlace,
   readWgs84AsLv95,
   screenPosition,
+  stillBox,
 } from "./pointer";
 import { LONG_PRESS_SPOTS, NEW_SITE_SPOTS, SPOTS, STACK } from "./spots";
 import { expectReadyAsDiver } from "./session";
@@ -30,7 +31,7 @@ async function openForm(page: Page, name: string): Promise<void> {
   await page.locator(".pin-sheet").getByRole("button", { name: fr.pins.edit }).click();
 }
 
-// Opening a pin centres the map on it, so the pins of the move tests start 200 m (about 60 px) from their
+// « Déplacer » centres the map on the pin, so the pins of the move tests start 200 m (about 60 px) from their
 // spot: it stays on screen, clear of the controls, whatever the size.
 function startOf(spot: Lv95): Lv95 {
   return { e: spot.e, n: spot.n + 200 };
@@ -170,10 +171,12 @@ test("keeps the form when the map is pressed while one is open", async ({
     await openForm(page, name);
     const nameField = page.getByLabel(fr.editor.name, { exact: true });
     await expect(nameField).toHaveValue(name);
-    // The map opens 4.8 km away.
-    await mapReaches(page, spot);
-    const map = await mapBox(page);
-    const beside = { x: map.x + map.width / 2 + 60, y: map.y + map.height / 2 + 60 };
+    // The map opens 4.8 km away. Above the pin, which a panel under the map leaves at the map's foot.
+    const marker = page
+      .locator(".map-area")
+      .getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
+    const pin = await stillBox(marker);
+    const beside = { x: pin.x + pin.width / 2 + 60, y: pin.y + pin.height - 60 };
     if (testInfo.project.use.hasTouch) await holdFinger(page, beside);
     else await page.mouse.click(beside.x, beside.y, { button: "right" });
     await page.getByRole("menuitem", { name: fr.pins.add }).click();

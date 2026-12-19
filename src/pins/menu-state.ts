@@ -10,7 +10,7 @@ import {
 
 // A form already open is never replaced, whatever the menu was opened on, the marker of the new pin being made
 // included: the diver is only asked to finish it. Otherwise the menu first does what a tap on the pin does (its
-// sheet opens and the map comes to it), then its action; a pin gone since the menu opened (`undefined`) is left
+// card or its sheet opens), then its action; a pin gone since the menu opened (`undefined`) is left
 // alone.
 function fromPinSheet(
   state: PanelState,

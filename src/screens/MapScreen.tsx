@@ -77,7 +77,7 @@ export function MapScreen(props: MapScreenProps) {
           markers={board.markers}
           focus={onMap.focus}
           onFocused={onMap.focused}
-          follow={onMap.follow}
+          onEscape={place.onClose ?? onMap.onClose}
           onPlaceStart={onMap.formOpen ? null : board.placeStart}
           pinMenu={pinMenuOf(board, onMap)}
           onPinShare={pinShareOf(board, onMap)}

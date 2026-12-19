@@ -7,6 +7,7 @@ import {
   cancelEditor,
   deselectPin,
   editDraft,
+  goToPin,
   placed,
   saved,
   saveFailed,
@@ -47,11 +48,11 @@ describe("panel state", () => {
     });
   });
 
-  it("opens the sheet folded, unless unfolded on a sheet, and asks to centre on the pin", () => {
+  it("opens the sheet folded, unless unfolded on a sheet, and leaves the map still", () => {
     expect(selectPin(INITIAL_PANEL, first)).toEqual({
       view: { kind: "sheet", pinId: "first", confirmingDelete: false },
       open: false,
-      focus: { point: first.point, key: 1 },
+      focus: null,
       addFocus: 0,
       placing: null,
       notice: null,
@@ -63,9 +64,26 @@ describe("panel state", () => {
   });
 
   it("numbers each centring request so a repeated pin is requested again", () => {
-    const once = selectPin(INITIAL_PANEL, first);
-    expect(selectPin(once, second).focus).toEqual({ point: second.point, key: 2 });
-    expect(selectPin(once, first).focus).toEqual({ point: first.point, key: 2 });
+    const once = goToPin(INITIAL_PANEL, first);
+    expect(once.view).toEqual(selectPin(INITIAL_PANEL, first).view);
+    expect(once.focus).toEqual({ point: first.point, key: 1 });
+    expect(goToPin(once, second, { zoom: 18 }).focus).toEqual({
+      point: second.point,
+      key: 2,
+      zoom: 18,
+    });
+    expect(goToPin(once, first).focus).toEqual({ point: first.point, key: 2 });
+  });
+
+  it("gives up the way to a pin when another is chosen on the map", () => {
+    expect(selectPin(goToPin(INITIAL_PANEL, first), second).focus).toBeNull();
+  });
+
+  it("never moves the map away from a form", () => {
+    const spot = { point: { lat: 46.95, lon: 6.87 }, depthM: 12.3 };
+    const editing = placed(startPlacing(INITIAL_PANEL, "new"), spot, []);
+    expect(goToPin(editing, first).focus).toBeNull();
+    expect(goToPin(editing, first).notice).toBe("finishEditing");
   });
 
   it("lets the pin go", () => {
@@ -134,11 +152,11 @@ describe("panel state", () => {
       expect(editDraft(INITIAL_PANEL, newDraft(place, []))).toBe(INITIAL_PANEL);
     });
 
-    it("opens the whole sheet of the saved pin, centred on it", () => {
+    it("opens the whole sheet of the saved pin, the map still", () => {
       const state = saved({ ...form, open: false }, first);
       expect(state.view).toEqual({ kind: "sheet", pinId: "first", confirmingDelete: false });
       expect(state.open).toBe(true);
-      expect(state.focus).toEqual({ point: first.point, key: 1 });
+      expect(state.focus).toBeNull();
       expect(state.notice).toBeNull();
     });
   });

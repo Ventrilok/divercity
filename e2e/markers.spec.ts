@@ -245,7 +245,7 @@ test("keeps the chosen pin on top of a name that crosses it", async ({
     await markerOf(east).focus();
     await page.keyboard.press("Enter");
     await expect(markerOf(east)).toHaveAttribute("data-selected", "true");
-    // Choosing the pin slides the map to it: its drop is located and hit in one step, before it can move.
+    // The map may slide to make room for the card: the drop is located and hit in one step, before it can move.
     const hitSelected = await markerOf(east)
       .locator(".pin-marker-shape")
       .evaluate((drop) => {

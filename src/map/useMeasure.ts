@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { Wgs84 } from "../lib/coords";
 import { alongBottomM, samplePoints } from "../lib/along-bottom";
 import { measureBetween, type Measurement } from "../lib/measure";
@@ -26,20 +26,11 @@ async function bottomBetween(from: Wgs84, to: Wgs84): Promise<BottomReading> {
   };
 }
 
-/** While a measure is on, Escape ends it. */
-function useFinishOnEscape(active: boolean, finish: () => void) {
-  useEffect(() => {
-    if (!active) return;
-    const finishOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") finish();
-    };
-    window.addEventListener("keydown", finishOnEscape);
-    return () => window.removeEventListener("keydown", finishOnEscape);
-  }, [active]);
-}
-
-/** Measure mode of the map: the points tapped, what they measure, and Escape to leave. */
-export function useMeasure(placing: boolean) {
+/**
+ * Measure mode of the map: the points tapped and what they measure. A pin's placement, or a request to move the map
+ * to a pin or a site, takes the map over: `taker` is what holds it, and a measure under way ends with each new one.
+ */
+export function useMeasure(taker: unknown) {
   const [active, setActive] = useState(false);
   const [points, setPoints] = useState<MeasurePoints | null>(null);
   const [measurement, setMeasurement] = useState<Measurement | null>(null);
@@ -57,14 +48,12 @@ export function useMeasure(placing: boolean) {
     setMeasurement(null);
   };
 
-  // A pin placement that starts takes the map over: the measure ends.
-  const [wasPlacing, setWasPlacing] = useState(placing);
-  if (placing !== wasPlacing) {
-    setWasPlacing(placing);
-    if (placing) finish();
+  // While drawing, so what the measure hid is back on the page when the map makes room for it.
+  const [lastTaker, setLastTaker] = useState(taker);
+  if (taker !== lastTaker) {
+    setLastTaker(taker);
+    if (taker) finish();
   }
-
-  useFinishOnEscape(active, finish);
 
   const add = (point: Wgs84) => {
     const next = addMeasurePoint(points, point);

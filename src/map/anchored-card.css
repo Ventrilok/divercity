@@ -37,3 +37,10 @@
 .anchored-card.maplibregl-popup-anchor-right .maplibregl-popup-tip {
   border-left-color: var(--surface);
 }
+
+/* In a low window, the marker under its card would be behind the depth, as it may be beside its sheet. */
+@media (max-height: 500px) {
+  .app-body:has(.anchored-card, .pins-panel) .depth-readout {
+    display: none;
+  }
+}

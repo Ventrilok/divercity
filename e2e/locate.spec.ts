@@ -3,6 +3,7 @@ import { fr } from "../src/i18n/fr";
 import { lv95ToWgs84 } from "../src/lib/coords";
 import { sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
+import { focusedName } from "./panel";
 import { mapBox, viewAt, viewLink } from "./pointer";
 import { MEASURE, SPOTS } from "./spots";
 import { chooseView } from "./views";
@@ -100,6 +101,26 @@ test("keeps the diver's position out of the address when the view changes next",
   const address = new URL(page.url()).searchParams;
   expect(address.get("lat")).toBe(at.centre.lat.toFixed(5));
   expect(address.get("lon")).toBe(at.centre.lon.toFixed(5));
+  await page.context().close();
+});
+
+test("keeps the diver's position out of the address when a site's sheet opens there, or the window changes", async ({
+  browser,
+}, testInfo) => {
+  const page = await openMap(browser, testInfo, "granted", viewLink(viewAt(MEASURE.centre, 17)));
+  const before = page.url();
+  await locateButton(page).click();
+  await expect.poll(() => distanceFromCentre(page)).toBeLessThanOrEqual(10);
+  // Any site: the map makes room for its card, then for its sheet.
+  await page.locator(".map-area .site-marker").first().press("Enter");
+  await expect(focusedName(page)).toBeVisible();
+  await focusedName(page).press("Enter");
+  await expect(page.locator(".site-sheet")).toBeVisible();
+  await page.waitForTimeout(1000);
+  expect(page.url()).toBe(before);
+  await page.setViewportSize({ width: 700, height: 700 });
+  await page.waitForTimeout(1000);
+  expect(page.url()).toBe(before);
   await page.context().close();
 });
 

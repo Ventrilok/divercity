@@ -1,6 +1,6 @@
 import type { Pin } from "../data/pin-row";
 import type { WriteFailure } from "../data/write-result";
-import { selectPin, type Notice, type PanelState } from "./panel-state";
+import { goToPin, type Notice, type PanelState } from "./panel-state";
 
 function withConfirmation(state: PanelState, confirmingDelete: boolean): PanelState {
   if (state.view.kind !== "sheet") return state;
@@ -37,9 +37,9 @@ export function removed(state: PanelState): PanelState {
   }));
 }
 
-/** The restored pin opens as if the diver had chosen it, with the keyboard on its title. */
+/** The restored pin opens as if the diver had chosen it on the pins page, with the keyboard on its title. */
 export function restored(state: PanelState, pin: Pin): PanelState {
-  return whenNoForm(state, () => selectPin(state, pin));
+  return whenNoForm(state, () => goToPin(state, pin));
 }
 
 /**

@@ -7,6 +7,7 @@ import {
   cancelMove,
   editDraft,
   focused,
+  goToPin,
   moveFromSheet,
   openEditor,
   placed,
@@ -114,6 +115,7 @@ describe("a form cancelled during a move", () => {
     const state = cancelEditor(placed(moving, place, []));
     expect(state.placing).toBeNull();
     expect(state.view).toEqual({ kind: "sheet", pinId: pin.id, confirmingDelete: false });
+    expect(state.focus).toBeNull();
   });
 });
 
@@ -153,7 +155,7 @@ describe("a move started from the sheet", () => {
 });
 
 describe("the map's way to a pin being moved", () => {
-  const onSheet = selectPin(INITIAL_PANEL, pin);
+  const onSheet = goToPin(INITIAL_PANEL, pin);
   const moving = moveFromSheet(onSheet, pin);
 
   it("is kept when « Déplacer » is pressed while the map serves the sheet's request", () => {

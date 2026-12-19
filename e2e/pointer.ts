@@ -1,4 +1,4 @@
-import { test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { lv95ToWgs84, wgs84ToLv95, type Lv95, type Wgs84 } from "../src/lib/coords";
 import { MAX_ZOOM } from "../src/lib/zoom";
@@ -22,8 +22,25 @@ export async function mapBox(page: Page): Promise<Box> {
   return box;
 }
 
+// Where an element of the map sits once the map is still: two reads of its place, 100 ms apart, agree.
+export async function stillBox(element: Locator): Promise<Box> {
+  let box = await element.boundingBox();
+  await expect
+    .poll(
+      async () => {
+        const before = box;
+        box = await element.boundingBox();
+        return box !== null && before?.x === box.x && before.y === box.y;
+      },
+      { intervals: [100] },
+    )
+    .toBe(true);
+  if (!box) throw new Error("The element is not displayed");
+  return box;
+}
+
 // Where the point sits on screen when `centreOn` is at the centre of the map area: Boudry, at the initial view.
-// Opening a pin recentres the map on it, so a test that opens a pin passes the pin's point.
+// A map that centres on a pin, from a link, the search or « Déplacer », takes the pin's point.
 export function screenPosition(point: Lv95, map: Box, centreOn?: Lv95): { x: number; y: number } {
   const target = worldPosition(lv95ToWgs84(point), START.zoom);
   const centre = worldPosition(centreOn ? lv95ToWgs84(centreOn) : START.center, START.zoom);

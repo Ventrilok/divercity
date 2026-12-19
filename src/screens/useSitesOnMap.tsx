@@ -10,6 +10,7 @@ import type { PinsBoard } from "../pins/usePinsPanel";
 import { useSitePanel, type SitePanel } from "../sites/useSitePanel";
 import type { SitesState } from "../sites/useSites";
 import { AddMenu } from "../ui/AddMenu";
+import { shownPlace } from "./shown-place";
 import { siteFormContent, siteSheetOf } from "./site-panel-content";
 import { siteSheetPlace } from "./site-sheet-place";
 import { useSiteView, type SiteView } from "./useSiteView";
@@ -63,15 +64,18 @@ function addButtonOf(board: PinsBoard, view: SiteView, formOpen: boolean) {
   );
 }
 
-/** The sites' labels, « + Ajouter » and what a tap and a measure do, as the map takes them. */
+/** What follows the map or stays in sight on it, the sites' labels, « + Ajouter », and what a tap and a measure do. */
 function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView, wide: boolean) {
   const formOpen = panel.state.form !== null;
+  const follow = followOf(board, panel);
   return {
+    follow,
+    shown: shownPlace(board.panel, panel),
     siteMarkers: (counts: ReadonlyMap<string, number> | null) => (
       <SiteMarkers
         sites={panel.sites}
         counts={counts}
-        inert={followOf(board, panel) !== null}
+        inert={follow !== null}
         onSelect={(id: string) => {
           if (formOpen || board.panel.form) return board.askToFinish();
           const site = panel.sites.find((candidate) => candidate.id === id);
@@ -131,11 +135,11 @@ export function useSitesOnMap(
       : null;
   const mapProps = mapPropsOf(board, panel, view, wide);
   return {
-    follow: followOf(board, panel),
     mapProps,
     panel: panelContent,
     card: place.mapCard,
     footCard: place.footCard,
+    onClose: place.onClose,
     /** A site's form is open: no pin can be started meanwhile. */
     formOpen: form !== null,
     /** A site chosen in the search. */
