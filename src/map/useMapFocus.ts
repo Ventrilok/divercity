@@ -48,7 +48,8 @@ function cameraOf(map: MapRef, { point, zoom, minZoom = 0, fit }: MapFocus, lift
 
 /**
  * Moves the map to each request once the map is ready: a request made before the map opened, from another screen,
- * waits for it. `onFocused` tells the owner the request is done, so a later return to the map keeps its view.
+ * waits for it. `onFocused` tells the owner the request is done, so a later return to the map keeps its view; it must
+ * come from the same render as `focus`, as the owner clears the request of that render and keeps a newer one.
  */
 export function useMapFocus(
   mapRef: RefObject<MapRef | null>,

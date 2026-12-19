@@ -47,7 +47,7 @@ export type PinsBoard = {
   shareStatus: ShareStatus;
   markers: MarkerSpec[];
   focus: FocusRequest | null;
-  /** The map has moved to `focus`. */
+  /** The map has moved to this `focus`, or to a site's before it: a request made since then stays. */
   focused: () => void;
   selectMarker: (id: string) => void;
   /** The form's point follows the map, under the mark at its centre. */
@@ -194,7 +194,7 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
     shareStatus: sheetShare.status,
     markers: markersOf(shown, sheetPin, form?.editor ?? null, state.placing),
     focus: state.focus,
-    focused: actions.focused,
+    focused: () => actions.focused(state.focus),
     selectMarker: (id) => actOnPin(pins, id, (pin) => actions.select(pin)),
     placing: state.placing !== null,
     place: userId ? (place) => actions.place(place, sites.sites) : null,
