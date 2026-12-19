@@ -20,7 +20,8 @@ export function useScreen(): Screen | null {
 /** Opens another screen of the site without reloading the page. */
 export function navigate(href: string): void {
   // The link to the screen shown keeps the address as it is, the map's view and pin included, and adds no step.
-  if (href === window.location.pathname) return;
+  // From a part of the page, such as « Comment ça marche », it leads back to its top.
+  if (href === window.location.pathname && window.location.hash === "") return;
   window.history.pushState(null, "", href);
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
