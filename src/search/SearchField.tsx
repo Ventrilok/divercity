@@ -21,6 +21,7 @@ function useResults(source: SearchSource) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [refused, setRefused] = useState(false);
   const results = open ? source.find(query) : [];
   const last = results.length - 1;
 
@@ -28,27 +29,34 @@ function useResults(source: SearchSource) {
     setQuery(typed);
     setOpen(typed.trim() !== "");
     setActive(-1);
+    setRefused(false);
+  };
+  const close = () => {
+    setOpen(false);
+    setRefused(false);
   };
   const choose = (result: SearchResult | undefined) => {
     if (!result) return;
-    type("");
-    result.onChoose();
+    setOpen(false);
+    // Refused, the text stays: the diver finds the result again once the form is finished.
+    result.onChoose((opened) => (opened ? type("") : setRefused(true)));
   };
   const keys: Partial<Record<string, () => void>> = {
     ArrowDown: () => setActive(active < last ? active + 1 : 0),
     ArrowUp: () => setActive(active > 0 ? active - 1 : last),
     Enter: () => choose(results[active] ?? results[0]),
-    Escape: () => setOpen(false),
+    Escape: close,
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    const act = open && keys[event.key];
+    const act = (open || (refused && event.key === "Escape")) && keys[event.key];
     if (!act) return;
     // The arrows would move the cursor in the text, and Escape on the window also ends a measure.
     event.preventDefault();
     event.stopPropagation();
     act();
   };
-  return { query, open, results, activeId: results[active]?.id, type, choose, onKeyDown, setOpen };
+  const activeId = results[active]?.id;
+  return { query, open, results, activeId, refused, type, choose, onKeyDown, close };
 }
 
 /** Calls `onLeave` on a press, or a move of the keyboard, anywhere outside `area`. */
@@ -72,9 +80,10 @@ export function SearchField({ source }: { source: SearchSource }) {
   const area = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
-  const { query, open, results, activeId, type, choose, onKeyDown, setOpen } = useResults(source);
+  const { query, open, results, activeId, refused, type, choose, onKeyDown, close } =
+    useResults(source);
 
-  useLeave(area, () => setOpen(false));
+  useLeave(area, close);
 
   return (
     <div ref={area} className="search">
@@ -93,6 +102,8 @@ export function SearchField({ source }: { source: SearchSource }) {
         value={query}
         onChange={(event) => type(event.target.value)}
         onKeyDown={onKeyDown}
+        // The text kept after a refusal or an Escape finds its results again.
+        onClick={() => !open && type(query)}
       />
       {query !== "" && (
         <button
@@ -110,8 +121,9 @@ export function SearchField({ source }: { source: SearchSource }) {
         <SearchList id={listId} results={results} activeId={activeId} onChoose={choose} />
       )}
       {/* Always there: a screen reader announces only what changes inside it. */}
-      <p role="status" className="search-drop">
-        {open && messageOf(source.status, results.length)}
+      <p role="status" className={refused ? "search-drop search-refused" : "search-drop"}>
+        {refused && <Icon name="warning" />}
+        {refused ? text.pins.finishEditing : open && messageOf(source.status, results.length)}
       </p>
     </div>
   );
