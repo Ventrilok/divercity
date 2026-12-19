@@ -231,6 +231,8 @@ test("spans a phone's screen above its keyboard, and closes on Escape or a resul
 
   // The second time the pin is already open: the field lets the keyboard go all the same.
   for (let time = 0; time < 2; time += 1) {
+    // Escape left the text in place: filled with the same one, the field would tell of no change.
+    await field.clear();
     await field.fill(name);
     await resultsOf(page).click();
     await expect(sheetTitle(page, name)).toBeVisible();
