@@ -15,6 +15,11 @@ export function visiblePins(pins: readonly Pin[], types: ReadonlySet<PinType>): 
   return sortedByName(pins.filter((pin) => types.has(pin.type)));
 }
 
+/** The pins shown on the map, the chosen one included even when its type is filtered out. */
+export function withChosen(shown: readonly Pin[], chosen: Pin | null): readonly Pin[] {
+  return !chosen || shown.includes(chosen) ? shown : [...shown, chosen];
+}
+
 export function countByType(pins: readonly Pin[]): ReadonlyMap<PinType, number> {
   const counts = new Map<PinType, number>();
   for (const pin of pins) counts.set(pin.type, (counts.get(pin.type) ?? 0) + 1);

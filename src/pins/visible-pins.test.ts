@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Pin, PinType } from "../data/pin-row";
-import { countByType, sortedByName, visiblePins } from "./visible-pins";
+import { countByType, sortedByName, visiblePins, withChosen } from "./visible-pins";
 
 function pinNamed(name: string, type: PinType = "wreck"): Pin {
   return {
@@ -48,6 +48,20 @@ describe("visiblePins", () => {
 
   it("shows nothing when no type is checked", () => {
     expect(visiblePins(pins, new Set())).toEqual([]);
+  });
+});
+
+describe("withChosen", () => {
+  const chosen = pinNamed("A", "hazard");
+  const shown = [pinNamed("B")];
+
+  it("adds the chosen pin when its type is filtered out", () => {
+    expect(withChosen(shown, chosen)).toEqual([...shown, chosen]);
+  });
+
+  it("leaves the pins shown as they are when it is one of them, or when none is chosen", () => {
+    expect(withChosen([chosen], chosen)).toEqual([chosen]);
+    expect(withChosen(shown, null)).toEqual(shown);
   });
 });
 
