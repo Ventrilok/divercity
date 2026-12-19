@@ -33,6 +33,12 @@ export async function submitSignUp(
   await page.getByLabel(fr.signUp.passwordAgain).fill(passwordAgain);
   const send = page.getByRole("button", { name: fr.signUp.submit });
   await expect(send).toBeEnabled({ timeout: 20_000 });
+  // On a phone the form scrolls first. Pressed within the same frame, the press would go to the captcha's frame,
+  // which was there before: two frames let the browser draw the page where it now is.
+  await send.scrollIntoViewIfNeeded();
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
   await send.click();
 }
 
