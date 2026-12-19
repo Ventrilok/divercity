@@ -37,7 +37,9 @@ position say where it is; nothing shows it today.
 | B. Automatic filter before publication, plus reports | Needs a server function and an external service | **Chosen by the owner, 19 December** |
 | C. The owner approves each photo | Nothing unseen goes online, but everything waits for one person | Not chosen |
 
-The work is built step by step, but nothing is released before the filter and the legal texts are in.
+The work reaches `main` step by step, and an ordinary release may happen in between. Two guards keep photos offline until
+everything is in: from the first story the function refuses every photo when no filter is configured, and the photo row
+is built only when a build setting is on, left off in the release workflow until the last story removes the setting.
 
 Filter service: Azure AI Content Safety, resource in Switzerland North (Zurich). Image analysis is
 [available there](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/region-availability); Microsoft
@@ -47,7 +49,8 @@ without billing. Sightengine was ruled out: its free plan (2,000 a month) may pr
 Running a model inside a Supabase Edge Function was ruled out: 2 s of CPU and 256 MB.
 
 To confirm when creating the Azure resource: that the free tier is offered in Switzerland North, and that image
-analysis is not globally routed.
+analysis is not globally routed. This comes before the filter story starts. If either is false, work on the filter stops
+and the owner chooses again (paid tier, another region or another service).
 
 Limit of any such filter: it recognises nudity and violence, not "illegal" in general, and Azure states it must not be
 used to detect child abuse images. Reports cover the rest.
@@ -96,7 +99,8 @@ Full screen
 2. It sends it to one Supabase Edge Function, the project's first server code. No other way to add a file exists:
    clients get no write right on the storage bucket or on the `photos` table.
 3. The function, in order: checks the session and that the account is not deleted; checks that the file is a JPEG, 1 MB
-   at most, and carries no EXIF data (a caller may bypass the browser step); checks the pin or site is live, the 3-photo limit and the daily
+   at most, and removes every metadata block (EXIF, XMP, IPTC, comments), as a caller may bypass the browser step and a
+   browser may write its own; checks the pin or site is live, the 3-photo limit and the daily
    limit; asks the filter; stores the file; inserts the row. If the insert fails, it removes the file.
 4. Deletion goes through the function too: file first, then row, so a failure can be retried.
 
@@ -114,14 +118,19 @@ repository, as today.
   daily limits.
 - Daily limits per diver, over 24 hours: 30 photos sent (refused ones count, as they use the filter's quota) and 30
   deleted.
-- A deleted pin or site hides its photos. Bringing the pin back brings them back.
+- A deleted pin or site hides its photos. Bringing the pin back brings them back. The files stay: someone who kept a
+  photo's exact address can still open it. To erase such a photo for good, the owner deletes its file and row from the
+  Supabase dashboard.
+- `photo_events` lines are kept 12 months; the function removes older ones each time it writes.
 - A deleted account keeps its photos, signed "divers-N", like its pins.
 - Adding or deleting a photo does not change the pin's "Modifiée le" nor its history, and cannot cause an edit conflict.
 
 ### Filter
 
 - Refused from severity 4 (scale 0, 2, 4, 6) in any of the four categories: sexual, violence, self-harm, hate. The
-  threshold is one constant, tested on real dive photos (bare-chested divers, wetsuits, fish, wrecks) before release.
+  threshold is one constant. Before the release, the owner supplies about 20 real dive photos (bare-chested divers,
+  wetsuits, fish, wrecks) and runs a small script with their own key: none should be refused, else the owner decides on
+  the threshold.
 - Filter unreachable, quota used up or key missing: the photo is not accepted and the diver is told to try later.
 - Local stack and CI use a fake filter service, reached through the same address setting. The release stops if the
   filter's key or address is missing online.
@@ -141,25 +150,27 @@ repository, as today.
 - Terms: photos follow the pins' rules (own photo or right to share, CC BY-SA 4.0, signed with the nickname); no
   recognisable person without their consent; photos are checked automatically; deletion is final.
 - Privacy: photos stored by Supabase in Zurich; each photo is analysed by Microsoft Azure (Zurich region, American
-  company), which does not keep it; hidden data is removed; the log of additions and deletions; how to ask for a removal.
+  company), which does not keep it; hidden data is removed; the 12-month log of additions, refusals and deletions; how to ask for a removal.
 
-## Owner's part, before the release
+## Owner's part
 
-Create the Azure account and resource, then enter its key and address as secrets of the hosted Supabase project.
+1. Before the filter story: create the Azure account and resource, and confirm the two points above.
+2. Before the release: test the filter on real photos, then enter its key and address as secrets of the hosted Supabase
+   project.
 
 ## Stories
 
 All are sub-issues of one epic, released together. SQL goes in its own pull request.
 
 1. Add a photo to a pin and see it on its sheet (carries the table, the bucket and the function)
-2. Add a photo to a site and see it on its sheet
-3. Open a photo full screen
-4. Delete a photo
-5. Report a photo
-6. Filter photos automatically before they go online
-7. Update the terms of use and the privacy policy for photos
+2. Filter photos automatically before they go online
+3. Add a photo to a site and see it on its sheet
+4. Open a photo full screen
+5. Delete a photo
+6. Report a photo
+7. Update the terms of use and the privacy policy, and turn photos on
 
-Order: 1, then 2, 3 and 6 in any order; 4 and 5 need 3. 7 is last.
+Order: 1 first; then 2, 3 and 4 in any order; 5 and 6 need 4; 7 is last. Story 1 includes a test on a real iPhone.
 
 ## Left to the builder
 
