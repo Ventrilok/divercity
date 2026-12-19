@@ -51,6 +51,16 @@ test("moves to « Comment ça marche » from the menu, À propos being open", as
   }
 });
 
+test("comes back to the title from « Comment ça marche » by the menu", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/about#how-it-works");
+  await page.locator(".side-menu").getByRole("link", { name: fr.screens.titles.about }).click();
+  const title = page.getByRole("heading", { level: 2, name: fr.about.title });
+  await expect(title).toBeFocused();
+  await expect(title).toBeInViewport();
+  await expect(page).toHaveURL(/\/about$/);
+});
+
 test("shows the map in the colours of the theme", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/about");

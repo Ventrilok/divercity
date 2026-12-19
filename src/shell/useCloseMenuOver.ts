@@ -21,8 +21,9 @@ export function useCloseMenuOver(
       });
     };
     const escape = (event: KeyboardEvent) => {
-      // An open list, such as the languages, takes the first Escape.
-      if (event.key !== "Escape" || document.querySelector(":popover-open")) return;
+      // An open list, the languages or the themes, takes the first Escape. `:is` forgives browsers without `:open`.
+      if (event.key !== "Escape") return;
+      if (document.querySelector(":is(:popover-open, select:open)")) return;
       // The same key on the window ends a measure.
       event.stopPropagation();
       setExpanded(false);

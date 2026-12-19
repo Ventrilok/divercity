@@ -82,7 +82,8 @@ test("shows a whole lake, first in the list, and closes the open sheet", async (
   await expect.poll(() => fits(page, ROTSEE)).toBe(true);
   await search(page, pin);
   await resultsOf(page).click();
-  await expect(chosenPinOf(page)).toBeVisible();
+  // The sheet takes the keyboard a frame after it opens: typing before that would close the list.
+  await expect(chosenPinOf(page).getByRole("heading", { level: 3, name: pin })).toBeFocused();
   await search(page, "LEMAN");
   await expect(resultsOf(page).filter({ hasText: pin })).toBeVisible();
   await expect(resultsOf(page).first()).toHaveText("Léman");
