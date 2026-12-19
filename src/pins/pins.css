@@ -85,16 +85,6 @@
   font-weight: 600;
 }
 
-.pin-badge {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-}
-
 /* Below the map: a bar of 56 px, 60 % of the height when open. */
 .pins-panel[data-open="true"] {
   height: 60%;

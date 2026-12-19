@@ -222,6 +222,8 @@ test("gives back on « Annuler » the short card or the whole sheet, whichever s
       await expect(cardOf(page)).toHaveCount(0);
       await sheetOf(page).getByRole("button", CLOSE_SHEET).click();
       await expect(panelOf(page)).toHaveCount(0);
+      // The keyboard goes back to the marker a moment later: the next press waits for it.
+      await expect(marker).toBeFocused();
     }
   } finally {
     await diver.close();

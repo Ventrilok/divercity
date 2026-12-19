@@ -46,7 +46,8 @@ export type PinsBoard = {
   selectPin: (pin: Pin, choosing?: Choosing) => void;
   /** How the last share of the chosen pin went, wherever its sheet shows. */
   shareStatus: ShareStatus;
-  markers: MarkerSpec[];
+  /** With the name of the pin's site, `null` until the sites are read. */
+  markers: (MarkerSpec & { place: string | null })[];
   focus: FocusRequest | null;
   /** The map has moved to this `focus`, or to a site's before it: a request made since then stays. */
   focused: () => void;
@@ -103,6 +104,12 @@ function markersOf(
   return pinMarkers(withChosen(shown, chosen), chosen?.id ?? null, draft, placing);
 }
 
+const siteNameOf = ({ sites }: FormSites, siteId: string) =>
+  sites.find(({ id }) => id === siteId)?.name ?? null;
+
+const withSiteNames = (markers: MarkerSpec[], sites: FormSites) =>
+  markers.map((marker) => ({ ...marker, place: siteNameOf(sites, marker.siteId) }));
+
 type SheetControls = {
   sites: FormSites;
   remove: PinSheetActions["remove"];
@@ -121,7 +128,7 @@ function sheetOf(
   const edit = { onEdit: () => actions.edit(pin), onMove: () => actions.move(pin), remove };
   return {
     pin,
-    siteName: sites.sites.find(({ id }) => id === pin.siteId)?.name ?? null,
+    siteName: siteNameOf(sites, pin.siteId),
     onClose: actions.back,
     actions: userId ? edit : null,
     invite: userId === null,
@@ -195,7 +202,7 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
     visiblePins: shown,
     selectPin: actions.select,
     shareStatus: share.status,
-    markers: markersOf(shown, sheetPin, form?.editor ?? null, state.placing),
+    markers: withSiteNames(markersOf(shown, sheetPin, form?.editor ?? null, state.placing), sites),
     focus: state.focus,
     focused: () => actions.focused(state.focus),
     selectMarker: (id, choosing) => actOnPin(pins, id, (pin) => actions.select(pin, choosing)),
