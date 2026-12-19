@@ -11,7 +11,7 @@ export const enScreens: typeof frScreens = {
       forgotPassword: "Forgot password",
       profile: "Profile",
       contact: "Contact",
-      about: "About",
+      about: "How it works",
       privacy: "Privacy",
       terms: "Terms of use",
     },

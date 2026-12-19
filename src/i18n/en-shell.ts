@@ -15,12 +15,11 @@ export const enShell: typeof frShell = {
     none: "No results",
     loading: "Loading…",
   },
-  phoneMenu: { button: "Menu: Contact, About, theme" },
+  phoneMenu: { button: "Menu: Contact, How it works, theme" },
   menu: {
     label: "Menu",
     map: "Map",
     me: "Me",
-    howToContribute: "How to contribute",
     information: "Information",
     collapse: "Collapse the menu",
     expand: "Expand the menu",

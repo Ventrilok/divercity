@@ -9,7 +9,7 @@ import { frLegal } from "./fr-legal";
 const titles = (sections: readonly Section[]) => sections.map((section) => section.title);
 
 describe("English pages", () => {
-  it("translate every section title of À propos and the legal pages", () => {
+  it("translate every section title of « Comment ça marche » and the legal pages", () => {
     const pairs = [
       [enAbout.about.sections, frAbout.about.sections],
       [enLegal.privacy.sections, frLegal.privacy.sections],

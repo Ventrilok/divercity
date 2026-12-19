@@ -21,7 +21,9 @@ test("tells the rules of the map and the licence of the pins", async ({ page }) 
   await expect(page).toHaveURL(/\/contact$/);
 });
 
-test("leads from À propos to the privacy policy and the terms of use", async ({ page }) => {
+test("leads from « Comment ça marche » to the privacy policy and the terms of use", async ({
+  page,
+}) => {
   await page.goto("/about");
   await page.getByRole("link", { name: "politique de confidentialité" }).click();
   await expectPage(page, fr.screens.titles.privacy, fr.privacy.sections);

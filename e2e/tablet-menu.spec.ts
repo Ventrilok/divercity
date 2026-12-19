@@ -61,9 +61,9 @@ test("leaves the focus to the field or the page chosen when the tablet's menu cl
   await expect(field).toBeFocused();
 
   await openOverPage(page);
-  await menuOf(page).getByRole("link", { name: fr.menu.howToContribute }).click();
+  await menuOf(page).getByRole("link", { name: fr.screens.titles.about }).click();
   await expect.poll(() => widthOf(page)).toBe(76);
-  await expect(page.getByRole("heading", { name: fr.about.how.title })).toBeFocused();
+  await expect(page.getByRole("heading", { name: fr.about.title })).toBeFocused();
 
   // The page already shown is a choice too.
   await menuOf(page).getByRole("link", { name: fr.menu.map }).click();

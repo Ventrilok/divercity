@@ -57,16 +57,18 @@ a.account-button {
   .account-person {
     display: none;
   }
+
+  /* With its words, it stands out at the end of the bar. */
+  .app-header .account-button.button-secondary {
+    background: var(--inverse);
+    color: var(--on-inverse);
+  }
 }
 
 /* From 768 px the side menu has the profile, and « Se connecter » ends the header. */
 @media (min-width: 768px) {
   .account-button[data-initials] {
     display: none;
-  }
-
-  .app-header .account-button {
-    margin-left: auto;
   }
 }
 

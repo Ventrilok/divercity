@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import type { Language } from "../i18n/languages";
 import { text } from "../i18n/text";
-import { HOW_IT_WORKS_ANCHOR, SCREEN_PATHS, type Screen } from "../lib/routes";
+import { SCREEN_PATHS, type Screen } from "../lib/routes";
 import { Icon } from "../ui/Icon";
 import { LanguageButton } from "./LanguageButton";
 import "./menu-more.css";
@@ -31,13 +31,8 @@ function Information({ screen, narrow }: Pick<MenuMoreProps, "screen" | "narrow"
       )}
       <ul className="side-menu-list" aria-labelledby={narrow ? undefined : headingId}>
         <SideMenuEntry
-          href={`${SCREEN_PATHS.about}#${HOW_IT_WORKS_ANCHOR}`}
-          icon="help"
-          label={text.menu.howToContribute}
-        />
-        <SideMenuEntry
           href={SCREEN_PATHS.about}
-          icon="info"
+          icon="help"
           label={text.screens.titles.about}
           current={screen === "about"}
         />

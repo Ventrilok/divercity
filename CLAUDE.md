@@ -26,7 +26,7 @@ schema or the scope.
 - `src/auth/`: sign-up, sign-in, session.
 - `src/links/`: page address: current screen, links between screens, map view. Imports only `src/lib/`.
 - `src/shell/`: top bar, left menu, phone tabs. Takes its links from `src/links/`.
-- `src/info/`: "À propos", "Contact" and "Mentions légales" pages.
+- `src/info/`: "Comment ça marche", "Contact" and "Mentions légales" pages.
 - `src/screens/`: one thin file per screen. The only folder, along with `App.tsx`, that assembles several features.
 - `src/i18n/`: interface text, one file per language.
 - `src/theme/`: brand colours (`tokens.css`, the only source of colours), light or dark theme.

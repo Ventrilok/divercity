@@ -12,7 +12,7 @@ export const SCREEN_PATHS = {
   terms: "/terms",
 } as const;
 
-/** The part of À propos that tells how to contribute, as the menu links to it. */
+/** The three steps of the page « Comment ça marche »: links already shared lead there. */
 export const HOW_IT_WORKS_ANCHOR = "how-it-works";
 
 export type Screen = keyof typeof SCREEN_PATHS;
