@@ -34,7 +34,11 @@ phone.
   again from `origin/main` and open a new pull request.
 - Never `supabase db reset` the local stack (the owner's test data lives there): apply new migrations with
   `supabase migration up`.
-- End-to-end scenarios run one at a time across the whole run: they share the local stack and port 4173.
+- End-to-end scenarios run one at a time across the whole Mac, other sessions included: they share the local stack and
+  port 4173. Always run them with `bash .claude/skills/deliver/e2e.sh [playwright arguments]` from the worktree, in the
+  background: it waits for its turn. A lock left by a stopped run names its process in `.superpowers/e2e.lock/owner`:
+  remove it only once that process is gone. Two runs that overlapped prove nothing: discard both.
+- Repeat a scenario with `--repeat-each=<n> --workers=1`: in parallel, the repeats make pins and sites of the same name.
 - The local stack reads `supabase/` (config, e-mail templates) from the folder it was started in. Restart it
   (`supabase stop`, then `supabase start`) from a pull request's worktree only to test that branch's config, and from
   the 5173 preview (`.claude/worktrees/step-1`) again once it is merged, before that worktree is removed.
@@ -126,8 +130,11 @@ notify, and give the owner the pull requests to read on GitHub, with what to loo
 Otherwise, build a test branch that is never pushed: a worktree `.claude/worktrees/deliver-test` on `deliver/test-<first issue>`
 from `origin/main`, merging every pull request branch of the run. Apply new migrations locally, then start
 `npm run dev -- --port <free port from 5181>`. For visible changes, take screenshots on phone, tablet and desktop with
-Claude in Chrome and fix what is broken before handing over. Chrome may refuse to resize to phone or tablet: then say so,
-take desktop only, and rely on the end-to-end scenarios for the other sizes.
+Claude in Chrome and fix what is broken before handing over. Chrome may refuse to resize to phone or tablet: then take
+them with a short Playwright script on the test site (390, 820 and 1280 px wide).
+
+The first test site already works on the phone. An issue split by screen size is handed over once every size is built,
+not one size at a time.
 
 Notify, then give the owner the address and a checklist in French: per issue, what to do on screen and what to expect.
 Wait.
