@@ -3,6 +3,7 @@ import type { Site } from "../data/site-row";
 import { SCREEN_PATHS } from "../lib/routes";
 import { navigate } from "../links/useScreen";
 import type { PinsLoad } from "../pins/usePins";
+import type { PinsBoard } from "../pins/usePinsPanel";
 import type { SearchSource } from "../search/SearchField";
 import { pinResults, type MapChoice } from "./pin-results";
 
@@ -20,15 +21,20 @@ export function useSearch(load: PinsLoad, sites: readonly Site[]) {
   return { source, request: { choice, onChosen: () => setChoice(null) } };
 }
 
-/** Opens a choice on the map as a tap on its drop does: a form in progress only asks to be finished. */
+/** The zoom at which the map shows a pin found: close enough that no other pin hides it. */
+const FOUND_PIN_ZOOM = 18;
+
+/** Opens a choice on the map, unless a form is in progress: the search then says to finish it, and nothing moves. */
 export function useMapChoice(
-  choice: MapChoice | null,
-  onChosen: () => void,
-  selectPin: (id: string) => void,
+  { choice, onChosen }: ReturnType<typeof useSearch>["request"],
+  board: PinsBoard,
+  siteFormOpen: boolean,
 ): void {
+  const formOpen = siteFormOpen || board.placing || board.panel.form !== null;
   useEffect(() => {
     if (!choice) return;
-    selectPin(choice.pin.id);
+    if (!formOpen) board.selectPin(choice.pin, FOUND_PIN_ZOOM);
+    choice.settle(!formOpen);
     onChosen();
     // Only a new choice acts: the callbacks change at each render.
   }, [choice]);

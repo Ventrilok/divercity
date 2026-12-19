@@ -49,7 +49,7 @@ export function MapScreen(props: MapScreenProps) {
   const retry = board.load.status === "failed" ? board.retry : null;
   const place = sheetPlace(board.panel, useWideScreen());
   const onMap = useSitesOnMap(board, props.sites, props.signedIn, lakes);
-  useMapChoice(props.choice, props.onChosen, onMap.mapProps.onMarkerSelect);
+  useMapChoice(props, board, onMap.formOpen);
   const heading = useRef<HTMLHeadingElement>(null);
   // Arriving by a link of the page just left, the keyboard lands on the map's title rather than nowhere; a sheet
   // opened on arrival keeps it.

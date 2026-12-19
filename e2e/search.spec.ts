@@ -96,6 +96,7 @@ test("opens a pin from another page, shows its hidden type, and forgets a delete
     await resultsOf(page).click();
     await expect(sheetTitle(page, name)).toBeVisible();
     await expect(marker).toBeInViewport();
+    await expect(page).toHaveURL(/zoom=18\.0/);
   }
   await page.getByRole("button", CLOSE_SHEET).click();
   await page.getByRole("button", { name: new RegExp(`^${fr.filters.type}`) }).click();
@@ -145,10 +146,17 @@ test("moves nothing while a pin's or a site's form is open", async ({
       const centre = await stillCentre(page);
       await fieldOf(page).fill(name);
       await resultsOf(page).click();
-      await expect(page.getByText(fr.pins.finishEditing)).toBeVisible();
+      await expect(messageOf(page, fr.pins.finishEditing)).toBeVisible();
       await expect(page.locator(form)).toBeVisible();
       await expect(sheetTitle(page, name)).toHaveCount(0);
       expect(await stillCentre(page)).toEqual(centre);
+
+      // The text stays: once the form is closed, a press on the field finds the pin again.
+      await page.locator(form).getByRole("button", { name: fr.editor.cancel, exact: true }).click();
+      await expect(messageOf(page, fr.pins.finishEditing)).toBeHidden();
+      await fieldOf(page).click();
+      await resultsOf(page).click();
+      await expect(sheetTitle(page, name)).toBeVisible();
     }
   } finally {
     await diver.close();

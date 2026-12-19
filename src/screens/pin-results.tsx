@@ -6,7 +6,7 @@ import type { SearchResult } from "../search/SearchList";
 import { depthText } from "../ui/depth-text";
 
 /** A search result chosen, for the map to open. */
-export type MapChoice = { kind: "pin"; pin: Pin };
+export type MapChoice = { kind: "pin"; pin: Pin; settle: (opened: boolean) => void };
 
 /** The pins whose name holds the text; their site and depth tell apart those of the same name. */
 export function pinResults(
@@ -23,7 +23,7 @@ export function pinResults(
       name: pin.name,
       detail: [siteNames.get(pin.siteId), depth].filter(Boolean).join(" · ") || null,
       icon: <PinBadge type={pin.type} />,
-      onChoose: () => choose({ kind: "pin", pin }),
+      onChoose: (settle) => choose({ kind: "pin", pin, settle }),
     };
   });
 }

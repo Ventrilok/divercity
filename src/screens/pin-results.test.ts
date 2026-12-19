@@ -38,6 +38,7 @@ it("tells pins of the same name apart by their site and depth", () => {
 
 it("chooses its pin", () => {
   const choose = vi.fn();
-  pinResults([wreck], [boudry], "bar", choose)[0]?.onChoose();
-  expect(choose).toHaveBeenCalledWith({ kind: "pin", pin: wreck });
+  const settle = vi.fn();
+  pinResults([wreck], [boudry], "bar", choose)[0]?.onChoose(settle);
+  expect(choose).toHaveBeenCalledWith({ kind: "pin", pin: wreck, settle });
 });
