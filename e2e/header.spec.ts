@@ -52,18 +52,22 @@ async function expectFits360(page: Page) {
   expect((brand?.x ?? 0) + (brand?.width ?? 0)).toBeLessThanOrEqual(search?.x ?? 0);
 }
 
-test("fits a 360 px phone", async ({ page }, testInfo) => {
+test("fits a 360 px phone for a visitor", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "phone", "Phone only");
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
   await expect(page.locator(".account-button")).toBeVisible();
   await expectFits360(page);
+});
 
+test("fits a 360 px phone for a diver", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "Phone only");
   // A diver of its own: the shared divers keep their pseudonym.
   const stamp = Date.now();
   const name = `${"W".repeat(17)}${stamp}`;
   await signUp(page, { ...newDiver("header"), displayName: name });
 
+  await page.setViewportSize({ width: 360, height: 800 });
   await expect(page.locator(".account-button")).toHaveText(name);
   await expectFits360(page);
 });
