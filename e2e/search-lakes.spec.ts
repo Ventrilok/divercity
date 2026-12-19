@@ -95,7 +95,7 @@ test("shows a whole lake, first in the list, and closes the open sheet", async (
   await fieldOf(page).press("Enter");
   await expect(chosenPinOf(page)).toHaveCount(0);
   await expect.poll(() => fits(page, LEMAN)).toBe(true);
-  await expect(fieldOf(page)).not.toBeFocused();
+  await expect(page.getByRole("heading", { level: 2, name: fr.map.title })).toBeFocused();
 
   // Over a site's sheet. The keyboard opens it, as another test's label may cover this one.
   await page.goto("/map");
