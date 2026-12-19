@@ -3,7 +3,7 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { openPinSheet, sheetOf } from "./panel";
-import { distanceM, formPosition, placementForm, settledPosition } from "./placement";
+import { distanceM, formPosition, mapReaches, placementForm, settledPosition } from "./placement";
 import type { TestPin } from "./pins-api";
 import { dragMap, readWgs84AsLv95 } from "./pointer";
 import { SPOTS, STACK } from "./spots";
@@ -66,6 +66,7 @@ test("moves a pin from its sheet", async ({ browser, testPins }, testInfo) => {
     await sheetOf(page).getByRole("button", { name: fr.pins.move }).click();
 
     await placementForm(page);
+    await mapReaches(page, spot);
     await expect.poll(async () => distanceM(await settledPosition(page), spot)).toBeLessThan(5);
     await dragMap(page, 40, 0);
     await expect.poll(async () => distanceM(await formPosition(page), spot)).toBeGreaterThan(20);

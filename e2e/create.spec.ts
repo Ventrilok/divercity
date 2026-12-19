@@ -11,6 +11,7 @@ import {
   distanceM,
   placementForm,
   settledPosition,
+  slideMap,
   startPlacement,
   stillCentre,
   tabUntilFocused,
@@ -322,10 +323,8 @@ test("lets a diver add a pin with the keyboard alone", async ({
 
     // Back to the map, whose arrow keys slide it under the pin, then forward to the name and the type.
     await tabUntilFocused(page, page.locator(".maplibregl-canvas"), "Shift+Tab");
-    await page.keyboard.press("ArrowLeft");
-    await page.keyboard.press("ArrowLeft");
-    await expect.poll(() => distanceM(addressCentre(page), start)).toBeGreaterThan(50);
-    const centre = await stillCentre(page);
+    const centre = await slideMap(page, "ArrowLeft", 2);
+    expect(distanceM(centre, start)).toBeGreaterThan(50);
     const nameField = page.getByLabel(fr.editor.name, { exact: true });
     await tabUntilFocused(page, nameField, "Tab");
     await page.keyboard.type(name);
