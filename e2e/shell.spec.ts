@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
+import { viewAt, viewLink } from "./pointer";
+import { MEASURE } from "./spots";
+import { chooseView } from "./views";
 
 const styleOf = (
   page: Page,
@@ -62,11 +65,59 @@ test("leads to the pins screen and back from the menu, marking the screen shown"
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
 });
 
-test("keeps the menu off Contact and À propos", async ({ page }) => {
+test("keeps the menu on every page, beside it from 768 px and in tabs below", async ({ page }) => {
+  for (const address of [
+    "/about",
+    "/contact",
+    "/privacy",
+    "/terms",
+    "/nulle-part",
+    "/sign-in",
+    "/sign-up",
+    "/forgot-password",
+  ]) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(address);
+    await expect(page.locator(".side-menu"), address).toBeVisible();
+    await expect(page.locator(".tab-bar"), address).toBeHidden();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator(".tab-bar"), address).toBeVisible();
+    await expect(page.locator(".side-menu"), address).toBeHidden();
+  }
+});
+
+test("never marks « Comment contribuer » as the page shown", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/contact");
-  await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
-  await expect(menuOf(page)).toHaveCount(0);
+  await page.goto("/about");
+  const how = menuOf(page).getByRole("link", { name: fr.menu.howToContribute });
+  await expect(how).toBeVisible();
+  await expect(how).not.toHaveAttribute("aria-current");
+});
+
+test("opens the map where it was left from another page's menu", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(viewLink(viewAt(MEASURE.centre, 17)));
+  // The address takes the view only once the map has reported it.
+  await chooseView(page, fr.views.aerial);
+  await expect(page).toHaveURL(/zoom=17\.0&view=aerial$/);
+  const mapAddress = page.url();
+  await menuOf(page).getByRole("link", { name: fr.menu.howToContribute }).click();
+  await expect(page.getByRole("heading", { name: fr.about.how.title })).toBeFocused();
+  await menuOf(page).getByRole("link", { name: fr.menu.map }).click();
+  await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+  await expect(page).toHaveURL(mapAddress);
+});
+
+test("keeps the menu in place while a long page scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/terms");
+  const before = await menuOf(page).boundingBox();
+  const scrolled = await page.getByRole("main").evaluate((main) => {
+    main.scrollTo(0, main.scrollHeight);
+    return main.scrollTop;
+  });
+  expect(scrolled).toBeGreaterThan(0);
+  expect(await menuOf(page).boundingBox()).toEqual(before);
 });
 
 test("keeps the pages and the theme in the ☰ menu below 768 px", async ({ page }) => {
@@ -119,9 +170,18 @@ test("puts Carte, Épingles and Moi in tabs at the foot of a phone", async ({ pa
   await expect(page.locator(".tab-bar")).toBeHidden();
 });
 
-test("keeps the tabs off Contact and À propos", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/about");
-  await expect(page.getByRole("heading", { name: fr.about.title })).toBeVisible();
-  await expect(page.locator(".tab-bar")).toHaveCount(0);
+test("never covers the field being typed in with the tabs", async ({ page }) => {
+  // What a phone's on-screen keyboard leaves of the screen.
+  await page.setViewportSize({ width: 390, height: 400 });
+  await page.goto("/sign-up");
+  const tabs = await page.locator(".tab-bar").boundingBox();
+  if (!tabs) throw new Error("The tabs are not displayed");
+  const { displayName, email, password, passwordAgain } = fr.signUp;
+  for (const label of [displayName, email, password, passwordAgain]) {
+    const field = page.getByLabel(label, { exact: true });
+    await field.focus();
+    await expect(field).toBeInViewport({ ratio: 1 });
+    const box = await field.boundingBox();
+    expect((box?.y ?? Infinity) + (box?.height ?? 0), label).toBeLessThanOrEqual(tabs.y);
+  }
 });

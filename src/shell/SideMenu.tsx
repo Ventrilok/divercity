@@ -8,7 +8,7 @@ import { useMenuExpanded } from "./useMenuExpanded";
 
 type SideMenuProps = { screen: Screen | null; pinCount: number | null };
 
-/** From 768 px, beside the map and the pins: the site, its screens and how to contribute. */
+/** From 768 px, beside every page: the site, its screens and how to contribute. */
 export function SideMenu({ screen, pinCount }: SideMenuProps) {
   const [expanded, setExpanded] = useMenuExpanded();
   const toggle = expanded ? text.menu.collapse : text.menu.expand;

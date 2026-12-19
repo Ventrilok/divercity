@@ -4,6 +4,7 @@ import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { chosenPinOf, sheetOf, showWholeSheet } from "./panel";
+import { mapReaches } from "./placement";
 import { holdFinger, mapBox, screenPositionInView, viewAt, viewLink } from "./pointer";
 import type { TestPin } from "./pins-api";
 import { expectReadyAsDiver } from "./session";
@@ -199,7 +200,7 @@ test("measures from a pin", async ({ browser, testSites, testPins }, testInfo) =
 });
 
 test("measures from the pin sheet", async ({ browser, page, testSites, testPins }, testInfo) => {
-  const { diver, name, id } = await openOnPin(browser, testInfo, { testSites, testPins });
+  const { diver, name, id, spot } = await openOnPin(browser, testInfo, { testSites, testPins });
   try {
     await page.goto(`/?pin=${id}`);
     await showWholeSheet(page, name);
@@ -210,6 +211,8 @@ test("measures from the pin sheet", async ({ browser, page, testSites, testPins 
     await expect(bar).toContainText(fr.measure.to);
     await expect(measure).toBeHidden();
 
+    // The pin of the address is flown to: a tap on the way there may only stop the flight.
+    await mapReaches(page, spot);
     // Beside the pin, where nothing covers the map any more.
     const { x, y } = await stillDropOf(markerOf(page, name));
     await (testInfo.project.use.hasTouch

@@ -34,10 +34,6 @@ import { ThemeChoices } from "./theme/ThemeChoices";
 
 type AppProps = { linkExpired: boolean; passwordRecovery: boolean };
 
-// The screens of the application itself carry the side menu, or the tabs on a phone; Contact, À propos, the rules
-// and the sign-in screens do not.
-const IN_APP: ReadonlySet<Screen | null> = new Set<Screen>(["map", "pins", "profile"]);
-
 type CurrentScreenProps = {
   screen: Screen | null;
   map: ReactNode;
@@ -141,7 +137,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
         displayName={displayName}
       />
       <div className="app-main">
-        {IN_APP.has(screen) && <SideMenu screen={screen} pinCount={pinCount} />}
+        <SideMenu screen={screen} pinCount={pinCount} />
         <CurrentScreen
           screen={screen}
           map={
@@ -165,7 +161,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
           pinCount={pinCount}
         />
       </div>
-      {IN_APP.has(screen) && <TabBar screen={screen} pinCount={pinCount} />}
+      <TabBar screen={screen} pinCount={pinCount} />
     </div>
   );
 }

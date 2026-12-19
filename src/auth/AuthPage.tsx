@@ -4,7 +4,7 @@ import "./auth-page.css";
 
 type AuthPageProps = { pinCount: number | null; children: ReactNode };
 
-/** An account page: its form on the left, a picture of the site's map on the right from 900 px. */
+/** An account page: its form on the left, a picture of the site's map on the right when the page is wide enough. */
 export function AuthPage({ pinCount, children }: AuthPageProps) {
   return (
     <main className="auth-page">

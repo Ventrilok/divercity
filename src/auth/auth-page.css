@@ -6,6 +6,7 @@
   gap: 16px;
   min-width: 0;
   overflow: auto;
+  container: auth / inline-size;
 }
 
 .auth-page-form {
@@ -129,7 +130,7 @@
 
 .auth-page-picture {
   position: relative;
-  flex: 1 1 480px;
+  flex: 1 1 360px;
   min-width: 0;
   min-height: 560px;
   overflow: hidden;
@@ -176,8 +177,8 @@
   color: var(--text-muted);
 }
 
-/* Below 900 px the form has the page to itself. */
-@media (max-width: 899px) {
+/* Too narrow for the form's 480 px, the gap and the picture's 360 px, the form has the page to itself. */
+@container auth (max-width: 855.98px) {
   .auth-page-picture {
     display: none;
   }
