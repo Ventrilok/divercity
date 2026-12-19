@@ -16,9 +16,9 @@ import {
 
 /**
  * A request to centre the map on a point; a new key makes a repeated point count as a new request. `instant` moves
- * the map at once, with no easing.
+ * the map at once, with no easing; `zoom` is the zoom to show the point at, the map's own without it.
  */
-export type FocusRequest = { point: Wgs84; key: number; instant?: boolean };
+export type FocusRequest = { point: Wgs84; key: number; instant?: boolean; zoom?: number };
 /** Someone else changed the pin (`fields` may be empty: only its date moved) or deleted it. */
 export type Conflict = { kind: "changed"; fields: PinField[] } | { kind: "deleted" };
 export type Editor = {
@@ -78,14 +78,14 @@ export function askToFinishEditing(state: PanelState): PanelState {
 }
 
 /** Unfolded on a sheet, the panel shows the new one; otherwise it folds, and on a phone the map shows its card. */
-export function selectPin(state: PanelState, pin: Pin): PanelState {
+export function selectPin(state: PanelState, pin: Pin, zoom?: number): PanelState {
   // A form in progress is never replaced by a sheet.
   if (state.view.kind === "editor") return askToFinishEditing(state);
   return {
     ...state,
     view: { kind: "sheet", pinId: pin.id, confirmingDelete: false },
     open: state.open && state.view.kind === "sheet",
-    focus: { point: pin.point, key: (state.focus?.key ?? 0) + 1 },
+    focus: { point: pin.point, key: (state.focus?.key ?? 0) + 1, zoom },
     placing: null,
     notice: null,
   };

@@ -59,12 +59,11 @@ export function MapOverlays({
       )}
       {addButton && <MapControlSlot>{addButton}</MapControlSlot>}
       <PlaceShareStatus status={shareStatus} />
-      {/* While a point follows, only a notice shows there, such as the request to finish the form. */}
-      {(!mark || notice) && !measure.active && !shareStatus && (
+      {!mark && !measure.active && !shareStatus && (
         <MapFoot notice={notice} card={footCard} reading={reading} />
       )}
       {mark && <CentreMark mark={mark} />}
-      {measure.points && <MeasureLine points={measure.points} />}
+      {measure.active && measure.points && <MeasureLine points={measure.points} />}
       {measure.active && (
         <MeasureBar
           reading={reading}
