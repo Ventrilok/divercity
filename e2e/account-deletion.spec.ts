@@ -1,6 +1,7 @@
 import { fr } from "../src/i18n/fr";
 import { diverStateFile, newDiver, readDiver, readDiverSession, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
+import { expectSignedInAs, openProfile } from "./menu";
 import { showWholeSheet } from "./panel";
 import { createPinAs } from "./pins-api";
 import { fillSignIn, sessionTokenOf, signIn, signUp } from "./session";
@@ -14,7 +15,7 @@ test.beforeEach(async ({ request }) => {
 test("keeps the account when « Garder mon compte » is pressed", async ({ page }, testInfo) => {
   const diver = await readDiver(sizeOf(testInfo), "a");
   await signIn(page, diver);
-  await page.locator(".account-button").click();
+  await openProfile(page);
   const profile = page.getByRole("main");
   await profile.getByRole("button", { name: fr.account.deleteAccount }).click();
   await expect(profile.getByText(fr.account.deleteTitle)).toBeVisible();
@@ -24,7 +25,7 @@ test("keeps the account when « Garder mon compte » is pressed", async ({ page 
   await keep.click();
   await expect(profile.getByText(fr.account.deleteTitle)).toBeHidden();
   await expect(profile.getByRole("button", { name: fr.account.deleteAccount })).toBeFocused();
-  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
+  await expectSignedInAs(page, diver.displayName);
 });
 
 test("deletes the account and keeps its pins under a divers- name", async ({
@@ -47,7 +48,7 @@ test("deletes the account and keeps its pins under a divers- name", async ({
   const id = await createPinAs(request, token, { name, type: "landmark", at: STACK, siteId });
   testPins.track(cleaner.token, id);
 
-  await page.locator(".account-button").click();
+  await openProfile(page);
   const profile = page.getByRole("main");
   await profile.getByRole("button", { name: fr.account.deleteAccount }).click();
   await profile.getByRole("button", { name: fr.account.deleteConfirm }).click();
@@ -81,7 +82,7 @@ test("keeps the window and says so when the deletion fails", async ({ page }, te
     await held;
     await route.fulfill({ status: 500, contentType: "application/json", body: "{}" });
   });
-  await page.locator(".account-button").click();
+  await openProfile(page);
   const profile = page.getByRole("main");
   await profile.getByRole("button", { name: fr.account.deleteAccount }).click();
   await profile.getByRole("button", { name: fr.account.deleteConfirm }).click();
@@ -95,5 +96,5 @@ test("keeps the window and says so when the deletion fails", async ({ page }, te
   const shown = await message.boundingBox();
   if (!keep || !shown) throw new Error("The message or the button is not displayed");
   expect(shown.y).toBeGreaterThanOrEqual(keep.y + keep.height);
-  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
+  await expectSignedInAs(page, diver.displayName);
 });

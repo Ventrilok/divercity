@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { newDiver, openAsDiver } from "./divers";
+import { expectSignedInAs, languagesOf, openLanguages, showLanguageButton } from "./menu";
 import { signUp } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -18,10 +19,10 @@ test("shows the site in the menu from 768 px, and the language", async ({ page }
 
 test("opens and closes the language menu", async ({ page }) => {
   await page.goto("/");
-  const button = page.getByRole("button", { name: "Langue : FR" });
+  const button = await showLanguageButton(page);
   await button.focus();
   await page.keyboard.press("Enter");
-  const french = page.getByRole("button", { name: "Français" });
+  const french = languagesOf(page).getByRole("button", { name: "Français" });
   await expect(french).toBeVisible();
   await expect(french).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
@@ -31,9 +32,9 @@ test("opens and closes the language menu", async ({ page }) => {
 
 test("closes the language menu when French is chosen", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Langue : FR" }).click();
-  await page.getByRole("button", { name: "Français" }).click();
-  await expect(page.getByRole("button", { name: "Français" })).toBeHidden();
+  await openLanguages(page);
+  await languagesOf(page).getByRole("button", { name: "Français" }).click();
+  await expect(languagesOf(page)).toBeHidden();
 });
 
 async function expectFits360(page: Page) {
@@ -68,7 +69,7 @@ test("fits a 360 px phone for a diver", async ({ page }, testInfo) => {
   await signUp(page, { ...newDiver("header"), displayName: name });
 
   await page.setViewportSize({ width: 360, height: 800 });
-  await expect(page.locator(".account-button")).toHaveText(name);
+  await expectSignedInAs(page, name);
   await expectFits360(page);
 });
 

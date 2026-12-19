@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { sizeOf } from "./divers";
+import { languagesOf, showLanguageButton } from "./menu";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request, page }) => {
@@ -9,7 +10,7 @@ test.beforeEach(async ({ request, page }) => {
 
 test("opens the languages as a sheet at the bottom of a phone", async ({ page }, testInfo) => {
   test.skip(sizeOf(testInfo) !== "phone", "Phone only");
-  const button = page.getByRole("button", { name: "Langue : FR" });
+  const button = await showLanguageButton(page);
   await button.click();
   const sheet = page.locator(".language-menu");
   await expect(sheet.getByRole("heading", { name: "Langue" })).toBeVisible();
@@ -27,9 +28,9 @@ test("opens the languages as a sheet at the bottom of a phone", async ({ page },
 
 test("opens the languages under the button from 768 px", async ({ page }, testInfo) => {
   test.skip(sizeOf(testInfo) === "phone", "From 768 px");
-  const button = page.getByRole("button", { name: "Langue : FR" });
+  const button = await showLanguageButton(page);
   await button.click();
-  const french = page.getByRole("button", { name: "Français" });
+  const french = languagesOf(page).getByRole("button", { name: "Français" });
   await expect(french).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Fermer la liste des langues" })).toBeHidden();
   const menu = await page.locator(".language-menu").boundingBox();

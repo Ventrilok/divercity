@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { en } from "../src/i18n/en";
 import { fr } from "../src/i18n/fr";
 import { newDiver } from "./divers";
+import { openLanguages } from "./menu";
 import { signIn, signUp } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -22,7 +23,7 @@ test("keeps the language picked in the top bar with the account, for the diver's
       response.request().method() === "PUT" &&
       (response.request().postData() ?? "").includes('"de"'),
   );
-  await page.getByRole("button", { name: fr.language.label }).click();
+  await openLanguages(page);
   await page.getByRole("button", { name: "Deutsch" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
   expect((await saved).ok()).toBe(true);

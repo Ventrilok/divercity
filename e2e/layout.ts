@@ -69,26 +69,18 @@ export async function expectClearAtEverySize(
   }
 }
 
-// The account control lives in the header: inside the banner and the screen, and big enough to press.
-export async function expectInBanner(page: Page, control: Locator): Promise<void> {
+// The control lies inside what holds it and the screen, and is big enough to press.
+export async function expectInside(page: Page, control: Locator, holder: Locator): Promise<void> {
   const viewport = page.viewportSize();
   const box = await control.boundingBox();
-  const banner = await page.getByRole("banner").boundingBox();
-  if (!viewport || !box || !banner) throw new Error("Missing box or viewport");
+  const around = await holder.boundingBox();
+  if (!viewport || !box || !around) throw new Error("Missing box or viewport");
   const at = `at ${viewport.width} px`;
-  expect(box.x, at).toBeGreaterThanOrEqual(banner.x);
-  expect(box.y, at).toBeGreaterThanOrEqual(banner.y);
-  expect(box.x + box.width, at).toBeLessThanOrEqual(banner.x + banner.width);
-  expect(box.y + box.height, at).toBeLessThanOrEqual(banner.y + banner.height);
+  expect(box.x, at).toBeGreaterThanOrEqual(around.x);
+  expect(box.y, at).toBeGreaterThanOrEqual(around.y);
+  expect(box.x + box.width, at).toBeLessThanOrEqual(around.x + around.width);
+  expect(box.y + box.height, at).toBeLessThanOrEqual(around.y + around.height);
   expect(box.x + box.width, at).toBeLessThanOrEqual(viewport.width);
   expect(box.width, at).toBeGreaterThanOrEqual(44);
   expect(box.height, at).toBeGreaterThanOrEqual(44);
-}
-
-// The header settles on the render after the resize: the check retries until it has.
-export async function expectInBannerAtEverySize(page: Page, control: Locator): Promise<void> {
-  for (const width of [page.viewportSize()?.width ?? 1280, 1024, 1023, 600, 599, 360]) {
-    await page.setViewportSize({ width, height: 800 });
-    await expect(() => expectInBanner(page, control)).toPass({ timeout: 2000 });
-  }
 }

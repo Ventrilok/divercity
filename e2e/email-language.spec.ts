@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { de } from "../src/i18n/de";
-import { fr } from "../src/i18n/fr";
 import { newDiver } from "./divers";
 import { emailSubjectFor } from "./mailpit";
+import { openLanguages } from "./menu";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
@@ -14,7 +14,7 @@ test("sends the code and the new password e-mails in the language of the site", 
 }, testInfo) => {
   const diver = newDiver(`lang-${testInfo.project.name}`);
   await page.goto("/sign-up");
-  await page.getByRole("button", { name: fr.language.label }).click();
+  await openLanguages(page);
   await page.getByRole("button", { name: "Deutsch" }).click();
   await page.getByLabel(de.signUp.displayName).fill(diver.displayName);
   await page.getByLabel(de.signUp.email).fill(diver.email);

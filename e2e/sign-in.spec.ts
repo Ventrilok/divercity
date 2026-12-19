@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { expectInBanner, expectInBannerAtEverySize } from "./layout";
+import { expectInside } from "./layout";
 import { fr } from "../src/i18n/fr";
 import { newDiver, openAsDiver, readDiver, sizeOf, TEST_PASSWORD } from "./divers";
 import { emailCountTo } from "./mailpit";
+import { expectProfileFitsAtEverySize, expectSignedInAs } from "./menu";
 import { enterCode, fillSignIn, fillSignUp, signIn } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -12,7 +13,7 @@ test.beforeEach(async ({ request }) => {
 
 test("signs a diver in with the address and the password", async ({ page }, testInfo) => {
   await signIn(page, await readDiver(sizeOf(testInfo), "a"));
-  await expectInBannerAtEverySize(page, page.locator(".account-button"));
+  await expectProfileFitsAtEverySize(page);
 });
 
 test("gives the same message for an unknown address and a wrong password", async ({
@@ -58,14 +59,15 @@ test("sends a code to an address not yet confirmed and welcomes the diver once i
     page.getByRole("heading", { name: fr.welcome.title(diver.displayName) }),
   ).toBeVisible();
   await page.getByRole("button", { name: fr.welcome.explore }).click();
-  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
+  await expectSignedInAs(page, diver.displayName);
 });
 
 test("keeps the sign-in button inside the header and the screen", async ({ page }) => {
   for (const width of [null, 360]) {
     if (width) await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
-    await expectInBanner(page, page.getByRole("link", { name: fr.auth.signIn }));
+    const signInLink = page.getByRole("link", { name: fr.auth.signIn });
+    await expectInside(page, signInLink, page.getByRole("banner"));
   }
 });
 
@@ -121,7 +123,7 @@ test("leads back to the page « Se connecter » was pressed on", async ({ page }
   await expect(send).toBeEnabled({ timeout: 20_000 });
   await send.click();
   await expect(page).toHaveURL(/\/map\/pins$/);
-  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
+  await expectSignedInAs(page, diver.displayName);
   // Back passes the account pages by: signed in, they lead on to the same page.
   await page.goBack();
   await expect(page).toHaveURL(/\/map\/pins$/);
