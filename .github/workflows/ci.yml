@@ -24,6 +24,7 @@ jobs:
       - run: npm run test
       - run: npm run format:check
       - run: bash .github/scripts/touches-site.test.sh
+      - run: bash .github/scripts/fetch-tiles.test.sh
       - run: bash .claude/hooks/guard.test.sh
 
   pipeline:
@@ -45,6 +46,8 @@ jobs:
     name: Database tests
     runs-on: ubuntu-latest
     steps:
+      # Linux may hand the stack's ports to an outgoing connection, and the stack then fails to start.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
@@ -61,6 +64,8 @@ jobs:
       matrix:
         size: [phone, tablet, desktop]
     steps:
+      # Linux may hand the stack's ports to an outgoing connection, and the stack then fails to start.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/checkout@v4
         with:
           # The pull request's merge commit and its base: enough to list what the pull request changes.
@@ -95,14 +100,15 @@ jobs:
       # The local stack's keys are the same on every machine: the example file points the site at it.
       - if: steps.scope.outputs.site == 'true'
         run: cp .env.example .env.local
-      # Map tiles stay out of Git: the scenarios read the ones divercity.me serves.
+      # Map tiles stay out of Git: the scenarios read the copy the daily job on main saves (keep-alive.yml), or the
+      # ones divercity.me serves. Nothing is saved here: a pull request's own cache would serve no other.
       - if: steps.scope.outputs.site == 'true'
-        run: |
-          mkdir -p public/tiles/neuchatel
-          for file in depth.pmtiles isobaths.pmtiles; do
-            curl --fail --silent --show-error --location --retry 3 --retry-all-errors --connect-timeout 20 --output "public/tiles/neuchatel/$file" \
-              "https://divercity.me/tiles/neuchatel/$file"
-          done
+        uses: actions/cache/restore@v4
+        with:
+          path: public/tiles/neuchatel
+          key: tiles-${{ hashFiles('.github/tiles.sha256') }}
+      - if: steps.scope.outputs.site == 'true'
+        run: bash .github/scripts/fetch-tiles.sh
       # A shared runner is slower than a desk: a scenario that misses a short wait gets one more try, and the
       # report counts it as flaky.
       - if: steps.scope.outputs.site == 'true'
