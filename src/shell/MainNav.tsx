@@ -5,7 +5,7 @@ import { Link } from "../links/Link";
 // The home page is not drawn yet: Accueil joins these links with it.
 const TARGETS = ["contact", "about"] as const;
 
-/** The site's pages beside the map: from 768 px in the header. */
+/** The site's pages beside the map: below 768 px, in the ☰ menu. */
 export function MainNav({ screen }: { screen: Screen | null }) {
   return (
     <nav className="main-nav" aria-label={text.nav.label}>

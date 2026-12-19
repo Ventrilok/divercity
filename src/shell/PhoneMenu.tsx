@@ -6,7 +6,7 @@ import { MainNav } from "./MainNav";
 
 type PhoneMenuProps = { screen: Screen | null; theme: ReactNode };
 
-/** Below 768 px, the ☰ menu: the site's pages and the theme, which the wide header shows itself. */
+/** Below 768 px, the ☰ menu: the site's pages and the theme, which the side menu holds from there. */
 export function PhoneMenu({ screen, theme }: PhoneMenuProps) {
   const menuId = useId();
   const headingId = useId();

@@ -2,8 +2,7 @@ import type { frShell } from "./fr-shell";
 
 export const deShell: typeof frShell = {
   language: {
-    button: "DE",
-    label: "Sprache: DE",
+    label: "Sprache: Deutsch",
     heading: "Sprache",
     close: "Sprachliste schliessen",
     // Each language's name in German, under its own name.
@@ -16,12 +15,12 @@ export const deShell: typeof frShell = {
     none: "Keine Ergebnisse",
     loading: "Wird geladen…",
   },
-  phoneMenu: { button: "Menü: Kontakt, Über DiverCity, Design" },
+  phoneMenu: { button: "Menü: Kontakt, So funktioniert es, Design" },
   menu: {
     label: "Menü",
     map: "Karte",
     me: "Ich",
-    howToContribute: "Mitmachen",
+    information: "Informationen",
     collapse: "Menü einklappen",
     expand: "Menü ausklappen",
   },

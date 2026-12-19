@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
-import { expectInBannerAtEverySize } from "./layout";
 import { newDiver, readDiver, sizeOf, type Diver } from "./divers";
+import { expectProfileFitsAtEverySize, expectSignedInAs, openProfile } from "./menu";
 import { signIn, signUp } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -10,7 +10,7 @@ test.beforeEach(async ({ request }) => {
 });
 
 async function openAccount(page: Page) {
-  await page.locator(".account-button").click();
+  await openProfile(page);
   await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByRole("heading", { name: fr.account.title })).toBeFocused();
   return page.getByRole("main");
@@ -40,13 +40,11 @@ test("changes the pseudonym and keeps it after a reload", async ({ page }, testI
   // The row closes on the new pseudonym, and the header shows it at once.
   const row = profile.getByRole("button", { name: fr.account.displayName, expanded: false });
   await expect(row).toContainText(name);
-  await expect(page.locator(".account-button")).toHaveText(name);
+  await expectSignedInAs(page, name);
 
   await page.reload();
-  const account = page.locator(".account-button");
-  await expect(account).toHaveText(name);
-  await expect(account).toHaveAttribute("title", name);
-  await expectInBannerAtEverySize(page, account);
+  await expectSignedInAs(page, name);
+  await expectProfileFitsAtEverySize(page);
 });
 
 test("refuses a pseudonym already taken, whatever the case", async ({ page }, testInfo) => {
@@ -71,7 +69,6 @@ test("refuses a pseudonym already taken, whatever the case", async ({ page }, te
 test("names the account button while the pseudonym is unknown", async ({ page }, testInfo) => {
   const diver = await readDiver(sizeOf(testInfo), "a");
   await signIn(page, diver);
-  const account = page.locator(".account-button");
   const isProfileRead = (url: URL) => url.pathname.endsWith("/rest/v1/profiles");
 
   // While the pseudonym loads.
@@ -84,15 +81,15 @@ test("names the account button while the pseudonym is unknown", async ({ page },
     await route.continue();
   });
   await page.reload();
-  await expect(account).toHaveText("Mon compte");
+  await expectSignedInAs(page, "Mon compte");
   release();
-  await expect(account).toHaveText(diver.displayName);
+  await expectSignedInAs(page, diver.displayName);
 
   // When it cannot be read.
   await page.unroute(isProfileRead);
   await page.route(isProfileRead, (route) => route.abort());
   await page.reload();
-  await expect(account).toHaveText("Mon compte");
+  await expectSignedInAs(page, "Mon compte");
 });
 
 test("never shows « Se connecter » to a signed-in diver while the page loads", async ({
@@ -102,14 +99,14 @@ test("never shows « Se connecter » to a signed-in diver while the page loads",
   await signIn(page, diver);
   await page.addInitScript(() => {
     new MutationObserver(() => {
-      const seen = [...document.querySelectorAll("button")].some(
-        (button) => button.textContent === "Se connecter",
+      const seen = [...document.querySelectorAll("a, button")].some(
+        (control) => control.textContent === "Se connecter",
       );
       if (seen) document.documentElement.setAttribute("data-saw-sign-in", "true");
     }).observe(document, { childList: true, subtree: true, characterData: true });
   });
   await page.reload();
-  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
+  await expectSignedInAs(page, diver.displayName);
   await expect(page.locator("html")).not.toHaveAttribute("data-saw-sign-in", "true");
 });
 

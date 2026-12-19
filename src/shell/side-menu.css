@@ -20,32 +20,6 @@
   }
 }
 
-.side-menu-site {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--surface-soft);
-}
-
-.side-menu-site-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--inverse);
-  color: var(--on-inverse);
-}
-
-.side-menu-site-name {
-  display: block;
-  font-size: 15px;
-  font-weight: 600;
-}
-
 .side-menu-list {
   display: flex;
   flex-direction: column;
@@ -56,6 +30,8 @@
 }
 
 .side-menu-foot {
+  display: flex;
+  flex-direction: column;
   margin-top: auto;
   padding-top: 10px;
   border-top: 1px solid var(--line);

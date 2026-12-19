@@ -1,6 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
-import { newDiver, openAsDiver } from "./divers";
+import { newDiver, openAsDiver, sizeOf } from "./divers";
+import {
+  expectSignedInAs,
+  languagesOf,
+  openLanguages,
+  openMenu,
+  profileOf,
+  showLanguageButton,
+} from "./menu";
 import { signUp } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -8,20 +16,12 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-test("shows the site in the menu from 768 px, and the language", async ({ page }) => {
-  await page.setViewportSize({ width: 768, height: 800 });
-  await page.goto("/");
-  const menu = page.getByRole("navigation", { name: "Menu" });
-  await expect(menu.getByText("Carte des lacs")).toBeVisible();
-  await expect(page.getByRole("banner").getByRole("button", { name: "Langue : FR" })).toBeVisible();
-});
-
 test("opens and closes the language menu", async ({ page }) => {
   await page.goto("/");
-  const button = page.getByRole("button", { name: "Langue : FR" });
+  const button = await showLanguageButton(page);
   await button.focus();
   await page.keyboard.press("Enter");
-  const french = page.getByRole("button", { name: "Français" });
+  const french = languagesOf(page).getByRole("button", { name: "Français" });
   await expect(french).toBeVisible();
   await expect(french).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
@@ -31,9 +31,9 @@ test("opens and closes the language menu", async ({ page }) => {
 
 test("closes the language menu when French is chosen", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Langue : FR" }).click();
-  await page.getByRole("button", { name: "Français" }).click();
-  await expect(page.getByRole("button", { name: "Français" })).toBeHidden();
+  await openLanguages(page);
+  await languagesOf(page).getByRole("button", { name: "Français" }).click();
+  await expect(languagesOf(page)).toBeHidden();
 });
 
 async function expectFits360(page: Page) {
@@ -68,7 +68,7 @@ test("fits a 360 px phone for a diver", async ({ page }, testInfo) => {
   await signUp(page, { ...newDiver("header"), displayName: name });
 
   await page.setViewportSize({ width: 360, height: 800 });
-  await expect(page.locator(".account-button")).toHaveText(name);
+  await expectSignedInAs(page, name);
   await expectFits360(page);
 });
 
@@ -85,9 +85,10 @@ test("cuts a long pseudonym with an ellipsis from 768 px", async ({ page }, test
   const name = `${"W".repeat(16)}${testInfo.project.name.slice(0, 1)}${stamp}`;
   await signUp(page, { ...newDiver(`ellipsis-${testInfo.project.name}`), displayName: name });
 
-  for (const width of [768, 1024]) {
+  for (const width of [768, 1024, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    const shown = page.locator(".account-name");
+    await openMenu(page);
+    const shown = profileOf(page).locator(".side-menu-label");
     await expect(shown).toHaveText(name);
     const cut = await shown.evaluate((element) => ({
       overflows: element.scrollWidth > element.clientWidth,
@@ -99,7 +100,12 @@ test("cuts a long pseudonym with an ellipsis from 768 px", async ({ page }, test
       textOverflow: "ellipsis",
       overflow: "hidden",
     });
-    await expect(page.getByRole("link", { name })).toBeVisible();
+    await expect(page.getByRole("link", { name })).toHaveAttribute("title", name);
+    const { scrollWidth, clientWidth } = await page
+      .locator(".side-menu")
+      .evaluate(({ scrollWidth, clientWidth }) => ({ scrollWidth, clientWidth }));
+    expect(scrollWidth, `at ${width} px`).toBe(clientWidth);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
 });
 
@@ -107,7 +113,7 @@ test("draws the account as a pale disc inside a 44 px target", async ({ browser 
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
     await diver.page.goto("/");
-    const button = diver.page.locator(".account-button");
+    const button = profileOf(diver.page);
     await expect(button).toHaveAttribute("data-initials", /.+/);
     const box = await button.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(44);
@@ -116,7 +122,8 @@ test("draws the account as a pale disc inside a 44 px target", async ({ browser 
       const style = getComputedStyle(element, "::before");
       return { width: style.width, height: style.height, background: style.backgroundColor };
     });
-    expect(disc).toEqual({ width: "32px", height: "32px", background: "rgb(255, 228, 207)" });
+    const size = sizeOf(testInfo) === "phone" ? "32px" : "28px";
+    expect(disc).toEqual({ width: size, height: size, background: "rgb(255, 228, 207)" });
   } finally {
     await diver.close();
   }

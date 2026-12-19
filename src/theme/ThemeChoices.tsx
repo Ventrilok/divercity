@@ -2,8 +2,8 @@ import { text } from "../i18n/text";
 import { THEME_CHOICES } from "../lib/theme-choice";
 import { setThemeChoice, useThemeChoice } from "./theme-store";
 
-/** Automatique, Clair and Sombre, the chosen one pressed: in the theme menu, and in the phone menu. */
-export function ThemeChoices({ onChosen }: { onChosen?: () => void }) {
+/** Automatique, Clair and Sombre, the chosen one pressed: in the phone menu. */
+export function ThemeChoices() {
   const choice = useThemeChoice();
   return (
     <>
@@ -13,10 +13,7 @@ export function ThemeChoices({ onChosen }: { onChosen?: () => void }) {
           type="button"
           className="header-menu-choice"
           aria-pressed={option === choice}
-          onClick={() => {
-            setThemeChoice(option);
-            onChosen?.();
-          }}
+          onClick={() => setThemeChoice(option)}
         >
           {text.theme.choices[option]}
         </button>

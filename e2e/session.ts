@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { tokenOf, type Diver } from "./divers";
 import { emailCodeFor } from "./mailpit";
+import { expectSignedInAs } from "./menu";
 
 // Opens the sign-in page, fills the address and the password, waits for the captcha and submits.
 export async function fillSignIn(page: Page, diver: Diver): Promise<void> {
@@ -15,7 +16,7 @@ export async function fillSignIn(page: Page, diver: Diver): Promise<void> {
 
 export async function signIn(page: Page, diver: Diver): Promise<void> {
   await fillSignIn(page, diver);
-  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
+  await expectSignedInAs(page, diver.displayName);
 }
 
 // On a phone the form scrolls first. Pressed within the same frame, the press would go to the captcha's frame, which
@@ -62,12 +63,12 @@ export async function signUp(page: Page, diver: Diver): Promise<void> {
   await fillSignUp(page, diver);
   await enterCode(page, diver.email);
   await page.getByRole("button", { name: fr.welcome.explore }).click();
-  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
+  await expectSignedInAs(page, diver.displayName);
 }
 
 // A page opened as a prepared diver is ready to be pressed once the account shows and the map has stopped loading.
 export async function expectReadyAsDiver(page: Page): Promise<void> {
-  await expect(page.locator(".account-button")).toHaveText(/^[a-e]-(phone|tablet|desktop)-\d+$/);
+  await expectSignedInAs(page, /^[a-e]-(phone|tablet|desktop)-\d+$/);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
   await page.waitForLoadState("networkidle");
 }

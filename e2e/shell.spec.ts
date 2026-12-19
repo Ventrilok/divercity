@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
+import { themeSelectOf } from "./menu";
 import { viewAt, viewLink } from "./pointer";
 import { MEASURE } from "./spots";
 import { chooseView } from "./views";
@@ -10,16 +11,23 @@ const styleOf = (
   property: "borderTopLeftRadius" | "backgroundColor",
 ) => page.locator(selector).evaluate((element, name) => getComputedStyle(element)[name], property);
 
-test("links to Contact and À propos from 768 px, marking the page shown", async ({ page }) => {
+test("links to Contact and « Comment ça marche » from 768 px, marking the page shown", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 768, height: 800 });
   await page.goto("/map");
-  const nav = page.getByRole("navigation", { name: fr.nav.label });
+  const nav = menuOf(page);
   await nav.getByRole("link", { name: "Contact" }).click();
   await expect(page.getByRole("heading", { name: "Contact" })).toBeFocused();
   await expect(nav.getByRole("link", { name: "Contact" })).toHaveAttribute("aria-current", "page");
-  await expect(nav.getByRole("link", { name: "À propos" })).not.toHaveAttribute("aria-current");
-  await page.setViewportSize({ width: 767, height: 800 });
-  await expect(nav).toBeHidden();
+  await expect(nav.getByRole("link", { name: fr.screens.titles.about })).not.toHaveAttribute(
+    "aria-current",
+  );
+  await nav.getByRole("link", { name: fr.screens.titles.about }).click();
+  await expect(nav.getByRole("link", { name: fr.screens.titles.about })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 });
 
 test("lays the map on the grey page as a rounded surface, at every size", async ({ page }) => {
@@ -89,14 +97,6 @@ test("keeps the menu on every page, beside it from 768 px and in tabs below", as
   }
 });
 
-test("never marks « Comment contribuer » as the page shown", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/about");
-  const how = menuOf(page).getByRole("link", { name: fr.menu.howToContribute });
-  await expect(how).toBeVisible();
-  await expect(how).not.toHaveAttribute("aria-current");
-});
-
 test("opens the map where it was left from another page's menu", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(viewLink(viewAt(MEASURE.centre, 17)));
@@ -104,8 +104,8 @@ test("opens the map where it was left from another page's menu", async ({ page }
   await chooseView(page, fr.views.aerial);
   await expect(page).toHaveURL(/zoom=17\.0&view=aerial$/);
   const mapAddress = page.url();
-  await menuOf(page).getByRole("link", { name: fr.menu.howToContribute }).click();
-  await expect(page.getByRole("heading", { name: fr.about.how.title })).toBeFocused();
+  await menuOf(page).getByRole("link", { name: fr.screens.titles.about }).click();
+  await expect(page.getByRole("heading", { name: fr.about.title })).toBeFocused();
   await menuOf(page).getByRole("link", { name: fr.menu.map }).click();
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
   await expect(page).toHaveURL(mapAddress);
@@ -126,9 +126,9 @@ test("keeps the menu in place while a long page scrolls", async ({ page }) => {
 test("keeps the pages and the theme in the ☰ menu below 768 px", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/map");
-  await expect(page.getByRole("button", { name: /^Thème/ })).toBeHidden();
+  await expect(themeSelectOf(page)).toBeHidden();
   const menuButton = page.getByRole("button", { name: fr.phoneMenu.button });
-  const about = page.getByRole("link", { name: "À propos" });
+  const about = page.getByRole("link", { name: fr.screens.titles.about });
   const dark = page.getByRole("button", { name: fr.theme.choices.dark, exact: true });
   await menuButton.click();
   await about.click();

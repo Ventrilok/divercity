@@ -3,12 +3,13 @@ import { deFrenchPrevails } from "../src/i18n/de-legal";
 import { en } from "../src/i18n/en";
 import { enFrenchPrevails } from "../src/i18n/en-legal";
 import { fr } from "../src/i18n/fr";
+import { openLanguages } from "./menu";
 
 test("switches the whole interface to English at once, and keeps it after a reload", async ({
   page,
 }) => {
   await page.goto("/terms");
-  await page.getByRole("button", { name: fr.language.label }).click();
+  await openLanguages(page);
   await page.getByRole("button", { name: "English" }).click();
   await expect(
     page.getByRole("heading", { level: 2, name: en.screens.titles.terms }),

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { diverStateFile, newDiver, readDiverSession, sizeOf } from "./divers";
+import { expectSignedInAs } from "./menu";
 import { pseudonymOf } from "./pins-api";
 import { enterCode, fillSignUp, signUp, submitSignUp } from "./session";
 import { expectSupabaseRunning, supabaseEnv } from "./supabase";
@@ -21,7 +22,7 @@ test("creates an account with its pseudonym, active once the e-mailed code is ty
   await expect(
     page.getByRole("heading", { name: fr.welcome.title(diver.displayName) }),
   ).toBeFocused();
-  await expect(page.locator(".account-button")).toHaveText(diver.displayName);
+  await expectSignedInAs(page, diver.displayName);
   await page.getByRole("button", { name: fr.welcome.explore }).click();
   await expect(page).toHaveURL(/\/map/);
 });

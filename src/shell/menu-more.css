@@ -1,0 +1,104 @@
+/* The menu's second part: the site's pages, the language and the theme, the profile. A thin rule between the groups. */
+.menu-group + .menu-group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.menu-heading {
+  margin: 0 14px 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* An icon, then a grey control over the rest of the row. */
+.menu-setting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px 0 14px;
+}
+
+.menu-setting + .menu-setting {
+  margin-top: 4px;
+}
+
+.menu-setting > .icon {
+  flex: none;
+}
+
+/* The right half is filled. */
+.menu-theme-icon path:last-child {
+  fill: currentColor;
+}
+
+.menu-setting > .language,
+.menu-setting > select {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-setting > select,
+.menu-setting .language-button {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* The browser puts 4 px before a list's text, and its arrow against the inner edge: both line up with the language.
+   No more room than that: « Thème : Automatique » just fits. */
+.menu-setting > select {
+  padding: 0 0 0 6px;
+  border-right: 8px solid transparent;
+}
+
+.menu-setting .language-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.menu-setting > select:focus-visible,
+.menu-setting .language-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The header's button is a globe, the menu's row already has one. */
+.menu-setting .language-globe {
+  display: none;
+}
+
+/* The initials come from the attribute, so that the entry's text and name stay the pseudonym alone. */
+.side-menu-profile::before {
+  content: attr(data-initials) / "";
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  /* In line with the 20 px icons. */
+  margin: 0 -4px;
+  border-radius: 50%;
+  background: var(--accent-softer);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.side-menu-profile .side-menu-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

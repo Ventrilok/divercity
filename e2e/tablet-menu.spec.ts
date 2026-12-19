@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { de } from "../src/i18n/de";
 import { fr } from "../src/i18n/fr";
+import { languagesOf, openLanguages, themeSelectOf } from "./menu";
 
 const menuOf = (page: Page) => page.getByRole("navigation", { name: fr.menu.label });
 const widthOf = async (page: Page) => (await menuOf(page).boundingBox())?.width;
@@ -59,9 +61,9 @@ test("leaves the focus to the field or the page chosen when the tablet's menu cl
   await expect(field).toBeFocused();
 
   await openOverPage(page);
-  await menuOf(page).getByRole("link", { name: fr.menu.howToContribute }).click();
+  await menuOf(page).getByRole("link", { name: fr.screens.titles.about }).click();
   await expect.poll(() => widthOf(page)).toBe(76);
-  await expect(page.getByRole("heading", { name: fr.about.how.title })).toBeFocused();
+  await expect(page.getByRole("heading", { name: fr.about.title })).toBeFocused();
 
   // The page already shown is a choice too.
   await menuOf(page).getByRole("link", { name: fr.menu.map }).click();
@@ -70,17 +72,38 @@ test("leaves the focus to the field or the page chosen when the tablet's menu cl
   await expect.poll(() => widthOf(page)).toBe(76);
 });
 
-test("closes an open list before the tablet's menu on Escape", async ({ page }) => {
-  await openOverPage(page);
-  // By the keyboard: a press outside would close the menu.
-  await page.locator(".language-button").press("Enter");
-  const languages = page.getByRole("group", { name: fr.language.heading });
-  await expect(languages).toBeVisible();
+test("closes the languages before the tablet's menu on Escape", async ({ page }) => {
+  await openLanguages(page);
+  await expect(languagesOf(page)).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(languages).toBeHidden();
+  await expect(languagesOf(page)).toBeHidden();
+  await expect(page.getByRole("button", { name: fr.language.label })).toBeFocused();
   expect(await widthOf(page)).toBe(248);
   await page.keyboard.press("Escape");
   await expect.poll(() => widthOf(page)).toBe(76);
+  await expect(expandOf(page)).toBeFocused();
+});
+
+test("keeps the tablet's menu open when a language or a theme is chosen in it", async ({
+  page,
+}) => {
+  await openLanguages(page);
+  await languagesOf(page).getByRole("button", { name: "Deutsch" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  await expect(page.getByRole("button", { name: de.language.label })).toBeFocused();
+  const theme = page.getByRole("combobox", { name: de.theme.heading, exact: true });
+  await theme.click();
+  await theme.selectOption("dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator('.side-menu[data-over="true"]')).toBeVisible();
+});
+
+test("keeps the tablet's menu open when Escape closes the list of themes", async ({ page }) => {
+  await openOverPage(page);
+  await themeSelectOf(page).focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Escape");
+  await expect(page.locator('.side-menu[data-over="true"]')).toBeVisible();
 });
 
 test("leaves no menu over the page once the window leaves the tablet's width", async ({ page }) => {

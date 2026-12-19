@@ -3,37 +3,23 @@
 }
 
 @media (min-width: 768px) {
-  /* On the map's left edge beside the wide menu: its 248 px and the two gaps, less the bar's own. The name gives that
-     room back last, after the pseudonym. */
+  /* On the map's left edge beside the wide menu: its 248 px and the two gaps, less the bar's own. */
   .app:has(.side-menu[data-expanded="true"][data-over="false"]) .app-name {
     flex: 0 1 252px;
     min-width: max-content;
   }
 
-  .app-header .account-button[data-initials] {
-    flex-shrink: 9999;
-  }
-
-  .app-header > .main-nav,
   .app-header > .button-secondary {
     flex: none;
   }
 
   .search {
     flex: 1 0 160px;
-    max-width: 400px;
   }
 
   .search > .search-show,
   .search > .search-hide {
     display: none;
-  }
-}
-
-/* German's longer links fit a 768 px bar. */
-@media (min-width: 768px) and (max-width: 899.98px) {
-  .app > .app-header {
-    gap: 8px;
   }
 }
 

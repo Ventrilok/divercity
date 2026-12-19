@@ -4,6 +4,7 @@ import { useAccount } from "./auth/useAccount";
 import { useAccountCoordinateFormat } from "./auth/useAccountCoordinateFormat";
 import { useAccountLanguage } from "./auth/useAccountLanguage";
 import { setLanguage, useLanguage } from "./i18n/text";
+import type { Language } from "./i18n/languages";
 import { useScreen } from "./links/useScreen";
 import { readMapLink, type LinkedView } from "./lib/map-link";
 import type { Screen } from "./lib/routes";
@@ -23,14 +24,13 @@ import { TermsScreen } from "./screens/TermsScreen";
 import { useSearch } from "./screens/useSearch";
 import { SearchField } from "./search/SearchField";
 import { AppHeader } from "./shell/AppHeader";
-import { MainNav } from "./shell/MainNav";
 import { PhoneMenu } from "./shell/PhoneMenu";
 import { ProfileLink } from "./shell/ProfileLink";
 import { SignInLink } from "./shell/SignInLink";
 import { SideMenu } from "./shell/SideMenu";
 import { TabBar } from "./shell/TabBar";
-import { ThemeButton } from "./theme/ThemeButton";
 import { ThemeChoices } from "./theme/ThemeChoices";
+import { ThemeSelect } from "./theme/ThemeSelect";
 
 type AppProps = { linkExpired: boolean; passwordRecovery: boolean };
 
@@ -77,25 +77,22 @@ type HeaderProps = {
   account: Account | null | undefined;
   passwordRecovery: boolean;
   displayName: string | null;
+  signedIn: boolean | undefined;
+  onChooseLanguage: (language: Language) => void;
 };
 
-function Header({ search, screen, account, passwordRecovery, displayName }: HeaderProps) {
-  useAccountLanguage(account);
-  useAccountCoordinateFormat(account);
+function Header(props: HeaderProps) {
+  const { search, screen, passwordRecovery, displayName, signedIn, onChooseLanguage } = props;
+  useAccountLanguage(props.account);
+  useAccountCoordinateFormat(props.account);
   return (
     <AppHeader
       search={search}
-      nav={<MainNav screen={screen} />}
-      theme={<ThemeButton />}
-      onChooseLanguage={(language) => {
-        setLanguage(language);
-        // Signed in, the choice goes with the account to the diver's other devices.
-        if (account) void savePreference({ language });
-      }}
+      onChooseLanguage={onChooseLanguage}
       phoneMenu={<PhoneMenu screen={screen} theme={<ThemeChoices />} />}
       account={
         <AccountButton
-          signedIn={account === undefined ? undefined : account !== null}
+          signedIn={signedIn}
           passwordRecovery={passwordRecovery}
           signInLink={<SignInLink screen={screen} />}
           profileLink={<ProfileLink screen={screen} displayName={displayName} />}
@@ -112,6 +109,25 @@ function useExpiredLink(linkExpired: boolean, screen: Screen | null): boolean {
   return shown;
 }
 
+/** The account, its profile page, and what the header and the side menu show and change of it. */
+function useDiver() {
+  const { account, displayName, setDisplayName } = useAccount();
+  const diver = {
+    displayName,
+    // `undefined` until the stored session has been read.
+    signedIn: account === undefined ? undefined : account !== null,
+    onChooseLanguage: (language: Language) => {
+      setLanguage(language);
+      // Signed in, the choice goes with the account to the diver's other devices.
+      if (account) void savePreference({ language });
+    },
+  };
+  const profile = (
+    <ProfileScreen account={account} displayName={displayName} onRenamed={setDisplayName} />
+  );
+  return { account, profile, diver };
+}
+
 // The pins, the last map view and the account live here, above the screens, so changing screen loses none of them.
 export function App({ linkExpired, passwordRecovery }: AppProps) {
   // Every screen reads its text while drawing: a new language draws the whole tree again.
@@ -124,7 +140,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
   const search = useSearch(board.load, sites.sites, lakes);
   const [view, setView] = useState<LinkedView | null>(null);
   const pinCount = board.load.status === "loaded" ? board.load.pins.length : null;
-  const { account, displayName, setDisplayName } = useAccount();
+  const { account, profile, diver } = useDiver();
   const expiredShown = useExpiredLink(linkExpired, screen);
 
   return (
@@ -134,10 +150,10 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
         screen={screen}
         account={account}
         passwordRecovery={passwordRecovery}
-        displayName={displayName}
+        {...diver}
       />
       <div className="app-main">
-        <SideMenu screen={screen} pinCount={pinCount} />
+        <SideMenu screen={screen} pinCount={pinCount} theme={<ThemeSelect />} {...diver} />
         <CurrentScreen
           screen={screen}
           map={
@@ -145,7 +161,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
               board={board}
               lakes={lakes}
               sites={sites}
-              signedIn={account === undefined ? undefined : account !== null}
+              signedIn={diver.signedIn}
               link={link}
               savedLayer={account?.mapView ?? null}
               view={view}
@@ -154,9 +170,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
             />
           }
           pins={<PinsScreen board={board} lakes={lakes} sites={sites.sites} />}
-          profile={
-            <ProfileScreen account={account} displayName={displayName} onRenamed={setDisplayName} />
-          }
+          profile={profile}
           linkExpired={expiredShown}
           pinCount={pinCount}
         />
