@@ -15,9 +15,11 @@ export default defineConfig({
     baseURL: "http://localhost:4173",
     browserName: "chromium",
     locale: "fr-CH",
-    // The trace of every failed try. Filming the map would slow each scenario by a third or more: one picture of the
-    // end stands in.
-    trace: process.env.CI ? { mode: "retain-on-failure", screenshots: false } : "off",
+    // The trace of every failed try. A copy of the page at each step would add half as much time to the scenarios on a
+    // runner: the trace keeps the steps, the requests and the console, with one picture of the end.
+    trace: process.env.CI
+      ? { mode: "retain-on-failure", screenshots: false, snapshots: false }
+      : "off",
     screenshot: process.env.CI ? "only-on-failure" : "off",
   },
   webServer: {
