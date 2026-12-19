@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { de } from "../src/i18n/de";
 import { fr } from "../src/i18n/fr";
-import { languagesOf, openLanguages } from "./menu";
+import { languagesOf, openLanguages, themeSelectOf } from "./menu";
 
 const menuOf = (page: Page) => page.getByRole("navigation", { name: fr.menu.label });
 const widthOf = async (page: Page) => (await menuOf(page).boundingBox())?.width;
@@ -95,6 +95,14 @@ test("keeps the tablet's menu open when a language or a theme is chosen in it", 
   await theme.click();
   await theme.selectOption("dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator('.side-menu[data-over="true"]')).toBeVisible();
+});
+
+test("keeps the tablet's menu open when Escape closes the list of themes", async ({ page }) => {
+  await openOverPage(page);
+  await themeSelectOf(page).focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Escape");
   await expect(page.locator('.side-menu[data-over="true"]')).toBeVisible();
 });
 
