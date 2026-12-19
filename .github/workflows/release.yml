@@ -59,18 +59,28 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
           VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
           VITE_RELEASE_TAG: ${{ github.event.release.tag_name }}
+      # An unreachable host stops the release here, rather than leave the old site on the new database.
+      # A trial of the real upload: it opens the same connection with the same key, and sends nothing.
+      - name: Check that the host answers
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_TARGET: ${{ vars.DEPLOY_TARGET }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          if ! rsync --dry-run -e "ssh -i ~/.ssh/deploy -o BatchMode=yes -o ConnectTimeout=30" dist/index.html "$DEPLOY_TARGET/"; then
+            echo "::error::The host cannot be reached (see the error above): nothing was changed. Re-run this release."
+            exit 1
+          fi
       - run: supabase link --project-ref ${{ vars.SUPABASE_PROJECT_REF }}
       # The CLI aims at the local stack unless told otherwise, and asks before changing a hosted database.
       - run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes
       - name: Send the site
         env:
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
           DEPLOY_TARGET: ${{ vars.DEPLOY_TARGET }}
         # Kept on the host: map tiles, sent by hand; its certificate check; its maintenance page and PHP settings.
         run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           rsync -rtz --delete-after --delay-updates --exclude /tiles/ --exclude /.well-known/ --exclude /.infomaniak-maintenance.html --exclude /.user.ini \
             -e "ssh -i ~/.ssh/deploy" dist/ "$DEPLOY_TARGET/"
