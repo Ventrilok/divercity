@@ -8,9 +8,10 @@ import { CLOSE_SHEET, chosenSiteOf, sheetOf, showWholeSheet, siteCardOf } from "
 import { viewAt, viewLink } from "./pointer";
 import { expectSupabaseRunning } from "./supabase";
 
-// Open water on Lake Neuchâtel, 1.5 km at least from every other test's pins and sites.
+// Open water on Lake Neuchâtel, 1.5 km at least from every other test's pins, sites and forms: a new pin's form offers
+// the sites within 1 km.
 const SITE_AT = {
-  phone: { e: 2_564_500, n: 1_199_750 },
+  phone: { e: 2_543_000, n: 1_185_000 },
   tablet: { e: 2_563_500, n: 1_202_500 },
   desktop: { e: 2_566_500, n: 1_203_500 },
 } satisfies Record<string, Lv95>;
