@@ -52,6 +52,8 @@ test("tells two pins of the same name apart, with the mouse and the keyboard", a
   await expect(sheetOf(page)).toContainText(firstDepth);
   await expect(field).toHaveValue("");
   await expect(results).toHaveCount(0);
+  // The sheet takes the keyboard a frame after it opens: typing before that would close the list.
+  await expect(sheetTitle(page, pin.name)).toBeFocused();
 
   await field.fill(`epave jumelle ${stamp}`);
   await results.filter({ hasNotText: firstDepth }).click();
