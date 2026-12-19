@@ -248,6 +248,8 @@ test("marks a typed depth as measured", async ({ browser }, testInfo) => {
     const model = page.getByRole("radio", { name: fr.editor.model });
     const measured = page.getByRole("radio", { name: fr.editor.measured });
 
+    // Emptying a field still waiting for its suggestion changes nothing, and the digits would follow the suggestion.
+    await expect(depth).toHaveValue(/^\d+,\d$/);
     // Typed key by key: a comma must not be dropped on the way, or 21,4 would become 214.
     await depth.fill("");
     await depth.pressSequentially("21,4");

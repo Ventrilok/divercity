@@ -30,6 +30,7 @@ describe("editing an existing pin", () => {
         failure: null,
         conflict: null,
         siteChosen: false,
+        depthCleared: false,
       },
     });
     expect(form.open).toBe(true);

@@ -2,6 +2,7 @@ import type { Pin } from "../data/pin-row";
 import type { Site } from "../data/site-row";
 import type { WriteFailure } from "../data/write-result";
 import type { Wgs84 } from "../lib/coords";
+import { samePoint } from "../lib/same-point";
 import { changedFields, type PinField } from "./changed-fields";
 import {
   depthAwaited,
@@ -31,7 +32,11 @@ export type Editor = {
   conflict: Conflict | null;
   /** The diver chose the site: a new pin's site no longer follows its point. */
   siteChosen: boolean;
+  /** The diver emptied the depth: a new pin gets no suggestion again until its point moves. */
+  depthCleared: boolean;
 };
+// A form just opened.
+const UNTOUCHED = { failure: null, conflict: null, siteChosen: false, depthCleared: false };
 export type PanelView =
   | { kind: "list" }
   | { kind: "sheet"; pinId: string; confirmingDelete: boolean }
@@ -143,19 +148,19 @@ export function placed(state: PanelState, place: Place, sites: readonly Site[]):
       pinId: null,
       base: null,
       draft: newDraft(place, sites),
-      failure: null,
-      conflict: null,
-      siteChosen: false,
+      ...UNTOUCHED,
     };
     return { ...state, view: { kind: "editor", editor } };
   }
   return withEditor(state, (editor) => {
     // A failure belongs to the point it was refused at; its depth arriving later is the same point.
-    const { lat, lon } = editor.draft.point;
-    const failure = lat === place.point.lat && lon === place.point.lon ? editor.failure : null;
+    const still = samePoint(editor.draft.point, place.point);
+    const failure = still ? editor.failure : null;
     if (placing === "move") return { ...editor, draft: movedDraft(editor.draft, place), failure };
-    const followed = followedDraft(editor.draft, place, editor.siteChosen ? null : sites);
-    return { ...editor, draft: followed, failure };
+    const depthCleared = editor.depthCleared && still;
+    const suggested = depthCleared ? { ...place, depthM: undefined } : place;
+    const followed = followedDraft(editor.draft, suggested, editor.siteChosen ? null : sites);
+    return { ...editor, draft: followed, failure, depthCleared };
   });
 }
 
@@ -181,7 +186,9 @@ export function cancelMove(state: PanelState): PanelState {
 export function editDraft(state: PanelState, draft: PinDraft): PanelState {
   return withEditor(state, (editor) => {
     const siteChosen = editor.siteChosen || draft.site !== editor.draft.site;
-    return { ...editor, draft, failure: null, siteChosen };
+    const depthCleared =
+      draft.depthText === "" && (editor.depthCleared || editor.draft.depthText !== "");
+    return { ...editor, draft, failure: null, siteChosen, depthCleared };
   });
 }
 
@@ -230,9 +237,7 @@ export function openEditor(state: PanelState, pin: Pin): PanelState {
     pinId: pin.id,
     base: pin,
     draft: draftFromPin(pin),
-    failure: null,
-    conflict: null,
-    siteChosen: false,
+    ...UNTOUCHED,
   };
   return { ...state, view: { kind: "editor", editor }, open: true, placing: null, notice: null };
 }
