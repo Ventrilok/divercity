@@ -3,9 +3,10 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver } from "./divers";
 import { expect, test } from "./fixtures";
 import { expectClearOfMapCorners } from "./layout";
-import { tapInView, viewAt, viewLink, type Box } from "./pointer";
+import { chosenPinOf, sheetOf, showWholeSheet } from "./panel";
+import { STACK_CLOSE_UP, tapInView, viewAt, viewLink, type Box } from "./pointer";
 import { startPlacement } from "./placement";
-import { MEASURE } from "./spots";
+import { MEASURE, STACK } from "./spots";
 import { expectReadyAsDiver } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -116,6 +117,60 @@ test("keeps the map tools apart", async ({ browser }, testInfo) => {
     await expectClearOfMapCorners(page, page.locator(".placement-pin"));
   } finally {
     await diver.close();
+  }
+});
+
+test("keeps the depth label clear of the tools, the scale and the credit at every size", async ({
+  browser,
+}, testInfo) => {
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    for (const [width, height] of [
+      [320, 568],
+      [390, 844],
+      [820, 1180],
+      [1280, 800],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(viewLink(AT));
+      await expectReadyAsDiver(page);
+      await expect(page.locator(".add-tool")).toBeVisible();
+      await expect(page.getByText(fr.readout.hint)).toBeVisible();
+      await expectNoOverlap(page, `hint at ${width} px`);
+      await tapInView(page, MEASURE.a, AT);
+      await expect(page.locator(".depth-readout-value")).toBeVisible();
+      await expectNoOverlap(page, `reading at ${width} px`);
+    }
+  } finally {
+    await diver.close();
+  }
+});
+
+test("hides the depth label on a phone behind a short card, a sheet and a form", async ({
+  browser,
+  testPins,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "Phone only");
+  const author = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  const name = `Étiquette phone ${Date.now()}`;
+  try {
+    const id = await testPins.create(author.token, { name, type: "wreck", at: STACK });
+    const label = page.locator(".depth-readout");
+    await page.goto(`${STACK_CLOSE_UP}&pin=${id}`);
+    await expectReadyAsDiver(page);
+    await expect(chosenPinOf(page)).toBeVisible();
+    await expect(label).toBeHidden();
+    await showWholeSheet(page, name);
+    await expect(label).toBeHidden();
+    await sheetOf(page).getByRole("button", { name: fr.pins.edit }).click();
+    await expect(page.locator(".pin-editor")).toBeVisible();
+    await expect(label).toBeHidden();
+  } finally {
+    await diver.close();
+    await author.close();
   }
 });
 

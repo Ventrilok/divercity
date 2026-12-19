@@ -84,6 +84,11 @@
   font-weight: 600;
 }
 
+/* Side by side down to 320 px, their words on two lines. */
+.auth-page .delete-account .profile-form-actions button {
+  padding: 0 12px;
+}
+
 /* The eye sits inside the field, at its right end, in a 44 px target. */
 .password-input {
   position: relative;

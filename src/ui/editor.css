@@ -1,3 +1,47 @@
+/* The fields scroll above the foot, so a field that takes the keyboard never ends under the buttons. */
+.pin-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Out to the panel's edges, so the focus rings are not cut. A long message in the foot leaves them a field. */
+.pin-fields {
+  flex: 1 0 72px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* A browser brings only the first line of a long text field into view: the rest of its box follows. */
+  scroll-padding-bottom: min(56px, 40%);
+  margin: 0 -16px;
+  padding: 0 16px 8px;
+}
+
+.pin-foot {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0 -16px;
+  padding: 12px 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+/* On a short screen the message scrolls; the buttons stay whole. */
+.pin-foot [role="alert"] {
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.pin-foot .pin-actions {
+  flex: none;
+}
+
+.pin-foot button {
+  flex: 1;
+  border-radius: 22px;
+}
+
 .pin-field,
 .pin-sources {
   display: block;
@@ -13,8 +57,10 @@
   width: 100%;
   min-height: 44px;
   padding: 8px 10px;
-  border: 1px solid var(--text-muted);
+  border: 1px solid var(--field-edge);
   border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
 }
 
@@ -22,17 +68,61 @@
   resize: vertical;
 }
 
-.pin-source {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
+.pin-sources legend {
+  padding: 0;
 }
 
+/* Two buttons in one field, one under the other when their words do not fit. */
+.pin-source-choices {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  padding: 3px;
+  border: 1px solid var(--field-edge);
+  border-radius: 12px;
+}
+
+.pin-source {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.pin-source:has(input:checked) {
+  background: var(--inverse);
+  color: var(--on-inverse);
+  forced-color-adjust: none;
+}
+
+.pin-source:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pin-sources:disabled .pin-source {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+/* The radio covers its button, unseen: it keeps the arrow keys and what a screen reader says. */
 .pin-source input {
-  width: 20px;
-  height: 20px;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
+  opacity: 0;
+  cursor: inherit;
 }
 
 .pin-editor input:focus-visible,

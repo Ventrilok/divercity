@@ -17,6 +17,7 @@
   --surface-soft: #F4F4F4;  /* blocs internes, boutons ronds secondaires */
   --line: #E6E6E6;          /* séparateurs */
   --border: #CCCCCC;        /* bordures de champs et boutons secondaires */
+  --field-edge: #8B929A;    /* added: the edge of a form field, 3:1 on the surface */
   --text: #111111;
   --text-muted: #555555;
 
@@ -30,6 +31,11 @@
   /* Boutons pleins neutres (Modifier, Se connecter, entrée active du menu) */
   --inverse: #111111;
   --on-inverse: #FFFFFF;
+
+  /* added: the dark label of the depth under the pointer, the same in both themes */
+  --label: #171B1F;
+  --on-label: #FFFFFF;
+  --on-label-muted: #C9D2D8;
 
   /* États */
   --success: #2E7D4F;  --success-soft: #E6F4EC; --success-on-soft: #174D2E;
@@ -77,6 +83,7 @@
   --surface-soft: #24272B;
   --line: #2C3035;
   --border: #3E434A;
+  --field-edge: #6B7178;
   --text: #EDEDED;
   --text-muted: #A3A3A3;
 
@@ -88,6 +95,10 @@
 
   --inverse: #EDEDED;
   --on-inverse: #111111;
+
+  --label: #171B1F;
+  --on-label: #FFFFFF;
+  --on-label-muted: #C9D2D8;
 
   --success: #5FD08E;  --success-soft: #173A2A; --success-on-soft: #8FE3B0;
   --danger:  #F2766A;  --danger-soft:  #3D1C19; --danger-on-soft:  #F5A59C;

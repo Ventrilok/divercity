@@ -417,8 +417,8 @@ const pinMarkerOf = (page: Page, name: string) =>
 
 // What opens a pin's menu: a long press on its drop on a touch screen, a right click with a mouse.
 async function pressPinMarker(page: Page, name: string): Promise<void> {
-  const box = await pinMarkerOf(page, name).locator(".pin-marker-shape").boundingBox();
-  if (!box) throw new Error("The pin's marker is not displayed");
+  // The form that just opened may slide the map.
+  const box = await stillBox(pinMarkerOf(page, name).locator(".pin-marker-shape"));
   const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   if (test.info().project.use.hasTouch) await holdFinger(page, at);
   else await page.mouse.click(at.x, at.y, { button: "right" });
@@ -464,7 +464,8 @@ test("asks to finish a site's form before a pin opens", async ({
     await notPinShown();
     expect(await page.evaluate(() => Reflect.get(window, "shared"))).toBeUndefined();
 
-    await pinMarkerOf(page, pinName).click();
+    // With the keyboard: on a phone's short map, the notice lies over the pin.
+    await pinMarkerOf(page, pinName).press("Enter");
     await notPinShown();
   } finally {
     await diver.close();

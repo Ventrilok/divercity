@@ -22,9 +22,17 @@ export async function mapBox(page: Page): Promise<Box> {
   return box;
 }
 
-// Where an element of the map sits once the map is still: two reads of its place, 100 ms apart, agree.
+// Waits for a map opened on a linked pin: it goes to the pin only once its tiles are there.
+export async function settleOnLink(page: Page, marker: Locator): Promise<void> {
+  await page.waitForLoadState("networkidle");
+  await stillBox(marker);
+}
+
+// Where an element of the map sits once the map is still: two reads of its place, 500 ms apart, agree:
+// a busy page may draw nothing for longer than a shorter pause.
 export async function stillBox(element: Locator): Promise<Box> {
-  let box = await element.boundingBox();
+  // The first look comes at once and settles nothing: the second one, 500 ms later, may.
+  let box: Box | null = null;
   await expect
     .poll(
       async () => {
@@ -32,7 +40,7 @@ export async function stillBox(element: Locator): Promise<Box> {
         box = await element.boundingBox();
         return box !== null && before?.x === box.x && before.y === box.y;
       },
-      { intervals: [100] },
+      { intervals: [500] },
     )
     .toBe(true);
   if (!box) throw new Error("The element is not displayed");

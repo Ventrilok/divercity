@@ -13,7 +13,7 @@ import {
   showWholeSheet,
 } from "./panel";
 import { addressCentre, stillCentre } from "./placement";
-import { dragMap, STACK_CLOSE_UP, stillBox, viewAt, viewLink } from "./pointer";
+import { dragMap, settleOnLink, STACK_CLOSE_UP, stillBox, viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
@@ -241,7 +241,9 @@ test("scrolls a long sheet without moving the map", async ({
   const note = "Une ligne de note.\n".repeat(105);
   const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK, note });
   await page.goto(linkTo(id));
+  await settleOnLink(page, markerOf(page, name));
   await showWholeSheet(page, name);
+  await stillBox(markerOf(page, name));
   const centre = await stillCentre(page);
   const content = page.locator(".pins-content");
   await content.hover();
@@ -272,6 +274,7 @@ test("puts the panel beside the map on a phone held sideways", async ({
   await page.goto(linkTo(id));
   await expect(page.locator(".anchored-card .pin-summary")).toBeVisible();
   // The map is too low for the card above a pin at its centre: the pin goes lower, and the card is whole.
+  await settleOnLink(page, markerOf(page, name));
   const marker = await stillBox(markerOf(page, name));
   const card = await cardOf(page).boundingBox();
   const whole = await page.locator(".map-area").boundingBox();
@@ -302,7 +305,7 @@ test("keeps the credit in sight and the cross in reach under a long name on a na
   const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   await page.goto(linkTo(id));
   await expect(focusedName(page)).toHaveText(name);
-  await stillCentre(page);
+  await settleOnLink(page, markerOf(page, name));
   const card = await cardOf(page).boundingBox();
   if (!card) throw new Error("No card on screen");
   // It leaves its marker in sight.

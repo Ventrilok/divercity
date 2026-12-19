@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { lv95ToWgs84 } from "../src/lib/coords";
 import {
@@ -123,4 +123,49 @@ test("shows no depth when the depth file is missing", async ({ page }) => {
   await pointAt(page, DEEP);
   await expect(depthOf(page)).toHaveText("—");
   expect(errors).toEqual([]);
+});
+
+test("centres the depth on the map, larger than the coordinates under it", async ({ page }) => {
+  await openReadyMap(page);
+  await pointAt(page, DEEP);
+  const position = readoutOf(page).locator(".depth-readout-position");
+  await expect(position).toBeVisible();
+  const label = await readoutOf(page).boundingBox();
+  const map = await mapBox(page);
+  if (!label) throw new Error("The depth label has no box");
+  expect(Math.abs(label.x + label.width / 2 - (map.x + map.width / 2))).toBeLessThanOrEqual(2);
+  const fontPx = (part: Locator) =>
+    part.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+  expect(await fontPx(depthOf(page))).toBeGreaterThan(await fontPx(position));
+  const [depthBox, positionBox] = [await depthOf(page).boundingBox(), await position.boundingBox()];
+  expect(positionBox?.y).toBeGreaterThanOrEqual((depthBox?.y ?? 0) + (depthBox?.height ?? 0));
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`keeps the depth label dark with light text in the ${colorScheme} theme`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await openReadyMap(page);
+    await pointAt(page, DEEP);
+    // Both texts are well over 4.5:1 on this background.
+    await expect(readoutOf(page)).toHaveCSS("background-color", "rgb(23, 27, 31)");
+    await expect(depthOf(page)).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(readoutOf(page).locator(".depth-readout-position")).toHaveCSS(
+      "color",
+      "rgb(201, 210, 216)",
+    );
+  });
+}
+
+test("keeps the depth on the measure's bar, in its colours", async ({ page }) => {
+  test.skip(test.info().project.name !== "desktop", "Narrower, the measure takes its place");
+  await openReadyMap(page);
+  await page.getByRole("button", { name: fr.measure.start }).click();
+  const readout = readoutOf(page);
+  await expect(readout).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(readout).toHaveCSS("color", "rgb(17, 17, 17)");
+  const bar = await page.locator(".map-bar").boundingBox();
+  const box = await readout.boundingBox();
+  expect((box?.x ?? Infinity) - (bar?.x ?? 0)).toBeLessThan(20);
 });

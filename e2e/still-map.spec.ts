@@ -72,7 +72,7 @@ test("keeps the map still from a pin chosen on it to its sheet and back", async 
   const size = sizeOf(testInfo);
   const name = `Immobile ${size} ${Date.now()}`;
   const at = ALONE[size];
-  const diver = await openAsDiver(browser, testInfo, "d");
+  const diver = await openAsDiver(browser, testInfo, "c");
   await diver.close();
   await makeAlone({ testSites, testPins }, diver.token, name, at);
   await openWithPinAt(page, at, () => ({ x: -60, y: 0 }));
@@ -108,7 +108,7 @@ test("slides the map just enough to show a pin that the card or the panel would 
   const size = sizeOf(testInfo);
   const name = `Cachée ${size} ${Date.now()}`;
   const at = ALONE[size];
-  const diver = await openAsDiver(browser, testInfo, "d");
+  const diver = await openAsDiver(browser, testInfo, "c");
   await diver.close();
   await makeAlone({ testSites, testPins }, diver.token, name, at);
   const beside = panelBeside(size);
@@ -152,11 +152,11 @@ test("keeps a site chosen in the near view where it is", async ({
   const size = sizeOf(testInfo);
   const name = `Posé ${size} ${Date.now()}`;
   const at = ALONE[size];
-  const diver = await openAsDiver(browser, testInfo, "d");
+  const diver = await openAsDiver(browser, testInfo, "e");
   await diver.close();
   await testSites.create(diver.token, { name, at });
   await openWithPinAt(page, at, () => ({ x: -60, y: 0 }));
-  const label = page.locator(".map-area").getByRole("button", { name, exact: true });
+  const label = page.locator(`.site-marker[aria-label="${name}"]`);
   const start = await stillBox(label);
   await label.click();
   await expect(focusedName(page)).toHaveText(name);
@@ -173,7 +173,7 @@ test("closes on Escape what is open on top, then the card or the sheet, never a 
   const size = sizeOf(testInfo);
   const name = `Échap ${size} ${Date.now()}`;
   const at = ALONE[size];
-  const diver = await openAsDiver(browser, testInfo, "d");
+  const diver = await openAsDiver(browser, testInfo, "e");
   const { page } = diver;
   try {
     await makeAlone({ testSites, testPins }, diver.token, name, at);

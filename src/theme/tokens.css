@@ -17,6 +17,7 @@
   --surface-soft: #f4f4f4; /* blocs internes, boutons ronds secondaires */
   --line: #e6e6e6; /* séparateurs */
   --border: #cccccc; /* bordures de champs et boutons secondaires */
+  --field-edge: #8b929a; /* added: the edge of a form field, 3:1 on the surface */
   --text: #111111;
   --text-muted: #555555;
 
@@ -30,6 +31,11 @@
   /* Boutons pleins neutres (Modifier, Se connecter, entrée active du menu) */
   --inverse: #111111;
   --on-inverse: #ffffff;
+
+  /* added: the dark label of the depth under the pointer, the same in both themes */
+  --label: #171b1f;
+  --on-label: #ffffff;
+  --on-label-muted: #c9d2d8;
 
   /* Logo: added, read from the mockups */
   --logo-disc: #111111;
@@ -103,6 +109,7 @@
   --surface-soft: #24272b;
   --line: #2c3035;
   --border: #3e434a;
+  --field-edge: #6b7178;
   --text: #ededed;
   --text-muted: #a3a3a3;
 
@@ -114,6 +121,10 @@
 
   --inverse: #ededed;
   --on-inverse: #111111;
+
+  --label: #171b1f;
+  --on-label: #ffffff;
+  --on-label-muted: #c9d2d8;
 
   --logo-disc: #2a2d31;
   --logo-wave: #9dc8de;
