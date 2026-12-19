@@ -45,6 +45,10 @@ export function useMapWiring(
   useCentreReading(mapRef, follow, ready);
   const roomBelow = wiring.card !== null && !placing;
   useMapFocus(mapRef, focus, { ready, roomBelow }, wiring.onFocused);
+  // The map goes to a chosen pin or site: a measure under way ends.
+  useEffect(() => {
+    if (focus) measure.finish();
+  }, [focus]);
   const pressable = !placing && !measure.active;
   const pointMenu = usePointMenu(mapRef, {
     pressable,
