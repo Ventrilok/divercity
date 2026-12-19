@@ -9,6 +9,12 @@ export const enShell: typeof frShell = {
     // Each language's name in English, under its own name.
     names: { fr: "French", de: "German", en: "English" },
   },
+  search: {
+    label: "Search…",
+    clear: "Clear the search",
+    none: "No results",
+    loading: "Loading…",
+  },
   phoneMenu: { button: "Menu: Contact, About, theme" },
   menu: {
     label: "Menu",
