@@ -3,6 +3,7 @@ import { fr } from "../src/i18n/fr";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
+import { expectClearOfMapCorners } from "./layout";
 import {
   addButtonOf,
   addressCentre,
@@ -144,6 +145,29 @@ test("keeps the pin's point on the centre when the panel folds", async ({ browse
     await expectTipOnCentre(page);
     await page.locator(".pins-toggle").click();
     expect(distanceM(await settledPosition(page), before)).toBeLessThanOrEqual(2);
+  } finally {
+    await diver.close();
+  }
+});
+
+test("keeps the credit clear of the tools on a short phone", async ({ browser }, testInfo) => {
+  test.skip(sizeOf(testInfo) !== "phone", "Phone only");
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    for (const size of [
+      { width: 375, height: 667 },
+      { width: 320, height: 568 },
+    ]) {
+      await page.setViewportSize(size);
+      await page.goto(viewLink(viewAt(SPOTS.depthTap.phone, 16)));
+      await startPlacement(page);
+      const tools = await page.locator(".maplibregl-ctrl-group:visible").all();
+      expect(tools.length).toBeGreaterThan(0);
+      for (const tool of [...tools, page.locator(".type-filter-button")]) {
+        await expectClearOfMapCorners(page, tool);
+      }
+    }
   } finally {
     await diver.close();
   }

@@ -17,6 +17,7 @@
   --surface-soft: #F4F4F4;  /* blocs internes, boutons ronds secondaires */
   --line: #E6E6E6;          /* séparateurs */
   --border: #CCCCCC;        /* bordures de champs et boutons secondaires */
+  --field-edge: #8B929A;    /* added: the edge of a form field, 3:1 on the surface */
   --text: #111111;
   --text-muted: #555555;
 
@@ -77,6 +78,7 @@
   --surface-soft: #24272B;
   --line: #2C3035;
   --border: #3E434A;
+  --field-edge: #6B7178;
   --text: #EDEDED;
   --text-muted: #A3A3A3;
 
