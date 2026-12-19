@@ -10,6 +10,7 @@ export const frShell = {
   search: {
     label: "Rechercher…",
     clear: "Effacer la recherche",
+    close: "Fermer la recherche",
     none: "Aucun résultat",
     loading: "Chargement…",
   },

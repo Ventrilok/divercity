@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { text } from "../i18n/text";
 import { Icon } from "../ui/Icon";
+import { PhoneButtons } from "./PhoneButtons";
 import { SearchList, type SearchResult } from "./SearchList";
+import { useKeyboardTop, usePhoneBar } from "./usePhoneBar";
 import "./search.css";
 
 export type SearchSource = {
@@ -17,7 +19,7 @@ function messageOf(status: SearchSource["status"], found: number): string {
 }
 
 /** What is typed, the results it finds while the list is open, and the one the arrows are on. */
-function useResults(source: SearchSource) {
+function useResults(source: SearchSource, bar: ReturnType<typeof usePhoneBar>) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -39,16 +41,20 @@ function useResults(source: SearchSource) {
     if (!result) return;
     setOpen(false);
     // Refused, the text stays: the diver finds the result again once the form is finished.
-    result.onChoose((opened) => (opened ? type("") : setRefused(true)));
+    result.onChoose((opened) => {
+      if (!opened) return setRefused(true);
+      type("");
+      bar.setShown(false);
+    });
   };
   const keys: Partial<Record<string, () => void>> = {
     ArrowDown: () => setActive(active < last ? active + 1 : 0),
     ArrowUp: () => setActive(active > 0 ? active - 1 : last),
     Enter: () => choose(results[active] ?? results[0]),
-    Escape: close,
+    Escape: open || refused ? close : bar.hide,
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    const act = (open || (refused && event.key === "Escape")) && keys[event.key];
+    const act = (open || (event.key === "Escape" && (refused || bar.shown))) && keys[event.key];
     if (!act) return;
     // The arrows would move the cursor in the text, and Escape on the window also ends a measure.
     event.preventDefault();
@@ -75,18 +81,17 @@ function useLeave(area: RefObject<HTMLElement | null>, onLeave: () => void) {
   });
 }
 
-/** The search of the top bar: the results drop under the field as the diver types. */
-export function SearchField({ source }: { source: SearchSource }) {
-  const area = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLInputElement>(null);
-  const listId = useId();
-  const { query, open, results, activeId, refused, type, choose, onKeyDown, close } =
-    useResults(source);
+type SearchInputProps = {
+  input: RefObject<HTMLInputElement | null>;
+  listId: string;
+  search: ReturnType<typeof useResults>;
+};
 
-  useLeave(area, close);
-
+/** Where the diver types, and the ✕ that empties it. */
+function SearchInput({ input, listId, search }: SearchInputProps) {
+  const { query, open, results, activeId, type, onKeyDown } = search;
   return (
-    <div ref={area} className="search">
+    <>
       <Icon name="search" className="search-icon" />
       <input
         ref={input}
@@ -108,6 +113,7 @@ export function SearchField({ source }: { source: SearchSource }) {
       {query !== "" && (
         <button
           type="button"
+          className="search-clear"
           aria-label={text.search.clear}
           onClick={() => {
             type("");
@@ -117,6 +123,36 @@ export function SearchField({ source }: { source: SearchSource }) {
           <Icon name="close" />
         </button>
       )}
+    </>
+  );
+}
+
+/** The search of the top bar: the results drop under the field as the diver types. */
+export function SearchField({ source }: { source: SearchSource }) {
+  const area = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const listId = useId();
+  const bar = usePhoneBar(input);
+  const search = useResults(source, bar);
+  const { query, open, results, activeId, refused, type, choose, close } = search;
+
+  useLeave(area, close);
+  useKeyboardTop(area);
+
+  return (
+    <div ref={area} className="search" data-shown={bar.shown}>
+      <PhoneButtons
+        opener={bar.opener}
+        onShow={() => {
+          bar.show();
+          type(query);
+        }}
+        onHide={() => {
+          close();
+          bar.hide();
+        }}
+      />
+      <SearchInput input={input} listId={listId} search={search} />
       {results.length > 0 && (
         <SearchList id={listId} results={results} activeId={activeId} onChoose={choose} />
       )}

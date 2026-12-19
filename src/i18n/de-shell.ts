@@ -12,6 +12,7 @@ export const deShell: typeof frShell = {
   search: {
     label: "Suchen…",
     clear: "Suche löschen",
+    close: "Suche schliessen",
     none: "Keine Ergebnisse",
     loading: "Wird geladen…",
   },
