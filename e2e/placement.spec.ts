@@ -199,6 +199,50 @@ test("shows the position before the depth read ends", async ({ browser }, testIn
   }
 });
 
+test("keeps a cleared depth empty when its read ends later", async ({ browser }, testInfo) => {
+  const spot = SPOTS.depthTap[sizeOf(testInfo)];
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await page.goto(viewLink(viewAt(spot, 16)));
+    await page.waitForLoadState("networkidle");
+    const tiles = await holdDepthTiles(page);
+    let finished = 0;
+    page.on("requestfinished", (request) => {
+      if (request.url().includes("depth.pmtiles")) finished += 1;
+    });
+    await startPlacement(page);
+    await expect.poll(() => tiles.held.length).toBeGreaterThan(0);
+    await depthField(page).fill("2");
+    await depthField(page).fill("");
+
+    await tiles.release();
+    // The read is over once depth data came and no more has for 500 ms.
+    let before = 0;
+    await expect
+      .poll(
+        () => {
+          const quiet = finished > 0 && finished === before;
+          before = finished;
+          return quiet;
+        },
+        { intervals: [500] },
+      )
+      .toBe(true);
+    await expect(depthField(page)).toHaveValue("");
+    await depthField(page).pressSequentially("21,4");
+    await expect(depthField(page)).toHaveValue("21,4");
+    await expect(page.getByRole("radio", { name: fr.editor.measured })).toBeChecked();
+
+    // Emptied again, it takes the depth of the next place.
+    await depthField(page).fill("");
+    await dragMap(page, -80, 0);
+    await expect(depthField(page)).toHaveValue(/^\d+,\d$/);
+  } finally {
+    await diver.close();
+  }
+});
+
 test("opens no form when a depth read ends after the form was cancelled", async ({
   browser,
 }, testInfo) => {
