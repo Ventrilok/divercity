@@ -245,13 +245,14 @@ test("keeps the chosen pin on top of a name that crosses it", async ({
     await markerOf(east).focus();
     await page.keyboard.press("Enter");
     await expect(markerOf(east)).toHaveAttribute("data-selected", "true");
-    const drop = await markerOf(east).locator(".pin-marker-shape").boundingBox();
-    if (!drop) throw new Error("The drop is not displayed");
-    const hitSelected = await page.evaluate(
-      ({ x, y }) =>
-        document.elementFromPoint(x, y)?.closest(".pin-marker")?.getAttribute("data-selected"),
-      { x: drop.x + drop.width / 2, y: drop.y + drop.height / 2 },
-    );
+    // Choosing the pin slides the map to it: its drop is located and hit in one step, before it can move.
+    const hitSelected = await markerOf(east)
+      .locator(".pin-marker-shape")
+      .evaluate((drop) => {
+        const { x, y, width, height } = drop.getBoundingClientRect();
+        const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+        return hit?.closest(".pin-marker")?.getAttribute("data-selected");
+      });
     expect(hitSelected).toBe("true");
   } finally {
     await diver.close();
