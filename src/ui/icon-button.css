@@ -59,8 +59,8 @@
   padding: 6px 10px;
   border: 0;
   border-radius: 8px;
-  background: var(--inverse);
-  color: var(--on-inverse);
+  background: var(--label);
+  color: var(--on-label);
   font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
