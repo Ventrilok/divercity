@@ -45,7 +45,6 @@ export const ICON_PATHS = {
   collapse: ["M12 5l-5 5 5 5", "M16 4v12"],
   expand: ["M8 5l5 5-5 5", "M4 4v12"],
   search: ["M14 8.5a5.5 5.5 0 1 1-11 0a5.5 5.5 0 1 1 11 0z", "M12.5 12.5 17 17"],
-  back: ["M16 10H4", "M9 5l-5 5 5 5"],
   close: ["M5 5l10 10M15 5 5 15"],
   check: ["M4 10.5l4 4 8-9"],
   edit: ["M4 16l1-4 8-8 3 3-8 8z"],

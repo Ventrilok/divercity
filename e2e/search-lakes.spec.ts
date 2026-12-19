@@ -40,12 +40,7 @@ const lakeOf = (page: Page, name: string) =>
 const messageOf = (page: Page, text: string) =>
   page.getByRole("banner").getByRole("status").filter({ hasText: text });
 
-/** Types in the field, behind the magnifying glass on a phone. */
-async function search(page: Page, query: string) {
-  if ((page.viewportSize()?.width ?? 0) < 768)
-    await page.getByRole("button", { name: fr.search.label }).click();
-  await fieldOf(page).fill(query);
-}
+const search = (page: Page, query: string) => fieldOf(page).fill(query);
 
 /** Whether the map shows the whole extent, which fills at least half of its width or height. */
 async function fits(page: Page, extent: string): Promise<boolean> {
@@ -101,7 +96,8 @@ test("shows a whole lake, first in the list, and closes the open sheet", async (
   // Over a site's sheet. The keyboard opens it, as another test's label may cover this one.
   await page.goto("/map");
   await page.locator(".map-area").getByRole("button", { name: site, exact: true }).press("Enter");
-  await expect(chosenPinOf(page)).toBeVisible();
+  // As above, the sheet takes the keyboard before the diver can type.
+  await expect(chosenPinOf(page).getByRole("heading", { level: 3, name: site })).toBeFocused();
   await search(page, "rotsee");
   await lakeOf(page, "Rotsee").click();
   await expect(chosenPinOf(page)).toHaveCount(0);

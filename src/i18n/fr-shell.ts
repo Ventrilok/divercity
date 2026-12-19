@@ -9,15 +9,12 @@ export const frShell = {
   search: {
     label: "Rechercher…",
     clear: "Effacer la recherche",
-    close: "Fermer la recherche",
     none: "Aucun résultat",
     loading: "Chargement…",
   },
-  phoneMenu: { button: "Menu\u00a0: Contact, Comment ça marche, thème" },
   menu: {
     label: "Menu",
     map: "Carte",
-    me: "Moi",
     information: "Informations",
     collapse: "Réduire le menu",
     expand: "Étendre le menu",

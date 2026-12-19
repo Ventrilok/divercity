@@ -135,6 +135,16 @@ The site is responsive: a single version, usable on phone, tablet and desktop.
 | Tablet | Full-screen map, panel that folds away at the side |
 | Phone | Full-screen map, drawer panel rising from the bottom, buttons big enough for a finger |
 
+One menu, in the same place on every page, holds the map, the pins, the information pages, the language, the
+theme and the signed-in diver's profile, in that order. The top bar keeps the name, the search and, for a
+visitor, the way to sign in.
+
+| Screen | Menu |
+| --- | --- |
+| Desktop, from 1200 px | Column on the left, wide or narrowed to its icons; the choice is kept on the device |
+| Tablet, from 768 px | Column of icons on the left, which opens over the page |
+| Phone | Tabs at the bottom: map, pins, and « Menu », which opens a panel above them with all the rest |
+
 - Touch gestures are handled by MapLibre. A long press or a right click opens a menu: add, measure,
   share; on a pin: edit, delete, measure, share.
 - On a touch screen, the depth is shown at the touched point.

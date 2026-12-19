@@ -1,0 +1,49 @@
+/* The phone's menu: a card just above the tabs, which keep their place and can still be pressed. */
+.menu-panel {
+  inset: auto 8px 76px;
+  box-sizing: border-box;
+  width: auto;
+  max-height: calc(100% - 84px);
+  margin: 0;
+  padding: 14px 12px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 -6px 24px var(--scrim);
+  color: var(--text);
+}
+
+/* Without the map and the pins before it, the first group needs no heading. */
+.menu-panel .menu-heading {
+  display: none;
+}
+
+/* The page dimmed behind, over all it holds. Unlike a popover's backdrop it takes the press, which only closes the
+   panel: what lies under it stays as it is. */
+.tab-bar:has(.menu-panel:popover-open)::before {
+  content: "";
+  position: fixed;
+  z-index: 6;
+  inset: 0 0 68px;
+  background: var(--scrim);
+}
+
+/* Under the open languages, the same for the panel: the press closes the languages, not the panel. */
+.menu-panel:has(.language-menu:popover-open)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-panel:popover-open {
+    animation: menu-rise 0.18s;
+  }
+}
+
+@keyframes menu-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}

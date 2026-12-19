@@ -17,6 +17,8 @@ test("sends the code and the new password e-mails in the language of the site", 
   await page.goto("/sign-up");
   await openLanguages(page);
   await page.getByRole("button", { name: "Deutsch" }).click();
+  // A phone's menu stays open over the form.
+  await page.keyboard.press("Escape");
   await page.getByLabel(de.signUp.displayName).fill(diver.displayName);
   await page.getByLabel(de.signUp.email).fill(diver.email);
   await page.getByLabel(de.signUp.password, { exact: true }).fill(diver.password);

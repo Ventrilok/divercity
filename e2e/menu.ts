@@ -3,18 +3,21 @@ import { fr } from "../src/i18n/fr";
 import { expectInside } from "./layout";
 
 // Where the language, the theme and the profile are, at each screen size: only this file knows it. From 768 px they
-// are in the side menu; on a phone the header holds the language and the profile, and the ☰ menu the theme.
+// are in the side menu; on a phone in the panel of the « Menu » tab.
 
 type ThemeChoice = keyof typeof fr.theme.choices;
-const THEME_CHOICES = ["auto", "light", "dark"] as const;
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 768;
 const sideMenuOf = (page: Page) => page.locator(".side-menu");
 
-/** Shows the whole menu: the side menu made wide, or the phone's ☰ menu. */
+export const menuTabOf = (page: Page) => page.locator(".tab-bar > button");
+export const panelOf = (page: Page) => page.locator(".menu-panel");
+
+/** Shows the whole menu: the side menu made wide, or the panel of the phone's « Menu » tab. */
 export async function openMenu(page: Page): Promise<void> {
   if (isPhone(page)) {
-    await page.getByRole("button", { name: fr.phoneMenu.button }).click();
+    if (!(await panelOf(page).isVisible())) await menuTabOf(page).click();
+    await expect(panelOf(page)).toBeVisible();
     return;
   }
   const menu = sideMenuOf(page);
@@ -28,16 +31,18 @@ export async function openMenu(page: Page): Promise<void> {
   await expect(menu).toHaveAttribute("data-expanded", "true");
 }
 
+/** The profile's entry, on a phone once the menu is open. */
 export const profileOf = (page: Page) =>
-  isPhone(page) ? page.locator(".account-button") : page.locator(".side-menu-profile");
+  (isPhone(page) ? panelOf(page) : sideMenuOf(page)).locator(".side-menu-profile");
 
 export async function openProfile(page: Page): Promise<void> {
+  if (isPhone(page)) await openMenu(page);
   await profileOf(page).click();
 }
 
 // The side menu's entry is in the page at every size, shown or not.
 export async function expectSignedInAs(page: Page, name: string | RegExp): Promise<void> {
-  await expect(page.locator(".side-menu-profile")).toHaveText(name);
+  await expect(sideMenuOf(page).locator(".side-menu-profile")).toHaveText(name);
 }
 
 // The profile lies inside what holds it and is big enough to press, the menu narrow or wide. It settles on the render
@@ -45,11 +50,10 @@ export async function expectSignedInAs(page: Page, name: string | RegExp): Promi
 export async function expectProfileFitsAtEverySize(page: Page): Promise<void> {
   for (const width of [page.viewportSize()?.width ?? 1280, 1024, 1023, 600, 599, 360]) {
     await page.setViewportSize({ width, height: 800 });
-    const holder = isPhone(page) ? page.getByRole("banner") : sideMenuOf(page);
+    const holder = isPhone(page) ? panelOf(page) : sideMenuOf(page);
     const expectFits = () =>
       expect(() => expectInside(page, profileOf(page), holder)).toPass({ timeout: 2000 });
-    await expectFits();
-    if (isPhone(page)) continue;
+    if (!isPhone(page)) await expectFits();
     await openMenu(page);
     await expectFits();
   }
@@ -57,7 +61,7 @@ export async function expectProfileFitsAtEverySize(page: Page): Promise<void> {
 
 /** The button that opens the languages, on screen. */
 export async function showLanguageButton(page: Page): Promise<Locator> {
-  if (!isPhone(page)) await openMenu(page);
+  await openMenu(page);
   return page.getByRole("button", { name: fr.language.label });
 }
 
@@ -69,31 +73,15 @@ export async function openLanguages(page: Page): Promise<void> {
 export const languagesOf = (page: Page) =>
   page.getByRole("group", { name: fr.language.heading, exact: true });
 
-export const themeSelectOf = (page: Page) =>
-  page.getByRole("combobox", { name: fr.theme.heading, exact: true });
-
-const themeButtonOf = (page: Page, choice: ThemeChoice) =>
-  page.getByRole("button", { name: fr.theme.choices[choice], exact: true });
+export const themeSelectOf = (page: Page, heading: string = fr.theme.heading) =>
+  page.getByRole("combobox", { name: heading, exact: true });
 
 export async function chooseTheme(page: Page, choice: ThemeChoice): Promise<void> {
   await openMenu(page);
-  if (isPhone(page)) {
-    await themeButtonOf(page, choice).click();
-    await expect(themeButtonOf(page, choice)).toBeHidden();
-  } else {
-    await themeSelectOf(page).selectOption(choice);
-  }
+  await themeSelectOf(page).selectOption(choice);
 }
 
 export async function expectThemeChosen(page: Page, chosen: ThemeChoice): Promise<void> {
   await openMenu(page);
-  if (!isPhone(page)) {
-    await expect(themeSelectOf(page)).toHaveValue(chosen);
-    return;
-  }
-  for (const choice of THEME_CHOICES) {
-    const pressed = String(choice === chosen);
-    await expect(themeButtonOf(page, choice)).toHaveAttribute("aria-pressed", pressed);
-  }
-  await page.keyboard.press("Escape");
+  await expect(themeSelectOf(page)).toHaveValue(chosen);
 }

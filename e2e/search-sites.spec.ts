@@ -34,14 +34,8 @@ const messageOf = (page: Page, text: string) =>
 const sheetTitle = (page: Page, name: string) =>
   page.locator(".site-sheet, .site-summary").getByRole("heading", { level: 3, name, exact: true });
 
-/** Types in the field, behind the magnifying glass on a phone. */
-async function search(page: Page, query: string) {
-  const field = page.getByRole("combobox", { name: fr.search.label });
-  if (!(await field.isVisible())) {
-    await page.getByRole("button", { name: fr.search.label }).click();
-  }
-  await field.fill(query);
-}
+const search = (page: Page, query: string) =>
+  page.getByRole("combobox", { name: fr.search.label }).fill(query);
 
 /** The entry sits in the middle of the map's width, and the points 1 km from it lie in the room the cards leave. */
 async function expectKmAround(page: Page, entry: Lv95) {

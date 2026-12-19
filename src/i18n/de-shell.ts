@@ -11,15 +11,12 @@ export const deShell: typeof frShell = {
   search: {
     label: "Suchen…",
     clear: "Suche löschen",
-    close: "Suche schliessen",
     none: "Keine Ergebnisse",
     loading: "Wird geladen…",
   },
-  phoneMenu: { button: "Menü: Kontakt, So funktioniert es, Design" },
   menu: {
     label: "Menü",
     map: "Karte",
-    me: "Ich",
     information: "Informationen",
     collapse: "Menü einklappen",
     expand: "Menü ausklappen",
