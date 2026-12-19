@@ -96,7 +96,8 @@ test("shows a whole lake, first in the list, and closes the open sheet", async (
   // Over a site's sheet. The keyboard opens it, as another test's label may cover this one.
   await page.goto("/map");
   await page.locator(".map-area").getByRole("button", { name: site, exact: true }).press("Enter");
-  await expect(chosenPinOf(page)).toBeVisible();
+  // As above, the sheet takes the keyboard before the diver can type.
+  await expect(chosenPinOf(page).getByRole("heading", { level: 3, name: site })).toBeFocused();
   await search(page, "rotsee");
   await lakeOf(page, "Rotsee").click();
   await expect(chosenPinOf(page)).toHaveCount(0);
