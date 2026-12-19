@@ -1,7 +1,8 @@
 import type { Section } from "./fr-about";
 import type { frLegal } from "./fr-legal";
 
-const UPDATED = "Updated on 11 December 2026.";
+const PRIVACY_UPDATED = "Updated on 19 December 2026.";
+const TERMS_UPDATED = "Updated on 11 December 2026.";
 const CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/deed.en";
 const FDPIC = "https://www.edoeb.admin.ch/en";
 
@@ -76,6 +77,10 @@ const privacy: readonly Section[] = [
       [
         { strong: "swisstopo" },
         ": the base maps come directly from the servers of the Swiss Confederation, which see your IP address.",
+      ],
+      [
+        { strong: "Google Maps" },
+        ": opens outside DiverCity, only when you press “Directions” on a dive site. DiverCity passes it nothing but the site’s coordinates. This American company then sees your IP address and applies its own rules.",
       ],
     ],
   },
@@ -163,11 +168,11 @@ const terms: readonly Section[] = [
 
 export const enLegal: typeof frLegal = {
   privacy: {
-    intro: `What DiverCity knows about you, why, and what you can do about it. ${UPDATED}`,
+    intro: `What DiverCity knows about you, why, and what you can do about it. ${PRIVACY_UPDATED}`,
     sections: privacy,
   },
   terms: {
-    intro: `The rules of DiverCity, in plain words. By creating an account, you accept them. ${UPDATED}`,
+    intro: `The rules of DiverCity, in plain words. By creating an account, you accept them. ${TERMS_UPDATED}`,
     sections: terms,
   },
 };

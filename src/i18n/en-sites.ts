@@ -17,6 +17,9 @@ export const enSites: typeof frSites = {
     maxDepthLabel: "Max depth",
     // On the short card, right after the depth.
     maxDepthAside: "max depth",
+    // The way to the entry point, outside DiverCity: the name says where it leads.
+    directions: "Directions (Google Maps)",
+    directionsWord: "Directions",
     noDepth: "No depth",
     // As a pin's line.
     modified: (day: string, author: string | null) =>

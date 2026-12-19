@@ -1,6 +1,7 @@
 import type { Section } from "./fr-about";
 
-const UPDATED = "Mise à jour le 11\u00a0décembre 2026.";
+const PRIVACY_UPDATED = "Mise à jour le 19\u00a0décembre 2026.";
+const TERMS_UPDATED = "Mise à jour le 11\u00a0décembre 2026.";
 const CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/deed.fr";
 const PFPDT = "https://www.edoeb.admin.ch/fr";
 
@@ -78,6 +79,10 @@ const privacy: readonly Section[] = [
       [
         { strong: "swisstopo" },
         "\u00a0: les fonds de carte viennent directement des serveurs de la Confédération, qui voient votre adresse IP.",
+      ],
+      [
+        { strong: "Google Maps" },
+        "\u00a0: s’ouvre hors de DiverCity, seulement quand vous touchez «\u00a0S’y rendre\u00a0» sur un site de plongée. DiverCity ne lui transmet que les coordonnées du site. Cette entreprise américaine voit alors votre adresse IP et applique ses propres règles.",
       ],
     ],
   },
@@ -165,11 +170,11 @@ const terms: readonly Section[] = [
 
 export const frLegal = {
   privacy: {
-    intro: `Ce que DiverCity sait de vous, pourquoi, et ce que vous pouvez en faire. ${UPDATED}`,
+    intro: `Ce que DiverCity sait de vous, pourquoi, et ce que vous pouvez en faire. ${PRIVACY_UPDATED}`,
     sections: privacy,
   },
   terms: {
-    intro: `Les règles de DiverCity, en clair. En créant un compte, vous les acceptez. ${UPDATED}`,
+    intro: `Les règles de DiverCity, en clair. En créant un compte, vous les acceptez. ${TERMS_UPDATED}`,
     sections: terms,
   },
 };

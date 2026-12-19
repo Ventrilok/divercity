@@ -12,7 +12,7 @@ export type RemoveControl = {
   onRemove: () => void;
 };
 
-export type SheetAction = Omit<IconButtonProps, "ref"> & { word: string };
+export type SheetAction = IconButtonProps & { word: string };
 
 type Props = {
   actions: readonly SheetAction[];

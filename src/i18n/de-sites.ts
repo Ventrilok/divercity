@@ -17,6 +17,9 @@ export const deSites: typeof frSites = {
     maxDepthLabel: "Max. Tiefe",
     // On the short card, right after the depth.
     maxDepthAside: "max. Tiefe",
+    // The way to the entry point, outside DiverCity: the name says where it leads.
+    directions: "Route (Google Maps)",
+    directionsWord: "Route",
     noDepth: "Keine Tiefe",
     // As a pin's line; German needs no gender agreement here.
     modified: (day: string, author: string | null) =>
