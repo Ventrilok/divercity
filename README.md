@@ -89,7 +89,7 @@ A merge into `main` puts nothing online. The site goes online when the owner pub
    last number, a new feature the second), with notes in English for divers ("New", "Fixes").
 2. The owner reads the notes, corrects them if needed and clicks « Publish release ».
 3. Publishing reruns all the checks on that commit, builds the site with the online values and the version number
-   (shown on « À propos »), checks that the Infomaniak hosting answers, pushes the migrations to the online
+   (shown on « Comment ça marche »), checks that the Infomaniak hosting answers, pushes the migrations to the online
    Supabase database, then uploads the site to the hosting.
 
 After a temporary failure (unstable scenario, interrupted upload), « Re-run jobs » reruns the same release. A

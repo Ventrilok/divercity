@@ -17,7 +17,6 @@ const namesIn = (page: Page, area: ".side-menu" | ".app-header") =>
 const PAGES = [
   fr.menu.map,
   expect.stringMatching(/^Épingles\d+$/),
-  fr.menu.howToContribute,
   fr.screens.titles.about,
   fr.screens.titles.contact,
 ];
@@ -53,6 +52,10 @@ test("ends with the diver's profile, marked on its page", async ({ browser }, te
       .poll(() => namesIn(page, ".side-menu"))
       .toEqual([...PAGES, ...PREFERENCES, displayName, fr.menu.collapse]);
     expect(await namesIn(page, ".app-header")).toEqual([fr.appName, fr.search.label]);
+    // Without « Se connecter », the search takes its room too.
+    const search = await page.locator(".search").boundingBox();
+    const map = await page.locator(".map-area").boundingBox();
+    expect([search?.x, search?.width]).toEqual([map?.x, map?.width]);
     const profile = menuOf(page).getByRole("link", { name: displayName, exact: true });
     await profile.click();
     await expect(page.getByRole("heading", { name: fr.account.title })).toBeFocused();

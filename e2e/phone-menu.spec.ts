@@ -27,7 +27,6 @@ const namesIn = (area: Locator) =>
     );
 
 const ENTRIES = [
-  fr.menu.howToContribute,
   fr.screens.titles.about,
   fr.screens.titles.contact,
   fr.language.label,
@@ -116,7 +115,7 @@ test("closes by « Menu », a press outside or Escape, and gives the focus back"
 test("closes on the page chosen, which takes the focus", async ({ page }) => {
   await page.goto("/map");
   for (const [entry, title] of [
-    [fr.menu.howToContribute, fr.about.how.title],
+    [fr.screens.titles.about, fr.about.title],
     [fr.screens.titles.contact, fr.screens.titles.contact],
   ] as const) {
     await openMenu(page);

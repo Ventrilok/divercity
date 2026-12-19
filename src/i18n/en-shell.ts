@@ -17,7 +17,6 @@ export const enShell: typeof frShell = {
   menu: {
     label: "Menu",
     map: "Map",
-    howToContribute: "How to contribute",
     information: "Information",
     collapse: "Collapse the menu",
     expand: "Expand the menu",

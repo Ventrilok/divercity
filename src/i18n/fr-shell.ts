@@ -15,7 +15,6 @@ export const frShell = {
   menu: {
     label: "Menu",
     map: "Carte",
-    howToContribute: "Comment contribuer",
     information: "Informations",
     collapse: "Réduire le menu",
     expand: "Étendre le menu",

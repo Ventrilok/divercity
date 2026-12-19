@@ -8,8 +8,8 @@ import { useScreenTitle } from "./useScreenTitle";
 export function AboutScreen() {
   useScreenTitle(text.screens.titles.about);
   const heading = useRef<HTMLHeadingElement>(null);
-  // A screen reader starts reading at the title, or at the part the address names, such as « Comment ça marche ».
-  // « Comment contribuer » in the menu may name that part while the page is open: the address then changes in place.
+  // A screen reader starts reading at the title, or at the part the address names, such as its three steps.
+  // From that part, the menu leads back to the title: the address changes while the page stays open.
   useEffect(() => {
     const focusPart = () => {
       // Also told of the address that leaves this page.

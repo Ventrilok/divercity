@@ -28,12 +28,11 @@ a.account-button {
   .account-person {
     display: none;
   }
-}
 
-/* From 768 px « Se connecter » ends the header. */
-@media (min-width: 768px) {
-  .app-header .account-button {
-    margin-left: auto;
+  /* With its words, it stands out at the end of the bar. */
+  .app-header .account-button.button-secondary {
+    background: var(--inverse);
+    color: var(--on-inverse);
   }
 }
 

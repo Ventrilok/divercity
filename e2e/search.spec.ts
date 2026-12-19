@@ -189,6 +189,8 @@ test("lines up with the map beside the wide menu, and fits 768 px", async ({ pag
   await expect.poll(async () => (await boxOf(".search")).x).toBe((await boxOf(".map-area")).x);
   const map = await boxOf(".map-area");
   const signIn = await boxOf(".account-button");
+  const search = await boxOf(".search");
+  expect(search.x + search.width).toBeCloseTo(signIn.x - 12, 0);
   expect(signIn.x + signIn.width).toBeCloseTo(map.x + map.width, 0);
 
   await page.setViewportSize({ width: 768, height: 800 });

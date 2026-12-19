@@ -8,7 +8,7 @@ export const frScreens = {
       forgotPassword: "Mot de passe oublié",
       profile: "Profil",
       contact: "Contact",
-      about: "À propos",
+      about: "Comment ça marche",
       privacy: "Confidentialité",
       terms: "Conditions d'utilisation",
     },

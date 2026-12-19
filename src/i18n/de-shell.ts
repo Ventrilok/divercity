@@ -17,7 +17,6 @@ export const deShell: typeof frShell = {
   menu: {
     label: "Menü",
     map: "Karte",
-    howToContribute: "Mitmachen",
     information: "Informationen",
     collapse: "Menü einklappen",
     expand: "Menü ausklappen",

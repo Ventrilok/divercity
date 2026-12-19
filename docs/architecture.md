@@ -290,7 +290,7 @@ A stage corresponds to one branch and one pull request. The verifiable result is
 | 3. Supabase | Project in Zurich, migrations, RLS, history trigger, sign-up by magic link with CAPTCHA (replaced on 6 December by email and password) | Anonymous read possible, anonymous write refused |
 | 4. Pins | Creation, editing, moving, reversible deletion, list, filters, export | A second account edits a pin, the previous version is in the history |
 | 5. Wayfinding tools | Direct link to a pin or a view, distance and bearing between two points, GPS position | A link received by message opens the map on the pin; the measured distance matches that of map.geo.admin.ch |
-| 6. Legal pages | Privacy policy, terms of use, statement of sources | Pages online, linked from « À propos » and from the sign-up form |
+| 6. Legal pages | Privacy policy, terms of use, statement of sources | Pages online, linked from « Comment ça marche » and from the sign-up form |
 | 7. Finishing | Going live on divercity.me, GitHub Actions for deployment and the daily anti-pause query, end-to-end test on three screen sizes, weekly backup | Site online, deployment on merge, green test on phone, tablet and desktop |
 
 ## Open decisions

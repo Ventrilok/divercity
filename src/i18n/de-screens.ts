@@ -10,7 +10,7 @@ export const deScreens: typeof frScreens = {
       forgotPassword: "Passwort vergessen",
       profile: "Profil",
       contact: "Kontakt",
-      about: "Über DiverCity",
+      about: "So funktioniert es",
       privacy: "Datenschutz",
       terms: "Nutzungsbedingungen",
     },

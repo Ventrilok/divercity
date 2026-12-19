@@ -9,7 +9,7 @@ const STEPS = [
   ["fix", "history"],
 ] as const satisfies readonly (readonly [keyof typeof text.about.how.steps, IconName])[];
 
-/** « Comment ça marche » in three numbered steps: explore, add, fix. The menu's « Comment contribuer » leads here. */
+/** « Comment ça marche » in three numbered steps: explore, add, fix. */
 export function AboutSteps() {
   const { how } = text.about;
   return (
