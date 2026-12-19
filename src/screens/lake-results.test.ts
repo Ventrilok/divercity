@@ -9,7 +9,7 @@ it("finds a lake by its name alone, and chooses its extent", () => {
   const choose = vi.fn();
   const settle = vi.fn();
   const results = lakeResults([leman], "leman", choose);
-  expect(results).toMatchObject([{ name: "Léman", detail: null, icon: null }]);
+  expect(results).toMatchObject([{ name: "Léman", detail: null }]);
   results[0]?.onChoose(settle);
   expect(choose).toHaveBeenCalledWith({ kind: "lake", bounds, settle });
 });

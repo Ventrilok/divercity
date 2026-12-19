@@ -91,7 +91,7 @@ test("shows a whole lake, first in the list, and closes the open sheet", async (
   await search(page, "LEMAN");
   await expect(resultsOf(page).filter({ hasText: pin })).toBeVisible();
   await expect(resultsOf(page).first()).toHaveText("Léman");
-  await expect(resultsOf(page).first().locator("svg")).toHaveCount(0);
+  await expect(resultsOf(page).first().locator("svg")).toHaveCount(1);
   await fieldOf(page).press("Enter");
   await expect(chosenPinOf(page)).toHaveCount(0);
   await expect.poll(() => fits(page, LEMAN)).toBe(true);

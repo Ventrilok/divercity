@@ -1,6 +1,7 @@
 import type { Lake } from "../data/lake-row";
 import { searchNames } from "../lib/search-names";
 import type { SearchResult } from "../search/SearchList";
+import { Icon } from "../ui/Icon";
 import type { MapChoice } from "./pin-results";
 
 /** The lakes whose name holds the text, but those whose extent could not be read. */
@@ -15,7 +16,7 @@ export function lakeResults(
           id: `lake-${id}`,
           name,
           detail: null,
-          icon: null,
+          icon: <Icon name="lake" />,
           onChoose: (settle) => choose({ kind: "lake", bounds, settle }),
         }
       : [],
