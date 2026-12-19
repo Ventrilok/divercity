@@ -115,7 +115,7 @@ jobs:
       - if: steps.scope.outputs.site == 'true'
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/scenarios.json
-        run: npm run e2e -- --retries=1 --project=${{ matrix.size }} --trace=retain-on-failure --reporter=list,json
+        run: npm run e2e -- --retries=1 --project=${{ matrix.size }} --reporter=list,json
       # The next two also run when a scenario failed. They find nothing when all passed on the first try.
       - if: ${{ !cancelled() && steps.scope.outputs.site == 'true' }}
         uses: actions/upload-artifact@v4

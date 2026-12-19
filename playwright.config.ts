@@ -11,7 +11,15 @@ export default defineConfig({
   testDir: "e2e",
   forbidOnly: !!process.env.CI,
   // French browsers: the scenarios read the French interface.
-  use: { baseURL: "http://localhost:4173", browserName: "chromium", locale: "fr-CH" },
+  use: {
+    baseURL: "http://localhost:4173",
+    browserName: "chromium",
+    locale: "fr-CH",
+    // The trace of every failed try. Filming the map would slow each scenario by a third or more: one picture of the
+    // end stands in.
+    trace: process.env.CI ? { mode: "retain-on-failure", screenshots: false } : "off",
+    screenshot: process.env.CI ? "only-on-failure" : "off",
+  },
   webServer: {
     command: "npm run build && npm run preview -- --port 4173 --strictPort",
     url: "http://localhost:4173",
