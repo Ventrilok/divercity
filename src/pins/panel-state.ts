@@ -4,7 +4,7 @@ import type { WriteFailure } from "../data/write-result";
 import type { Wgs84 } from "../lib/coords";
 import { samePoint } from "../lib/same-point";
 import { unlessServed } from "../lib/unless-served";
-import { changedFields, type PinField } from "./changed-fields";
+import type { PinField } from "./changed-fields";
 import {
   depthAwaited,
   draftFromPin,
@@ -35,9 +35,16 @@ export type Editor = {
   siteChosen: boolean;
   /** The diver emptied the depth: a new pin gets no suggestion again until its point moves. */
   depthCleared: boolean;
+  /** The pin's whole sheet showed before the form, not its short card: « Annuler » gives back the one that did. */
+  fromSheet: boolean;
 };
 // A form just opened.
 const UNTOUCHED = { failure: null, conflict: null, siteChosen: false, depthCleared: false };
+/**
+ * How a pin is chosen: `zoom` is the zoom to show it at; `open` shows its whole sheet at once, as when the panel holds
+ * a site's.
+ */
+export type Choosing = { zoom?: number; open?: boolean };
 export type PanelView =
   | { kind: "list" }
   | { kind: "sheet"; pinId: string; confirmingDelete: boolean }
@@ -55,6 +62,7 @@ export type Notice =
   | "missing";
 export type PanelState = {
   view: PanelView;
+  /** Unfolded: the panel holds the whole sheet; folded, the map shows the pin's short card. */
   open: boolean;
   focus: FocusRequest | null;
   /** A pending request to focus "Add a pin" (0 when none): after leaving a new pin's form, focus returns there. */
@@ -83,15 +91,15 @@ export function askToFinishEditing(state: PanelState): PanelState {
   return { ...state, notice: "finishEditing", open: true };
 }
 
-/** Unfolded on a sheet, the panel shows the new one; otherwise it folds, and on a phone the map shows its card. */
-export function selectPin(state: PanelState, pin: Pin, zoom?: number): PanelState {
+/** Unfolded on a sheet, the panel shows the new one; otherwise the map shows the pin's short card. */
+export function selectPin(state: PanelState, pin: Pin, choosing: Choosing = {}): PanelState {
   // A form in progress is never replaced by a sheet.
   if (state.view.kind === "editor") return askToFinishEditing(state);
   return {
     ...state,
     view: { kind: "sheet", pinId: pin.id, confirmingDelete: false },
-    open: state.open && state.view.kind === "sheet",
-    focus: { point: pin.point, key: (state.focus?.key ?? 0) + 1, zoom },
+    open: choosing.open || (state.open && state.view.kind === "sheet"),
+    focus: { point: pin.point, key: (state.focus?.key ?? 0) + 1, zoom: choosing.zoom },
     placing: null,
     notice: null,
   };
@@ -129,7 +137,7 @@ export function startPlacingAt(state: PanelState, point: Wgs84): PanelState {
   return { ...startPlacing(state, "new"), focus };
 }
 
-function withEditor(state: PanelState, change: (editor: Editor) => Editor): PanelState {
+export function withEditor(state: PanelState, change: (editor: Editor) => Editor): PanelState {
   if (state.view.kind !== "editor") return state;
   return { ...state, view: { kind: "editor", editor: change(state.view.editor) } };
 }
@@ -149,6 +157,7 @@ export function placed(state: PanelState, place: Place, sites: readonly Site[]):
       pinId: null,
       base: null,
       draft: newDraft(place, sites),
+      fromSheet: false,
       ...UNTOUCHED,
     };
     return { ...state, view: { kind: "editor", editor } };
@@ -202,25 +211,9 @@ export function saveFailed(state: PanelState, failure: WriteFailure): PanelState
   return withEditor(state, (editor) => ({ ...editor, failure, conflict: null }));
 }
 
-/** The pin changed or vanished under the form: the base becomes what is stored now, the draft stays. */
-export function conflicted(state: PanelState, fresh: Pin | null): PanelState {
-  return withEditor(state, (editor) => {
-    if (!fresh) return { ...editor, failure: null, conflict: { kind: "deleted" } };
-    const fields = editor.base ? changedFields(editor.base, fresh) : [];
-    return { ...editor, base: fresh, failure: null, conflict: { kind: "changed", fields } };
-  });
-}
-
-/** What the reload after a refused save says: a failed reload says nothing about the pin, so it is no deletion. */
-export function conflictReloaded(state: PanelState, pins: Pin[] | null): PanelState {
-  if (!pins) return saveFailed(state, "failed");
-  const pinId = state.view.kind === "editor" ? state.view.editor.pinId : null;
-  return conflicted(state, pins.find((pin) => pin.id === pinId) ?? null);
-}
-
-/** The form gives way to the sheet of the new pin, as if the diver had chosen it, in the form's place. */
+/** The form gives way to the whole sheet of the pin saved, in the form's place. */
 export function saved(state: PanelState, pin: Pin): PanelState {
-  return { ...selectPin({ ...state, view: { kind: "list" } }, pin), open: state.open };
+  return selectPin({ ...state, view: { kind: "list" } }, pin, { open: true });
 }
 
 /** The map has moved to the request `served`: a later return to the map keeps the view the diver leaves. */
@@ -239,6 +232,7 @@ export function openEditor(state: PanelState, pin: Pin): PanelState {
     pinId: pin.id,
     base: pin,
     draft: draftFromPin(pin),
+    fromSheet: state.open,
     ...UNTOUCHED,
   };
   return { ...state, view: { kind: "editor", editor }, open: true, placing: null, notice: null };
@@ -249,11 +243,13 @@ export function moveFromSheet(state: PanelState, pin: Pin): PanelState {
   return startPlacing(openEditor(state, pin), "move");
 }
 
-/** A pin that still exists gets its sheet back; a new or deleted pin goes back to the list and "Add a pin". */
+/** A pin that still exists gets its sheet or its short card back; a new or deleted pin goes back to the list and "Add a pin". */
 export function cancelEditor(state: PanelState): PanelState {
   const editor = state.view.kind === "editor" ? state.view.editor : null;
   const base = editor?.conflict?.kind === "deleted" ? null : (editor?.base ?? null);
-  if (base) return { ...selectPin({ ...state, view: { kind: "list" } }, base), open: state.open };
+  if (editor && base) {
+    return selectPin({ ...state, view: { kind: "list" } }, base, { open: editor.fromSheet });
+  }
   return {
     ...state,
     view: { kind: "list" },

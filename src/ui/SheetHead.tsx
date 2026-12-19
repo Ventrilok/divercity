@@ -7,14 +7,14 @@ type Props = {
   /** Above the name, such as a pin's type. */
   kind: ReactNode;
   name: string;
+  /** Under the name: a pin's site, a site's lake. */
+  place: string | null;
   titleRef: Ref<HTMLHeadingElement>;
   onClose: () => void;
-  /** Under the name, such as a site's lake. */
-  children?: ReactNode;
 };
 
 /** The top of a sheet: what it is and its name, and the cross that closes it. */
-export function SheetHead({ kind, name, titleRef, onClose, children }: Props) {
+export function SheetHead({ kind, name, place, titleRef, onClose }: Props) {
   return (
     <div className="pin-sheet-head">
       <div className="pin-sheet-title">
@@ -22,7 +22,7 @@ export function SheetHead({ kind, name, titleRef, onClose, children }: Props) {
         <h3 ref={titleRef} tabIndex={-1}>
           {name}
         </h3>
-        {children}
+        {place && <p className="pin-place">{place}</p>}
       </div>
       <button type="button" className="pin-close" aria-label={text.pins.close} onClick={onClose}>
         <Icon name="close" />

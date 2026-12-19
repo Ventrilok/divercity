@@ -4,7 +4,7 @@ import { formatDay } from "../src/lib/format";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { chosenPinOf, openPinSheet, sheetOf, showWholeSheet } from "./panel";
+import { openPinSheet, sheetOf } from "./panel";
 import { pseudonymOf } from "./pins-api";
 import { distanceM, formPosition, mapReaches, placementForm, settledPosition } from "./placement";
 import {
@@ -56,7 +56,7 @@ async function moveTo(page: Page, name: string, spot: Lv95): Promise<void> {
   await expect.poll(async () => distanceM(await settledPosition(page), spot)).toBeLessThan(5);
 }
 
-// Beside the pin, which sits at the centre of the map or above it: a drag from here moves the map, not the pin.
+// Beside the pin, which sits at the centre of the map: a drag from here moves the map, not the pin.
 const BESIDE_PIN = { x: -60, y: 40 };
 const sheetPosition = async (page: Page) =>
   readWgs84AsLv95((await page.locator(".pin-sheet .pin-fact-position").textContent()) ?? "");
@@ -170,8 +170,8 @@ test("keeps the form when the map is pressed while one is open", async ({
     await openForm(page, name);
     const nameField = page.getByLabel(fr.editor.name, { exact: true });
     await expect(nameField).toHaveValue(name);
-    // Wider than a phone, the pin stops above the middle of the map, 450 m at this zoom; the map opens 4.8 km away.
-    await mapReaches(page, spot, 500);
+    // The map opens 4.8 km away.
+    await mapReaches(page, spot);
     const map = await mapBox(page);
     const beside = { x: map.x + map.width / 2 + 60, y: map.y + map.height / 2 + 60 };
     if (testInfo.project.use.hasTouch) await holdFinger(page, beside);
@@ -203,10 +203,9 @@ test("edits a pin and shows the new version", async ({ browser, request, testPin
     await page.getByLabel(fr.editor.note, { exact: true }).fill("Revue");
     await page.getByRole("button", { name: fr.editor.save }).click();
 
-    // Saved, the pin is shown on the map: on a phone its short card, then its whole sheet.
-    await expect(chosenPinOf(page).getByRole("heading", { level: 3, name: renamed })).toBeFocused();
-    await showWholeSheet(page, renamed);
+    // Saved, the pin shows its whole sheet in the form's place.
     const sheet = sheetOf(page);
+    await expect(sheet.getByRole("heading", { level: 3, name: renamed })).toBeFocused();
     await expect(sheet.getByText("Revue", { exact: true })).toBeVisible();
     const author = await pseudonymOf(request, diver.token);
     await expect(

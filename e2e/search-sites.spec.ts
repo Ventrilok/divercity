@@ -5,6 +5,7 @@ import { SITE_RADIUS_M } from "../src/lib/nearest-sites";
 import { NEAR_FROM_ZOOM } from "../src/map/site";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
+import { chosenSiteOf, focusedName, panelBeside, siteCardOf } from "./panel";
 import { chooseAdd, stillCentre } from "./placement";
 import { mapBox, screenPositionInView, viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
@@ -32,7 +33,7 @@ const resultsOf = (page: Page) => page.locator(".search").getByRole("option");
 const messageOf = (page: Page, text: string) =>
   page.getByRole("banner").getByRole("status").filter({ hasText: text });
 const sheetTitle = (page: Page, name: string) =>
-  page.locator(".site-sheet, .site-summary").getByRole("heading", { level: 3, name, exact: true });
+  chosenSiteOf(page).getByRole("heading", { level: 3, name, exact: true });
 
 const search = (page: Page, query: string) =>
   page.getByRole("combobox", { name: fr.search.label }).fill(query);
@@ -48,9 +49,8 @@ async function kmAround(page: Page, entry: Lv95) {
   const zoom = Number(params.get("zoom"));
   const centre = { lat: Number(params.get("lat")), lon: Number(params.get("lon")) };
   const map = await mapBox(page);
-  // Only a phone shows the short card at the foot of the map.
-  const summary = page.locator(".site-summary");
-  const foot = (await summary.isVisible()) ? await summary.boundingBox() : null;
+  // On a desktop the short card is at the site, not at the foot of the map.
+  const foot = panelBeside(sizeOf(test.info())) ? null : await siteCardOf(page).boundingBox();
   const at = (e: number, n: number) =>
     screenPositionInView({ e: entry.e + e, n: entry.n + n }, map, { centre, zoom });
   expect(zoom).toBeGreaterThanOrEqual(NEAR_FROM_ZOOM);
@@ -90,7 +90,7 @@ test("finds a site before the pins, with its lake, and shows the 1 km around its
     const mine = resultsOf(page).filter({ hasText: stamp });
     await expect(mine).toHaveText([`${inLake}Lac de Neuchâtel`, onLand, new RegExp(`^${pin}`)]);
     await mine.first().click();
-    await expect(sheetTitle(page, inLake)).toBeFocused();
+    await expect(focusedName(page)).toHaveText(inLake);
     await expectKmAround(page, LAKE_SITES[size]);
     zooms.add(new URL(page.url()).searchParams.get("zoom"));
   }
@@ -98,7 +98,7 @@ test("finds a site before the pins, with its lake, and shows the 1 km around its
 
   await search(page, onLand);
   await resultsOf(page).click();
-  await expect(sheetTitle(page, onLand)).toBeFocused();
+  await expect(focusedName(page)).toHaveText(onLand);
   await expect(sheetTitle(page, inLake)).toHaveCount(0);
   await expectKmAround(page, LAND_SITES[size]);
 

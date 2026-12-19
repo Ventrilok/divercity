@@ -1,6 +1,12 @@
 import type { Pin } from "../data/pin-row";
 import { askDelete } from "./deletion-state";
-import { askToFinishEditing, openEditor, selectPin, type PanelState } from "./panel-state";
+import {
+  askToFinishEditing,
+  openEditor,
+  selectPin,
+  type Choosing,
+  type PanelState,
+} from "./panel-state";
 
 // A form already open is never replaced, whatever the menu was opened on, the marker of the new pin being made
 // included: the diver is only asked to finish it. Otherwise the menu first does what a tap on the pin does (its
@@ -10,14 +16,19 @@ function fromPinSheet(
   state: PanelState,
   pin: Pin | undefined,
   then: (sheet: PanelState, pin: Pin) => PanelState,
+  choosing?: Choosing,
 ): PanelState {
   if (state.view.kind === "editor") return askToFinishEditing(state);
-  return pin ? then(selectPin(state, pin), pin) : state;
+  return pin ? then(selectPin(state, pin, choosing), pin) : state;
 }
 
 /** « Modifier » in a pin's menu: its sheet, then its form. */
-export function editFromMenu(state: PanelState, pin: Pin | undefined): PanelState {
-  return fromPinSheet(state, pin, openEditor);
+export function editFromMenu(
+  state: PanelState,
+  pin: Pin | undefined,
+  choosing?: Choosing,
+): PanelState {
+  return fromPinSheet(state, pin, openEditor, choosing);
 }
 
 /**
@@ -25,12 +36,16 @@ export function editFromMenu(state: PanelState, pin: Pin | undefined): PanelStat
  * deletes.
  */
 export function askDeleteFromMenu(state: PanelState, pin: Pin | undefined): PanelState {
-  return fromPinSheet(state, pin, (sheet) => ({ ...askDelete(sheet), open: true }));
+  return fromPinSheet(state, pin, askDelete, { open: true });
 }
 
-/** « Partager » in a pin's menu: its sheet, where the share's status shows. */
-export function openFromMenu(state: PanelState, pin: Pin | undefined): PanelState {
-  return fromPinSheet(state, pin, (sheet) => sheet);
+/** « Partager » in a pin's menu: its short card or its sheet, where the share's status shows. */
+export function openFromMenu(
+  state: PanelState,
+  pin: Pin | undefined,
+  choosing?: Choosing,
+): PanelState {
+  return fromPinSheet(state, pin, (sheet) => sheet, choosing);
 }
 
 /** The pin with that id, or `undefined` once it is gone (deleted meanwhile) or when there is none (a new pin). */

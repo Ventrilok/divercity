@@ -3,7 +3,7 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { expectClearAtEverySize } from "./layout";
-import { openPinSheet } from "./panel";
+import { openPinSheet, panelBeside } from "./panel";
 import { chooseAdd } from "./placement";
 import { longPressAt, mapBox, screenPositionInView, tapInView, viewAt, viewLink } from "./pointer";
 import { MEASURE, MEASURE_PINS, STACK } from "./spots";
@@ -208,7 +208,10 @@ test("measures from one pin to another with the keyboard", async ({
   }
 });
 
-test("folds the panel of a form while measuring", async ({ browser, testPins }, testInfo) => {
+test("folds the panel of a form under the map while measuring, not beside it", async ({
+  browser,
+  testPins,
+}, testInfo) => {
   const name = `Pli mesure ${sizeOf(testInfo)} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
@@ -217,12 +220,14 @@ test("folds the panel of a form while measuring", async ({ browser, testPins }, 
     await openPinSheet(page, name);
     await page.locator(".pin-sheet").getByRole("button", { name: fr.pins.edit }).click();
     await expect(page.getByRole("heading", { name: fr.editor.editTitle })).toBeVisible();
-    // From 1024 px the panel is always shown, folded or not: the fold shows on phone and tablet only.
     const panel = page.locator(".pins-panel");
     await expect(panel).toHaveAttribute("data-open", "true");
     await page.getByRole("button", { name: fr.measure.start }).click();
-    await expect(panel).toHaveAttribute("data-open", "false");
+    await expect(panel).toHaveAttribute("data-open", String(panelBeside(sizeOf(testInfo))));
     await expect(page.getByRole("region", { name: fr.measure.label })).toBeVisible();
+    await expect(page.locator(".pin-editor")).toBeVisible({
+      visible: panelBeside(sizeOf(testInfo)),
+    });
   } finally {
     await diver.close();
   }

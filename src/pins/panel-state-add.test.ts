@@ -70,6 +70,7 @@ describe("adding a new pin", () => {
         conflict: null,
         siteChosen: false,
         depthCleared: false,
+        fromSheet: false,
       },
     });
     expect(form.placing).toBe("new");

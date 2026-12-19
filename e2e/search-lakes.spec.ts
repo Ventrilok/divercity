@@ -4,7 +4,7 @@ import { wgs84ToLv95 } from "../src/lib/coords";
 import { boundsFromEwkb } from "../src/lib/ewkb";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { chosenPinOf } from "./panel";
+import { chosenPinOf, focusedName } from "./panel";
 import { chooseAdd, stillCentre } from "./placement";
 import { mapBox, screenPositionInView } from "./pointer";
 import { expectReadyAsDiver } from "./session";
@@ -82,8 +82,8 @@ test("shows a whole lake, first in the list, and closes the open sheet", async (
   await expect.poll(() => fits(page, ROTSEE)).toBe(true);
   await search(page, pin);
   await resultsOf(page).click();
-  // The sheet takes the keyboard a frame after it opens: typing before that would close the list.
-  await expect(chosenPinOf(page).getByRole("heading", { level: 3, name: pin })).toBeFocused();
+  // The short card takes the keyboard a frame after it opens: typing before that would close the list.
+  await expect(focusedName(page)).toHaveText(pin);
   await search(page, "LEMAN");
   await expect(resultsOf(page).filter({ hasText: pin })).toBeVisible();
   await expect(resultsOf(page).first()).toHaveText("Léman");
@@ -96,8 +96,8 @@ test("shows a whole lake, first in the list, and closes the open sheet", async (
   // Over a site's sheet. The keyboard opens it, as another test's label may cover this one.
   await page.goto("/map");
   await page.locator(".map-area").getByRole("button", { name: site, exact: true }).press("Enter");
-  // As above, the sheet takes the keyboard before the diver can type.
-  await expect(chosenPinOf(page).getByRole("heading", { level: 3, name: site })).toBeFocused();
+  // As above, the card takes the keyboard before the diver can type.
+  await expect(focusedName(page)).toHaveText(site);
   await search(page, "rotsee");
   await lakeOf(page, "Rotsee").click();
   await expect(chosenPinOf(page)).toHaveCount(0);

@@ -7,7 +7,7 @@ import "./pins.css";
 export type PinsPanelProps = {
   open: boolean;
   onToggle: () => void;
-  /** The chosen pin's sheet, when the panel shows it rather than the map. */
+  /** The chosen pin's whole sheet, when the panel shows it rather than its short card on the map. */
   sheet: PinSheetProps | null;
   /** The form of a pin, when one is open. */
   form: PinEditorProps | null;
@@ -28,9 +28,9 @@ export type PanelContent = {
 type Props = PinsPanelProps & { other: PanelContent | null };
 
 /**
- * Beside the map, the form of a pin, or on a phone the whole sheet of the chosen pin, or what the screen puts in their
- * place. With none, there is no panel: the pins are listed on the pins page. Below 1024 px the panel folds to a
- * handle that names what it holds.
+ * Beside or below the map, the form of a pin, or the whole sheet of the chosen pin, or what the screen puts in their
+ * place. With none, there is no panel: the pins are listed on the pins page. Below the map the panel folds: a form to
+ * a handle that names it, a sheet to its short card.
  */
 export function PinsPanel({ other, ...pins }: Props) {
   if (other) {

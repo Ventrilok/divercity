@@ -3,8 +3,6 @@ import { fr } from "../src/i18n/fr";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test } from "./fixtures";
-import { cardLiftPx } from "../src/map/card-lift";
-import { cardOnMap } from "./panel";
 import { placementForm, settledPosition } from "./placement";
 import { mapBox, viewAt, viewLink } from "./pointer";
 import { MEASURE, STACK, TEST_SITE } from "./spots";
@@ -137,11 +135,10 @@ test("centres the map on the pin it opens, from wherever the map was left", asyn
         const box = await marker.boundingBox();
         const map = await mapBox(page);
         if (!box) return Number.POSITIVE_INFINITY;
-        // The tip sits in the middle of the map, lifted when the pin's card hangs under it.
-        const lift = cardOnMap(size) ? cardLiftPx(map.height) : 0;
+        // The tip sits in the middle of the map.
         return Math.max(
           Math.abs(box.x + box.width / 2 - (map.x + map.width / 2)),
-          Math.abs(box.y + box.height - (map.y + map.height / 2 - lift)),
+          Math.abs(box.y + box.height - (map.y + map.height / 2)),
         );
       })
       .toBeLessThanOrEqual(2);

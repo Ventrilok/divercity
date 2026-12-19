@@ -1,15 +1,18 @@
 import { useSyncExternalStore } from "react";
 
-// From 768 px the chosen pin's sheet is a card on the map; below, on a phone, it is in the panel.
-const WIDE = "(min-width: 768px)";
+// Beside the map: a computer, a tablet held sideways, and a phone held sideways, too low for a panel under its map.
+const BESIDE = "(min-width: 1024px), (min-width: 600px) and (max-height: 500px)";
 
 function subscribe(onChange: () => void): () => void {
-  const wide = matchMedia(WIDE);
-  wide.addEventListener("change", onChange);
-  return () => wide.removeEventListener("change", onChange);
+  const beside = matchMedia(BESIDE);
+  beside.addEventListener("change", onChange);
+  return () => beside.removeEventListener("change", onChange);
 }
 
-/** Whether the window is wider than a phone, followed as it is resized or turned. */
+/**
+ * Whether the panel sits beside the map, and the short card at its marker; else both sit at the foot of the map.
+ * Followed as the window is resized or turned.
+ */
 export function useWideScreen(): boolean {
-  return useSyncExternalStore(subscribe, () => matchMedia(WIDE).matches);
+  return useSyncExternalStore(subscribe, () => matchMedia(BESIDE).matches);
 }

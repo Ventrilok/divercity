@@ -31,6 +31,7 @@ describe("editing an existing pin", () => {
         conflict: null,
         siteChosen: false,
         depthCleared: false,
+        fromSheet: false,
       },
     });
     expect(form.open).toBe(true);
@@ -40,6 +41,14 @@ describe("editing an existing pin", () => {
     const state = cancelEditor(form);
     expect(state.view).toEqual({ kind: "sheet", pinId: "wreck", confirmingDelete: false });
     expect(state.notice).toBeNull();
+  });
+
+  it("gives back the short card or the whole sheet, whichever showed before the form", () => {
+    expect(cancelEditor(form).open).toBe(false);
+    const unfolded = selectPin(INITIAL_PANEL, pin, { open: true });
+    expect(cancelEditor(openEditor(unfolded, pin)).open).toBe(true);
+    // The form folded meanwhile changes nothing to what showed before it.
+    expect(cancelEditor({ ...openEditor(unfolded, pin), open: false }).open).toBe(true);
   });
 
   it("does not ask for the focus of the add button when the form is cancelled", () => {

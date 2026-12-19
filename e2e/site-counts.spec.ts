@@ -4,6 +4,7 @@ import type { Lv95 } from "../src/lib/coords";
 import { NEAR_FROM_ZOOM } from "../src/map/site";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
+import { focusedName } from "./panel";
 import { viewAt, viewLink } from "./pointer";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -16,7 +17,7 @@ const COUNT_SITES = {
 } satisfies Record<string, Lv95>;
 // The far view, a step out from the near one.
 const FAR_ZOOM = NEAR_FROM_ZOOM - 1;
-// The site's pins, north of its entry, out from under its card once it is chosen.
+// The site's pins, north of its entry.
 const PINS_NORTH_M = 150;
 
 test.beforeEach(async ({ request }) => {
@@ -72,9 +73,9 @@ test("folds a site's pins into its label when zoomed out, and brings them back w
   await page.keyboard.press("Escape");
   await expect(types).toBeHidden();
 
-  // Chosen, the site opens its sheet as in the near view, and the map comes close enough to show its pins.
+  // Chosen, the site opens its short card as in the near view, and the map comes close enough to show its pins.
   await label.click();
-  await expect(page.getByRole("heading", { level: 3, name })).toBeFocused();
+  await expect(focusedName(page)).toHaveText(name);
   await expect(page).toHaveURL(new RegExp(`zoom=${NEAR_FROM_ZOOM}\\.0`));
   await expect(map.getByRole("button", { name: `${wreck}, ${fr.pinTypes.wreck}` })).toBeVisible();
   await expect(label).toHaveAccessibleName(name);

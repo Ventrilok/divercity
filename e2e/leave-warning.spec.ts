@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { chosenPinOf, openPinSheet } from "./panel";
+import { openPinSheet, sheetOf } from "./panel";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -88,7 +88,7 @@ test("leaves without asking once the form is saved", async ({ browser, testPins 
     await openForm(page, name);
     await page.getByLabel(fr.editor.note, { exact: true }).fill("Enregistrée");
     await page.getByRole("button", { name: fr.editor.save }).click();
-    await expect(chosenPinOf(page).getByRole("heading", { level: 3, name })).toBeFocused();
+    await expect(sheetOf(page).getByRole("heading", { level: 3, name })).toBeFocused();
 
     expect(await dialogsOnClose(page)).toEqual([]);
   } finally {

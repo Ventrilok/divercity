@@ -34,20 +34,25 @@ type MapScreenProps = {
   onChosen: () => void;
 };
 
-// « Modifier » and « Supprimer » in a pin's menu, for a signed-in diver only, and not while a site's form is open.
-const pinMenuOf = ({ editPin, askDeletePin }: PinsBoard, siteForm: boolean) =>
-  siteForm ? null : editPin && askDeletePin && { onEdit: editPin, onAskDelete: askDeletePin };
+type OnMap = Pick<ReturnType<typeof useSitesOnMap>, "formOpen" | "unfolded">;
 
-// « Partager » in a pin's menu opens its sheet; while a site's form is open it only asks to finish it, as a tap does.
-const pinShareOf = (board: PinsBoard, siteForm: boolean) =>
-  siteForm ? board.askToFinish : board.sharePin;
+// « Modifier » and « Supprimer » in a pin's menu, for a signed-in diver only, and not while a site's form is open.
+const pinMenuOf = ({ editPin, askDeletePin }: PinsBoard, { formOpen, unfolded }: OnMap) =>
+  !formOpen && editPin && askDeletePin
+    ? { onEdit: (id: string) => editPin(id, { open: unfolded }), onAskDelete: askDeletePin }
+    : null;
+
+// « Partager » in a pin's menu opens its card; while a site's form is open it only asks to finish it, as a tap does.
+const pinShareOf = (board: PinsBoard, { formOpen, unfolded }: OnMap) =>
+  formOpen ? board.askToFinish : (id: string) => board.sharePin(id, { open: unfolded });
 
 export function MapScreen(props: MapScreenProps) {
   const { board, lakes, link, view, onViewChange } = props;
   useAddressBar(view, board.linkedPinId);
   useScreenTitle(text.map.title);
   const retry = board.load.status === "failed" ? board.retry : null;
-  const place = sheetPlace(board.panel, useWideScreen());
+  const wide = useWideScreen();
+  const place = sheetPlace(board.panel, wide);
   const onMap = useSitesOnMap(board, props.sites, props.signedIn, lakes);
   const heading = useRef<HTMLHeadingElement>(null);
   useMapChoice(props, board, onMap, heading);
@@ -63,7 +68,7 @@ export function MapScreen(props: MapScreenProps) {
   }));
 
   return (
-    <div className="app-body">
+    <div className="app-body" data-panel={wide ? "beside" : "below"}>
       <div className="map-area">
         <h2 ref={heading} tabIndex={-1} className="visually-hidden">
           {text.map.title}
@@ -74,14 +79,13 @@ export function MapScreen(props: MapScreenProps) {
           onFocused={onMap.focused}
           follow={onMap.follow}
           onPlaceStart={onMap.formOpen ? null : board.placeStart}
-          pinMenu={pinMenuOf(board, onMap.formOpen)}
-          onPinShare={pinShareOf(board, onMap.formOpen)}
+          pinMenu={pinMenuOf(board, onMap)}
+          onPinShare={pinShareOf(board, onMap)}
           filters={<PinTypeFilter {...board.filter} />}
           notice={(board.notice || retry) && <PinsNotice notice={board.notice} onRetry={retry} />}
           footCard={place.footCard ?? onMap.footCard}
           card={place.mapCard ?? onMap.card}
           {...onMap.mapProps}
-          onMeasureStart={onMap.onMeasureStart}
           measureFrom={board.measureFrom}
           onMeasuredFrom={board.measured}
           lakes={lakes}

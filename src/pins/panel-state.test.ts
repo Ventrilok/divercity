@@ -58,6 +58,8 @@ describe("panel state", () => {
     });
     expect(selectPin({ ...INITIAL_PANEL, open: true }, first).open).toBe(false);
     expect(selectPin({ ...selectPin(INITIAL_PANEL, first), open: true }, second).open).toBe(true);
+    // As when the panel holds a site's whole sheet.
+    expect(selectPin(INITIAL_PANEL, first, { open: true }).open).toBe(true);
   });
 
   it("numbers each centring request so a repeated pin is requested again", () => {
@@ -132,8 +134,8 @@ describe("panel state", () => {
       expect(editDraft(INITIAL_PANEL, newDraft(place, []))).toBe(INITIAL_PANEL);
     });
 
-    it("opens the sheet of the saved pin, centred on it", () => {
-      const state = saved(form, first);
+    it("opens the whole sheet of the saved pin, centred on it", () => {
+      const state = saved({ ...form, open: false }, first);
       expect(state.view).toEqual({ kind: "sheet", pinId: "first", confirmingDelete: false });
       expect(state.open).toBe(true);
       expect(state.focus).toEqual({ point: first.point, key: 1 });

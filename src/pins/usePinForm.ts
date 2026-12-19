@@ -2,12 +2,12 @@ import { useState, type Dispatch, type SetStateAction } from "react";
 import type { Pin, PinFields } from "../data/pin-row";
 import { createPin, updatePin } from "../data/pins-repository";
 import type { Site } from "../data/site-row";
+import { conflictReloaded } from "./conflict-state";
 import { fieldsFromDraft } from "./draft";
 import { formEdited } from "./form-edited";
 import {
   cancelEditor,
   cancelMove,
-  conflictReloaded,
   editDraft,
   pointTyped,
   saved,

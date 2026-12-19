@@ -1,41 +1,101 @@
-/* On a phone, the chosen pin or site at the foot of the map, above the scale and the swisstopo credit. */
+/* The chosen pin or site in short: pressed anywhere but on its other buttons, it opens the whole sheet. */
 .pin-summary {
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 40px;
-  z-index: 1;
+  position: relative;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   padding: 14px;
   border-radius: 20px;
   background: var(--surface);
   color: var(--text);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+/* At the foot of the map, above the scale and the swisstopo credit, and over the tools on a short screen, which would
+   hide its cross. */
+[data-panel="below"] .pin-summary {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 40px;
+  z-index: 3;
+  max-width: 480px;
+  margin-inline: auto;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
 }
 
-.pin-summary h3 {
-  margin: 2px 0 0;
-  font-size: 20px;
-  overflow-wrap: anywhere;
-}
-
-.pin-summary h3:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: -3px;
-}
-
+.pin-summary h3,
 .pin-summary p {
   margin: 0;
 }
 
+.pin-summary-open {
+  width: 100%;
+  padding: 2px 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The whole card presses the button of its name. */
+.pin-summary-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+}
+
+.pin-summary-open:focus-visible {
+  outline: none;
+}
+
+.pin-summary-open:focus-visible::after {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* Two lines at most, so a long name leaves the map in sight; the sheet shows it whole. */
+.pin-summary-name {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Above the name's button, which covers the card. */
+.pin-summary .pin-close,
+.pin-summary-depth > p {
+  position: relative;
+  z-index: 1;
+}
+
+/* As tall for a visitor, who has no pencil. */
+.pin-summary-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
 .pin-summary-depth {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 12px;
+}
+
+/* A share's outcome, under the depth. */
+.pin-summary-depth > p {
+  flex-basis: 100%;
 }
 
 .pin-summary-depth .number {
@@ -52,25 +112,4 @@
 
 .pin-summary-depth [data-source="measured"] {
   color: var(--success);
-}
-
-.pin-summary-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.pin-summary-actions > button {
-  border-radius: 22px;
-}
-
-.pin-summary-actions > :first-child {
-  flex: 1;
-}
-
-.button-secondary.pin-summary-share {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  padding: 0;
 }

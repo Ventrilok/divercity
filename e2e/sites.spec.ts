@@ -3,7 +3,6 @@ import { fr } from "../src/i18n/fr";
 import { lv95ToWgs84, type Lv95 } from "../src/lib/coords";
 import { distanceM } from "../src/lib/geodesy";
 import { formatDay, formatDepthM } from "../src/lib/format";
-import { cardLiftPx } from "../src/map/card-lift";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import {
@@ -15,7 +14,15 @@ import {
   tabUntilFocused,
 } from "./placement";
 import { expectClearOfMapCorners } from "./layout";
-import { chosenPinOf } from "./panel";
+import {
+  chosenPinOf,
+  chosenSiteOf,
+  focusedName,
+  panelBeside,
+  pinOnlyOf,
+  showWholeSheet,
+  siteCardOf,
+} from "./panel";
 import { dragMap, holdFinger, mapBox, tapInView, viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { pseudonymOf } from "./pins-api";
@@ -37,8 +44,7 @@ const SECOND_TAP_EAST_M = 150;
 // The pin of the test where a pin waits for a site's form: beside the site, on screen with it.
 const PIN_WEST_M = 100;
 // The pin whose form waits while a site is tapped: just north of it. The pin's name, beside it, would cover the site's
-// label; lifted with the pin above its card, the site would go under the map's top controls, and further south, on a
-// phone's short map, under the credit.
+// label; further south, on a phone's short map, the site would go under the credit.
 const PIN_NORTH_M = 120;
 // The pins of a site's sheet, away from that one.
 const PINS_SOUTH_M = 100;
@@ -55,12 +61,9 @@ function siteMarker(page: Page, name: string) {
   return page.locator(".map-area").getByRole("button", { name, exact: true });
 }
 
-// A site's sheet, where a pin's shows: a card at the site wider than a phone, in the panel on a phone. Its form is in
-// the panel beside or below the map.
+// A site's whole sheet and its form, in the panel beside or below the map.
 const siteSheetOf = (page: Page) => page.locator(".site-sheet");
 const siteFormOf = (page: Page) => page.locator(".site-form");
-// On a phone, the chosen site's short card at the foot of the map.
-const siteSummaryOf = (page: Page) => page.locator(".site-summary");
 // The ring at the centre of the map while a site's entry follows the map.
 const ringOf = (page: Page) => page.locator(".site-pick-centre");
 
@@ -90,14 +93,10 @@ async function holdSiteWrites(page: Page) {
   return { sent: asked, release };
 }
 
-// A site chosen on the map, its whole sheet shown: on a phone, the short card's « Voir la fiche » unfolds it.
+// A site chosen on the map, then its short card pressed.
 async function openSiteSheet(page: Page, name: string) {
   await siteMarker(page, name).click();
-  if (sizeOf(test.info()) === "phone") {
-    const summary = siteSummaryOf(page);
-    await expect(summary.getByRole("heading", { level: 3, name })).toBeFocused();
-    await summary.getByRole("button", { name: fr.pins.openSheet }).click();
-  }
+  await showWholeSheet(page, name);
   const sheet = siteSheetOf(page);
   await expect(sheet.getByRole("heading", { level: 3, name })).toBeFocused();
   return sheet;
@@ -145,7 +144,7 @@ test("names a site at every zoom and shows its sheet to a visitor", async ({
   await expect(addButtonOf(page)).toHaveCount(0);
 });
 
-test("shows a chosen site where a pin's sheet shows, the site in the middle, clear of the map's corners", async ({
+test("shows a chosen site's short card, clear of the map's corners, the site in the middle, then its whole sheet", async ({
   browser,
   page,
   testSites,
@@ -159,11 +158,11 @@ test("shows a chosen site where a pin's sheet shows, the site in the middle, cle
   // The map opens beside the site: choosing it brings it to the middle.
   await page.goto(viewLink(viewAt({ e: at.e + BESIDE_EAST_M, n: at.n }, 15)));
   await siteMarker(page, name).click();
-  const card =
-    size === "phone"
-      ? siteSummaryOf(page)
-      : page.locator(".anchored-card").filter({ has: siteSheetOf(page) });
-  await expect(card.getByRole("heading", { level: 3, name })).toBeFocused();
+  const card = siteCardOf(page);
+  await expect(focusedName(page)).toHaveText(name);
+  await expect(card).toContainText("Lac de Neuchâtel");
+  await expect(card.getByRole("button", { name: fr.pins.edit })).toHaveCount(0);
+  await expect(page.locator(".anchored-card")).toHaveCount(panelBeside(size) ? 1 : 0);
   await expect(page.locator(".pins-panel")).toHaveCount(0);
   const dot = siteMarker(page, name).locator(".site-marker-dot");
   await expect
@@ -171,32 +170,30 @@ test("shows a chosen site where a pin's sheet shows, the site in the middle, cle
       const box = await dot.boundingBox();
       const map = await mapBox(page);
       if (!box) return Number.POSITIVE_INFINITY;
-      // A card on the map hangs under the site: the site goes up to leave it room, as a pin does.
-      const lift = size === "phone" ? 0 : cardLiftPx(map.height);
       return Math.max(
         Math.abs(box.x + box.width / 2 - (map.x + map.width / 2)),
-        Math.abs(box.y + box.height / 2 - (map.y + map.height / 2 - lift)),
+        Math.abs(box.y + box.height / 2 - (map.y + map.height / 2)),
       );
     })
     .toBeLessThanOrEqual(2);
   await expectClearOfMapCorners(page, card);
 
-  if (size === "phone") {
-    // « Voir la fiche » unfolds the whole sheet in the panel; folded again, the short card is back.
-    await card.getByRole("button", { name: fr.pins.openSheet }).click();
-    const panel = page.getByRole("complementary", { name: fr.sites.panelLabel });
+  // Pressed, the card gives way to the whole sheet in the panel.
+  await showWholeSheet(page, name);
+  const panel = page.getByRole("complementary", { name: fr.sites.panelLabel });
+  await expect(panel.locator(".site-sheet").getByRole("heading", { level: 3, name })).toBeFocused();
+  await expect(card).toHaveCount(0);
+  if (!panelBeside(size)) {
+    // Folded again, the short card is back.
     const toggle = panel.locator(".pins-toggle");
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(toggle).toHaveText(name);
-    await expect(
-      panel.locator(".site-sheet").getByRole("heading", { level: 3, name }),
-    ).toBeFocused();
-    await expect(card).toHaveCount(0);
     await toggle.click();
+    await expect(card).toBeVisible();
   }
-  // Its cross lets the site go and gives the keyboard to its label.
-  await card.getByRole("button", { name: fr.pins.close }).click();
-  await expect(card).toHaveCount(0);
+  // The cross lets the site go and gives the keyboard to its label.
+  await chosenSiteOf(page).getByRole("button", { name: fr.pins.close }).click();
+  await expect(chosenSiteOf(page)).toHaveCount(0);
   await expect(siteMarker(page, name)).toBeFocused();
 });
 
@@ -335,8 +332,7 @@ test("lets a diver change a site's name, description and entry, and delete it", 
     await expect(form.getByRole("button", { name: fr.editor.moveCancel })).toBeFocused();
     await expect(form.getByText(fr.sites.movePrompt)).toBeVisible();
     await expect(ringOf(page)).toBeVisible();
-    // The site came to the middle when chosen, lifted above its card wider than a phone: the entry slides back
-    // under the ring first.
+    // The entry slides under the ring first.
     await expectCentreOn(page, at);
     await expect(addButtonOf(page)).toHaveCount(0);
     await expect(page.getByRole("button", { name: fr.measure.start })).toHaveCount(0);
@@ -461,9 +457,7 @@ test("asks to finish a site's form before a pin opens", async ({
     const notPinShown = async () => {
       await expect(page.getByText(fr.pins.finishEditing)).toBeVisible();
       await expect(siteFormOf(page)).toBeVisible();
-      await expect(
-        page.locator(".pin-sheet:not(.site-sheet), .pin-summary:not(.site-summary)"),
-      ).toHaveCount(0);
+      await expect(pinOnlyOf(page)).toHaveCount(0);
     };
 
     // « Partager » in the pin's menu is a tap on the pin: it only asks, and shares nothing.
@@ -511,7 +505,7 @@ test("asks to finish a pin's form before a site opens", async ({
     await siteMarker(page, siteName).click();
     await expect(page.getByText(fr.pins.finishEditing)).toBeVisible();
     await expect(pinForm).toHaveValue(pinName);
-    await expect(page.locator(".site-sheet, .site-summary")).toHaveCount(0);
+    await expect(chosenSiteOf(page)).toHaveCount(0);
   } finally {
     await diver.close();
   }
@@ -535,28 +529,29 @@ test("brings back the sheet that showed when a new site is given up", async ({
     await testPins.create(diver.token, {
       name: pinName,
       type: "wreck",
-      at: { e: at.e - PIN_WEST_M, n: at.n },
+      // South-west of the site, out from under its card.
+      at: { e: at.e - PIN_WEST_M, n: at.n - PIN_WEST_M },
       siteId,
     });
     await page.goto(viewLink(viewAt(at, 15)));
     await expectReadyAsDiver(page);
     const cancel = siteFormOf(page).getByRole("button", { name: fr.sites.cancel });
 
-    const chosenSite = page.locator(".site-sheet, .site-summary");
+    const chosenSite = chosenSiteOf(page);
     await siteMarker(page, siteName).click();
-    await expect(chosenSite.getByRole("heading", { level: 3, name: siteName })).toBeFocused();
+    await expect(focusedName(page)).toHaveText(siteName);
     await chooseAdd(page, fr.add.site);
     await expect(chosenSite).toHaveCount(0);
     await cancel.click();
-    await expect(chosenSite.getByRole("heading", { level: 3, name: siteName })).toBeFocused();
+    await expect(focusedName(page)).toHaveText(siteName);
 
-    const chosenPin = page.locator(".pin-sheet:not(.site-sheet), .pin-summary:not(.site-summary)");
+    const chosenPin = pinOnlyOf(page);
     await pinMarkerOf(page, pinName).click();
-    await expect(chosenPin.getByRole("heading", { level: 3, name: pinName })).toBeFocused();
+    await expect(focusedName(page)).toHaveText(pinName);
     await chooseAdd(page, fr.add.site);
     await expect(chosenPin).toHaveCount(0);
     await cancel.click();
-    await expect(chosenPin.getByRole("heading", { level: 3, name: pinName })).toBeFocused();
+    await expect(focusedName(page)).toHaveText(pinName);
   } finally {
     await diver.close();
   }

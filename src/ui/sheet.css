@@ -1,4 +1,4 @@
-/* The type and the name, with the cross at the right. */
+/* The type, the name and the place, with the cross at the right. */
 .pin-sheet-head {
   display: flex;
   align-items: flex-start;
@@ -75,6 +75,15 @@
   font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/* The site under a pin's name, the lake under a site's. */
+.pin-sheet .pin-place,
+.pin-summary .pin-place {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .pin-label,

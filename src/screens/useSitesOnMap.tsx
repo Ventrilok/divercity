@@ -63,8 +63,8 @@ function addButtonOf(board: PinsBoard, view: SiteView, formOpen: boolean) {
   );
 }
 
-/** The sites' labels, « + Ajouter » and what a tap does, as the map takes them. */
-function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView) {
+/** The sites' labels, « + Ajouter » and what a tap and a measure do, as the map takes them. */
+function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView, wide: boolean) {
   const formOpen = panel.state.form !== null;
   return {
     siteMarkers: (counts: ReadonlyMap<string, number> | null) => (
@@ -84,17 +84,22 @@ function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView) {
       board.deselect();
       panel.close();
     },
+    onMeasureStart: () => {
+      // Beside the map, the panel leaves it free.
+      if (wide) return;
+      board.fold();
+      panel.fold();
+    },
     onMarkerSelect: (id: string) => {
       if (formOpen) return board.askToFinish();
       panel.close();
-      board.selectMarker(id);
+      board.selectMarker(id, { open: view.unfolded });
     },
   };
 }
 
 /**
- * The sites' labels, « + Ajouter », and the site's sheet and form, as a pin's: the sheet where a pin's shows, the form
- * in the panel. Choosing a site closes a pin's sheet and a pin shown closes the site's sheet; a form in progress, a
+ * The sites' labels, « + Ajouter », and the site's card, sheet and form, shown where a pin's show. Choosing a site closes a pin's sheet and a pin shown closes the site's sheet; a form in progress, a
  * pin's or a site's, is never replaced: the diver is asked to finish it first. A tap on the map closes both sheets.
  * `focus` is the pins' request to move the map, or the site's.
  */
@@ -110,9 +115,8 @@ export function useSitesOnMap(
   useCloseOnPin(board, panel);
   const pins = board.load.status === "loaded" ? board.load.pins : NO_PINS;
   const form = siteFormContent(panel, { pins, goTo: view.goTo, onCancel: view.cancel });
-  const sheet = siteSheetOf(panel, { pins, lakes, signedIn, onEdit: view.edit });
-  const fold = { open: !view.folded, onOpen: () => view.setFolded(false) };
-  const place = siteSheetPlace(sheet, wide, fold);
+  const sheet = siteSheetOf(panel, { pins, lakes, signedIn, onEdit: panel.edit });
+  const place = siteSheetPlace(sheet, wide, { open: panel.state.open, onOpen: panel.toggle });
   const shown =
     form ?? (sheet && place.panelSheet && { title: sheet.site.name, content: place.panelSheet });
   // A pin's form comes first; it cannot open while a site's is open.
@@ -121,11 +125,11 @@ export function useSitesOnMap(
       ? {
           ...shown,
           label: text.sites.panelLabel,
-          open: fold.open,
-          onToggle: () => view.setFolded(fold.open),
+          open: panel.state.open,
+          onToggle: panel.toggle,
         }
       : null;
-  const mapProps = mapPropsOf(board, panel, view);
+  const mapProps = mapPropsOf(board, panel, view, wide);
   return {
     follow: followOf(board, panel),
     mapProps,
@@ -141,10 +145,8 @@ export function useSitesOnMap(
       mapProps.onMapTap();
       view.showExtent(bounds);
     },
-    onMeasureStart: () => {
-      board.fold();
-      view.setFolded(true);
-    },
+    /** A site's whole sheet shows: a pin chosen then takes its place in the panel. */
+    unfolded: view.unfolded,
     focus: view.focus ?? board.focus,
     // A pin's request left behind the site's goes with it, or it would move the map next.
     focused: () => {

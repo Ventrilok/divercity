@@ -61,6 +61,7 @@ describe("« Partager » in a pin's menu", () => {
     expect(state.view).toEqual({ kind: "sheet", pinId: "wreck", confirmingDelete: false });
     expect(state.open).toBe(false);
     expect(state.focus?.point).toEqual(wreck.point);
+    expect(openFromMenu(INITIAL_PANEL, wreck, { open: true }).open).toBe(true);
   });
 
   it("keeps a form open and asks to finish it first", () => {

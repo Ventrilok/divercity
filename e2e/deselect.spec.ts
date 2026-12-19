@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test } from "./fixtures";
-import { chosenPinOf } from "./panel";
+import { chosenPinOf, panelBeside } from "./panel";
 import { expectNoDiversPinAt, mapBox, screenPosition } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { SPOTS } from "./spots";
@@ -13,7 +13,7 @@ test.beforeEach(async ({ request }) => {
 });
 
 // Opening a pin eases the map to it: waits until the marker sits at the map's horizontal centre, then touches bare water
-// where it lies from the pin, wherever the pin's card has lifted it. The touch lands on water that spots.ts keeps
+// where it lies from the pin. The touch lands on water that spots.ts keeps
 // free of other pins.
 async function touchBareWater(page: Page, size: Size): Promise<void> {
   const spot = SPOTS.deselect[size];
@@ -93,7 +93,7 @@ test("keeps the form open when the map is touched", async ({ browser, testPins }
   }
 });
 
-test("keeps the sheet while measuring and closes it once the measure is off", async ({
+test("keeps the pin chosen while measuring and lets it go once the measure is off", async ({
   browser,
   page,
   testPins,
@@ -114,10 +114,8 @@ test("keeps the sheet while measuring and closes it once the measure is off", as
     await expect(page.getByRole("region", { name: fr.measure.label })).toContainText(fr.measure.to);
     await expect(marker).toHaveAttribute("data-selected", "true");
     const heading = page.getByRole("heading", { level: 3, name });
-    // On a phone the pin's short card leaves the foot of the map to the measure; wider, the sheet is a card on
-    // the map, and it stays.
-    if (size === "phone") await expect(heading).toBeHidden();
-    else await expect(heading).toBeVisible();
+    // At the foot of the map the pin's short card gives its place to the measure; at its marker, it stays.
+    await expect(heading).toBeVisible({ visible: panelBeside(size) });
 
     await measureButton.click();
     await expect(measureButton).toHaveAttribute("aria-pressed", "false");

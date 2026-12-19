@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { chosenPinOf, CLOSE_SHEET } from "./panel";
+import { chosenPinOf, CLOSE_SHEET, focusedName } from "./panel";
 import { chooseAdd, stillCentre } from "./placement";
 import { removePinAs } from "./pins-api";
 import { expectReadyAsDiver } from "./session";
@@ -49,8 +49,8 @@ test("tells two pins of the same name apart, with the mouse and the keyboard", a
   await expect(sheetTitle(page, pin.name)).toBeVisible();
   await expect(chosenPinOf(page)).toContainText(firstDepth);
   await expect(results).toHaveCount(0);
-  // The sheet takes the keyboard a frame after it opens: typing before that would close the list.
-  await expect(sheetTitle(page, pin.name)).toBeFocused();
+  // The short card takes the keyboard a frame after it opens: typing before that would close the list.
+  await expect(focusedName(page)).toHaveText(pin.name);
 
   await expect(fieldOf(page)).toHaveValue("");
   await field.fill(`epave jumelle ${stamp}`);
