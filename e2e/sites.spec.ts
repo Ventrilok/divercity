@@ -6,7 +6,14 @@ import { formatDay, formatDepthM } from "../src/lib/format";
 import { cardLiftPx } from "../src/map/card-lift";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { addButtonOf, addressCentre, chooseAdd, stillCentre, tabUntilFocused } from "./placement";
+import {
+  addButtonOf,
+  addressCentre,
+  chooseAdd,
+  slideMap,
+  stillCentre,
+  tabUntilFocused,
+} from "./placement";
 import { expectClearOfMapCorners } from "./layout";
 import { chosenPinOf } from "./panel";
 import { dragMap, holdFinger, mapBox, tapInView, viewAt, viewLink } from "./pointer";
@@ -697,13 +704,8 @@ test("lets a diver create a site with the keyboard alone", async ({
     // Back to the map, whose arrow keys slide it under the ring, then forward to the name.
     const canvas = page.locator(".maplibregl-canvas");
     const steps = await tabUntilFocused(page, canvas, "Shift+Tab");
-    await page.keyboard.press("ArrowUp");
-    await page.keyboard.press("ArrowUp");
-    await page.keyboard.press("ArrowUp");
-    await expect
-      .poll(() => distanceM(lv95ToWgs84(addressCentre(page)), lv95ToWgs84(at)))
-      .toBeGreaterThan(100);
-    const centre = await stillCentre(page);
+    const centre = await slideMap(page, "ArrowUp", 3);
+    expect(distanceM(lv95ToWgs84(centre), lv95ToWgs84(at))).toBeGreaterThan(100);
     expect(await tabUntilFocused(page, form.getByLabel(fr.sites.name), "Tab")).toBe(steps);
     await page.keyboard.type(name);
     await page.keyboard.press("Enter");

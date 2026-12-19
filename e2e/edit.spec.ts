@@ -6,7 +6,7 @@ import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { chosenPinOf, openPinSheet, sheetOf, showWholeSheet } from "./panel";
 import { pseudonymOf } from "./pins-api";
-import { distanceM, formPosition, placementForm, settledPosition } from "./placement";
+import { distanceM, formPosition, mapReaches, placementForm, settledPosition } from "./placement";
 import {
   dragMap,
   holdFinger,
@@ -46,7 +46,7 @@ async function moveTo(page: Page, name: string, spot: Lv95): Promise<void> {
   await expect(
     page.locator(".map-area").getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` }),
   ).toHaveCount(0);
-  // The map is still easing to the pin until the form shows the pin's position.
+  await mapReaches(page, startOf(spot));
   await expect
     .poll(async () => distanceM(await settledPosition(page), startOf(spot)))
     .toBeLessThan(5);
@@ -170,19 +170,8 @@ test("keeps the form when the map is pressed while one is open", async ({
     await openForm(page, name);
     const nameField = page.getByLabel(fr.editor.name, { exact: true });
     await expect(nameField).toHaveValue(name);
-    // The map has stopped easing to the pin when two reads of the address agree: a press on a moving map is no press.
-    let last = "";
-    await expect
-      .poll(
-        async () => {
-          const now = await page.evaluate(() => location.search);
-          const still = now === last;
-          last = now;
-          return still;
-        },
-        { intervals: [250] },
-      )
-      .toBe(true);
+    // Wider than a phone, the pin stops above the middle of the map, 450 m at this zoom; the map opens 4.8 km away.
+    await mapReaches(page, spot, 500);
     const map = await mapBox(page);
     const beside = { x: map.x + map.width / 2 + 60, y: map.y + map.height / 2 + 60 };
     if (testInfo.project.use.hasTouch) await holdFinger(page, beside);

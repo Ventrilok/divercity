@@ -75,6 +75,12 @@ export function addressCentre(page: Page): Lv95 {
   return wgs84ToLv95({ lat: Number(params.get("lat")), lon: Number(params.get("lon")) });
 }
 
+// Waits for the map to have slid to a pin. The pin's form shows before the map has loaded and slid there, and a touch
+// before that lands elsewhere or stops the slide. The address, written when a move ends, says where the map is.
+export async function mapReaches(page: Page, pin: Lv95, withinM = 5): Promise<void> {
+  await expect.poll(() => distanceM(addressCentre(page), pin)).toBeLessThan(withinM);
+}
+
 // The centre of the map once it is still: the address gives the same one twice, 500 ms apart. The address changes
 // only when a move ends, and a slide of the arrow keys lasts 300 ms; the first probe runs at once, so it only reads.
 export async function stillCentre(page: Page): Promise<Lv95> {
@@ -89,6 +95,21 @@ export async function stillCentre(page: Page): Promise<Lv95> {
       { intervals: [500] },
     )
     .toBe(true);
+  return addressCentre(page);
+}
+
+// Slides a still map with an arrow key and gives its centre after the last press. The address changes once per slide,
+// when it ends: each press waits for its own, as a slow page may draw nothing for longer than any fixed pause.
+export async function slideMap(
+  page: Page,
+  key: "ArrowLeft" | "ArrowUp",
+  presses: number,
+): Promise<Lv95> {
+  for (let press = 1; press <= presses; press += 1) {
+    const before = addressCentre(page);
+    await page.keyboard.press(key);
+    await expect.poll(() => distanceM(addressCentre(page), before)).toBeGreaterThan(0);
+  }
   return addressCentre(page);
 }
 
