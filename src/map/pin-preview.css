@@ -45,8 +45,10 @@
   bottom: auto;
 }
 
+/* The room of the cross that a press adds, so a long name breaks at the same place on both cards. */
 .pin-preview-head {
   display: block;
+  padding-right: 52px;
 }
 
 /* A touch screen has no hover: a tap only chooses the pin. */
