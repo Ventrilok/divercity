@@ -12,6 +12,7 @@ export const enShell: typeof frShell = {
   search: {
     label: "Search…",
     clear: "Clear the search",
+    close: "Close the search",
     none: "No results",
     loading: "Loading…",
   },
