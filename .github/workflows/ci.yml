@@ -25,6 +25,7 @@ jobs:
       - run: npm run format:check
       - run: bash .github/scripts/touches-site.test.sh
       - run: bash .github/scripts/fetch-tiles.test.sh
+      - run: bash .github/scripts/flaky-summary.test.sh
       - run: bash .claude/hooks/guard.test.sh
 
   pipeline:
@@ -110,9 +111,21 @@ jobs:
       - if: steps.scope.outputs.site == 'true'
         run: bash .github/scripts/fetch-tiles.sh
       # A shared runner is slower than a desk: a scenario that misses a short wait gets one more try, and the
-      # report counts it as flaky.
+      # report counts it as flaky. Every failed try leaves its trace in test-results/.
       - if: steps.scope.outputs.site == 'true'
-        run: npm run e2e -- --retries=1 --project=${{ matrix.size }}
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/scenarios.json
+        run: npm run e2e -- --retries=1 --project=${{ matrix.size }} --trace=retain-on-failure --reporter=list,json
+      # The next two also run when a scenario failed. They find nothing when all passed on the first try.
+      - if: ${{ !cancelled() && steps.scope.outputs.site == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: traces-${{ matrix.size }}
+          path: test-results/**/trace.zip
+          retention-days: 7
+          if-no-files-found: ignore
+      - if: ${{ !cancelled() && steps.scope.outputs.site == 'true' }}
+        run: bash .github/scripts/flaky-summary.sh "$RUNNER_TEMP/scenarios.json" >> "$GITHUB_STEP_SUMMARY"
 
   # The name branch protection requires: green only when every size passed or skipped its scenarios.
   e2e-result:
