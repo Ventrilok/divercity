@@ -54,9 +54,10 @@
   cursor: pointer;
 }
 
-/* The browser puts 4 px before a list's text, and its arrow against the inner edge: both line up with the language. */
+/* The browser puts 4 px before a list's text, and its arrow against the inner edge: both line up with the language.
+   No more room than that: « Thème : Automatique » just fits. */
 .menu-setting > select {
-  padding: 0 6px;
+  padding: 0 0 0 6px;
   border-right: 8px solid transparent;
 }
 
