@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { viewAt, viewLink } from "./pointer";
 import { MEASURE } from "./spots";
+import { chooseView } from "./views";
 
 const styleOf = (
   page: Page,
@@ -99,7 +100,9 @@ test("never marks « Comment contribuer » as the page shown", async ({ page }) 
 test("opens the map where it was left from another page's menu", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(viewLink(viewAt(MEASURE.centre, 17)));
-  await expect(page).toHaveURL(/zoom=17\.0$/);
+  // The address takes the view only once the map has reported it.
+  await chooseView(page, fr.views.aerial);
+  await expect(page).toHaveURL(/zoom=17\.0&view=aerial$/);
   const mapAddress = page.url();
   await menuOf(page).getByRole("link", { name: fr.menu.howToContribute }).click();
   await expect(page.getByRole("heading", { name: fr.about.how.title })).toBeFocused();
