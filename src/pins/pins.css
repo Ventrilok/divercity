@@ -63,7 +63,7 @@
   overflow-y: auto;
   /* At its end, a scroll never goes on to the page. */
   overscroll-behavior: contain;
-  padding: 0 16px 16px;
+  padding: 12px 16px 16px;
 }
 
 .pins-retry {

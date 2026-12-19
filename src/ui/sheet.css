@@ -35,11 +35,16 @@
 .pin-keep:focus-visible,
 .pin-remove:focus-visible,
 .pin-confirm-question:focus-visible,
-.pin-move:focus-visible,
+.pin-move:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* Around the title: inside, the edge covers its letters. */
 .pin-sheet h3:focus-visible,
 .pin-editor h3:focus-visible {
   outline: 3px solid var(--accent);
-  outline-offset: -3px;
+  outline-offset: 2px;
 }
 
 .pin-sheet h3 {
