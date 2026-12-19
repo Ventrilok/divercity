@@ -60,6 +60,7 @@ jobs:
           VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
           VITE_RELEASE_TAG: ${{ github.event.release.tag_name }}
       # An unreachable host stops the release here, rather than leave the old site on the new database.
+      # A trial of the real upload: it opens the same connection with the same key, and sends nothing.
       - name: Check that the host answers
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -69,8 +70,8 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          if ! ssh -i ~/.ssh/deploy -o BatchMode=yes -o ConnectTimeout=30 "${DEPLOY_TARGET%%:*}" true; then
-            echo "::error::The host does not answer: nothing was changed. Re-run this release."
+          if ! rsync --dry-run -e "ssh -i ~/.ssh/deploy -o BatchMode=yes -o ConnectTimeout=30" dist/index.html "$DEPLOY_TARGET/"; then
+            echo "::error::The host cannot be reached (see the error above): nothing was changed. Re-run this release."
             exit 1
           fi
       - run: supabase link --project-ref ${{ vars.SUPABASE_PROJECT_REF }}
