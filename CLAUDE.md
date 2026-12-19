@@ -71,8 +71,18 @@ schema or the scope.
 - An issue opened with `gh issue create` skips the forms in `.github/ISSUE_TEMPLATE/`: write its body with the form's
   field labels as `###` headings, in the same order, leave out empty fields, and add the form's label (`bug` or
   `enhancement`). Write it for a diver, not a developer: what happens on screen, not which file.
+- Once the issues are created on GitHub, they are the single source of truth. Do not keep a parallel spec as a
+  reference: a later decision goes into the issue.
 - When the owner asks for a release, prepare a draft GitHub release pinned to a commit of `main`, with notes in English for
   divers ("New", "Fixes"). Never publish a release and never push a tag: only the owner publishes.
+
+## Pull requests and merging
+
+- Open every pull request directly against `main`. Do not stack pull requests on intermediate branches unless the owner
+  asks for it.
+- The owner merges. When several pull requests are ready, propose a merge order first. After each merge, bring the next
+  branch up to date with `git merge origin/main` and run `npm run check` before the owner merges it.
+- When a CI check fails, say whether the cause is our code or the runner/network before rerunning it.
 
 ## Sensitive points
 
