@@ -11,6 +11,7 @@ test.beforeEach(async ({ request }) => {
 });
 
 const SECOND_GREY = "rgb(85, 85, 85)";
+const FIELD_EDGE = "rgb(139, 146, 154)";
 
 // Tabs until the named button has the focus.
 async function tabTo(page: Page, name: string): Promise<void> {
@@ -40,7 +41,7 @@ const borderOf = (page: Page, selector: string) =>
     .first()
     .evaluate((element) => getComputedStyle(element).borderTopColor);
 
-test("rings « Modifier » and « Enregistrer » outside, and draws input borders dark", async ({
+test("rings « Modifier » and « Enregistrer » outside, and draws the fields with a finer edge", async ({
   browser,
   testPins,
 }, testInfo) => {
@@ -57,7 +58,7 @@ test("rings « Modifier » and « Enregistrer » outside, and draws input border
 
     await page.keyboard.press("Enter");
     await expect(page.locator(".pin-editor")).toBeVisible();
-    expect(await borderOf(page, ".pin-editor input[type='text']")).toBe(SECOND_GREY);
+    expect(await borderOf(page, ".pin-editor input[type='text']")).toBe(FIELD_EDGE);
     await tabTo(page, fr.editor.save);
     await expectAccentRing(page, fr.editor.save);
   } finally {

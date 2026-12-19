@@ -33,7 +33,7 @@
   flex: 1 1 12em;
   min-width: 0;
   padding: 8px 10px;
-  border: 1px solid var(--text-muted);
+  border: 1px solid var(--field-edge);
 }
 
 /* Figures in the monospaced font, as everywhere else: a form's rule for its fields would give the field its own. */
