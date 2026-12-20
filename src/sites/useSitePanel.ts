@@ -29,10 +29,10 @@ import type { SitesState } from "./useSites";
 /**
  * The site whose sheet or form shows in the panel, a new site's form, and what a diver does on them. After each
  * write the sites are read again: the sheet shows the saved site, and closes once it is gone. While the entry follows
- * the map, the point under the mark is the entry.
+ * the map, the point under the mark is the entry. `startId` is the site whose short card shows first, once it is read.
  */
-export function useSitePanel({ sites, reload }: SitesState) {
-  const [stored, setState] = useState<SitePanelState>(CLOSED);
+export function useSitePanel({ sites, reload }: SitesState, startId: string | null) {
+  const [stored, setState] = useState<SitePanelState>({ ...CLOSED, openId: startId });
   const state = withoutGone(stored, sites);
   const site = sites.find(({ id }) => id === state.openId) ?? null;
   const update = (change: (current: SitePanelState) => SitePanelState) =>

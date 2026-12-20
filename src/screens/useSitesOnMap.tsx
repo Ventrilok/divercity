@@ -8,8 +8,7 @@ import type { MapFollow } from "../map/useCentreReading";
 import { PIN_TYPES } from "../pins/pin-types";
 import type { PanelContent } from "../pins/PinsPanel";
 import type { PinsBoard } from "../pins/usePinsPanel";
-import { useSitePanel, type SitePanel } from "../sites/useSitePanel";
-import type { SitesState } from "../sites/useSites";
+import type { SitePanel } from "../sites/useSitePanel";
 import { AddMenu } from "../ui/AddMenu";
 import { shownPlace } from "./shown-place";
 import { siteFormContent, siteSheetOf } from "./site-panel-content";
@@ -112,11 +111,10 @@ function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView, wide: bo
  */
 export function useSitesOnMap(
   board: PinsBoard,
-  sites: SitesState,
+  panel: SitePanel,
   signedIn: boolean | undefined,
   lakes: readonly LakeTiles[],
 ) {
-  const panel = useSitePanel(sites);
   const view = useSiteView(board, panel);
   const wide = useWideScreen();
   useCloseOnPin(board, panel);

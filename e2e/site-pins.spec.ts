@@ -117,9 +117,26 @@ test("marks the chosen site and leads to its pins, every type shown, then back t
   await expect(lake.locator("option:checked")).toHaveText("Lac de Neuchâtel");
   await lake.selectOption({ label: fr.pinsPage.allLakes });
   await expect(site).toHaveValue("");
+  // Back on the map, the site is still the chosen one, with its short card; the address, opened again, says so too.
   await page.goBack();
-  await expect(page).toHaveURL(/\/map\?/);
-  await expect(label).toBeVisible();
+  const named = new RegExp(`/map\\?lat=.+&site=${siteId}$`);
+  for (const arrive of [() => Promise.resolve(), () => page.reload()]) {
+    await arrive();
+    await expect(page).toHaveURL(named);
+    await expect(label).toHaveAttribute("data-selected", "true");
+    await expect(siteCardOf(page)).toContainText(name);
+  }
+  // A pin chosen on the pins page takes its place.
+  await showWholeSheet(page, name);
+  await sheetOf(page)
+    .getByRole("link", { name: fr.sites.seePins(2) })
+    .click();
+  await rows
+    .filter({ hasText: `Danger ${stamp}` })
+    .getByRole("link")
+    .click();
+  await expect(page).toHaveURL(/&pin=/);
+  await expect(label).toHaveAttribute("data-selected", "false");
 
   // Opened again, as from a bookmark, the address leads to the same pins.
   await page.goto(`/map/pins?site=${siteId}`);
