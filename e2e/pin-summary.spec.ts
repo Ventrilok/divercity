@@ -64,7 +64,7 @@ test("shows a chosen pin's short card, then its whole sheet once the card is pre
   await expect(card.locator(".pin-place")).toHaveText(/^Essais /);
   await expect(card.getByText("18,5 m", { exact: true })).toBeVisible();
   await expect(card.getByText(fr.depthSources.measured)).toBeVisible();
-  await expect(card.getByRole("button", { name: fr.pins.edit })).toHaveCount(0);
+  await expect(card.getByRole("button", { name: fr.pins.edit, exact: true })).toHaveCount(0);
   await expect(panelOf(page)).toHaveCount(0);
 
   // A press on its depth, as anywhere but on its cross, opens the whole sheet in the panel.
@@ -123,7 +123,7 @@ test("holds the short card above its marker on a desktop, or below it near the t
   await expect.poll(async () => (await gaps()).below).toBeGreaterThanOrEqual(0);
 });
 
-test("keeps the panel open from a pin to a site and back", async ({
+test("closes the panel when another pin or site is chosen", async ({
   browser,
   page,
   // Before the pins, so the site is removed after them.
@@ -149,17 +149,10 @@ test("keeps the panel open from a pin to a site and back", async ({
   await label.press("Enter");
   await expect(focusedName(page)).toHaveText(site);
   await showWholeSheet(page, site);
-  await page.evaluate(() => {
-    Reflect.set(window, "panelsRemoved", 0);
-    new MutationObserver((changes) => {
-      const gone = changes.flatMap(({ removedNodes }) => [...removedNodes]);
-      if (gone.some((node) => node instanceof Element && node.matches(".pins-panel")))
-        Reflect.set(window, "panelsRemoved", Number(Reflect.get(window, "panelsRemoved")) + 1);
-    }).observe(document.body, { childList: true, subtree: true });
-  });
-  const expectInPanel = async (name: string) => {
-    await expect(panelOf(page).getByRole("heading", { level: 3, name })).toBeFocused();
-    await expect(cardOf(page)).toHaveCount(0);
+  const expectCardThenOpen = async (name: string) => {
+    await expect(cardOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
+    await expect(panelOf(page)).toHaveCount(0);
+    await showWholeSheet(page, name);
   };
   const search = async (name: string) => {
     await page.getByRole("combobox", { name: fr.search.label }).fill(name);
@@ -167,14 +160,13 @@ test("keeps the panel open from a pin to a site and back", async ({
   };
 
   await markerOf(page, pinA).click();
-  await expectInPanel(pinA);
+  await expectCardThenOpen(pinA);
   await label.press("Enter");
-  await expectInPanel(site);
+  await expectCardThenOpen(site);
   await search(pinB);
-  await expectInPanel(pinB);
+  await expectCardThenOpen(pinB);
   await search(site);
-  await expectInPanel(site);
-  expect(await page.evaluate(() => Reflect.get(window, "panelsRemoved"))).toBe(0);
+  await expectCardThenOpen(site);
 });
 
 test("gives back on « Annuler » the short card or the whole sheet, whichever showed", async ({

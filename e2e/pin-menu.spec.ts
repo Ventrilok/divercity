@@ -157,9 +157,11 @@ test("asks before deleting from the menu", async ({ browser, testSites, testPins
     const menu = await openPinMenu(page, name);
     await menu.getByRole("menuitem", { name: fr.pins.remove }).click();
 
-    const sheet = page.locator(".pin-sheet");
+    // Asked on the pin's card: the panel stays closed.
+    const sheet = page.locator(".pin-summary");
     await expect(sheet.getByRole("heading", { name })).toBeVisible();
-    await expect(sheet.getByText(fr.deletion.confirm)).toBeVisible();
+    await expect(sheet.getByText(fr.deletion.confirm)).toBeFocused();
+    await expect(sheetOf(page)).toHaveCount(0);
     await sheet.getByRole("button", { name: fr.deletion.keep }).click();
     await expect(sheet.getByText(fr.deletion.confirm)).toHaveCount(0);
     await expect(markerOf(page, name)).toBeVisible();

@@ -74,22 +74,26 @@
 
 /* Above the name's button, which covers the card. */
 .pin-summary .icon-button,
+.pin-summary .sheet-actions,
+.pin-summary .pin-confirm,
 .pin-summary-depth > p {
   position: relative;
   z-index: 1;
 }
 
-/* As tall for a visitor, who has no pencil. */
-.pin-summary-foot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
+/* No wider than its icons: a press beside them opens the whole sheet, one between two of them does nothing. */
+.pin-summary .sheet-actions {
+  width: fit-content;
+  max-width: 100%;
+  margin: 6px 0 0;
+}
+
+.pin-summary [role="alert"] {
+  color: var(--danger);
+  font-weight: 600;
 }
 
 .pin-summary-depth {
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -115,4 +119,26 @@
 
 .pin-summary-depth [data-source="measured"] {
   color: var(--success);
+}
+
+/* In a low window, such as a phone held sideways, the icons stand beside the depth: the card and its marker both fit.
+   The card on the map is wider there (`map/anchored-card.css`). */
+@media (max-height: 500px) {
+  .anchored-card .pin-summary {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+
+  .anchored-card .pin-summary > * {
+    flex: 1 0 100%;
+  }
+
+  .anchored-card .pin-summary > .pin-summary-depth {
+    flex: 1 1 0;
+  }
+
+  .anchored-card .pin-summary > .sheet-actions {
+    flex: none;
+    margin: 0;
+  }
 }

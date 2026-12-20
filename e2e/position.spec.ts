@@ -5,7 +5,7 @@ import { formatPosition } from "../src/lib/position-format";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { formatLv95 } from "./lv95";
-import { openPinSheet, sheetOf } from "./panel";
+import { openPinSheet, openSavedCard, sheetOf } from "./panel";
 import { pinIdByName } from "./pins-api";
 import { addressCentre, chooseAdd, distanceM, startPlacement, stillCentre } from "./placement";
 import { readWgs84AsLv95, viewAt, viewLink } from "./pointer";
@@ -61,7 +61,7 @@ test("brings a typed LV95 position under the pin and saves the pin there", async
     await page.getByRole("button", { name: fr.editor.save }).click();
 
     const sheet = sheetOf(page);
-    await expect(sheet.getByRole("heading", { level: 3, name })).toBeFocused();
+    await openSavedCard(page, name);
     const saved = readWgs84AsLv95((await sheet.locator(".pin-fact-position").textContent()) ?? "");
     expect(distanceM(saved, target)).toBeLessThanOrEqual(2);
     await expect(sheet.locator(".pin-fact").first()).not.toContainText(oldDepth);
@@ -183,7 +183,7 @@ test("brings a position typed in WGS 84 under a new site's ring and saves the si
 
     await form.getByRole("button", { name: fr.sites.save }).click();
     const saved = page.locator(".site-sheet");
-    await expect(saved.getByRole("heading", { level: 3, name })).toBeFocused();
+    await openSavedCard(page, name);
     const { entry } = await siteStateOf(
       request,
       diver.token,

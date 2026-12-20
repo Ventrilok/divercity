@@ -99,7 +99,7 @@ function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView, wide: bo
     onMarkerSelect: (id: string) => {
       if (formOpen) return board.askToFinish();
       panel.close();
-      board.selectMarker(id, { open: view.unfolded });
+      board.selectMarker(id);
     },
   };
 }
@@ -152,8 +152,6 @@ export function useSitesOnMap(
       mapProps.onMapTap();
       view.showExtent(bounds);
     },
-    /** A site's whole sheet shows: a pin chosen then takes its place in the panel. */
-    unfolded: view.unfolded,
     focus: view.focus ?? board.focus,
     // A pin's request left behind the site's goes with it, or it would move the map next.
     focused: () => {

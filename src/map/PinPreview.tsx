@@ -16,7 +16,7 @@ type Props = {
 
 /**
  * The card above a pin under the pointer or the keyboard: the pin's short card without its buttons, and drawn by the
- * same rules (`ui/summary.css`), so that a press only adds them.
+ * same rules (`ui/summary.css`), so that a press only adds its cross and its icons.
  */
 export function PinPreview({ color, icon, name, kind, place, depth, depthSource }: Props) {
   return (
@@ -33,11 +33,9 @@ export function PinPreview({ color, icon, name, kind, place, depth, depthSource 
         <span className="pin-summary-name">{name}</span>
         {place && <span className="pin-place">{place}</span>}
       </span>
-      <span className="pin-summary-foot">
-        <span className="pin-summary-depth">
-          <span className="number">{depth ?? text.pins.noDepth}</span>
-          {depthSource && <span data-source={depthSource}>{text.depthSources[depthSource]}</span>}
-        </span>
+      <span className="pin-summary-depth">
+        <span className="number">{depth ?? text.pins.noDepth}</span>
+        {depthSource && <span data-source={depthSource}>{text.depthSources[depthSource]}</span>}
       </span>
     </span>
   );

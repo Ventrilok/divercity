@@ -28,17 +28,7 @@ export function sheetPlace({ sheet, open, onToggle }: PinsPanelProps, wide: bool
     focusMarker(pin.id);
   };
   if (open) return { ...NOTHING, panelSheet: { ...sheet, onClose }, onClose };
-  const card = (
-    <PinSummary
-      key={pin.id}
-      pin={pin}
-      siteName={sheet.siteName}
-      onOpen={onToggle}
-      onEdit={sheet.actions?.onEdit ?? null}
-      shareStatus={sheet.shareStatus}
-      onClose={onClose}
-    />
-  );
+  const card = <PinSummary key={pin.id} {...sheet} onOpen={onToggle} onClose={onClose} />;
   if (!wide) return { ...NOTHING, footCard: card, onClose };
   const mapCard: MapCard = { id: pin.id, point: pin.point, marker: "pin", content: card };
   return { ...NOTHING, mapCard, onClose };

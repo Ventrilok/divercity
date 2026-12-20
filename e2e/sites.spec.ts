@@ -18,6 +18,7 @@ import {
   chosenPinOf,
   chosenSiteOf,
   focusedName,
+  openSavedCard,
   panelBeside,
   pinOnlyOf,
   showWholeSheet,
@@ -616,7 +617,7 @@ test("lets a diver create a site from the panel", async ({
     await form.getByRole("button", { name: fr.sites.save }).click();
 
     const sheet = siteSheetOf(page);
-    await expect(sheet.getByRole("heading", { level: 3, name })).toBeFocused();
+    await openSavedCard(page, name);
     await expect(sheet).toContainText(fr.sites.pinCount(0));
     await expect(sheet.locator(".pin-note")).toHaveText("Depuis la rive.");
     await expect(siteMarker(page, name)).toBeVisible();
@@ -709,7 +710,7 @@ test("lets a diver create a site with the keyboard alone", async ({
     await page.keyboard.type(name);
     await page.keyboard.press("Enter");
 
-    await expect(siteSheetOf(page).getByRole("heading", { level: 3, name })).toBeFocused();
+    await openSavedCard(page, name);
     const id = await siteIdByName(request, diver.token, name);
     testSites.track(diver.token, id);
     const { entry } = await siteStateOf(request, diver.token, id);

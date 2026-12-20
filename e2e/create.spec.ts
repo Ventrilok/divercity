@@ -3,6 +3,7 @@ import { formatDay } from "../src/lib/format";
 import type { Page } from "@playwright/test";
 import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test, type TestSites } from "./fixtures";
+import { openSavedCard } from "./panel";
 import { pinIdByName, pseudonymOf } from "./pins-api";
 import {
   addButtonOf,
@@ -91,6 +92,7 @@ test("creates a pin with the depth read on the map", async ({
     await page.getByLabel(fr.editor.note, { exact: true }).fill("Bouée jaune");
     await page.getByRole("button", { name: fr.editor.save }).click();
 
+    await openSavedCard(page, name);
     const title = panel.getByRole("heading", { level: 3, name });
     await expect(title).toBeFocused();
     await expect(panel.getByText(fr.depthSources.model)).toBeVisible();
@@ -145,8 +147,7 @@ test("shows the saved pin even when the pins cannot be read again", async ({
     // Both lists were asked again, the live pins and "Mes suppressions", and neither could be read.
     await expect.poll(() => failedReads).toBeGreaterThanOrEqual(2);
 
-    const panel = page.locator(".pin-sheet");
-    await expect(panel.getByRole("heading", { level: 3, name })).toBeVisible();
+    await openSavedCard(page, name);
     const map = page.locator(".map-area");
     await expect(map.getByRole("button", { name: `${name}, ${fr.pinTypes.statue}` })).toBeVisible();
     await expect(map.getByText(fr.pins.loadFailed)).toHaveCount(0);
@@ -338,7 +339,7 @@ test("lets a diver add a pin with the keyboard alone", async ({
     await page.keyboard.press("Enter");
 
     const panel = page.locator(".pin-sheet");
-    await expect(panel.getByRole("heading", { level: 3, name })).toBeFocused();
+    await openSavedCard(page, name);
     const saved = readWgs84AsLv95((await panel.locator(".pin-fact-position").textContent()) ?? "");
     expect(distanceM(saved, centre)).toBeLessThanOrEqual(3);
   } finally {

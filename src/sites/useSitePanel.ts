@@ -54,7 +54,7 @@ export function useSitePanel({ sites, reload }: SitesState, startId: string | nu
     sites,
     state,
     site,
-    open: (id: string, unfolded: boolean) => update((current) => openSite(current, id, unfolded)),
+    open: (id: string) => update((current) => openSite(current, id)),
     close: () => update(closeSite),
     toggle: () => update(toggleFold),
     fold: () => update(fold),

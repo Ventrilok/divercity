@@ -16,6 +16,13 @@ export async function showWholeSheet(page: Page, name: string): Promise<void> {
   await expect(sheetOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
 }
 
+/** Saved, a new pin or site shows its card, with the keyboard on its name, and no panel; then opens the whole sheet. */
+export async function openSavedCard(page: Page, name: string): Promise<void> {
+  await expect(focusedName(page)).toHaveText(name);
+  await expect(page.locator(".pins-panel")).toHaveCount(0);
+  await showWholeSheet(page, name);
+}
+
 // A site's short card has no type of pin, and so no badge.
 const SITE_CARD = ".pin-summary:not(:has(.pin-badge))";
 const SITE_CHOSEN = `.site-sheet, ${SITE_CARD}`;

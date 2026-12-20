@@ -38,17 +38,13 @@ type MapScreenProps = {
   onChosen: () => void;
 };
 
-type OnMap = Pick<ReturnType<typeof useSitesOnMap>, "formOpen" | "unfolded">;
-
 // « Modifier » and « Supprimer » in a pin's menu, for a signed-in diver only, and not while a site's form is open.
-const pinMenuOf = ({ editPin, askDeletePin }: PinsBoard, { formOpen, unfolded }: OnMap) =>
-  !formOpen && editPin && askDeletePin
-    ? { onEdit: (id: string) => editPin(id, { open: unfolded }), onAskDelete: askDeletePin }
-    : null;
+const pinMenuOf = ({ editPin, askDeletePin }: PinsBoard, formOpen: boolean) =>
+  !formOpen && editPin && askDeletePin ? { onEdit: editPin, onAskDelete: askDeletePin } : null;
 
 // « Partager » in a pin's menu opens its card; while a site's form is open it only asks to finish it, as a tap does.
-const pinShareOf = (board: PinsBoard, { formOpen, unfolded }: OnMap) =>
-  formOpen ? board.askToFinish : (id: string) => board.sharePin(id, { open: unfolded });
+const pinShareOf = (board: PinsBoard, formOpen: boolean) =>
+  formOpen ? board.askToFinish : board.sharePin;
 
 /** The site's panel, opened on the site chosen before, unless a pin has been since. */
 function useChosenSite({ board, sites, chosenSiteId, onSiteChosen, view }: MapScreenProps) {
@@ -91,8 +87,8 @@ export function MapScreen(props: MapScreenProps) {
           onFocused={onMap.focused}
           onEscape={place.onClose ?? onMap.onClose}
           onPlaceStart={onMap.formOpen ? null : board.placeStart}
-          pinMenu={pinMenuOf(board, onMap)}
-          onPinShare={pinShareOf(board, onMap)}
+          pinMenu={pinMenuOf(board, onMap.formOpen)}
+          onPinShare={pinShareOf(board, onMap.formOpen)}
           filters={<PinTypeFilter {...board.filter} />}
           notice={(board.notice || retry) && <PinsNotice notice={board.notice} onRetry={retry} />}
           footCard={place.footCard ?? onMap.footCard}

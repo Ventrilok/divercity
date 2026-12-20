@@ -10,7 +10,7 @@ import {
   cancelMove,
   editDraft,
   pointTyped,
-  saved,
+  leaveForm,
   saveFailed,
   saveStarted,
   startPlacing,
@@ -61,7 +61,7 @@ export function usePinForm(
     } else {
       // The written pin shows at once: a reload that fails must not make the save look lost.
       pins.put(result.row);
-      setState((current) => saved(current, result.row));
+      setState((current) => leaveForm(current, result.row));
       void pins.reload();
     }
   }

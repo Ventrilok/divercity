@@ -95,10 +95,10 @@ test("previews a pin when the pointer rests on it or the keyboard reaches it", a
     // The card's own text also holds its buttons' hint.
     expect(pressed.slice(1)).toEqual(hovered.slice(1));
     const pressedBox = await card.boundingBox();
-    expect([pressedBox?.width, pressedBox?.height]).toEqual([
-      hoveredBox?.width,
-      hoveredBox?.height,
-    ]);
+    expect(pressedBox?.width).toBe(hoveredBox?.width);
+    // The press adds the cross and the row of icons, which a card under the pointer has not.
+    await expect(card.locator(".sheet-actions .icon-button")).toHaveCount(2);
+    await expect(preview.locator(".icon-button")).toHaveCount(0);
   } finally {
     await diver.close();
   }

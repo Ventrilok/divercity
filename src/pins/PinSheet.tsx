@@ -3,11 +3,12 @@ import type { Pin } from "../data/pin-row";
 import { dateLocale, text } from "../i18n/text";
 import { formatDay } from "../lib/format";
 import type { ShareStatus as Status } from "../lib/share-or-copy";
+import { PinActions } from "./PinActions";
 import { PinKind } from "./PinKind";
 import { PinSheetFacts } from "./PinSheetFacts";
 import { ShareStatus } from "./ShareStatus";
 import { SheetHead } from "../ui/SheetHead";
-import { SheetActions, type RemoveControl, type SheetAction } from "../ui/SheetActions";
+import type { RemoveControl } from "../ui/SheetActions";
 import "../ui/sheet.css";
 
 /** What a signed-in diver does from a pin's sheet. */
@@ -30,27 +31,6 @@ export type PinSheetProps = {
   shareStatus: Status;
 };
 
-function actionsOf({ actions, onMeasure, onShare }: PinSheetProps): SheetAction[] {
-  const { edit, move, link } = text.sheetWords;
-  const changes: SheetAction[] = actions
-    ? [
-        {
-          icon: "edit",
-          name: text.pins.edit,
-          word: edit,
-          tone: "dark",
-          onPress: actions.onEdit,
-        },
-        { icon: "move", name: text.pins.move, word: move, onPress: actions.onMove },
-      ]
-    : [];
-  return [
-    { icon: "ruler", name: text.mapMenu.measureFrom, word: text.measure.start, onPress: onMeasure },
-    ...changes,
-    { icon: "link", name: text.share.button, word: link, onPress: onShare },
-  ];
-}
-
 export function PinSheet(props: PinSheetProps) {
   const { pin, onClose } = props;
   const title = useRef<HTMLHeadingElement>(null);
@@ -68,11 +48,7 @@ export function PinSheet(props: PinSheetProps) {
         onClose={onClose}
       />
       <PinSheetFacts pin={pin} />
-      <SheetActions
-        actions={actionsOf(props)}
-        remove={props.actions?.remove ?? null}
-        question={text.deletion.confirm}
-      />
+      <PinActions {...props} />
       <ShareStatus status={props.shareStatus} />
       {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
       {pin.note !== "" && <p className="pin-note">{pin.note}</p>}

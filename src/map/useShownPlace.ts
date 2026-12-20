@@ -38,10 +38,10 @@ export function useShownPlace(
     const { x, y } = slideFrom(map, map.project([shown.point.lon, shown.point.lat]), shown.marker);
     if (Math.hypot(x, y) >= 1) map.panBy([-x, -y], {}, ADJUSTMENT);
   });
-  const canSlide = useEffectEvent(() => ready && !following);
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || key === undefined || !canSlide()) return;
+    // A place the link names may be known before the map has loaded: it then slides once it has.
+    if (!map || key === undefined || !ready || following) return;
     let frame = 0;
     const slideOnceStill = () => {
       if (map.isMoving()) map.once("moveend", onNextFrame);
@@ -56,7 +56,7 @@ export function useShownPlace(
       cancelAnimationFrame(frame);
       map.off("moveend", onNextFrame);
     };
-  }, [mapRef, key, following]);
+  }, [mapRef, key, following, ready]);
 }
 
 /**

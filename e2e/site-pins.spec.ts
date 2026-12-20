@@ -90,7 +90,7 @@ test("marks the chosen site and leads to its pins, every type shown, then back t
   await expect(card.locator(".pin-summary-depth")).toHaveText(
     `${formatDepthM(31.2)}${fr.sites.maxDepthAside} · ${fr.sites.pinCount(2)}`,
   );
-  await expect(card.getByRole("link")).toHaveCount(0);
+  await expect(card.getByRole("link")).toHaveAccessibleName(fr.sites.directions);
 
   await showWholeSheet(page, name);
   await expect(label).toHaveAttribute("data-selected", "true");

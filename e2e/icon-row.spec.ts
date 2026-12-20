@@ -89,13 +89,14 @@ test("puts a pin's actions in one row, for a diver and a visitor", async ({
     await openPinSheet(diver.page, name);
     const row = rowOf(diver.page);
     await expect(row.getByRole("button")).toHaveCount(5);
-    expect(await namesIn(row)).toEqual([
+    const all = [
       fr.mapMenu.measureFrom,
       fr.pins.edit,
       fr.pins.move,
       fr.share.button,
       fr.pins.remove,
-    ]);
+    ];
+    expect(await namesIn(row)).toEqual(all);
     await expectRoomForEach(row);
     const words = row.locator(".icon-button-word");
     if (testInfo.project.use.hasTouch) {
@@ -110,6 +111,18 @@ test("puts a pin's actions in one row, for a diver and a visitor", async ({
     await row.getByRole("button", { name: fr.pins.remove }).click();
     const answers = sheetOf(diver.page).locator(".pin-confirm").getByRole("button");
     await expect(answers).toHaveText([fr.deletion.keep, fr.deletion.remove]);
+
+    // The card on the map has the same row, and asks there without opening the panel.
+    await diver.page.reload();
+    const card = diver.page.locator(".pin-summary");
+    await expectReadyAsDiver(diver.page);
+    await expect(card.locator(".sheet-actions .icon-button")).toHaveCount(5);
+    expect(await namesIn(card.locator(".sheet-actions"))).toEqual(all);
+    await card.getByRole("button", { name: fr.pins.remove, exact: true }).click();
+    await expect(card.locator(".pin-confirm").getByRole("button")).toHaveCount(2);
+    await card.getByRole("button", { name: fr.deletion.keep }).click();
+    await expect(card.getByRole("button", { name: fr.pins.remove, exact: true })).toBeFocused();
+    await expect(sheetOf(diver.page)).toHaveCount(0);
 
     await openPinSheet(page, name);
     expect(await namesIn(rowOf(page))).toEqual([fr.mapMenu.measureFrom, fr.share.button]);
