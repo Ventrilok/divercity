@@ -2,7 +2,8 @@ import { useState, type RefObject } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
-import { placeLink, type MapLayer } from "../lib/map-link";
+import { mapLinkSearch, placeLink, type MapLayer } from "../lib/map-link";
+import { SCREEN_PATHS } from "../lib/routes";
 import { shareOrCopy, type ShareStatus } from "../lib/share-or-copy";
 import type { MenuItem } from "../ui/menu-focus";
 import type { MenuTarget } from "./useMapMenu";
@@ -29,10 +30,15 @@ export function usePointItems(mapRef: RefObject<MapRef | null>, actions: PointAc
   const [shareStatus, setShareStatus] = useState<ShareStatus>(null);
 
   // The link keeps the zoom and the basemap of the moment, centred on the point.
-  const share = (point: Wgs84) => {
+  // With a site, the link opens its sheet too.
+  const share = (point: Wgs84, siteId: string | null = null) => {
     const map = mapRef.current;
     if (!map) return;
-    const url = placeLink(window.location.origin, { ...point, zoom: map.getZoom(), layer });
+    const view = { ...point, zoom: map.getZoom(), layer };
+    const url =
+      siteId === null
+        ? placeLink(window.location.origin, view)
+        : `${window.location.origin}${SCREEN_PATHS.map}${mapLinkSearch(view, null, siteId)}`;
     setShareStatus(null);
     void shareOrCopy(text.mapMenu.shareTitle, url).then(setShareStatus);
   };
@@ -62,5 +68,6 @@ export function usePointItems(mapRef: RefObject<MapRef | null>, actions: PointAc
       { label: text.mapMenu.sharePlace, onChoose: () => share(point) },
     ];
   };
-  return { itemsFor, measureFrom, shareStatus, clearShare: () => setShareStatus(null) };
+  const shareSite = (site: { id: string; entry: Wgs84 }) => share(site.entry, site.id);
+  return { itemsFor, measureFrom, shareSite, shareStatus, clearShare: () => setShareStatus(null) };
 }

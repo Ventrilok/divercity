@@ -3,7 +3,7 @@ import type { Pin } from "../data/pin-row";
 import { text } from "../i18n/text";
 import type { Bounds } from "../lib/bounds";
 import type { LakeTiles } from "../lib/lake-tiles";
-import { SiteMarkers } from "../map/SiteMarkers";
+import { SiteMarkers, type MapSite } from "../map/SiteMarkers";
 import type { MapFollow } from "../map/useCentreReading";
 import { PIN_TYPES } from "../pins/pin-types";
 import type { PanelContent } from "../pins/PinsPanel";
@@ -11,12 +11,15 @@ import type { PinsBoard } from "../pins/usePinsPanel";
 import type { SitePanel } from "../sites/useSitePanel";
 import { AddMenu } from "../ui/AddMenu";
 import { shownPlace } from "./shown-place";
+import { sitesWithFacts } from "./site-facts";
 import { siteFormContent, siteSheetOf } from "./site-panel-content";
 import { siteSheetPlace } from "./site-sheet-place";
 import { useSiteView, type SiteView } from "./useSiteView";
 import { useWideScreen } from "./useWideScreen";
 
 const NO_PINS: readonly Pin[] = [];
+
+const pinsOf = (board: PinsBoard) => (board.load.status === "loaded" ? board.load.pins : NO_PINS);
 
 /**
  * What follows the map: a pin's point first, else a site's entry. A moved site's entry first slides under the mark.
@@ -66,7 +69,12 @@ function addButtonOf(board: PinsBoard, view: SiteView, formOpen: boolean) {
 }
 
 /** What follows the map or stays in sight on it, the sites' labels, « + Ajouter », and what a tap and a measure do. */
-function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView, wide: boolean) {
+function mapPropsOf(
+  board: PinsBoard,
+  panel: SitePanel,
+  view: SiteView,
+  { wide, lakes }: { wide: boolean; lakes: readonly LakeTiles[] },
+) {
   const formOpen = panel.state.form !== null;
   const chooseSite = (id: string) => {
     if (formOpen || board.panel.form) return board.askToFinish();
@@ -81,9 +89,10 @@ function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView, wide: bo
     chooseSite,
     follow,
     shown: shownPlace(board.panel, panel),
-    siteMarkers: (counts: ReadonlyMap<string, number> | null) => (
+    siteMarkers: (counts: ReadonlyMap<string, number> | null, onShare: (site: MapSite) => void) => (
       <SiteMarkers
-        sites={panel.sites}
+        sites={sitesWithFacts(panel.sites, pinsOf(board), lakes)}
+        onShare={onShare}
         counts={counts}
         // A new site's form keeps the one that showed before, for « Annuler ».
         chosenId={panel.state.form?.isNew ? null : (panel.site?.id ?? null)}
@@ -125,7 +134,7 @@ export function useSitesOnMap(
   const view = useSiteView(board, panel);
   const wide = useWideScreen();
   useCloseOnPin(board, panel);
-  const pins = board.load.status === "loaded" ? board.load.pins : NO_PINS;
+  const pins = pinsOf(board);
   const form = siteFormContent(panel, { pins, goTo: view.goTo, onCancel: view.cancel });
   // Every type shown, the page lists as many pins as the link says.
   const onSeePins = () => board.filter.onChange(new Set(PIN_TYPES));
@@ -143,7 +152,7 @@ export function useSitesOnMap(
           onToggle: panel.toggle,
         }
       : null;
-  const { chooseSite, ...mapProps } = mapPropsOf(board, panel, view, wide);
+  const { chooseSite, ...mapProps } = mapPropsOf(board, panel, view, { wide, lakes });
   return {
     mapProps,
     /** Shows a site, as a press on its label: from a pin's sheet. */

@@ -125,6 +125,7 @@
 }
 
 /* The chosen pin's whole sheet is open beside the map. */
-.pin-marker[data-selected="true"] + .pin-marker-preview {
+.pin-marker[data-selected="true"] + .pin-marker-preview,
+.site-marker[data-selected="true"] + .pin-marker-preview {
   display: none;
 }

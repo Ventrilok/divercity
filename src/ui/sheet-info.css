@@ -115,19 +115,26 @@
   color: var(--text-muted);
 }
 
-/* Far from the everyday actions, in red. */
+/* Far from the everyday actions: a red-edged button with its icon and its word. */
 .pin-remove-link {
   display: inline-flex;
   align-self: flex-start;
   align-items: center;
   gap: 8px;
+  box-sizing: border-box;
   min-height: var(--touch);
-  padding: 0 2px;
-  border: 0;
-  background: none;
+  padding: 0 18px 0 14px;
+  border: 1px solid var(--danger);
+  border-radius: 999px;
+  background: var(--surface);
   color: var(--danger);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.pin-remove-link:hover {
+  background: var(--danger);
+  color: var(--on-danger);
 }
