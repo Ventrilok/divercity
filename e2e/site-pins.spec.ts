@@ -88,7 +88,7 @@ test("marks the chosen site and leads to its pins, every type shown, then back t
   expect({ width, height }).toEqual({ width: before?.width, height: before?.height });
   const card = siteCardOf(page);
   await expect(card.locator(".pin-summary-depth")).toHaveText(
-    `${formatDepthM(31.2)}${fr.sites.maxDepthAside} · ${fr.sites.pinCount(2)}`,
+    `${fr.sites.maxDepthLabel}${fr.sites.pinCount(2)}${formatDepthM(31.2)}`,
   );
   await expect(card.getByRole("link")).toHaveAccessibleName(fr.sites.directions);
 

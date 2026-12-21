@@ -63,7 +63,7 @@ test("shows a chosen pin's short card, then its whole sheet once the card is pre
   // The test site's name.
   await expect(card.locator(".pin-place")).toHaveText(/^Essais /);
   await expect(card.getByText("18,5 m", { exact: true })).toBeVisible();
-  await expect(card.getByText(fr.depthSources.measured)).toBeVisible();
+  await expect(card.getByText(fr.depthSourceWords.measured)).toBeVisible();
   await expect(card.getByRole("button", { name: fr.pins.edit, exact: true })).toHaveCount(0);
   await expect(panelOf(page)).toHaveCount(0);
 

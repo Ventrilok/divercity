@@ -21,7 +21,12 @@ export function SiteSummary(props: SiteSheetProps & { onOpen: () => void }) {
       <CardDepth
         depth={deepest ? depthText(deepest) : null}
         source={deepest?.depthSource ?? null}
-        aside={`${deepest ? `${text.sites.maxDepthAside} · ` : ""}${text.sites.pinCount(pinCount)}`}
+        none={text.sites.noDepth}
+        aside={
+          deepest
+            ? [text.sites.maxDepthLabel, text.sites.pinCount(pinCount)]
+            : [text.sites.pinCount(pinCount)]
+        }
       />
     </SummaryCard>
   );

@@ -6,17 +6,23 @@ type Props = {
   depth: string | null;
   /** « measured » or « model »; the site's deepest pin gives it as a plain string. */
   source: string | null;
-  /** In place of the source, such as a site's « profondeur max · 3 épingles ». */
-  aside?: string;
+  /** In place of the source, a line each, such as a site's « Profondeur max » and « 3 épingles ». */
+  aside?: readonly string[];
+  /** Said when there is no depth, such as a site's « Aucune profondeur ». */
+  none?: string;
 };
 
 /** The depth box of a card: where the depth comes from on the left, the depth on the right, greyed when estimated. */
-export function CardDepth({ depth, source, aside }: Props) {
+export function CardDepth({ depth, source, aside, none = text.pins.noDepth }: Props) {
   const known = source === "measured" || source === "model" ? source : null;
   return (
     <span className="card-depth">
       {aside !== undefined ? (
-        <span className="card-depth-source">{aside}</span>
+        <span className="card-depth-aside">
+          {aside.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
+        </span>
       ) : (
         known &&
         depth !== null && (
@@ -27,7 +33,7 @@ export function CardDepth({ depth, source, aside }: Props) {
         )
       )}
       {depth === null ? (
-        <span className="card-depth-none">{text.pins.noDepth}</span>
+        <span className="card-depth-none">{none}</span>
       ) : (
         <span className="number" data-source={known ?? undefined}>
           {depth}

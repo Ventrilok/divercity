@@ -246,7 +246,9 @@ test("says a site has neither pin nor depth, and offers no link", async ({
   await testSites.create(owner.token, { name, at });
   await page.goto(viewLink(viewAt(at, 15)));
   await siteMarker(page, name).click();
-  await expect(siteCardOf(page).locator(".pin-summary-depth")).toHaveText(fr.sites.pinCount(0));
+  await expect(siteCardOf(page).locator(".pin-summary-depth")).toHaveText(
+    `${fr.sites.pinCount(0)}${fr.sites.noDepth}`,
+  );
   await showWholeSheet(page, name);
   const sheet = siteSheetOf(page);
   await expect(sheet.locator(".pin-fact-none")).toHaveText(fr.sites.noDepth);

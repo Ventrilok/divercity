@@ -4,8 +4,8 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: 10px;
+  padding: 14px;
   border-radius: 20px;
   background: var(--surface);
   color: var(--text);
@@ -81,11 +81,10 @@
   z-index: 1;
 }
 
-/* No wider than its icons: a press beside them opens the whole sheet, one between two of them does nothing. */
+/* Spread over the card's width, as the boxes above: a press between two icons does nothing. */
 .pin-summary .sheet-actions {
-  width: fit-content;
-  max-width: 100%;
-  margin: 6px 0 0;
+  justify-content: space-between;
+  margin: 2px 0 0;
 }
 
 .pin-summary [role="alert"] {
@@ -109,9 +108,9 @@
 
 .pin-summary .pin-sheet-head > .pin-badge,
 .pin-marker-preview .pin-sheet-head > .pin-badge {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
 }
 
 .pin-summary .pin-sheet-head > .pin-badge svg,
@@ -148,7 +147,7 @@
   justify-content: space-between;
   gap: 4px 12px;
   flex-wrap: wrap;
-  padding: 10px 14px;
+  padding: 8px 12px;
   border-radius: var(--radius-inner);
   background: var(--surface-soft);
 }
@@ -167,6 +166,18 @@
   gap: 6px;
   color: var(--text-muted);
   font-size: 12px;
+  font-weight: 600;
+}
+
+.card-depth-aside {
+  display: flex;
+  flex-direction: column;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.card-depth-aside > :first-child {
   font-weight: 600;
 }
 

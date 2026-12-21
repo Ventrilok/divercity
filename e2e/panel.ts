@@ -24,7 +24,7 @@ export async function openSavedCard(page: Page, name: string): Promise<void> {
 }
 
 // A site's short card has no type of pin, and so no badge.
-const SITE_CARD = ".pin-summary:not(:has(.pin-badge))";
+const SITE_CARD = ".pin-summary:has(.site-badge)";
 const SITE_CHOSEN = `.site-sheet, ${SITE_CARD}`;
 
 /** The whole sheet of the chosen pin or site, in the panel beside or below the map. */
