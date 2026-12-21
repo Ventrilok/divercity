@@ -92,3 +92,22 @@
     clip-path: inset(50%);
   }
 }
+
+/* As the side panel: it widens on the panel's curve and narrows on the same curve played backwards. */
+@media (prefers-reduced-motion: no-preference) {
+  .side-menu {
+    overflow-x: hidden;
+    transition:
+      width 320ms cubic-bezier(0.2, 0, 0, 1),
+      padding 320ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .side-menu[data-expanded="false"] {
+    transition-timing-function: cubic-bezier(1, 0, 0.8, 1);
+  }
+
+  /* The words do not wrap while the menu narrows or widens. */
+  .side-menu .side-menu-label {
+    white-space: nowrap;
+  }
+}
