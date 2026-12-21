@@ -116,6 +116,7 @@ type SheetControls = {
   remove: PinSheetActions["remove"];
   share: PinShare;
   askMeasure: (point: Wgs84) => void;
+  pins: readonly Pin[];
 };
 
 /** The chosen pin's sheet: a visitor, `null`, is invited to sign in; while the session is unknown, neither. */
@@ -123,13 +124,14 @@ function sheetOf(
   pin: Pin | null,
   userId: string | null | undefined,
   actions: ReturnType<typeof panelActions>,
-  { sites, remove, share, askMeasure }: SheetControls,
+  { sites, remove, share, askMeasure, pins }: SheetControls,
 ): PinSheetProps | null {
   if (!pin) return null;
   const edit = { onEdit: () => actions.edit(pin), onMove: () => actions.move(pin), remove };
   return {
     pin,
     siteName: siteNameOf(sites, pin.siteId),
+    sitePinCount: pins.filter((other) => other.siteId === pin.siteId).length,
     onClose: actions.back,
     actions: userId ? edit : null,
     invite: userId === null,
@@ -229,7 +231,7 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
     panel: {
       open: state.open,
       onToggle: actions.toggle,
-      sheet: sheetOf(sheetPin, userId, actions, { sites, remove, share, askMeasure }),
+      sheet: sheetOf(sheetPin, userId, actions, { sites, remove, share, askMeasure, pins }),
       form,
     },
   };

@@ -68,8 +68,17 @@ function addButtonOf(board: PinsBoard, view: SiteView, formOpen: boolean) {
 /** What follows the map or stays in sight on it, the sites' labels, « + Ajouter », and what a tap and a measure do. */
 function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView, wide: boolean) {
   const formOpen = panel.state.form !== null;
+  const chooseSite = (id: string) => {
+    if (formOpen || board.panel.form) return board.askToFinish();
+    const site = panel.sites.find((candidate) => candidate.id === id);
+    if (!site) return;
+    view.choose(site);
+    // Beside the map, a site chosen opens its whole sheet at once.
+    if (wide) panel.toggle();
+  };
   const follow = followOf(board, panel);
   return {
+    chooseSite,
     follow,
     shown: shownPlace(board.panel, panel),
     siteMarkers: (counts: ReadonlyMap<string, number> | null) => (
@@ -79,14 +88,7 @@ function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView, wide: bo
         // A new site's form keeps the one that showed before, for « Annuler ».
         chosenId={panel.state.form?.isNew ? null : (panel.site?.id ?? null)}
         inert={follow !== null}
-        onSelect={(id: string) => {
-          if (formOpen || board.panel.form) return board.askToFinish();
-          const site = panel.sites.find((candidate) => candidate.id === id);
-          if (!site) return;
-          view.choose(site);
-          // Beside the map, a site chosen opens its whole sheet at once.
-          if (wide) panel.toggle();
-        }}
+        onSelect={chooseSite}
       />
     ),
     addButton: addButtonOf(board, view, formOpen),
@@ -141,9 +143,11 @@ export function useSitesOnMap(
           onToggle: panel.toggle,
         }
       : null;
-  const mapProps = mapPropsOf(board, panel, view, wide);
+  const { chooseSite, ...mapProps } = mapPropsOf(board, panel, view, wide);
   return {
     mapProps,
+    /** Shows a site, as a press on its label: from a pin's sheet. */
+    chooseSite,
     panel: panelContent,
     card: place.mapCard,
     footCard: place.footCard,

@@ -60,8 +60,8 @@ export function MapScreen(props: MapScreenProps) {
   useScreenTitle(text.map.title);
   const retry = board.load.status === "failed" ? board.retry : null;
   const wide = useWideScreen();
-  const place = sheetPlace(board.panel, wide);
   const onMap = useSitesOnMap(board, useChosenSite(props), props.signedIn, lakes);
+  const place = sheetPlace(board.panel, wide, onMap.chooseSite);
   const heading = useRef<HTMLHeadingElement>(null);
   useMapChoice(props, board, onMap, heading);
   // Arriving by a link of the page just left, the keyboard lands on the map's title rather than nowhere; a sheet

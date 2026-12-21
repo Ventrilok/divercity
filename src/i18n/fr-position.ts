@@ -2,6 +2,8 @@
 export const frPosition = {
   position: {
     label: "Coordonnées",
+    copy: "Copier les coordonnées",
+    copied: "Coordonnées copiées",
     unknown: "Position non reconnue ou hors de Suisse.",
     format: {
       label: "Format des coordonnées",

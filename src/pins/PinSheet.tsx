@@ -1,15 +1,19 @@
 import { useEffect, useRef } from "react";
 import type { Pin } from "../data/pin-row";
-import { dateLocale, text } from "../i18n/text";
-import { formatDay } from "../lib/format";
+import { text } from "../i18n/text";
 import type { ShareStatus as Status } from "../lib/share-or-copy";
 import { PinActions } from "./PinActions";
-import { PinKind } from "./PinKind";
-import { PinSheetFacts } from "./PinSheetFacts";
+import { PinBadge } from "./PinBadge";
+import { PinInfo } from "./PinInfo";
+import { PinRemove } from "./PinRemove";
 import { ShareStatus } from "./ShareStatus";
+import { CardDepth } from "../ui/CardDepth";
+import { depthText } from "../ui/depth-text";
 import { SheetHead } from "../ui/SheetHead";
 import type { RemoveControl } from "../ui/SheetActions";
 import "../ui/sheet.css";
+import "../ui/sheet-info.css";
+import "../ui/summary.css";
 
 /** What a signed-in diver does from a pin's sheet. */
 export type PinSheetActions = { onEdit: () => void; onMove: () => void; remove: RemoveControl };
@@ -18,6 +22,10 @@ export type PinSheetProps = {
   pin: Pin;
   /** `null` until the sites are read. */
   siteName: string | null;
+  /** How many pins the site holds. */
+  sitePinCount: number;
+  /** Shows the pin's site; left out where no site can be shown. */
+  onSite?: () => void;
   /** The cross: the pin is no longer chosen. */
   onClose: () => void;
   /** `null` for a visitor, who can neither edit, move nor delete, and while the session is unknown. */
@@ -32,29 +40,34 @@ export type PinSheetProps = {
 };
 
 export function PinSheet(props: PinSheetProps) {
-  const { pin, onClose } = props;
+  const { pin, siteName, onClose } = props;
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     title.current?.focus();
   }, [pin.id]);
+  const site = siteName && {
+    name: siteName,
+    pinCount: props.sitePinCount,
+    onOpen: props.onSite ?? null,
+  };
 
   return (
     <article className="pin-sheet">
       <SheetHead
-        kind={<PinKind type={pin.type} />}
+        badge={<PinBadge type={pin.type} />}
+        kind={text.pinTypes[pin.type]}
         name={pin.name}
-        place={props.siteName}
+        place={siteName}
         titleRef={title}
         onClose={onClose}
       />
-      <PinSheetFacts pin={pin} />
       <PinActions {...props} />
       <ShareStatus status={props.shareStatus} />
-      {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
+      <CardDepth depth={pin.depthM === null ? null : depthText(pin)} source={pin.depthSource} />
       {pin.note !== "" && <p className="pin-note">{pin.note}</p>}
-      <p className="pin-modified">
-        {text.pins.modified(formatDay(pin.updatedAt, dateLocale()), pin.authorName)}
-      </p>
+      <PinInfo pin={pin} site={site || null} />
+      {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
+      {props.actions && <PinRemove remove={props.actions.remove} />}
     </article>
   );
 }

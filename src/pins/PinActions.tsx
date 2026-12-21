@@ -20,18 +20,12 @@ function actionsOf({ actions, onMeasure, onShare }: Props): SheetAction[] {
     : [];
   return [
     { icon: "ruler", name: text.mapMenu.measureFrom, word: text.measure.start, onPress: onMeasure },
-    ...changes,
     { icon: "link", name: text.share.button, word: link, onPress: onShare },
+    ...changes,
   ];
 }
 
-/** The chosen pin's row of icons, the same on its card and on its whole sheet. */
+/** The pin's row of icons, everyday actions first: measure and link, then edit and move for a diver. */
 export function PinActions(props: Props) {
-  return (
-    <SheetActions
-      actions={actionsOf(props)}
-      remove={props.actions?.remove ?? null}
-      question={text.deletion.confirm}
-    />
-  );
+  return <SheetActions actions={actionsOf(props)} remove={null} question={text.deletion.confirm} />;
 }

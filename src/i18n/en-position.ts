@@ -4,6 +4,8 @@ import type { frPosition } from "./fr-position";
 export const enPosition: typeof frPosition = {
   position: {
     label: "Coordinates",
+    copy: "Copy the coordinates",
+    copied: "Coordinates copied",
     unknown: "Position not recognised or outside Switzerland.",
     format: {
       label: "Coordinate format",
