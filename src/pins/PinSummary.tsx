@@ -1,8 +1,9 @@
 import { text } from "../i18n/text";
+import { CardDepth } from "../ui/CardDepth";
 import { depthText } from "../ui/depth-text";
 import { SummaryCard } from "../ui/SummaryCard";
 import { PinActions } from "./PinActions";
-import { PinKind } from "./PinKind";
+import { PinBadge } from "./PinBadge";
 import type { PinSheetProps } from "./PinSheet";
 import { ShareStatus } from "./ShareStatus";
 
@@ -11,17 +12,15 @@ export function PinSummary(props: PinSheetProps & { onOpen: () => void }) {
   const { pin, siteName, shareStatus, onOpen, onClose } = props;
   return (
     <SummaryCard
-      kind={<PinKind type={pin.type} />}
+      badge={<PinBadge type={pin.type} />}
+      kind={text.pinTypes[pin.type]}
       name={pin.name}
       place={siteName}
       onOpen={onOpen}
       onClose={onClose}
       actions={<PinActions {...props} />}
     >
-      <span className="number">{depthText(pin)}</span>
-      {pin.depthM !== null && pin.depthSource && (
-        <span data-source={pin.depthSource}>{text.depthSources[pin.depthSource]}</span>
-      )}
+      <CardDepth depth={pin.depthM === null ? null : depthText(pin)} source={pin.depthSource} />
       <ShareStatus status={shareStatus} />
     </SummaryCard>
   );

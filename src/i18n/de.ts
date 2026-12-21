@@ -184,6 +184,7 @@ export const de: Texts<typeof fr> = {
     model: "von der Karte abgelesen",
     measured: "beim Tauchen gemessen",
   },
+  depthSourceWords: { model: "Geschätzt", measured: "Gemessen" },
   pinTypes: {
     wreck: "Wrack",
     structure: "Bauwerk",

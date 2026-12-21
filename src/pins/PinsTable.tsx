@@ -40,7 +40,10 @@ export function PinsTable({ pins, seeOnMap }: Props) {
               </div>
             </td>
             <td>
-              <span className={pin.depthM === null ? "pins-table-detail" : "number"}>
+              <span
+                className={pin.depthM === null ? "pins-table-detail" : "number"}
+                data-source={pin.depthSource ?? undefined}
+              >
                 {depthText(pin)}
               </span>
               {pin.depthSource && (

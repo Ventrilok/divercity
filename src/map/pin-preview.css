@@ -5,9 +5,9 @@
   left: 50%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
   box-sizing: border-box;
-  width: 310px;
+  width: 270px;
   padding: 14px;
   border-radius: var(--radius-card);
   background: var(--surface);
@@ -45,10 +45,33 @@
   bottom: auto;
 }
 
-/* The room of the cross that a press adds, so a long name breaks at the same place on both cards. */
-.pin-preview-head {
-  display: block;
-  padding-right: 52px;
+/* Smaller than the pressed card, which adds its cross and its icons. */
+.pin-marker-preview .pin-sheet-title {
+  display: flex;
+  flex-direction: column;
+}
+
+.pin-marker-preview .pin-summary-name {
+  font-size: 16px;
+}
+
+.pin-marker-preview .pin-sheet-head > .pin-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.pin-marker-preview .pin-sheet-head > .pin-badge svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pin-marker-preview .card-depth {
+  padding: 8px 12px;
+}
+
+.pin-marker-preview .card-depth .number {
+  font-size: 20px;
 }
 
 /* A touch screen has no hover: a tap only chooses the pin. */

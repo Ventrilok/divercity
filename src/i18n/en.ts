@@ -179,6 +179,7 @@ export const en: Texts<typeof fr> = {
     model: "read from the map",
     measured: "measured while diving",
   },
+  depthSourceWords: { model: "Estimated", measured: "Measured" },
   pinTypes: {
     wreck: "Wreck",
     structure: "Structure",

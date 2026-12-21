@@ -5,8 +5,10 @@ import "./sheet.css";
 import "./summary.css";
 
 type Props = {
+  /** Left of the type and the name: the pin's badge, the site's. */
+  badge: ReactNode;
   /** Above the name, such as a pin's type. */
-  kind: ReactNode;
+  kind: string;
   name: string;
   /** Under the name: a pin's site, a site's lake. */
   place: string | null;
@@ -15,12 +17,21 @@ type Props = {
   onClose: () => void;
   /** The whole sheet's row of icons. */
   actions: ReactNode;
-  /** The depth. */
+  /** The depth, and a share's outcome. */
   children: ReactNode;
 };
 
 /** The chosen pin or site in short, on the map: pressed, it opens the whole sheet. One card per pin or site. */
-export function SummaryCard({ kind, name, place, onOpen, onClose, actions, children }: Props) {
+export function SummaryCard({
+  badge,
+  kind,
+  name,
+  place,
+  onOpen,
+  onClose,
+  actions,
+  children,
+}: Props) {
   const opener = useRef<HTMLButtonElement>(null);
   const hintId = useId();
 
@@ -40,6 +51,7 @@ export function SummaryCard({ kind, name, place, onOpen, onClose, actions, child
   return (
     <article className="pin-summary">
       <div className="pin-sheet-head">
+        {badge}
         <div className="pin-sheet-title">
           <p className="pin-type">{kind}</p>
           <h3>

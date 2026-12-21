@@ -57,7 +57,10 @@ export function SiteSheet(props: SiteSheetProps) {
       <div className="pin-facts">
         <div className="pin-fact">
           <span className="pin-label">{text.sites.maxDepthLabel}</span>
-          <span className={deepest ? "pin-fact-depth number" : "pin-fact-none"}>
+          <span
+            className={deepest ? "pin-fact-depth number" : "pin-fact-none"}
+            data-source={deepest?.depthSource ?? undefined}
+          >
             {deepest ? depthText(deepest) : text.sites.noDepth}
           </span>
         </div>

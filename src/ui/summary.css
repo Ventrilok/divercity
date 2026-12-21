@@ -4,8 +4,8 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px;
+  gap: 12px;
+  padding: 16px;
   border-radius: 20px;
   background: var(--surface);
   color: var(--text);
@@ -63,10 +63,10 @@
 /* Two lines at most, so a long name leaves the map in sight; the sheet shows it whole. */
 .pin-summary-name {
   display: -webkit-box;
-  margin-top: 2px;
   overflow: hidden;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
+  line-height: 1.25;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -93,31 +93,89 @@
   font-weight: 600;
 }
 
+/* The share's outcome, under the depth box. */
 .pin-summary-depth {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The type's badge, larger and square, left of the type and the name on both cards. */
+.pin-summary .pin-sheet-head,
+.pin-marker-preview .pin-sheet-head {
+  align-items: center;
+  gap: 12px;
+}
+
+.pin-summary .pin-sheet-head > .pin-badge,
+.pin-marker-preview .pin-sheet-head > .pin-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+
+.pin-summary .pin-sheet-head > .pin-badge svg,
+.pin-marker-preview .pin-sheet-head > .pin-badge svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* A site's badge: the dot of its marker. */
+.site-badge {
+  background: var(--inverse);
+}
+
+.site-badge::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+}
+
+/* The site under a pin's name, the lake under a site's: small on the cards. */
+.pin-summary .pin-place,
+.pin-marker-preview .pin-place {
+  margin: 1px 0 0;
+  font-size: 12px;
+}
+
+/* Where the depth comes from on the left, the depth on the right. */
+.card-depth {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 4px 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: var(--radius-inner);
+  background: var(--surface-soft);
 }
 
-/* A share's outcome, under the depth. */
-.pin-summary-depth > p {
-  flex-basis: 100%;
-}
-
-.pin-summary-depth .number {
-  font-size: 22px;
+.card-depth .number {
+  margin-left: auto;
+  font-size: 24px;
   font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
-.pin-summary-depth [data-source],
-.pin-summary-depth .pin-summary-aside {
+.card-depth-source,
+.card-depth-none {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
 }
 
-.pin-summary-depth [data-source="measured"] {
+.card-depth-source .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.card-depth-source[data-source="measured"] {
   color: var(--success);
 }
 

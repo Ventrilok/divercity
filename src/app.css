@@ -35,6 +35,11 @@ body {
   font-family: var(--font-mono);
 }
 
+/* A depth read from the map is an estimate: greyed wherever it shows. */
+.number[data-source="model"] {
+  color: var(--text-muted);
+}
+
 .button-primary,
 .button-secondary,
 .button-danger {

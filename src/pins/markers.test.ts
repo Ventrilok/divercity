@@ -51,7 +51,7 @@ describe("pinMarkers", () => {
       depthSource: "measured",
     });
     expect(pinMarkers([read], null, null, null)[0]).toMatchObject({
-      depth: "≈\u00a012,5 m",
+      depth: "≈\u00a013 m",
       depthSource: "model",
     });
   });

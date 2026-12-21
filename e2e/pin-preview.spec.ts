@@ -47,10 +47,10 @@ test("previews a pin when the pointer rests on it or the keyboard reaches it", a
     await marker.hover();
     await expect(preview).toBeHidden();
     await expect(preview).toBeVisible({ timeout: 2_000 });
-    for (const text of [fr.pinTypes.wreck, name, "12,5", fr.depthSources.measured]) {
+    for (const text of [fr.pinTypes.wreck, name, "12,5", fr.depthSourceWords.measured]) {
       await expect(preview).toContainText(text);
     }
-    // Drawn as the short card a press opens: same box, same type, same name, same place, same depth.
+    // The short card a press opens says the same: same type, same name, same place, same depth and source, same colours.
     const look = (card: Locator) =>
       card.evaluate((element) => {
         const parts = [
@@ -64,8 +64,8 @@ test("previews a pin when the pointer rests on it or the keyboard reaches it", a
         const boxes = [element, ...parts.map((part) => element.querySelector(part))];
         return boxes.map((box) => {
           if (!box) return null;
-          const { fontSize, fontWeight, color, lineHeight } = getComputedStyle(box);
-          return { text: box.textContent, fontSize, fontWeight, color, lineHeight };
+          const { fontWeight, color } = getComputedStyle(box);
+          return { text: box.textContent, fontWeight, color };
         });
       });
     const hovered = await look(preview);
@@ -95,7 +95,8 @@ test("previews a pin when the pointer rests on it or the keyboard reaches it", a
     // The card's own text also holds its buttons' hint.
     expect(pressed.slice(1)).toEqual(hovered.slice(1));
     const pressedBox = await card.boundingBox();
-    expect(pressedBox?.width).toBe(hoveredBox?.width);
+    // Smaller under the pointer: the press adds room for its cross and its icons.
+    expect(hoveredBox?.width ?? 0).toBeLessThan(pressedBox?.width ?? 0);
     // The press adds the cross and the row of icons, which a card under the pointer has not.
     await expect(card.locator(".sheet-actions .icon-button")).toHaveCount(2);
     await expect(preview.locator(".icon-button")).toHaveCount(0);

@@ -1,4 +1,5 @@
 import { text } from "../i18n/text";
+import { CardDepth } from "../ui/CardDepth";
 import { depthText } from "../ui/depth-text";
 import { SummaryCard } from "../ui/SummaryCard";
 import { SiteActions } from "./SiteActions";
@@ -9,6 +10,7 @@ export function SiteSummary(props: SiteSheetProps & { onOpen: () => void }) {
   const { site, lakeName, deepest, pinCount, onOpen, onClose } = props;
   return (
     <SummaryCard
+      badge={<span className="pin-badge site-badge" aria-hidden="true" />}
       kind={text.sites.kind}
       name={site.name}
       place={lakeName}
@@ -16,11 +18,11 @@ export function SiteSummary(props: SiteSheetProps & { onOpen: () => void }) {
       onClose={onClose}
       actions={<SiteActions {...props} />}
     >
-      {deepest && <span className="number">{depthText(deepest)}</span>}
-      <span className="pin-summary-aside">
-        {pinCount > 0 && `${deepest ? text.sites.maxDepthAside : text.sites.noDepth} · `}
-        {text.sites.pinCount(pinCount)}
-      </span>
+      <CardDepth
+        depth={deepest ? depthText(deepest) : null}
+        source={deepest?.depthSource ?? null}
+        aside={`${deepest ? `${text.sites.maxDepthAside} · ` : ""}${text.sites.pinCount(pinCount)}`}
+      />
     </SummaryCard>
   );
 }

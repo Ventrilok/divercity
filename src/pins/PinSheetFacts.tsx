@@ -9,7 +9,10 @@ export function PinSheetFacts({ pin }: { pin: Pin }) {
     <div className="pin-facts">
       <div className="pin-fact">
         <span className="pin-label">{text.pins.depthLabel}</span>
-        <span className={pin.depthM === null ? "pin-fact-none" : "pin-fact-depth number"}>
+        <span
+          className={pin.depthM === null ? "pin-fact-none" : "pin-fact-depth number"}
+          data-source={pin.depthSource ?? undefined}
+        >
           {depthText(pin)}
         </span>
         {pin.depthM !== null && pin.depthSource && (
