@@ -21,7 +21,6 @@
   margin: 0;
 }
 
-/* A pill: the depth first and large, then where it is, greyed. */
 .depth-readout,
 .map-bar {
   border: 0;
@@ -29,23 +28,33 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
+/* A small dark label centred at the foot of the map, 64 px clear of both edges: the depth, then where it is. */
 .depth-readout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 12px;
+  left: 64px;
+  width: fit-content;
+  margin-inline: auto;
   padding: 8px 18px;
+  background: var(--label);
+  color: var(--on-label);
   font-size: 13px;
+  text-align: center;
   pointer-events: none;
 }
 
 .depth-readout-value {
-  font-size: 17px;
+  font-size: 22px;
   font-weight: 600;
 }
 
 .depth-readout-position {
-  color: var(--text-muted);
+  color: var(--on-label-muted);
+}
+
+/* A phone has no room for it beside an open sheet or form. */
+@media (max-width: 767px) {
+  .app-body:has(.pins-panel) .depth-readout {
+    display: none;
+  }
 }
 
 /* The measure's card holds the readout and the measure, which lose their own card. */
@@ -70,23 +79,34 @@
 
 /* From 1024 px the readout, then the measure, form a bar along the bottom of the map. */
 @media (min-width: 1024px) {
-  .depth-readout,
   .map-bar {
     right: 8px;
     max-width: none;
-  }
-
-  .map-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 18px;
   }
 
+  /* Beside the measure, the readout is on the bar's surface, on one line. */
   .map-bar > .depth-readout {
     display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+    margin: 0;
     padding-right: 18px;
     border-right: 1px solid var(--border);
+    color: inherit;
+    text-align: start;
+  }
+
+  .map-bar .depth-readout-value {
+    font-size: 17px;
+  }
+
+  .map-bar .depth-readout-position {
+    color: var(--text-muted);
   }
 
   /* The measure goes under the readout when the two do not fit side by side. */

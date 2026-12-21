@@ -32,6 +32,11 @@
   --inverse: #111111;
   --on-inverse: #ffffff;
 
+  /* added: the dark label of the depth under the pointer, the same in both themes */
+  --label: #171b1f;
+  --on-label: #ffffff;
+  --on-label-muted: #c9d2d8;
+
   /* Logo: added, read from the mockups */
   --logo-disc: #111111;
   --logo-wave: #9dc8de;
@@ -116,6 +121,10 @@
 
   --inverse: #ededed;
   --on-inverse: #111111;
+
+  --label: #171b1f;
+  --on-label: #ffffff;
+  --on-label-muted: #c9d2d8;
 
   --logo-disc: #2a2d31;
   --logo-wave: #9dc8de;

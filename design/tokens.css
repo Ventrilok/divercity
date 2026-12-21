@@ -32,6 +32,11 @@
   --inverse: #111111;
   --on-inverse: #FFFFFF;
 
+  /* added: the dark label of the depth under the pointer, the same in both themes */
+  --label: #171B1F;
+  --on-label: #FFFFFF;
+  --on-label-muted: #C9D2D8;
+
   /* États */
   --success: #2E7D4F;  --success-soft: #E6F4EC; --success-on-soft: #174D2E;
   --danger:  #B03024;  --danger-soft:  #FBE9E7; --danger-on-soft:  #7A2318;
@@ -90,6 +95,10 @@
 
   --inverse: #EDEDED;
   --on-inverse: #111111;
+
+  --label: #171B1F;
+  --on-label: #FFFFFF;
+  --on-label-muted: #C9D2D8;
 
   --success: #5FD08E;  --success-soft: #173A2A; --success-on-soft: #8FE3B0;
   --danger:  #F2766A;  --danger-soft:  #3D1C19; --danger-on-soft:  #F5A59C;
