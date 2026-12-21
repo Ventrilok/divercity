@@ -23,7 +23,8 @@ const NO_PINS: readonly Pin[] = [];
  */
 function followOf(board: PinsBoard, panel: SitePanel): MapFollow | null {
   const pin = board.placing && board.place;
-  if (pin) return { mark: "pin", onMove: pin };
+  // A pin that exists is moved: where it stood stays marked.
+  if (pin) return { mark: "pin", onMove: pin, origin: board.panel.form?.editor.base?.point };
   const { onFollow, site, state } = panel;
   if (!onFollow) return null;
   const from = state.form?.isNew ? undefined : site?.entry;
