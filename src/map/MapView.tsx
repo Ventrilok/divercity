@@ -127,7 +127,7 @@ export function MapView(props: MapViewProps) {
       <MapOverlays
         layer={layer}
         onLayerChange={setLayer}
-        mark={follow?.mark ?? null}
+        follow={follow}
         measure={measure}
         onMeasureStart={onMeasureStart}
         addButton={props.addButton}
