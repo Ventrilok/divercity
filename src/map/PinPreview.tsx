@@ -1,6 +1,7 @@
-import type { text } from "../i18n/text";
+import { text } from "../i18n/text";
 import { PIN_ICON_COLOR, PIN_ICON_PATHS, type PinIcon } from "../lib/pin-look";
 import { CardDepth } from "../ui/CardDepth";
+import { IconButton } from "../ui/IconButton";
 import "../ui/sheet.css";
 import "../ui/summary.css";
 import "./pin-preview.css";
@@ -13,16 +14,20 @@ type Props = {
   place: string | null;
   depth: string | null;
   depthSource: keyof typeof text.depthSources | null;
+  note: string;
+  onMeasure: () => void;
+  onShare: () => void;
 };
 
 /**
- * The card above a pin under the pointer or the keyboard: the pin's short card without its cross and its icons, smaller,
- * and drawn by the same rules (`ui/summary.css`).
+ * The pin's card, above it under the pointer or the keyboard: its type, name, site, depth, the start of its
+ * description, and two icons. A press elsewhere on the card reaches the marker, which opens the whole sheet.
  */
-export function PinPreview({ color, icon, name, kind, place, depth, depthSource }: Props) {
+export function PinPreview({ color, icon, name, kind, place, depth, depthSource, ...rest }: Props) {
+  const { note, onMeasure, onShare } = rest;
   return (
-    <span className="pin-marker-preview" aria-hidden="true">
-      <span className="pin-sheet-head">
+    <span className="pin-marker-preview">
+      <span className="pin-sheet-head" aria-hidden="true">
         <span className="pin-badge" style={{ background: color }}>
           <svg viewBox="0 0 12 12" width="14" height="14">
             <path d={PIN_ICON_PATHS[icon]} style={{ fill: PIN_ICON_COLOR }} fillRule="evenodd" />
@@ -34,7 +39,18 @@ export function PinPreview({ color, icon, name, kind, place, depth, depthSource 
           {place && <span className="pin-place">{place}</span>}
         </span>
       </span>
-      <CardDepth depth={depth} source={depthSource} />
+      <span aria-hidden="true">
+        <CardDepth depth={depth} source={depthSource} />
+      </span>
+      {note && (
+        <span className="card-note" aria-hidden="true">
+          {note}
+        </span>
+      )}
+      <span className="pin-preview-actions">
+        <IconButton icon="ruler" name={text.mapMenu.measureFrom} onPress={onMeasure} />
+        <IconButton icon="link" name={text.share.button} onPress={onShare} />
+      </span>
     </span>
   );
 }

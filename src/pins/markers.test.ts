@@ -30,6 +30,7 @@ describe("pinMarkers", () => {
         kind: "Épave",
         depth: null,
         depthSource: null,
+        note: "",
         selected: false,
       },
     ]);

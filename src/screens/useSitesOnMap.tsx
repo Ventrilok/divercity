@@ -82,7 +82,10 @@ function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView, wide: bo
         onSelect={(id: string) => {
           if (formOpen || board.panel.form) return board.askToFinish();
           const site = panel.sites.find((candidate) => candidate.id === id);
-          if (site) view.choose(site);
+          if (!site) return;
+          view.choose(site);
+          // Beside the map, a site chosen opens its whole sheet at once.
+          if (wide) panel.toggle();
         }}
       />
     ),
@@ -100,7 +103,8 @@ function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView, wide: bo
     onMarkerSelect: (id: string) => {
       if (formOpen) return board.askToFinish();
       panel.close();
-      board.selectMarker(id);
+      // Beside the map, a pin chosen opens its whole sheet at once; below it, its card shows first.
+      board.selectMarker(id, { open: wide });
     },
   };
 }

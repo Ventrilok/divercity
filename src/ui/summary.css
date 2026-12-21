@@ -211,3 +211,15 @@
     margin: 0;
   }
 }
+
+/* The start of the pin's description, on its card: two lines at most. */
+.card-note {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.35;
+}

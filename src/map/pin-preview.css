@@ -1,3 +1,9 @@
+/* The drop and its card: the card is placed from the drop's box. */
+.pin-marker-wrap {
+  position: relative;
+  display: block;
+}
+
 /* The pin's short card above the drop, its arrow on the drop. Never in the way of the pointer or of a click. */
 .pin-marker-preview {
   position: absolute;
@@ -18,8 +24,31 @@
   text-align: left;
   white-space: normal;
   transform: translateX(calc(-50% + var(--preview-shift, 0px)));
-  pointer-events: none;
+  cursor: pointer;
   visibility: hidden;
+  /* Lets the pointer cross from the drop to the card before it goes. */
+  transition: visibility 0s 0.4s;
+}
+
+/* The gap between the drop and the card belongs to the card, so the pointer crossing it keeps it. */
+.pin-marker-preview::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 12px;
+}
+
+.pin-marker-preview[data-below="true"]::before {
+  top: auto;
+  bottom: 100%;
+}
+
+.pin-preview-actions {
+  display: flex;
+  justify-content: space-around;
+  cursor: auto;
 }
 
 /* The arrow: a square turned a quarter, half of it out of the card. */
@@ -76,24 +105,26 @@
 
 /* A touch screen has no hover: a tap only chooses the pin. */
 @media (hover: hover) {
-  .pin-marker:hover .pin-marker-preview {
+  .pin-marker-wrap:hover .pin-marker-preview {
     visibility: visible;
-    transition: visibility 0s 1s;
+    transition: visibility 0s 0.3s;
   }
 }
 
-.pin-marker:focus-visible .pin-marker-preview {
+.pin-marker-wrap:has(> .pin-marker:focus-visible) .pin-marker-preview,
+.pin-marker-preview:focus-within {
   visibility: visible;
+  transition: none;
 }
 
-/* The pin under the pointer or the keyboard comes above its neighbours, so none covers its preview. Over the inline
+/* The pin under the pointer or the keyboard comes above its neighbours, so none covers its card. Over the inline
    z-index the markers carry. */
-.maplibregl-marker:has(> .pin-marker:hover),
-.maplibregl-marker:has(> .pin-marker:focus-visible) {
+.maplibregl-marker:has(> .pin-marker-wrap:hover),
+.maplibregl-marker:has(> .pin-marker-wrap:focus-within) {
   z-index: 2 !important;
 }
 
-/* The chosen pin's card is open and says more. */
-.pin-marker[data-selected="true"] .pin-marker-preview {
+/* The chosen pin's whole sheet is open beside the map. */
+.pin-marker[data-selected="true"] + .pin-marker-preview {
   display: none;
 }

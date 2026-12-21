@@ -100,7 +100,7 @@ export function MapView(props: MapViewProps) {
   const { singles, namesShown, ...pins } = usePinGroups(mapRef, markers, startZoom);
   useEffect(() => registerLakes(props.lakes, window.location.origin), [props.lakes]);
   const wired = useMapWiring(mapRef, props, layer, ready);
-  const { measure, reading, readAt, pointMenu, onSelect, onClick } = wired;
+  const { measure, reading, readAt, pointMenu, markerActions, onClick } = wired;
   const { menu } = pointMenu;
   const placing = follow !== null;
 
@@ -120,7 +120,7 @@ export function MapView(props: MapViewProps) {
     >
       <MapControls />
       {props.siteMarkers(pins.counts)}
-      <MapMarkers markers={singles} onSelect={onSelect} namesShown={namesShown} inert={placing} />
+      <MapMarkers markers={singles} namesShown={namesShown} {...markerActions} />
       <GroupMarkers groups={pins.groups} inert={placing} />
       {menu.point && <MenuPoint point={menu.point} />}
       {props.card && !placing && <AnchoredCard key={props.card.id} card={props.card} />}

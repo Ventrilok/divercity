@@ -41,7 +41,6 @@ export function useMapWiring(
   ready: boolean,
 ) {
   const { markers, focus, follow, shown, onMarkerSelect, onMapTap } = wiring;
-  const { onPlaceStart, onMeasureStart, pinMenu, onPinShare } = wiring;
   const placing = follow !== null;
   const measure = useMeasure(placing || focus);
   useEscape(measure.active ? measure.finish : wiring.onEscape);
@@ -53,16 +52,7 @@ export function useMapWiring(
   const marker = placing ? null : (shown?.marker ?? null);
   useMapFocus(mapRef, focus, { ready, footCard, marker }, wiring.onFocused);
   const pressable = !placing && !measure.active;
-  const pointMenu = usePointMenu(mapRef, {
-    pressable,
-    markers,
-    layer,
-    measure,
-    onMeasureStart,
-    onPlaceStart,
-    pinMenu,
-    onPinShare,
-  });
+  const pointMenu = usePointMenu(mapRef, { ...wiring, pressable, layer, measure });
   const { measureFrom, onMeasuredFrom } = wiring;
   useEffect(() => {
     if (!measureFrom) return;
@@ -81,5 +71,8 @@ export function useMapWiring(
     pointMenu.clearShare();
     mapClick(event);
   };
-  return { measure, reading, readAt, pointMenu, onSelect, onClick };
+  // What a pin's marker and its card do.
+  const onMeasure = pointMenu.measureFrom;
+  const markerActions = { onSelect, inert: placing, onMeasure, onShare: wiring.onPinShare };
+  return { measure, reading, readAt, pointMenu, markerActions, onClick };
 }

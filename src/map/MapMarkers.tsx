@@ -1,5 +1,6 @@
 import { Marker } from "react-map-gl/maplibre";
 import { text } from "../i18n/text";
+import type { Wgs84 } from "../lib/coords";
 import type { PinIcon } from "../lib/pin-look";
 import { placePreview } from "./place-preview";
 import { PinPreview } from "./PinPreview";
@@ -18,6 +19,7 @@ export type MapMarker = {
   /** The name of the pin's site; `null` until the sites are read. */
   place: string | null;
   depthSource: keyof typeof text.depthSources | null;
+  note: string;
   selected: boolean;
 };
 
@@ -27,9 +29,15 @@ type MapMarkersProps = {
   namesShown: boolean;
   /** While a point follows the map: the markers stay in sight, but the keyboard passes them by. */
   inert: boolean;
+  /** The card's two icons. */
+  onMeasure: (point: Wgs84) => void;
+  onShare: (id: string) => void;
 };
 
-export function MapMarkers({ markers, onSelect, namesShown, inert }: MapMarkersProps) {
+const onCardIcons = (target: EventTarget | null) =>
+  target instanceof Element && target.closest(".pin-preview-actions") !== null;
+
+export function MapMarkers({ markers, onSelect, namesShown, inert, ...card }: MapMarkersProps) {
   return markers.map(({ id, point, color, icon, name, label, selected, ...preview }) => (
     <Marker
       key={id}
@@ -41,29 +49,39 @@ export function MapMarkers({ markers, onSelect, namesShown, inert }: MapMarkersP
       onClick={(event) => {
         // The click must not reach the map, which would read the depth there.
         event.originalEvent.stopPropagation();
-        onSelect(id);
+        // The card's icons do their own thing; a press elsewhere on the card or on the drop opens the pin.
+        if (!onCardIcons(event.originalEvent.target)) onSelect(id);
       }}
     >
-      <button
-        type="button"
-        className="pin-marker"
-        inert={inert}
-        aria-label={label}
-        // A screen reader hears the depth too, which the preview shows.
-        aria-describedby={`pin-depth-${id}`}
-        data-selected={selected}
-        // A press on the marker asks for the menu of its pin rather than of the map under it.
-        data-pin-id={id}
-        onPointerEnter={placePreview}
-        onFocus={placePreview}
-      >
-        <PinShape color={color} icon={icon} selected={selected} />
-        {(selected || namesShown) && <span className="pin-marker-name">{name}</span>}
-        <span id={`pin-depth-${id}`} className="visually-hidden">
-          {preview.kind} · {preview.depth ?? text.pins.noDepth}
-        </span>
-        <PinPreview color={color} icon={icon} name={name} {...preview} />
-      </button>
+      <span className="pin-marker-wrap" onPointerEnter={placePreview} onFocus={placePreview}>
+        <button
+          type="button"
+          className="pin-marker"
+          inert={inert}
+          aria-label={label}
+          // A screen reader hears the depth too, which the card shows.
+          aria-describedby={`pin-depth-${id}`}
+          data-selected={selected}
+          // A press on the marker asks for the menu of its pin rather than of the map under it.
+          data-pin-id={id}
+        >
+          <PinShape color={color} icon={icon} selected={selected} />
+          {(selected || namesShown) && <span className="pin-marker-name">{name}</span>}
+          <span id={`pin-depth-${id}`} className="visually-hidden">
+            {preview.kind} · {preview.depth ?? text.pins.noDepth}
+          </span>
+        </button>
+        {!inert && (
+          <PinPreview
+            color={color}
+            icon={icon}
+            name={name}
+            {...preview}
+            onMeasure={() => card.onMeasure(point)}
+            onShare={() => card.onShare(id)}
+          />
+        )}
+      </span>
     </Marker>
   ));
 }
