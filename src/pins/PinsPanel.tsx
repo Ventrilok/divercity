@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { text } from "../i18n/text";
 import { PinEditor, type PinEditorProps } from "./PinEditor";
 import { PinSheet, type PinSheetProps } from "./PinSheet";
+import { useClosingPanel } from "./useClosingPanel";
 import "./pins.css";
 
 export type PinsPanelProps = {
@@ -33,26 +34,22 @@ type Props = PinsPanelProps & { other: PanelContent | null };
  * a handle that names it, a sheet to its short card.
  */
 export function PinsPanel({ other, ...pins }: Props) {
-  if (other) {
-    return (
-      <PanelFrame
-        title={other.title}
-        label={other.label}
-        open={other.open}
-        onToggle={other.onToggle}
-      >
-        {other.content}
-      </PanelFrame>
-    );
-  }
+  const { shown, closing } = useClosingPanel(frameOf(other, pins));
+  if (!shown) return null;
+  return <PanelFrame {...shown} closing={closing} />;
+}
+
+function frameOf(other: PanelContent | null, pins: PinsPanelProps): FrameProps | null {
+  if (other) return { ...other, children: other.content };
   const { sheet, form } = pins;
   if (!form && !sheet) return null;
   const title = form ? editorTitle(form) : (sheet?.pin.name ?? "");
-  return (
-    <PanelFrame title={title} label={text.pins.title} open={pins.open} onToggle={pins.onToggle}>
-      {form ? <PinEditor {...form} /> : sheet && <PinSheet key={sheet.pin.id} {...sheet} />}
-    </PanelFrame>
+  const children = form ? (
+    <PinEditor {...form} />
+  ) : (
+    sheet && <PinSheet key={sheet.pin.id} {...sheet} />
   );
+  return { title, label: text.pins.title, open: pins.open, onToggle: pins.onToggle, children };
 }
 
 type FrameProps = {
@@ -63,9 +60,23 @@ type FrameProps = {
   children: ReactNode;
 };
 
-function PanelFrame({ title, label, open, onToggle, children }: FrameProps) {
+/** While it slides shut, the panel is out of the keyboard's way. */
+function PanelFrame({
+  title,
+  label,
+  open,
+  onToggle,
+  children,
+  closing,
+}: FrameProps & { closing: boolean }) {
   return (
-    <aside className="pins-panel" aria-label={label} data-open={open}>
+    <aside
+      className="pins-panel"
+      aria-label={label}
+      data-open={open}
+      data-closing={closing}
+      inert={closing}
+    >
       <button
         type="button"
         className="pins-toggle"
