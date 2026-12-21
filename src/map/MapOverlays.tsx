@@ -18,8 +18,8 @@ import type { useMeasure } from "./useMeasure";
 type Props = {
   layer: MapLayer;
   onLayerChange: (layer: MapLayer) => void;
-  /** The mark fixed at the centre while a point follows the map. */
-  mark: MapFollow["mark"] | null;
+  /** While a point follows the map: the mark fixed at the centre, and where a moved pin stood. */
+  follow: MapFollow | null;
   measure: ReturnType<typeof useMeasure>;
   reading: Reading | null;
   onMeasureStart: () => void;
@@ -36,7 +36,7 @@ type Props = {
 export function MapOverlays({
   layer,
   onLayerChange,
-  mark,
+  follow,
   measure,
   reading,
   onMeasureStart,
@@ -51,7 +51,7 @@ export function MapOverlays({
       <TapMarker reading={reading} />
       <MapTopLeft filters={filters} layer={layer} onLayerChange={onLayerChange} />
       {/* While a point follows, a phone's map is short under the open form: fewer tools keep the credit clear. */}
-      {!mark && (
+      {!follow && (
         <>
           <LayersButton />
           <MeasureTool measure={measure} onMeasureStart={onMeasureStart} />
@@ -59,10 +59,10 @@ export function MapOverlays({
       )}
       {addButton && <MapControlSlot>{addButton}</MapControlSlot>}
       <PlaceShareStatus status={shareStatus} />
-      {!mark && !measure.active && !shareStatus && (
+      {!follow && !measure.active && !shareStatus && (
         <MapFoot notice={notice} card={footCard} reading={reading} />
       )}
-      {mark && <CentreMark mark={mark} />}
+      {follow && <CentreMark follow={follow} />}
       {measure.active && measure.points && <MeasureLine points={measure.points} />}
       {measure.active && (
         <MeasureBar
