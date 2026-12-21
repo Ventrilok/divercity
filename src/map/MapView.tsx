@@ -61,7 +61,7 @@ type MapViewProps = {
   notice: ReactNode;
   /** A card at the foot of the map, in place of the depth; it gives way to a notice, a measure and a moving point. */
   footCard: ReactNode;
-  /** A card held at its point, such as the chosen pin's sheet; it gives way while a point follows the map. */
+  /** A card held at its point, such as the chosen pin's short card; it gives way while a point follows the map. */
   card: MapCard | null;
   /** The view a link named, or `null` for the default view of the site. */
   initialCamera: MapCamera | null;

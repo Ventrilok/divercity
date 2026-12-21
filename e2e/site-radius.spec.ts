@@ -156,20 +156,19 @@ test("says while a site's entry moves how many pins it would leave beyond 1 km, 
     await page.goto(viewLink(view));
     await expectReadyAsDiver(page);
     await page.locator(".map-area").getByRole("button", { name: site, exact: true }).click();
-    if (size === "phone") {
-      await page.locator(".site-summary").getByRole("button", { name: fr.pins.openSheet }).click();
-    }
+    await showWholeSheet(page, site);
     const sheet = page.locator(".site-sheet");
     await expect(sheet.getByRole("heading", { level: 3, name: site })).toBeFocused();
     await sheet.getByRole("button", { name: fr.pins.edit }).click();
     const form = page.locator(".site-form");
     await form.getByRole("button", { name: fr.editor.move }).click();
-    // Lifted above its card when chosen, the entry first slides back under the ring.
+    // The map brings the entry under the ring.
     await expect.poll(() => distanceM(addressCentre(page), spot)).toBeLessThanOrEqual(2);
-    // A tap 200 m north: the pin would lie 1.1 km from the new entry, which the form says as the map moves.
+    // A tap 130 m north, below the views on a tablet's short map: the pin would lie 1,030 m from the new entry, which
+    // the form says as the map moves.
     const message = form.getByText(fr.sites.stranded(1));
-    await tapInView(page, north(spot, 200), view);
-    await expect.poll(() => distanceM(addressCentre(page), north(spot, 200))).toBeLessThan(3);
+    await tapInView(page, north(spot, 130), view);
+    await expect.poll(() => distanceM(addressCentre(page), north(spot, 130))).toBeLessThan(3);
     await expect(message).toBeVisible();
     // « Enregistrer » sends nothing: the form stays and the entry has not moved.
     await form.getByRole("button", { name: fr.sites.save }).click();
@@ -186,7 +185,7 @@ test("says while a site's entry moves how many pins it would leave beyond 1 km, 
     // Back beside where it was (the site's marker still stands on the saved entry), the entry keeps every pin within
     // 1 km: the message goes.
     const back = { e: spot.e - 100, n: spot.n };
-    await tapInView(page, back, viewAt(north(spot, 200), 15));
+    await tapInView(page, back, viewAt(north(spot, 130), 15));
     await expect.poll(() => distanceM(addressCentre(page), back)).toBeLessThan(5);
     await expect(message).toHaveCount(0);
   } finally {

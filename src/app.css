@@ -110,10 +110,9 @@ body {
   container: map / inline-size;
 }
 
-@media (min-width: 600px) {
-  .app-body {
-    flex-direction: row;
-  }
+/* The panel beside the map, rather than below it. */
+.app-body[data-panel="beside"] {
+  flex-direction: row;
 }
 
 @media (min-width: 768px) {

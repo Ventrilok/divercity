@@ -128,7 +128,7 @@ test("opens only the pin menu on a pin", async ({ browser, testSites, testPins }
     await expect(page.getByRole("menu")).toHaveCount(1);
     await expect(page.locator(".menu-point")).toHaveCount(0);
     // Opening the menu changes nothing else: the end of a long press is not a tap on the pin.
-    await expect(page.locator(".pin-sheet")).toHaveCount(0);
+    await expect(chosenPinOf(page)).toHaveCount(0);
     expect(await prevented).toBe(true);
   } finally {
     await diver.close();
@@ -212,7 +212,7 @@ test("measures from the pin sheet", async ({ browser, page, testSites, testPins 
     await expect(measure).toBeHidden();
 
     // The pin of the address is flown to, and a tap on the way there may only stop the flight. The address tells of its
-    // end, not where: from 768 px the pin stands above the middle when its sheet was there first.
+    // end.
     await expect(page).toHaveURL(/lat=/);
     await stillCentre(page);
     // Beside the pin, where nothing covers the map any more.
@@ -294,6 +294,7 @@ test("announces the copy of a pin's link from its sheet", async ({
   const { diver, page, name } = opened;
   try {
     await markerOf(page, name).click();
+    await showWholeSheet(page, name);
     // The live region is there, empty, before the copy: one that appears with its text is not read out.
     const status = page.locator(".app-body > [role='status']");
     await expect(status).toHaveText("");
@@ -312,7 +313,7 @@ test("announces a pin shared from its menu", async ({ browser, testSites, testPi
   try {
     // No sheet is open yet, and the panel's live region is already there, empty. It stays above the sheet the
     // menu opens, so the answer that follows is read out: a region that appears with its text is not.
-    await expect(page.locator(".pin-sheet")).toHaveCount(0);
+    await expect(chosenPinOf(page)).toHaveCount(0);
     const status = page.locator(".app-body > [role='status']");
     await expect(status).toHaveText("");
     const menu = await openPinMenu(page, name);

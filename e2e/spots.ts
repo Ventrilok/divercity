@@ -61,8 +61,8 @@ export const SPOTS = {
     desktop: { e: 2_556_440, n: 1_200_100 },
   },
   // 400 m south of the pin; on a phone 300 m west and 90 m south, as the open sheet leaves a short map whose
-  // top and bottom the view buttons and the depth card cover; on a desktop up and to the right, as the pin's card
-  // hangs under it.
+  // top and bottom the view buttons and the depth card cover; on a desktop up and to the right, beside
+  // the pin's card, which stands above it.
   deselectBare: {
     phone: { e: 2_556_900, n: 1_200_510 },
     tablet: { e: 2_556_650, n: 1_199_550 },

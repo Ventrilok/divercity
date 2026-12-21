@@ -133,9 +133,14 @@ test("offers the depth's source as one choice of two buttons", async ({ browser 
     await expect(measured).toBeChecked();
     await expect(measured).toBeFocused();
 
-    // Too narrow for both texts on one line.
+    // On the narrowest phone both buttons stay whole inside the form, side by side or one above the other.
     await page.setViewportSize(SMALLEST);
-    expect((await boxOf(measured)).bottom).toBeLessThanOrEqual((await boxOf(model)).y + 1);
+    const choices = page.locator(".pin-source-choices");
+    await expect(async () => {
+      const [outer, a, b] = [await boxOf(choices), await boxOf(measured), await boxOf(model)];
+      for (const button of [a, b]) expect(button.right).toBeLessThanOrEqual(outer.right + 1);
+      expect(a.right <= b.x + 1 || a.bottom <= b.y + 1).toBe(true);
+    }).toPass();
   } finally {
     await diver.close();
   }

@@ -10,6 +10,7 @@ import {
   draftChanged,
   entryFollowed,
   fieldsOf,
+  fold,
   openSite,
   startEdit,
   startMove,
@@ -30,7 +31,7 @@ const site: Site = {
   authorName: "Marine",
 };
 const point = { lat: 46.95, lon: 6.87 };
-const open = openSite(CLOSED, "s1");
+const open = openSite(CLOSED, "s1", true);
 const editing = startEdit(open, site);
 const moving = startMove(editing);
 const creating = startNew(open);
@@ -41,6 +42,7 @@ describe("startNew", () => {
       draft: { name: "", description: "", entry: null },
       isNew: true,
       following: true,
+      fromSheet: true,
     });
     expect(cancelForm(entryFollowed(creating, point))).toEqual(open);
   });
@@ -56,6 +58,7 @@ describe("startEdit", () => {
       draft: { name: "Vaumarcus", description: "Entrée au port.", entry: site.entry },
       isNew: false,
       following: false,
+      fromSheet: true,
     });
     expect(entryFollowed(editing, point)).toBe(editing);
   });
@@ -63,6 +66,15 @@ describe("startEdit", () => {
   it("gives the sheet back on « Annuler », with the typed changes gone", () => {
     const typed = draftChanged(editing, { name: "Autre", description: "", entry: site.entry });
     expect(cancelForm(typed)).toEqual(open);
+  });
+
+  it("unfolds the panel, and gives the short card back on « Annuler » when that showed before", () => {
+    const card = openSite(CLOSED, "s1", false);
+    const fromCard = startEdit(card, site);
+    expect(fromCard.open).toBe(true);
+    expect(cancelForm(fromCard)).toEqual(card);
+    expect(cancelForm(fold(fromCard))).toEqual(card);
+    expect(cancelForm(fold(editing))).toEqual(open);
   });
 });
 
@@ -82,6 +94,7 @@ describe("startMove", () => {
       draft: { name: "Autre", description: "", entry: site.entry },
       isNew: false,
       following: false,
+      fromSheet: true,
     });
   });
 
@@ -103,7 +116,13 @@ describe("startMove", () => {
 describe("writeEnded", () => {
   it("shows the saved site's sheet", () => {
     const saved = writeEnded(writeStarted(creating), { status: "saved", row: { id: "s2" } });
-    expect(saved).toEqual({ ...CLOSED, openId: "s2" });
+    expect(saved).toEqual({ ...CLOSED, openId: "s2", open: true });
+  });
+
+  it("shows the whole sheet, also after a form opened from the short card", () => {
+    const fromCard = startEdit(openSite(CLOSED, "s1", false), site);
+    const saved = writeEnded(writeStarted(fromCard), { status: "saved", row: { id: "s1" } });
+    expect(saved.open).toBe(true);
   });
 
   it("keeps the form and tells why when the save fails", () => {
@@ -139,7 +158,7 @@ describe("closeSite and openSite", () => {
   it("close the sheet but leave an open form alone", () => {
     expect(closeSite(open)).toEqual(CLOSED);
     expect(closeSite(editing)).toBe(editing);
-    expect(openSite(creating, "s3")).toBe(creating);
+    expect(openSite(creating, "s3", true)).toBe(creating);
   });
 });
 

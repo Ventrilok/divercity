@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
+import { conflicted, conflictReloaded } from "./conflict-state";
 import { draftFromPin } from "./draft";
 import {
   INITIAL_PANEL,
   cancelEditor,
-  conflicted,
-  conflictReloaded,
   editDraft,
   openEditor,
   saveFailed,

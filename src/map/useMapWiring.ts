@@ -2,7 +2,6 @@ import { useEffect, type ReactNode, type RefObject } from "react";
 import type { MapMouseEvent, MapRef } from "react-map-gl/maplibre";
 import type { Wgs84 } from "../lib/coords";
 import type { MapLayer } from "../lib/map-link";
-import type { MapCard } from "./AnchoredCard";
 import type { MapMarker } from "./MapMarkers";
 import { useCentreReading, type MapFollow } from "./useCentreReading";
 import { useDepthReading } from "./useDepthReading";
@@ -26,7 +25,6 @@ type Wiring = {
   onMeasuredFrom: () => void;
   pinMenu: PinMenu | null;
   onPinShare: (id: string) => void;
-  card: MapCard | null;
   footCard: ReactNode;
 };
 
@@ -44,9 +42,8 @@ export function useMapWiring(
   const measure = useMeasure(placing);
   const { reading, readAt } = useDepthReading(placing || measure.active);
   useCentreReading(mapRef, follow, ready);
-  const roomBelow = wiring.card !== null && !placing;
   const footCard = Boolean(wiring.footCard);
-  useMapFocus(mapRef, focus, { ready, roomBelow, footCard }, wiring.onFocused);
+  useMapFocus(mapRef, focus, { ready, footCard }, wiring.onFocused);
   // The map goes to a chosen pin or site: a measure under way ends.
   useEffect(() => {
     if (focus) measure.finish();

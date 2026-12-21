@@ -11,11 +11,15 @@ export type SiteForm = {
   isNew: boolean;
   /** The entry follows the map, under the mark at its centre. */
   following: boolean;
+  /** The site's whole sheet showed before the form, not its short card: « Annuler » gives back the one that did. */
+  fromSheet: boolean;
 };
 
 export type SitePanelState = {
   /** The site whose sheet shows, or whose form is open. */
   openId: string | null;
+  /** Unfolded: the panel holds the whole sheet; folded, the map shows the site's short card. */
+  open: boolean;
   form: SiteForm | null;
   /** « Supprimer » was chosen: the sheet asks first. */
   confirming: boolean;
@@ -26,6 +30,7 @@ export type SitePanelState = {
 
 export const CLOSED: SitePanelState = {
   openId: null,
+  open: false,
   form: null,
   confirming: false,
   busy: false,
@@ -33,8 +38,8 @@ export const CLOSED: SitePanelState = {
 };
 
 /** A form in progress is never replaced by a sheet. */
-export function openSite(state: SitePanelState, id: string): SitePanelState {
-  return state.form ? state : { ...CLOSED, openId: id };
+export function openSite(state: SitePanelState, id: string, open: boolean): SitePanelState {
+  return state.form ? state : { ...CLOSED, openId: id, open };
 }
 
 /** The sheet closes; a form in progress stays. */
@@ -47,7 +52,8 @@ export function startNew(state: SitePanelState): SitePanelState {
   const draft = { name: "", description: "", entry: null };
   return {
     ...state,
-    form: { draft, isNew: true, following: true },
+    open: true,
+    form: { draft, isNew: true, following: true, fromSheet: state.open },
     confirming: false,
     failure: null,
   };
@@ -58,7 +64,8 @@ export function startEdit(state: SitePanelState, site: Site): SitePanelState {
   const draft = { name: site.name, description: site.description, entry: site.entry };
   return {
     ...state,
-    form: { draft, isNew: false, following: false },
+    open: true,
+    form: { draft, isNew: false, following: false, fromSheet: state.open },
     confirming: false,
     failure: null,
   };
@@ -97,9 +104,18 @@ export function draftChanged(state: SitePanelState, draft: SiteDraft): SitePanel
   return { ...withForm(state, (form) => ({ ...form, draft })), failure: null };
 }
 
-/** « Annuler »: the open site's sheet again, or what showed before a new site. */
+/** « Annuler »: the open site's sheet or short card again, or what showed before a new site. */
 export function cancelForm(state: SitePanelState): SitePanelState {
-  return { ...state, form: null, failure: null };
+  return { ...state, open: state.form?.fromSheet ?? state.open, form: null, failure: null };
+}
+
+/** Unfolded, the panel holds the whole sheet or the form; folded, the map shows the site's short card. */
+export function toggleFold(state: SitePanelState): SitePanelState {
+  return { ...state, open: !state.open };
+}
+
+export function fold(state: SitePanelState): SitePanelState {
+  return { ...state, open: false };
 }
 
 export function askRemove(state: SitePanelState): SitePanelState {
@@ -116,7 +132,7 @@ export function writeStarted(state: SitePanelState): SitePanelState {
 
 /** Saved, the site's sheet shows; a failure keeps the form or the question as it was, so the diver can try again. */
 export function writeEnded(state: SitePanelState, result: WriteResult): SitePanelState {
-  if (result.status === "saved") return { ...CLOSED, openId: result.row.id };
+  if (result.status === "saved") return { ...CLOSED, openId: result.row.id, open: true };
   return { ...state, busy: false, failure: result };
 }
 

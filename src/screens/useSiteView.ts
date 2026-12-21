@@ -11,8 +11,8 @@ import type { MapFocus } from "../map/useMapFocus";
 import type { PinsBoard } from "../pins/usePinsPanel";
 import type { SitePanel } from "../sites/useSitePanel";
 
-/** What showed when « Un site » was chosen, for « Annuler »: a pin's sheet, and the fold of a site's. */
-type Before = { pin: Pin | null; folded: boolean };
+/** The pin that showed when « Un site » was chosen, for « Annuler »: its whole sheet if `open`, else its short card. */
+type Before = { pin: Pin; open: boolean };
 
 const centreOf = ({ west, south, east, north }: Bounds): Wgs84 => ({
   lat: (south + north) / 2,
@@ -20,34 +20,30 @@ const centreOf = ({ west, south, east, north }: Bounds): Wgs84 => ({
 });
 
 /**
- * Around a site's sheet and form, as around a pin's: the map comes to the chosen site, the panel folds or unfolds as
- * for a pin, and « Annuler » on a new site brings back the sheet that showed before.
+ * Around a site's sheet and form, as around a pin's: the map comes to the chosen site, and « Annuler » on a new site
+ * brings back the pin that showed before.
  */
 export function useSiteView(board: PinsBoard, panel: SitePanel) {
   const [focus, setFocus] = useState<MapFocus | null>(null);
-  const [folded, setFolded] = useState(false);
-  const [before, setBefore] = useState<Before>({ pin: null, folded: false });
+  const [before, setBefore] = useState<Before | null>(null);
   const [takeAddFocus, setAddFocus] = useState(false);
   const moveTo = (request: Omit<MapFocus, "key">) =>
     setFocus((current) => ({ ...request, key: (current?.key ?? 0) + 1 }));
-  // Unfolded on a sheet, a pin's or a site's, the panel shows the new one; otherwise it folds, as for a pin.
-  const sheetUnfolded =
-    (board.panel.open && board.panel.sheet !== null) ||
-    (panel.site !== null && panel.state.form === null && !folded);
+  // A site's whole sheet shows: the next one chosen, a pin's or a site's, takes its place in the panel.
+  const unfolded = panel.site !== null && panel.state.form === null && panel.state.open;
+  const pinUnfolded = board.panel.sheet !== null && board.panel.open;
   // Zoomed out, the site's pins show only in the near view: the map comes close enough for them.
   const open = (site: Site, fit?: Bounds) => {
     board.deselect();
-    panel.open(site.id);
+    panel.open(site.id, unfolded || pinUnfolded);
     moveTo({ point: site.entry, minZoom: NEAR_FROM_ZOOM, fit });
-    setFolded(!sheetUnfolded);
   };
 
   return {
     focus,
     /** The map has moved to this `focus`: a request made since then stays. */
     clearFocus: () => setFocus((current) => unlessServed(current, focus)),
-    folded,
-    setFolded,
+    unfolded,
     takeAddFocus,
     setAddFocus,
     choose: (site: Site) => open(site),
@@ -55,21 +51,16 @@ export function useSiteView(board: PinsBoard, panel: SitePanel) {
     showAround: (site: Site) => open(site, boundsAround(site.entry, SITE_RADIUS_M)),
     showExtent: (extent: Bounds) => moveTo({ point: centreOf(extent), extent }),
     add: () => {
-      setBefore({ pin: board.panel.sheet?.pin ?? null, folded });
+      const pin = board.panel.sheet?.pin;
+      setBefore(pin ? { pin, open: board.panel.open } : null);
       board.deselect();
       panel.startNew();
-      setFolded(false);
-    },
-    edit: () => {
-      panel.edit();
-      setFolded(false);
     },
     cancel: () => {
       const isNew = panel.state.form?.isNew;
       panel.cancel();
       if (!isNew) return;
-      setFolded(before.folded);
-      if (before.pin) board.selectPin(before.pin);
+      if (before) board.selectPin(before.pin, { open: before.open });
       // With no sheet behind the new site, the keyboard returns to « + Ajouter ».
       else if (!panel.site) setAddFocus(true);
     },

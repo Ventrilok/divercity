@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import type { Bounds } from "../lib/bounds";
-import { cardLiftPx, footCardLiftPx } from "./card-lift";
+import { footCardLiftPx } from "./card-lift";
 import { fitPaddingPx } from "./fit-padding";
 
 /**
@@ -20,18 +20,11 @@ export type MapFocus = {
   extent?: Bounds;
 };
 
-/** `ready` once the map has loaded; `roomBelow` when a card will hang under the point, `footCard` at the map's foot. */
-type FocusState = { ready: boolean; roomBelow: boolean; footCard: boolean };
+/** `ready` once the map has loaded; `footCard` when a card shows at the map's foot. */
+type FocusState = { ready: boolean; footCard: boolean };
 
 /** Between the bounds shown and the edges of the map. */
 const FIT_MARGIN_PX = 16;
-
-/** How far above the middle of the map the request goes, so the card shown with it leaves it in sight. */
-function liftOf(map: MapRef, focus: MapFocus, { roomBelow, footCard }: FocusState): number {
-  const height = map.getContainer().clientHeight;
-  if (roomBelow) return cardLiftPx(height);
-  return focus.fit && footCard ? footCardLiftPx(height) : 0;
-}
 
 function cameraOf(map: MapRef, { point, zoom, minZoom = 0, fit }: MapFocus, liftPx: number) {
   const center: [number, number] = [point.lon, point.lat];
@@ -69,7 +62,8 @@ export function useMapFocus(
       map.fitBounds([west, south, east, north], { padding, pitch: 0, linear: true });
       return onFocused();
     }
-    const lift = liftOf(map, focus, state);
+    // Bounds go above the middle of the map, so the card at its foot leaves them in sight.
+    const lift = focus.fit && state.footCard ? footCardLiftPx(map.getContainer().clientHeight) : 0;
     map.easeTo({
       ...cameraOf(map, focus, lift),
       offset: [0, -lift],

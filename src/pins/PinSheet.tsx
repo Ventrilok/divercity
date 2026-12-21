@@ -3,11 +3,12 @@ import type { Pin } from "../data/pin-row";
 import { dateLocale, text } from "../i18n/text";
 import { formatDay } from "../lib/format";
 import type { ShareStatus as Status } from "../lib/share-or-copy";
-import { PinHead } from "./PinHead";
+import { PinKind } from "./PinKind";
 import { PinSheetFacts } from "./PinSheetFacts";
 import { ShareButton } from "./ShareButton";
 import { ShareStatus } from "./ShareStatus";
 import { Icon } from "../ui/Icon";
+import { SheetHead } from "../ui/SheetHead";
 import { SheetActions, type RemoveControl } from "../ui/SheetActions";
 import "../ui/sheet.css";
 
@@ -16,6 +17,8 @@ export type PinSheetActions = { onEdit: () => void; onMove: () => void; remove: 
 
 export type PinSheetProps = {
   pin: Pin;
+  /** `null` until the sites are read. */
+  siteName: string | null;
   /** The cross: the pin is no longer chosen. */
   onClose: () => void;
   /** `null` for a visitor, who can neither edit, move nor delete, and while the session is unknown. */
@@ -38,15 +41,19 @@ export function PinSheet(props: PinSheetProps) {
     </button>
   );
 
-  // On the map the sheet is put on the page after it is drawn: the title takes the keyboard on the next frame.
   useEffect(() => {
-    const frame = requestAnimationFrame(() => title.current?.focus());
-    return () => cancelAnimationFrame(frame);
+    title.current?.focus();
   }, [pin.id]);
 
   return (
     <article className="pin-sheet">
-      <PinHead pin={pin} titleRef={title} onClose={onClose} />
+      <SheetHead
+        kind={<PinKind type={pin.type} />}
+        name={pin.name}
+        place={props.siteName}
+        titleRef={title}
+        onClose={onClose}
+      />
       <PinSheetFacts pin={pin} />
       {pin.note !== "" && <p className="pin-note">{pin.note}</p>}
       <p className="pin-modified">

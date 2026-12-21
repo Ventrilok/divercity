@@ -4,15 +4,7 @@ import { formatDay } from "../src/lib/format";
 import { formatPosition } from "../src/lib/position-format";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { cardLiftPx } from "../src/map/card-lift";
-import {
-  cardOnMap,
-  chosenPinOf,
-  CLOSE_SHEET,
-  openPinSheet,
-  sheetOf,
-  showWholeSheet,
-} from "./panel";
+import { chosenPinOf, CLOSE_SHEET, openPinSheet, sheetOf, showWholeSheet } from "./panel";
 import { pseudonymOf } from "./pins-api";
 import { mapBox, STACK_CLOSE_UP } from "./pointer";
 import { SPOTS, STACK } from "./spots";
@@ -49,6 +41,8 @@ test("opens a pin's sheet and gives the keyboard back to its marker", async ({
     const title = sheet.getByRole("heading", { level: 3, name });
     await expect(title).toBeFocused();
     await expect(sheet.getByText(fr.pinTypes.wreck, { exact: true })).toBeVisible();
+    // The test site's name, under the pin's.
+    await expect(sheet.locator(".pin-place")).toHaveText(/^Essais /);
     await expect(sheet.getByText("12,5 m", { exact: true })).toBeVisible();
     await expect(sheet.getByText(fr.position.label, { exact: true })).toBeVisible();
     await expect(sheet.getByText(formatPosition(lv95ToWgs84(STACK), "wgs84"))).toBeVisible();
@@ -72,7 +66,7 @@ test("opens a pin's sheet and gives the keyboard back to its marker", async ({
   }
 });
 
-test("opens the sheet from the map and brings the pin to the middle, its card below", async ({
+test("opens a pin from the map and brings the pin to the middle", async ({
   browser,
   page,
   testPins,
@@ -97,12 +91,10 @@ test("opens the sheet from the map and brings the pin to the middle, its card be
         const box = await marker.boundingBox();
         const map = await mapBox(page);
         if (!box) return Number.POSITIVE_INFINITY;
-        // A card on the map hangs under the pin: the pin goes up to leave it room.
-        const lift = cardOnMap(size) ? cardLiftPx(map.height) : 0;
         return Math.max(
           Math.abs(box.x + box.width / 2 - (map.x + map.width / 2)),
           // The tip of the pin, not its middle, is the position the map centres on.
-          Math.abs(box.y + box.height - (map.y + map.height / 2 - lift)),
+          Math.abs(box.y + box.height - (map.y + map.height / 2)),
         );
       })
       .toBeLessThanOrEqual(2);

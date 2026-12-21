@@ -34,6 +34,7 @@ const newForm = {
     conflict: null,
     siteChosen: false,
     depthCleared: false,
+    fromSheet: false,
   },
 };
 

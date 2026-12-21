@@ -18,6 +18,7 @@ import {
   startPlacing,
   startPlacingAt,
   togglePanel,
+  type Choosing,
   type FocusRequest,
   type PanelState,
 } from "./panel-state";
@@ -30,13 +31,16 @@ export function panelActions(setState: Dispatch<SetStateAction<PanelState>>) {
     askToFinish: () => setState(askToFinishEditing),
     deselect: () => setState(deselectPin),
     back: () => setState(showList),
-    select: (pin: Pin, zoom?: number) => setState((current) => selectPin(current, pin, zoom)),
+    select: (pin: Pin, choosing?: Choosing) =>
+      setState((current) => selectPin(current, pin, choosing)),
     edit: (pin: Pin) => setState((current) => openEditor(current, pin)),
     move: (pin: Pin) => setState((current) => moveFromSheet(current, pin)),
-    editFromMenu: (pin: Pin | undefined) => setState((current) => editFromMenu(current, pin)),
+    editFromMenu: (pin: Pin | undefined, choosing?: Choosing) =>
+      setState((current) => editFromMenu(current, pin, choosing)),
     askDeleteFromMenu: (pin: Pin | undefined) =>
       setState((current) => askDeleteFromMenu(current, pin)),
-    openFromMenu: (pin: Pin | undefined) => setState((current) => openFromMenu(current, pin)),
+    openFromMenu: (pin: Pin | undefined, choosing?: Choosing) =>
+      setState((current) => openFromMenu(current, pin, choosing)),
     startPlacing: () => setState((current) => startPlacing(current, "new")),
     startPlacingAt: (point: Wgs84) => setState((current) => startPlacingAt(current, point)),
     place: (place: Place, sites: readonly Site[]) =>

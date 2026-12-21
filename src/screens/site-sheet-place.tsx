@@ -11,14 +11,10 @@ type SiteSheetPlace = {
   mapCard: MapCard | null;
 };
 
-/** The panel's fold on a phone: unfolded, it holds the whole sheet; « Voir la fiche » unfolds it. */
+/** The panel's fold: unfolded, it holds the whole sheet; a press on the short card unfolds it. */
 type Fold = { open: boolean; onOpen: () => void };
 
-/**
- * Where the open site's sheet shows, as a pin's: wider than a phone, as a card held at the site's entry. On a phone,
- * in the panel when it is unfolded, else as a short card at the foot of the map. Closed by its cross, the sheet gives
- * the keyboard to the site's label.
- */
+/** Where the open site shows, as a pin does. Closed by its cross, it gives the keyboard to the site's label. */
 export function siteSheetPlace(
   sheet: SiteSheetProps | null,
   wide: boolean,
@@ -30,20 +26,22 @@ export function siteSheetPlace(
     sheet.onClose();
     focusSiteMarker(site.id);
   };
-  const whole = <SiteSheet key={site.id} {...sheet} onClose={onClose} />;
-  if (wide) {
-    const mapCard: MapCard = { id: site.id, point: site.entry, marker: "site", content: whole };
-    return { panelSheet: null, footCard: null, mapCard };
+  if (fold.open) {
+    const whole = <SiteSheet key={site.id} {...sheet} onClose={onClose} />;
+    return { panelSheet: whole, footCard: null, mapCard: null };
   }
-  if (fold.open) return { panelSheet: whole, footCard: null, mapCard: null };
-  const summary = (
+  const card = (
     <SiteSummary
+      key={site.id}
       site={site}
+      lakeName={sheet.lakeName}
       deepest={sheet.deepest}
       onOpen={fold.onOpen}
       onEdit={sheet.actions?.onEdit ?? null}
       onClose={onClose}
     />
   );
-  return { panelSheet: null, footCard: summary, mapCard: null };
+  if (!wide) return { panelSheet: null, footCard: card, mapCard: null };
+  const mapCard: MapCard = { id: site.id, point: site.entry, marker: "site", content: card };
+  return { panelSheet: null, footCard: null, mapCard };
 }

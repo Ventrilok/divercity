@@ -1,14 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 
-// Opens the pins panel where it can be closed: on desktop it is always open and has no toggle.
-export async function openPanel(page: Page): Promise<void> {
-  const toggle = page.locator(".pins-toggle");
-  if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) === "false") {
-    await toggle.click();
-  }
-}
-
 /** Opens a pin's sheet on the map the way a diver finds a pin by its name: from the pins page, « Voir sur la carte ». */
 export async function openPinSheet(page: Page, name: string): Promise<void> {
   await page.goto("/map/pins");
@@ -16,25 +8,42 @@ export async function openPinSheet(page: Page, name: string): Promise<void> {
   await showWholeSheet(page, name);
 }
 
-/** Below 1024 px a pin chosen on the map shows a short card at its foot: « Voir la fiche » unfolds the whole sheet. */
+/** A pin or a site chosen shows its short card: a press on it opens the whole sheet, if it does not show already. */
 export async function showWholeSheet(page: Page, name: string): Promise<void> {
-  await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
-  const open = page.getByRole("button", { name: fr.pins.openSheet });
-  if (await open.isVisible()) await open.click();
+  await expect(chosenPinOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
+  const card = page.locator(".pin-summary").getByRole("button", { name, exact: true });
+  if (await card.isVisible()) await card.click();
   await expect(sheetOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
 }
 
-/** The chosen pin's sheet: a card on the map from 768 px, in the panel on a phone. */
+// A site's short card has no type of pin, and so no badge.
+const SITE_CARD = ".pin-summary:not(:has(.pin-badge))";
+const SITE_CHOSEN = `.site-sheet, ${SITE_CARD}`;
+
+/** The whole sheet of the chosen pin or site, in the panel beside or below the map. */
 export const sheetOf = (page: Page) => page.locator(".pin-sheet");
 
-/** The chosen pin's sheet, or below 1024 px its short card at the foot of the map while the panel is folded. */
+/** The chosen pin's or site's short card on the map, or its whole sheet once the card is pressed. */
 export const chosenPinOf = (page: Page) => page.locator(".pin-sheet, .pin-summary");
 
-/** The cross that closes the sheet. */
+/** A site's short card. */
+export const siteCardOf = (page: Page) => page.locator(SITE_CARD);
+
+/** The chosen site's short card or whole sheet, never a pin's. */
+export const chosenSiteOf = (page: Page) => page.locator(SITE_CHOSEN);
+
+/** A pin's short card or whole sheet, never a site's. */
+export const pinOnlyOf = (page: Page) =>
+  page.locator(".pin-sheet:not(.site-sheet), .pin-summary:has(.pin-badge)");
+
+/** The name that has the keyboard: the title of a whole sheet, or the button a short card's name is. */
+export const focusedName = (page: Page) => page.locator("h3:focus, h3 > button:focus");
+
+/** The cross that closes the sheet or the short card. */
 export const CLOSE_SHEET = { name: fr.pins.close, exact: true };
 
-/** Wider than a phone, the sheet is a card on the map. */
-export const cardOnMap = (size: string) => size !== "phone";
+/** On a desktop the panel is beside the map and the short card at its marker; else both are at the map's foot. */
+export const panelBeside = (size: string) => size === "desktop";
 
 /** The share button reads "Lien" on a phone and "Copier le lien" from 600 px. */
 export const SHARE_BUTTON = /^(Lien|Copier le lien)$/;

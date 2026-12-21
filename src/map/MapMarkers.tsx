@@ -15,7 +15,9 @@ export type MapMarker = {
   label: string;
   kind: string;
   depth: string | null;
-  depthSource: string | null;
+  /** The name of the pin's site; `null` until the sites are read. */
+  place: string | null;
+  depthSource: keyof typeof text.depthSources | null;
   selected: boolean;
 };
 

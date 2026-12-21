@@ -8,6 +8,7 @@ import { panelActions } from "./panel-actions";
 import {
   INITIAL_PANEL,
   shownPin,
+  type Choosing,
   type Editor,
   type FocusRequest,
   type Notice,
@@ -41,15 +42,16 @@ export type PinsBoard = {
   load: PinsLoad;
   /** The pins the type filter shows. */
   visiblePins: readonly Pin[];
-  /** A pin chosen, here, in the search or on the pins page: its sheet opens and the map comes to it, at `zoom` if given. */
-  selectPin: (pin: Pin, zoom?: number) => void;
+  /** A pin chosen, here, in the search or on the pins page: its short card or its sheet opens and the map comes to it. */
+  selectPin: (pin: Pin, choosing?: Choosing) => void;
   /** How the last share of the chosen pin went, wherever its sheet shows. */
   shareStatus: ShareStatus;
-  markers: MarkerSpec[];
+  /** With the name of the pin's site, `null` until the sites are read. */
+  markers: (MarkerSpec & { place: string | null })[];
   focus: FocusRequest | null;
   /** The map has moved to this `focus`, or to a site's before it: a request made since then stays. */
   focused: () => void;
-  selectMarker: (id: string) => void;
+  selectMarker: (id: string, choosing?: Choosing) => void;
   /** The form's point follows the map, under the mark at its centre. */
   placing: boolean;
   /** `null` unless a signed-in diver can place a pin: the point under the mark, each time the map moves. */
@@ -57,11 +59,11 @@ export type PinsBoard = {
   /** `null` unless a signed-in diver can place a pin: « Ajouter une épingle » in a point's menu opens a form there. */
   placeStart: ((point: Wgs84) => void) | null;
   /** « Modifier » in a pin's menu; `null` for a visitor. A pin gone meanwhile is left alone. */
-  editPin: ((id: string) => void) | null;
+  editPin: ((id: string, choosing?: Choosing) => void) | null;
   /** « Supprimer » in a pin's menu: it asks first; `null` for a visitor. A pin gone meanwhile is left alone. */
   askDeletePin: ((id: string) => void) | null;
   /** « Partager » in a pin's menu, for everyone. A pin gone meanwhile is left alone. */
-  sharePin: (id: string) => void;
+  sharePin: (id: string, choosing?: Choosing) => void;
   /** A point the chosen pin's sheet asked to measure from; the map starts the measure, then calls `measured`. */
   measureFrom: Wgs84 | null;
   measured: () => void;
@@ -102,7 +104,14 @@ function markersOf(
   return pinMarkers(withChosen(shown, chosen), chosen?.id ?? null, draft, placing);
 }
 
+const siteNameOf = ({ sites }: FormSites, siteId: string) =>
+  sites.find(({ id }) => id === siteId)?.name ?? null;
+
+const withSiteNames = (markers: MarkerSpec[], sites: FormSites) =>
+  markers.map((marker) => ({ ...marker, place: siteNameOf(sites, marker.siteId) }));
+
 type SheetControls = {
+  sites: FormSites;
   remove: PinSheetActions["remove"];
   share: PinShare;
   askMeasure: (point: Wgs84) => void;
@@ -113,12 +122,13 @@ function sheetOf(
   pin: Pin | null,
   userId: string | null | undefined,
   actions: ReturnType<typeof panelActions>,
-  { remove, share, askMeasure }: SheetControls,
+  { sites, remove, share, askMeasure }: SheetControls,
 ): PinSheetProps | null {
   if (!pin) return null;
   const edit = { onEdit: () => actions.edit(pin), onMove: () => actions.move(pin), remove };
   return {
     pin,
+    siteName: siteNameOf(sites, pin.siteId),
     onClose: actions.back,
     actions: userId ? edit : null,
     invite: userId === null,
@@ -149,7 +159,7 @@ function pinMenuOf(
 ): Pick<PinsBoard, "editPin" | "askDeletePin"> {
   if (!userId) return { editPin: null, askDeletePin: null };
   return {
-    editPin: (id) => actions.editFromMenu(pinById(pins, id)),
+    editPin: (id, choosing) => actions.editFromMenu(pinById(pins, id), choosing),
     askDeletePin: (id) => actions.askDeleteFromMenu(pinById(pins, id)),
   };
 }
@@ -164,10 +174,10 @@ function sharePinOf(
   formOpen: boolean,
   actions: ReturnType<typeof panelActions>,
   share: (pin: Pin) => void,
-): (id: string) => void {
-  return (id) => {
+): PinsBoard["sharePin"] {
+  return (id, choosing) => {
     const pin = pinById(pins, id);
-    actions.openFromMenu(pin);
+    actions.openFromMenu(pin, choosing);
     if (pin && !formOpen) share(pin);
   };
 }
@@ -184,23 +194,23 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
   const shown = visiblePins(pins, types);
   const sheetPin = shownPin(state, pins);
   const form = usePinForm(state, { reload, put }, setState, sites);
-  const sheetShare = useShare(sheetPin);
+  const share = useShare(sheetPin);
   const { remove, restoring, onRestore } = usePinDeletion(sheetPin, state, reload, setState);
 
   return {
     load,
     visiblePins: shown,
     selectPin: actions.select,
-    shareStatus: sheetShare.status,
-    markers: markersOf(shown, sheetPin, form?.editor ?? null, state.placing),
+    shareStatus: share.status,
+    markers: withSiteNames(markersOf(shown, sheetPin, form?.editor ?? null, state.placing), sites),
     focus: state.focus,
     focused: () => actions.focused(state.focus),
-    selectMarker: (id) => actOnPin(pins, id, (pin) => actions.select(pin)),
+    selectMarker: (id, choosing) => actOnPin(pins, id, (pin) => actions.select(pin, choosing)),
     placing: state.placing !== null,
     place: userId ? (place) => actions.place(place, sites.sites) : null,
     placeStart: userId ? actions.startPlacingAt : null,
     ...pinMenuOf(userId, pins, actions),
-    sharePin: sharePinOf(pins, form !== null, actions, sheetShare.share),
+    sharePin: sharePinOf(pins, form !== null, actions, share.share),
     measureFrom,
     measured: () => askMeasure(null),
     fold: actions.fold,
@@ -218,7 +228,7 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
     panel: {
       open: state.open,
       onToggle: actions.toggle,
-      sheet: sheetOf(sheetPin, userId, actions, { remove, share: sheetShare, askMeasure }),
+      sheet: sheetOf(sheetPin, userId, actions, { sites, remove, share, askMeasure }),
       form,
     },
   };

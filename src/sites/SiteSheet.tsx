@@ -36,17 +36,19 @@ export function SiteSheet(props: SiteSheetProps) {
   const { site, deepest, actions, failure } = props;
   const title = useRef<HTMLHeadingElement>(null);
 
-  // Put on the page after the panel is drawn: the title takes the keyboard on the next frame.
   useEffect(() => {
-    const frame = requestAnimationFrame(() => title.current?.focus());
-    return () => cancelAnimationFrame(frame);
+    title.current?.focus();
   }, [site.id]);
 
   return (
     <article className="pin-sheet site-sheet">
-      <SheetHead kind={text.sites.kind} name={site.name} titleRef={title} onClose={props.onClose}>
-        {props.lakeName && <p className="site-sheet-lake">{props.lakeName}</p>}
-      </SheetHead>
+      <SheetHead
+        kind={text.sites.kind}
+        name={site.name}
+        place={props.lakeName}
+        titleRef={title}
+        onClose={props.onClose}
+      />
       <div className="pin-facts">
         <div className="pin-fact">
           <span className="pin-label">{text.sites.maxDepthLabel}</span>
