@@ -7,7 +7,7 @@ type Props = {
   onChange: (draft: PinDraft) => void;
 };
 
-const SOURCES: readonly DepthSource[] = ["model", "measured"];
+const SOURCES: readonly DepthSource[] = ["measured", "model"];
 
 export function DepthFields({ draft, onChange }: Props) {
   const hasDepth = draft.depthText !== "";
@@ -26,18 +26,20 @@ export function DepthFields({ draft, onChange }: Props) {
       </label>
       <fieldset className="pin-sources" disabled={!hasDepth}>
         <legend className="pin-label">{text.editor.depthSource}</legend>
-        {SOURCES.map((value) => (
-          <label key={value} className="pin-source">
-            <input
-              type="radio"
-              name="depthSource"
-              required={hasDepth}
-              checked={draft.depthSource === value}
-              onChange={() => onChange({ ...draft, depthSource: value })}
-            />
-            {text.editor[value]}
-          </label>
-        ))}
+        <div className="pin-source-choices">
+          {SOURCES.map((value) => (
+            <label key={value} className="pin-source">
+              <input
+                type="radio"
+                name="depthSource"
+                required={hasDepth}
+                checked={draft.depthSource === value}
+                onChange={() => onChange({ ...draft, depthSource: value })}
+              />
+              {text.editor[value]}
+            </label>
+          ))}
+        </div>
       </fieldset>
     </>
   );

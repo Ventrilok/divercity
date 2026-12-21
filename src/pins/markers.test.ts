@@ -52,7 +52,7 @@ describe("pinMarkers", () => {
     });
     expect(pinMarkers([read], null, null, null)[0]).toMatchObject({
       depth: "≈\u00a012,5 m",
-      depthSource: "lue sur la carte",
+      depthSource: "estimée",
     });
   });
 

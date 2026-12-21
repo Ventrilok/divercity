@@ -20,18 +20,20 @@ export function DeleteConfirmation({
     <div className="delete-account" role="group" aria-labelledby="delete-title">
       <h3 id="delete-title">{text.account.deleteTitle}</h3>
       <p>{text.account.deleteExplain}</p>
-      <button type="button" className="button-danger" disabled={deleting} onClick={onDelete}>
-        {text.account.deleteConfirm}
-      </button>
-      <button
-        ref={keepRef}
-        type="button"
-        className="button-secondary"
-        disabled={deleting}
-        onClick={onKeep}
-      >
-        {text.account.deleteKeep}
-      </button>
+      <div className="profile-form-actions">
+        <button
+          ref={keepRef}
+          type="button"
+          className="button-secondary"
+          disabled={deleting}
+          onClick={onKeep}
+        >
+          {text.account.deleteKeep}
+        </button>
+        <button type="button" className="button-danger" disabled={deleting} onClick={onDelete}>
+          {text.account.deleteConfirm}
+        </button>
+      </div>
       {failed && <p role="alert">{text.account.deleteFailed}</p>}
     </div>
   );

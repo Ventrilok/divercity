@@ -21,6 +21,15 @@ test("keeps the account when « Garder mon compte » is pressed", async ({ page 
   await expect(profile.getByText(fr.account.deleteTitle)).toBeVisible();
   const keep = profile.getByRole("button", { name: fr.account.deleteKeep });
   await expect(keep).toBeFocused();
+  // The way back on the left, the deletion on the right, on a small phone too.
+  const remove = profile.getByRole("button", { name: fr.account.deleteConfirm });
+  for (const size of [page.viewportSize(), { width: 320, height: 568 }]) {
+    if (size) await page.setViewportSize(size);
+    const [left, right] = [await keep.boundingBox(), await remove.boundingBox()];
+    if (!left || !right) throw new Error("The answers are not displayed");
+    expect(left.x + left.width).toBeLessThanOrEqual(right.x);
+    expect(left.y).toBeCloseTo(right.y, 0);
+  }
 
   await keep.click();
   await expect(profile.getByText(fr.account.deleteTitle)).toBeHidden();

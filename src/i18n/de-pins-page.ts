@@ -19,7 +19,7 @@ export const dePinsPage: typeof frPinsPage = {
     columns: { name: "Name", depth: "Tiefe", updated: "Geändert", actions: "Aktionen" },
     seeOnMap: "Auf der Karte zeigen",
     seeOnMapNamed: (name: string) => `Auf der Karte zeigen: ${name}`,
-    source: { measured: "gemessen", model: "abgelesen" },
+    source: { measured: "gemessen", model: "geschätzt" },
     by: (name: string) => `von ${name}`,
   },
 };
