@@ -47,3 +47,9 @@ export const panelBeside = (size: string) => size === "desktop";
 
 /** The share button reads "Lien" on a phone and "Copier le lien" from 600 px. */
 export const SHARE_BUTTON = /^(Lien|Copier le lien)$/;
+
+/** Chooses a pin's type in the form's own list of types. */
+export async function chooseType(page: Page, label: string): Promise<void> {
+  await page.getByRole("combobox", { name: fr.editor.type }).click();
+  await page.getByRole("option", { name: label, exact: true }).click();
+}

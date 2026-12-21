@@ -28,7 +28,7 @@ export type SiteFormProps = {
 
 /** A site's form, laid out as a pin's: its name, its description and its entry point. */
 export function SiteForm(props: SiteFormProps) {
-  const { form, busy, failure, onChange, onSave, onCancel } = props;
+  const { form, onChange, onSave } = props;
   const { draft, isNew, following } = form;
   const title = useRef<HTMLHeadingElement>(null);
   const move = isNew ? null : { onStart: props.onStartMove, onCancel: props.onCancelMove };
@@ -45,26 +45,34 @@ export function SiteForm(props: SiteFormProps) {
         onSave();
       }}
     >
-      <h3 ref={title} tabIndex={-1}>
-        {isNew ? text.sites.newTitle : text.sites.editTitle}
-      </h3>
-      <SiteTextFields draft={draft} onChange={onChange} />
-      {draft.entry && (
-        <PositionField
-          point={draft.entry}
-          hint={isNew ? text.sites.addPrompt : text.sites.movePrompt}
-          following={following}
-          move={move}
-          onPoint={props.onPoint}
-          problem={props.strandedPins > 0 ? text.sites.stranded(props.strandedPins) : null}
-        />
-      )}
+      <div className="pin-fields">
+        <h3 ref={title} tabIndex={-1}>
+          {isNew ? text.sites.newTitle : text.sites.editTitle}
+        </h3>
+        <SiteTextFields draft={draft} onChange={onChange} />
+        {draft.entry && (
+          <PositionField
+            point={draft.entry}
+            hint={isNew ? text.sites.addPrompt : text.sites.movePrompt}
+            following={following}
+            move={move}
+            onPoint={props.onPoint}
+            problem={props.strandedPins > 0 ? text.sites.stranded(props.strandedPins) : null}
+          />
+        )}
+      </div>
+      <SiteFormFoot {...props} />
+    </form>
+  );
+}
+
+// In sight while the fields scroll, as a pin's.
+function SiteFormFoot({ busy, failure, onCancel }: SiteFormProps) {
+  return (
+    <div className="pin-foot">
       {failure && <p role="alert">{siteFailureText(failure)}</p>}
       {/* While a save is under way both buttons are off: a cancel then would race the reload. */}
       <div className="pin-actions">
-        <button type="submit" className="pin-save button-primary" disabled={busy}>
-          {text.sites.save}
-        </button>
         <button
           type="button"
           className="pin-cancel button-secondary"
@@ -73,7 +81,10 @@ export function SiteForm(props: SiteFormProps) {
         >
           {text.sites.cancel}
         </button>
+        <button type="submit" className="pin-save button-primary" disabled={busy}>
+          {text.sites.save}
+        </button>
       </div>
-    </form>
+    </div>
   );
 }

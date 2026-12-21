@@ -1,15 +1,15 @@
 import type { WriteFailure } from "../data/write-result";
 import { text } from "../i18n/text";
+import { ConflictNotice } from "./ConflictNotice";
+import type { Editor } from "./panel-state";
 
 type Props = {
-  failure: WriteFailure | null;
+  editor: Editor;
   saving: boolean;
-  /** The pin is gone: there is nothing left to save over. */
-  deleted: boolean;
   onCancel: () => void;
 };
 
-// A conflict never arrives here: the form shows it with its own message.
+// A conflict never arrives here: the notice shows it with its own message.
 const failureText = (): Record<WriteFailure, string> => ({
   conflict: text.editor.failed,
   refused: text.editor.refused,
@@ -23,15 +23,17 @@ const failureText = (): Record<WriteFailure, string> => ({
   failed: text.editor.failed,
 });
 
-// While a save is under way both buttons are off: a cancel then would race the answer.
-export function EditorActions({ failure, saving, deleted, onCancel }: Props) {
+// The foot of the form, in sight while its fields scroll. While a save is under way both buttons are off: a cancel
+// then would race the answer.
+export function EditorActions({ editor, saving, onCancel }: Props) {
+  const { failure, conflict } = editor;
+  // The pin is gone: there is nothing left to save over.
+  const deleted = conflict?.kind === "deleted";
   return (
-    <>
+    <div className="pin-foot">
+      <ConflictNotice editor={editor} />
       {failure && <p role="alert">{failureText()[failure]}</p>}
       <div className="pin-actions">
-        <button type="submit" className="pin-save button-primary" disabled={saving || deleted}>
-          {text.editor.save}
-        </button>
         <button
           type="button"
           className="pin-cancel button-secondary"
@@ -40,7 +42,10 @@ export function EditorActions({ failure, saving, deleted, onCancel }: Props) {
         >
           {text.editor.cancel}
         </button>
+        <button type="submit" className="pin-save button-primary" disabled={saving || deleted}>
+          {text.editor.save}
+        </button>
       </div>
-    </>
+    </div>
   );
 }

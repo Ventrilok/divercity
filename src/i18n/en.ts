@@ -125,6 +125,7 @@ export const en: Texts<typeof fr> = {
     name: "Name",
     type: "Type",
     chooseType: "Choose a type",
+    typeMissing: "Choose a type.",
     depth: "Depth (m)",
     depthFormat: "From 0.1 to 999.9, to one decimal place.",
     depthSource: "Depth source",
@@ -175,7 +176,7 @@ export const en: Texts<typeof fr> = {
     attribution: "“model” depths: Source: Federal Office of Topography swisstopo (swissBATHY3D)",
   },
   depthSources: {
-    model: "read from the map",
+    model: "estimated",
     measured: "measured while diving",
   },
   pinTypes: {

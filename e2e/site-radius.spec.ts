@@ -4,7 +4,7 @@ import { wgs84ToLv95, type Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { formatLv95 } from "./lv95";
-import { sheetOf, showWholeSheet } from "./panel";
+import { sheetOf, showWholeSheet, chooseType } from "./panel";
 import { pinIdByName } from "./pins-api";
 import { addressCentre, distanceM, startPlacement } from "./placement";
 import { tapInView, viewAt, viewLink } from "./pointer";
@@ -43,9 +43,7 @@ async function typePosition(page: Page, at: Lv95): Promise<void> {
 
 async function fillPin(page: Page, name: string): Promise<void> {
   await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
-  await page
-    .getByRole("combobox", { name: fr.editor.type })
-    .selectOption({ label: fr.pinTypes.wreck });
+  await chooseType(page, fr.pinTypes.wreck);
 }
 
 test("saves a pin only within 1 km of a site", async ({
