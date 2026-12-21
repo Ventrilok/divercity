@@ -42,6 +42,14 @@
   border-radius: 22px;
 }
 
+/* A form's labels stand out from what is typed under them. */
+.pin-editor .pin-label,
+.pin-editor .position-label {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .pin-field,
 .pin-sources {
   display: block;

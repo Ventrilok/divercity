@@ -178,7 +178,7 @@ export const fr = {
       "Profondeurs «\u00a0model\u00a0»\u00a0: Source\u00a0: Office fédéral de topographie swisstopo (swissBATHY3D)",
   },
   depthSources: {
-    model: "lue sur la carte",
+    model: "estimée",
     measured: "mesurée en plongée",
   },
   pinTypes: {

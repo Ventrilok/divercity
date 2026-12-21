@@ -180,7 +180,7 @@ export const de: Texts<typeof fr> = {
     attribution: "Tiefen «model»: Quelle: Bundesamt für Landestopografie swisstopo (swissBATHY3D)",
   },
   depthSources: {
-    model: "von der Karte abgelesen",
+    model: "geschätzt",
     measured: "beim Tauchen gemessen",
   },
   pinTypes: {
