@@ -145,12 +145,6 @@
   font-weight: 600;
 }
 
-.pin-type-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 /* The editor's own buttons: the look comes from the shared button classes. */
 .pin-move {
   box-sizing: border-box;

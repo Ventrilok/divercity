@@ -126,6 +126,7 @@ export const fr = {
     name: "Nom",
     type: "Type",
     chooseType: "Choisir un type",
+    typeMissing: "Choisissez un type.",
     depth: "Profondeur (m)",
     depthFormat: "De 0,1 à 999,9, au dixième.",
     depthSource: "Source de la profondeur",
