@@ -16,6 +16,8 @@ export type MapFollow = {
   mark: "pin" | "entry";
   onMove: (reading: CentreReading) => void;
   from?: Wgs84;
+  /** Where the point stood before the move, marked on the map while it follows. */
+  origin?: Wgs84;
 };
 
 /** Gives the point under the map centre to `follow` while it is set; `ready` once the map has loaded. */

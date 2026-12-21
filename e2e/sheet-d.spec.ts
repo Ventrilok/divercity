@@ -68,14 +68,23 @@ test("moves a pin from its sheet", async ({ browser, testPins }, testInfo) => {
     await placementForm(page);
     await mapReaches(page, spot);
     await expect.poll(async () => distanceM(await settledPosition(page), spot)).toBeLessThan(5);
+    // Where the pin stood stays marked, under the pin until the map is dragged, then where the map took it.
+    const origin = page.locator(".origin-marker");
+    await expect(origin).toBeVisible();
     await dragMap(page, 40, 0);
     await expect.poll(async () => distanceM(await formPosition(page), spot)).toBeGreaterThan(20);
+    const [left, tip] = [
+      await origin.boundingBox(),
+      await page.locator(".placement-pin").boundingBox(),
+    ];
+    expect(Math.abs((left?.x ?? 0) - (tip?.x ?? 0))).toBeGreaterThan(30);
     const moved = await settledPosition(page);
     expect(Math.hypot(moved.e - spot.e, moved.n - spot.n)).toBeGreaterThan(20);
 
     await page.getByRole("button", { name: fr.editor.save }).click();
     const sheet = page.locator(".pin-sheet");
     await expect(sheet.getByRole("heading", { level: 3, name })).toBeFocused();
+    await expect(origin).toHaveCount(0);
     const saved = readWgs84AsLv95((await sheet.locator(".pin-fact-position").textContent()) ?? "");
     expect(Math.hypot(saved.e - moved.e, saved.n - moved.n)).toBeLessThanOrEqual(1);
   } finally {
