@@ -46,20 +46,22 @@
   left: 0;
   right: 0;
   margin: 4px 0 0;
-  padding: 4px;
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius-inner);
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--shadow-popover);
   list-style: none;
 }
 
+/* As the language list: a soft row under the pointer or the keys, the chosen type tinted and ticked. */
 .type-field-list [role="option"] {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 8px;
-  border-radius: 8px;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: 10px;
   cursor: pointer;
 }
 
@@ -68,7 +70,18 @@
 }
 
 .type-field-list [aria-selected="true"] {
+  background: var(--accent-soft);
   font-weight: 600;
+}
+
+.type-field-list [aria-selected="true"]::after {
+  content: "";
+  width: 6px;
+  height: 12px;
+  margin: 0 6px 4px;
+  border: solid var(--accent-text);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
 /* Under the field, never seen nor reached: it only lets the browser stop the form. */
