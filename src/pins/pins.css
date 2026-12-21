@@ -117,7 +117,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   [data-panel="beside"] .pins-panel[data-closing="true"] {
-    animation: panel-close 320ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    animation: panel-close 320ms cubic-bezier(1, 0, 0.8, 1) forwards;
   }
 }
 
