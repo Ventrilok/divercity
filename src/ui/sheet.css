@@ -202,3 +202,17 @@
   border-radius: 10px;
   font: inherit;
 }
+
+/* A pin's or a site's sheet comes in gently: it fades in while sliding a little from the map's side. */
+@media (prefers-reduced-motion: no-preference) {
+  .pin-sheet {
+    animation: sheet-in 220ms ease-out;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
