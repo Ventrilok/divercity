@@ -18,7 +18,7 @@ export const frPinsPage = {
     columns: { name: "Nom", depth: "Profondeur", updated: "Mise à jour", actions: "Actions" },
     seeOnMap: "Voir sur la carte",
     seeOnMapNamed: (name: string) => `Voir sur la carte\u00a0: ${name}`,
-    source: { measured: "mesurée", model: "lue sur carte" },
+    source: { measured: "mesurée", model: "estimée" },
     by: (name: string) => `par ${name}`,
   },
 };

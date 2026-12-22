@@ -42,6 +42,14 @@
   border-radius: 22px;
 }
 
+/* A form's labels stand out from what is typed under them. */
+.pin-editor .pin-label,
+.pin-editor .position-label {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .pin-field,
 .pin-sources {
   display: block;
@@ -135,12 +143,6 @@
 .pin-editor [role="alert"] {
   color: var(--danger);
   font-weight: 600;
-}
-
-.pin-type-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 /* The editor's own buttons: the look comes from the shared button classes. */

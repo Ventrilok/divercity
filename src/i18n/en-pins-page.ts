@@ -18,7 +18,7 @@ export const enPinsPage: typeof frPinsPage = {
     columns: { name: "Name", depth: "Depth", updated: "Updated", actions: "Actions" },
     seeOnMap: "See on the map",
     seeOnMapNamed: (name: string) => `See on the map: ${name}`,
-    source: { measured: "measured", model: "read from map" },
+    source: { measured: "measured", model: "estimated" },
     by: (name: string) => `by ${name}`,
   },
 };
