@@ -1,8 +1,10 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
+import { CLOSE_SHEET, sheetOf } from "./panel";
 import { viewAt, viewLink } from "./pointer";
+import { catchShare } from "./share";
 import { SPOTS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -18,8 +20,14 @@ const PREVIEW_ZOOM = 18;
 
 const markerOf = (page: Page, name: string) =>
   page.locator(".map-area").getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
+// The card is the marker's neighbour, in the same wrap.
+const previewOf = (page: Page, name: string) =>
+  page
+    .locator(".pin-marker-wrap")
+    .filter({ has: page.getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` }) })
+    .locator(".pin-marker-preview");
 
-test("previews a pin when the pointer rests on it or the keyboard reaches it", async ({
+test("shows a pin's card under the pointer or the keyboard, whose icons act without opening the pin", async ({
   browser,
   page,
   testPins,
@@ -29,7 +37,7 @@ test("previews a pin when the pointer rests on it or the keyboard reaches it", a
   const name = `Aperçu ${size} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "d");
   const at = SPOTS.preview[size];
-  await testPins.create(diver.token, {
+  const id = await testPins.create(diver.token, {
     name,
     type: "wreck",
     at,
@@ -38,68 +46,64 @@ test("previews a pin when the pointer rests on it or the keyboard reaches it", a
     note: NOTE,
   });
   try {
+    await catchShare(page, true);
     await page.goto(viewLink(viewAt(at, PREVIEW_ZOOM)));
     const marker = markerOf(page, name);
-    const preview = marker.locator(".pin-marker-preview");
+    const preview = previewOf(page, name);
     await expect(marker).toHaveAccessibleDescription(DETAILS);
 
-    // The pointer has to rest about a second.
-    await marker.hover();
-    await expect(preview).toBeHidden();
-    await expect(preview).toBeVisible({ timeout: 2_000 });
-    for (const text of [fr.pinTypes.wreck, name, "12,5", fr.depthSourceWords.measured]) {
-      await expect(preview).toContainText(text);
-    }
-    // The short card a press opens says the same: same type, same name, same place, same depth and source, same colours.
-    const look = (card: Locator) =>
-      card.evaluate((element) => {
-        const parts = [
-          ".pin-type",
-          ".pin-badge",
-          ".pin-summary-name",
-          ".pin-place",
-          ".number",
-          "[data-source]",
-        ];
-        const boxes = [element, ...parts.map((part) => element.querySelector(part))];
-        return boxes.map((box) => {
-          if (!box) return null;
-          const { fontWeight, color } = getComputedStyle(box);
-          return { text: box.textContent, fontWeight, color };
-        });
-      });
-    const hovered = await look(preview);
-    expect(hovered).not.toContain(null);
-    const hoveredBox = await preview.boundingBox();
-    // The note stays on the pin's sheet: the card keeps to what fits at a glance.
-    await expect(preview).not.toContainText(NOTE);
-    await page.mouse.move(0, 0);
-    await expect(preview).toBeHidden();
-
-    // Back to the marker with the keyboard, so that its focus shows.
+    // The keyboard shows the card, and reaches its two icons.
     await marker.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
     await expect(marker).toBeFocused();
     await expect(preview).toBeVisible();
+    for (const icon of [fr.mapMenu.measureFrom, fr.share.button]) {
+      await page.keyboard.press("Tab");
+      await expect(preview.getByRole("button", { name: icon, exact: true })).toBeFocused();
+    }
     await page.keyboard.press("Tab");
     await expect(preview).toBeHidden();
 
     await marker.hover();
     await expect(preview).toBeVisible({ timeout: 2_000 });
-    await marker.click();
-    await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
+    for (const text of [fr.pinTypes.wreck, name, "12,5", fr.depthSourceWords.measured, NOTE]) {
+      await expect(preview).toContainText(text);
+    }
+    // The pointer crosses from the drop onto the card: the card stays.
+    const title = await preview.locator(".pin-summary-name").boundingBox();
+    if (!title) throw new Error("The card shows no name");
+    await page.mouse.move(title.x + title.width / 2, title.y + title.height / 2, { steps: 5 });
+    await page.waitForTimeout(800);
+    await expect(preview).toBeVisible();
+
+    // Its icons do their own thing: the pin stays unopened.
+    await preview.getByRole("button", { name: fr.mapMenu.measureFrom, exact: true }).click();
+    await expect(page.getByRole("region", { name: fr.measure.label })).toContainText(fr.measure.to);
+    await expect(page.locator(".pins-panel")).toHaveCount(0);
+    await expect(page).not.toHaveURL(/pin=/);
+    await page.mouse.move(0, 0);
+    await page.getByRole("button", { name: fr.measure.start, exact: true }).click();
+    await expect(page.getByRole("region", { name: fr.measure.label })).toHaveCount(0);
+
+    // A press elsewhere on the card opens the pin's whole sheet, and the card goes.
+    await marker.hover();
+    await expect(preview).toBeVisible({ timeout: 2_000 });
+    await preview.locator(".pin-summary-name").click();
+    const sheet = sheetOf(page);
+    await expect(sheet.getByRole("heading", { level: 3, name })).toBeFocused();
     await expect(preview).toBeHidden();
-    const card = page.locator(".pin-summary");
-    const pressed = await look(card);
-    // The card's own text also holds its buttons' hint.
-    expect(pressed.slice(1)).toEqual(hovered.slice(1));
-    const pressedBox = await card.boundingBox();
-    // Smaller under the pointer: the press adds room for its cross and its icons.
-    expect(hoveredBox?.width ?? 0).toBeLessThan(pressedBox?.width ?? 0);
-    // The press adds the cross and the row of icons, which a card under the pointer has not.
-    await expect(card.locator(".sheet-actions .icon-button")).toHaveCount(2);
-    await expect(preview.locator(".icon-button")).toHaveCount(0);
+    await sheet.getByRole("button", CLOSE_SHEET).click();
+    await expect(sheet).toHaveCount(0);
+
+    await page.mouse.move(0, 0);
+    await marker.hover();
+    await expect(preview).toBeVisible({ timeout: 2_000 });
+    await preview.getByRole("button", { name: fr.share.button, exact: true }).click();
+    const link = `${String(testInfo.project.use.baseURL)}/map?pin=${id}`;
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(link);
+    await expect(page.locator(".pin-summary")).toHaveCount(0);
+    await expect(page.locator(".pins-panel")).toHaveCount(0);
   } finally {
     await diver.close();
   }
@@ -127,7 +131,7 @@ test("shows no preview on a tap, which opens the pin", async ({
     const marker = markerOf(page, name);
     await marker.tap();
     await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
-    await expect(marker.locator(".pin-marker-preview")).toBeHidden();
+    await expect(previewOf(page, name)).toBeHidden();
   } finally {
     await diver.close();
   }
