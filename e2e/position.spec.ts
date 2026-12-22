@@ -5,7 +5,7 @@ import { formatPosition } from "../src/lib/position-format";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { formatLv95 } from "./lv95";
-import { openPinSheet, openSavedCard, sheetOf } from "./panel";
+import { openPinSheet, openSavedCard, sheetOf, chooseType } from "./panel";
 import { pinIdByName } from "./pins-api";
 import { addressCentre, chooseAdd, distanceM, startPlacement, stillCentre } from "./placement";
 import { readWgs84AsLv95, viewAt, viewLink } from "./pointer";
@@ -48,9 +48,7 @@ test("brings a typed LV95 position under the pin and saves the pin there", async
     await page.goto(viewLink(viewAt(SPOTS.create[size], 15)));
     await startPlacement(page);
     await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
-    await page
-      .getByRole("combobox", { name: fr.editor.type })
-      .selectOption({ label: fr.pinTypes.wreck });
+    await chooseType(page, fr.pinTypes.wreck);
     // The model depth of the spot the form opened on, which belongs to that spot only.
     const depth = page.getByLabel(fr.editor.depth, { exact: true });
     await expect(depth).toHaveValue(/^\d+,\d$/);
@@ -103,9 +101,7 @@ test("keeps a position it cannot read, says so and moves nothing", async ({
 
     // « Enregistrer » with a refused position saves nothing: the form stays, with the field and its message.
     await page.getByLabel(fr.editor.name, { exact: true }).fill("Jamais enregistrée");
-    await page
-      .getByRole("combobox", { name: fr.editor.type })
-      .selectOption({ label: fr.pinTypes.wreck });
+    await chooseType(page, fr.pinTypes.wreck);
     await field.fill("bouée jaune");
     await page.getByRole("button", { name: fr.editor.save }).click();
     await expect(field).toBeFocused();

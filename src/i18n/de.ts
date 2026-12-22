@@ -129,6 +129,7 @@ export const de: Texts<typeof fr> = {
     name: "Name",
     type: "Typ",
     chooseType: "Typ wählen",
+    typeMissing: "Wählen Sie einen Typ.",
     depth: "Tiefe (m)",
     depthFormat: "Von 0,1 bis 999,9, auf eine Dezimalstelle.",
     depthSource: "Herkunft der Tiefe",
@@ -181,7 +182,7 @@ export const de: Texts<typeof fr> = {
     attribution: "Tiefen «model»: Quelle: Bundesamt für Landestopografie swisstopo (swissBATHY3D)",
   },
   depthSources: {
-    model: "von der Karte abgelesen",
+    model: "geschätzt",
     measured: "beim Tauchen gemessen",
   },
   depthSourceWords: { model: "Geschätzt", measured: "Gemessen" },

@@ -57,3 +57,9 @@ export const CLOSE_SHEET = { name: fr.pins.close, exact: true };
 
 /** On a desktop the panel is beside the map and the short card at its marker; else both are at the map's foot. */
 export const panelBeside = (size: string) => size === "desktop";
+
+/** Chooses a pin's type in the form's own list of types. */
+export async function chooseType(page: Page, label: string): Promise<void> {
+  await page.getByRole("combobox", { name: fr.editor.type }).click();
+  await page.getByRole("option", { name: label, exact: true }).click();
+}

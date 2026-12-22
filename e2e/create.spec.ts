@@ -1,4 +1,5 @@
 import { fr } from "../src/i18n/fr";
+import { chooseType } from "./panel";
 import { formatDay } from "../src/lib/format";
 import type { Page } from "@playwright/test";
 import { openAsDiver, sizeOf, type Size } from "./divers";
@@ -86,9 +87,7 @@ test("creates a pin with the depth read on the map", async ({
     await expect(page.getByLabel(fr.editor.depth, { exact: true })).toHaveValue(/^\d+,\d$/);
     await expect(page.getByRole("radio", { name: fr.editor.model })).toBeChecked();
     await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
-    await page
-      .getByRole("combobox", { name: fr.editor.type })
-      .selectOption({ label: fr.pinTypes.wreck });
+    await chooseType(page, fr.pinTypes.wreck);
     await page.getByLabel(fr.editor.note, { exact: true }).fill("Bouée jaune");
     await page.getByRole("button", { name: fr.editor.save }).click();
 
@@ -129,9 +128,7 @@ test("shows the saved pin even when the pins cannot be read again", async ({
     await siteBeside(testSites, diver.token, size);
     await placePin(page, size);
     await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
-    await page
-      .getByRole("combobox", { name: fr.editor.type })
-      .selectOption({ label: fr.pinTypes.statue });
+    await chooseType(page, fr.pinTypes.statue);
     // The write goes through; every read of the pins after it fails at once (a 500 is not retried).
     const pinsRequests = /\/rest\/v1\/pins\?/;
     await page.route(pinsRequests, (route) =>
@@ -223,9 +220,7 @@ test("says to make a site on the map first when there is none to choose", async 
     await expect(siteField(page).locator("option:checked")).toHaveText(fr.editor.chooseSite);
     await expect(page.getByText(fr.editor.noSite)).toBeVisible();
     await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
-    await page
-      .getByRole("combobox", { name: fr.editor.type })
-      .selectOption({ label: fr.pinTypes.other });
+    await chooseType(page, fr.pinTypes.other);
     await page.getByRole("button", { name: fr.editor.save }).click();
     // Nothing is sent: the form stays, as typed.
     await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toBeVisible();
@@ -288,9 +283,7 @@ test("refuses an invisible character and keeps the input", async ({ browser }, t
     await placePin(page, size);
     const field = page.getByLabel(fr.editor.name, { exact: true });
     await field.fill(name);
-    await page
-      .getByRole("combobox", { name: fr.editor.type })
-      .selectOption({ label: fr.pinTypes.other });
+    await chooseType(page, fr.pinTypes.other);
     await page.getByRole("button", { name: fr.editor.save }).click();
 
     await expect(page.getByRole("alert").filter({ hasText: fr.editor.refused })).toBeVisible();
@@ -334,8 +327,19 @@ test("lets a diver add a pin with the keyboard alone", async ({
     await page.keyboard.press("Tab");
     const type = page.getByRole("combobox", { name: fr.editor.type });
     await expect(type).toBeFocused();
-    // The list of types is the browser's own: its keys are not this site's to test, and headless browsers ignore them.
-    await type.selectOption({ label: fr.pinTypes.wreck });
+    // Saved without a type, the form stops and says why, on the type.
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("alert").filter({ hasText: fr.editor.typeMissing })).toBeVisible();
+    await expect(type).toBeFocused();
+    // The list opens on its first type, which Enter chooses; the focus stays on the field.
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("listbox", { name: fr.editor.type })).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("Enter");
+    await expect(type).toHaveText(fr.pinTypes.wreck);
+    await expect(type).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await expect(nameField).toBeFocused();
     await page.keyboard.press("Enter");
