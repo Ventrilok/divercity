@@ -41,10 +41,10 @@ describe("« Modifier » in a pin's menu", () => {
 });
 
 describe("« Supprimer » in a pin's menu", () => {
-  it("opens the pin's card with the deletion question asked", () => {
+  it("opens the pin's whole sheet with the deletion question asked", () => {
     const state = askDeleteFromMenu(INITIAL_PANEL, wreck);
     expect(state.view).toEqual({ kind: "sheet", pinId: "wreck", confirmingDelete: true });
-    expect(state.open).toBe(false);
+    expect(state.open).toBe(true);
     expect(state.focus).toBeNull();
   });
 

@@ -20,9 +20,12 @@ export function editFromMenu(state: PanelState, pin: Pin | undefined): PanelStat
   return fromPinMenu(state, pin, openEditor);
 }
 
-/** « Supprimer » in a pin's menu: its card, with the deletion question asked. The menu never deletes. */
+/**
+ * « Supprimer » in a pin's menu: its whole sheet, with the deletion question asked at its foot, the only place it
+ * shows. The menu never deletes.
+ */
 export function askDeleteFromMenu(state: PanelState, pin: Pin | undefined): PanelState {
-  return fromPinMenu(state, pin, askDelete);
+  return fromPinMenu(state, pin, (chosen) => askDelete({ ...chosen, open: true }));
 }
 
 /** « Partager » in a pin's menu: its card, where the share's status shows. */

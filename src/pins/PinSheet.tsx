@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import type { Pin } from "../data/pin-row";
 import { text } from "../i18n/text";
 import type { ShareStatus as Status } from "../lib/share-or-copy";
@@ -42,8 +42,12 @@ export type PinSheetProps = {
 export function PinSheet(props: PinSheetProps) {
   const { pin, siteName, onClose } = props;
   const title = useRef<HTMLHeadingElement>(null);
+  // Opened from the pin's menu on « Supprimer », the keyboard stays on the question its foot asks.
+  const focusTitle = useEffectEvent(() => {
+    if (!props.actions?.remove.confirming) title.current?.focus();
+  });
   useEffect(() => {
-    title.current?.focus();
+    focusTitle();
   }, [pin.id]);
   const site = siteName && {
     name: siteName,
