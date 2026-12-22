@@ -60,6 +60,8 @@ export function useSitePanel({ sites, reload }: SitesState) {
     fold: () => update(fold),
     startNew: () => update(startNew),
     edit: () => site && update((current) => startEdit(current, site)),
+    /** « Déplacer » on the sheet: the form, its entry following the map at once. */
+    move: () => site && update((current) => startMove(startEdit(current, site))),
     change: (draft: SiteDraft) => update((current) => draftChanged(current, draft)),
     save,
     cancel: () => update(cancelForm),

@@ -69,9 +69,10 @@ export const en: Texts<typeof fr> = {
       author ? `Edited on ${day} by ${author}` : `Edited on ${day}`,
   },
   links: { missing: "This pin does not exist or has been deleted." },
+  // Under a sheet's icons on a touch screen, with « measure.start »: short, as five stand side by side.
+  sheetWords: { edit: "Edit", move: "Move", link: "Link", remove: "Delete" },
   share: {
     button: "Copy link",
-    short: "Link",
     copied: "Link copied.",
     copyThis: "Copy this link:",
   },

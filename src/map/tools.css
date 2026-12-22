@@ -92,14 +92,6 @@
   border-bottom-right-radius: 22px;
 }
 
-.measure-button svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 /* Same weight as MapLibre's hover rule (button:not(:disabled):hover), and later: the pressed button stays orange under the mouse. */
 .maplibregl-ctrl-group button[aria-pressed="true"]:not(:disabled),
 .maplibregl-ctrl-group button[aria-pressed="true"]:not(:disabled):hover {

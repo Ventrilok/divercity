@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { text } from "../i18n/text";
-import { Icon } from "./Icon";
+import { IconButton } from "./IconButton";
 import "./sheet.css";
 import "./summary.css";
 
@@ -52,17 +52,11 @@ export function SummaryCard({ kind, name, place, onOpen, onEdit, onClose, childr
           </span>
           {place && <p className="pin-place">{place}</p>}
         </div>
-        <button type="button" className="pin-close" aria-label={text.pins.close} onClick={onClose}>
-          <Icon name="close" />
-        </button>
+        <IconButton icon="close" name={text.pins.close} onPress={onClose} />
       </div>
       <div className="pin-summary-foot">
         <div className="pin-summary-depth">{children}</div>
-        {onEdit && (
-          <button type="button" className="pin-close" aria-label={text.pins.edit} onClick={onEdit}>
-            <Icon name="edit" />
-          </button>
-        )}
+        {onEdit && <IconButton icon="edit" name={text.pins.edit} onPress={onEdit} />}
       </div>
     </article>
   );

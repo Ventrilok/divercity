@@ -70,9 +70,10 @@ export const de: Texts<typeof fr> = {
       author ? `Geändert am ${day} von ${author}` : `Geändert am ${day}`,
   },
   links: { missing: "Dieser Pin existiert nicht oder wurde gelöscht." },
+  // Under a sheet's icons on a touch screen, with « measure.start »: short, as five stand side by side.
+  sheetWords: { edit: "Ändern", move: "Bewegen", link: "Link", remove: "Löschen" },
   share: {
     button: "Link kopieren",
-    short: "Link",
     copied: "Link kopiert.",
     copyThis: "Kopieren Sie diesen Link:",
   },

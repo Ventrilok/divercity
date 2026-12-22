@@ -1,7 +1,7 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { text } from "../i18n/text";
 import { DeleteConfirm } from "./DeleteConfirm";
-import { Icon } from "./Icon";
+import { IconButton, type IconButtonProps } from "./IconButton";
 
 export type RemoveControl = {
   confirming: boolean;
@@ -12,25 +12,24 @@ export type RemoveControl = {
   onRemove: () => void;
 };
 
+export type SheetAction = Omit<IconButtonProps, "ref"> & { word: string };
+
 type Props = {
-  onEdit: () => void;
-  remove: RemoveControl;
+  actions: readonly SheetAction[];
+  /** `null` for a visitor. */
+  remove: RemoveControl | null;
   /** Asked before deleting, such as « Supprimer cette épingle ? ». */
   question: string;
-  /** Before "Edit", such as "Measure from here". */
-  before?: ReactNode;
-  /** Between "Edit" and "Delete", such as "Move" and the share button. */
-  children?: ReactNode;
 };
 
 /**
- * "Edit", the sheet's own buttons and "Delete", or the question that replaces them.
+ * Every action of a sheet in one row of icons, "Delete" last, or the question that replaces them.
  * After "Keep", the keyboard goes back to "Delete".
  */
-export function SheetActions({ onEdit, remove, question, before, children }: Props) {
+export function SheetActions({ actions, remove, question }: Props) {
   const askButton = useRef<HTMLButtonElement>(null);
   const kept = useRef(false);
-  const { confirming } = remove;
+  const confirming = remove?.confirming ?? false;
 
   useEffect(() => {
     if (confirming || !kept.current) return;
@@ -38,7 +37,7 @@ export function SheetActions({ onEdit, remove, question, before, children }: Pro
     kept.current = false;
   }, [confirming]);
 
-  if (confirming) {
+  if (remove?.confirming) {
     return (
       <DeleteConfirm
         question={question}
@@ -52,16 +51,20 @@ export function SheetActions({ onEdit, remove, question, before, children }: Pro
     );
   }
   return (
-    <div className="pin-actions">
-      {before}
-      <button type="button" className="pin-edit button-inverse" onClick={onEdit}>
-        <Icon name="edit" />
-        {text.pins.edit}
-      </button>
-      {children}
-      <button type="button" ref={askButton} className="pin-ask" onClick={remove.onAsk}>
-        {text.pins.remove}
-      </button>
+    <div className="sheet-actions">
+      {actions.map((action) => (
+        <IconButton key={action.icon} {...action} />
+      ))}
+      {remove && (
+        <IconButton
+          ref={askButton}
+          icon="bin"
+          name={text.pins.remove}
+          word={text.sheetWords.remove}
+          tone="danger"
+          onPress={remove.onAsk}
+        />
+      )}
     </div>
   );
 }

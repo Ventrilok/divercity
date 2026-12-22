@@ -67,7 +67,7 @@ export function siteSheetOf(panel: SitePanel, context: SheetContext): SiteSheetP
     lakeName: context.lakes.find(({ id }) => id === site.lakeId)?.name ?? null,
     deepest: deepestPin(context.pins, site.id),
     pinCount: context.pins.filter(({ siteId }) => siteId === site.id).length,
-    actions: context.signedIn ? { onEdit: context.onEdit, remove } : null,
+    actions: context.signedIn ? { onEdit: context.onEdit, onMove: panel.move, remove } : null,
     invite: context.signedIn === false,
     failure: state.failure,
     onClose: panel.close,

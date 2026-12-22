@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 import { text } from "../i18n/text";
-import { Icon } from "./Icon";
+import { IconButton } from "./IconButton";
 import "./sheet.css";
 
 type Props = {
@@ -24,9 +24,7 @@ export function SheetHead({ kind, name, place, titleRef, onClose }: Props) {
         </h3>
         {place && <p className="pin-place">{place}</p>}
       </div>
-      <button type="button" className="pin-close" aria-label={text.pins.close} onClick={onClose}>
-        <Icon name="close" />
-      </button>
+      <IconButton icon="close" name={text.pins.close} onPress={onClose} />
     </div>
   );
 }

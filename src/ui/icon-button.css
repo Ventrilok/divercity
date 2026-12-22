@@ -1,0 +1,99 @@
+.icon-button {
+  anchor-name: --icon-button;
+  anchor-scope: --icon-button;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--touch) / 2);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.icon-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon-button-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: 50%;
+  background: var(--surface-soft);
+}
+
+.icon-button[data-tone="dark"] .icon-button-disc {
+  background: var(--inverse);
+  color: var(--on-inverse);
+}
+
+.icon-button[data-tone="danger"] .icon-button-disc {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.icon-button-word {
+  display: none;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* The look of the side menu's labels. Below the icon, or above it without room; it slides to stay in the window. */
+.icon-button-label {
+  position: fixed;
+  position-anchor: --icon-button;
+  position-area: bottom;
+  position-try-fallbacks: flip-block;
+  inset: auto;
+  margin: 6px 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--label);
+  color: var(--on-label);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Without anchors it would stand far from its icon. */
+@supports not (position-area: bottom) {
+  .icon-button-label {
+    display: none;
+  }
+}
+
+/* The actions of a sheet. */
+.sheet-actions {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+/* A finger has no label to read: a short word stays under each icon, five columns at most on a small phone. */
+@media (hover: none) {
+  .sheet-actions {
+    gap: 0;
+  }
+
+  .sheet-actions .icon-button {
+    flex: 0 1 72px;
+    min-width: min-content;
+  }
+
+  .icon-button-word {
+    display: block;
+  }
+}

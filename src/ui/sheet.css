@@ -10,28 +10,8 @@
   min-width: 0;
 }
 
-.pin-close {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--surface-soft);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.pin-close:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
 .pin-restore:focus-visible,
 .pin-share-link:focus-visible,
-.pin-ask:focus-visible,
 .pin-keep:focus-visible,
 .pin-remove:focus-visible,
 .pin-confirm-question:focus-visible,
@@ -111,7 +91,8 @@
   color: var(--text-muted);
 }
 
-.pin-label {
+.pin-label,
+.pin-modified {
   display: block;
   font-size: 12px;
 }
@@ -163,7 +144,6 @@
   overflow-wrap: anywhere;
 }
 
-.pin-ask,
 .pin-keep,
 .pin-remove,
 .pin-restore {
@@ -180,8 +160,6 @@
   cursor: pointer;
 }
 
-/* The ask button looks like the confirm button it leads to. */
-.pin-ask,
 .pin-remove {
   border-color: var(--danger);
   background: var(--danger);
@@ -197,26 +175,8 @@
   margin-top: 12px;
 }
 
-/* Pills with their icon, as on the mockup. */
 .pin-sheet .pin-actions > button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   border-radius: 22px;
-}
-
-.pin-share-full {
-  display: none;
-}
-
-@media (min-width: 600px) {
-  .pin-share-short {
-    display: none;
-  }
-
-  .pin-share-full {
-    display: inline;
-  }
 }
 
 .pin-keep:disabled,
