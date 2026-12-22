@@ -55,5 +55,7 @@ export function usePointMenu(
     shareStatus: place.shareStatus,
     clearShare: place.clearShare,
     measureFrom: place.measureFrom,
+    shareSite: place.shareSite,
+    sharePin: place.sharePin,
   };
 }

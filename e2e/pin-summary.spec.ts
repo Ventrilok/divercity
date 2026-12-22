@@ -12,6 +12,7 @@ import {
   sheetOf,
   showWholeSheet,
 } from "./panel";
+import { waitForMotion } from "./layout";
 import { addressCentre, stillCentre } from "./placement";
 import { dragMap, settleOnLink, STACK_CLOSE_UP, stillBox, viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
@@ -39,7 +40,7 @@ const markerOf = (page: Page, name: string) =>
 // Let go, a pin on STACK stays alone at the closest zoom: other tests' pins share its spot.
 const linkTo = (id: string) => `${STACK_CLOSE_UP}&pin=${id}`;
 
-test("shows a chosen pin's short card, then its whole sheet once the card is pressed", async ({
+test("shows a linked pin's short card, its whole sheet once pressed, and beside the map opens the sheet on a press at once", async ({
   browser,
   page,
   testPins,
@@ -63,8 +64,8 @@ test("shows a chosen pin's short card, then its whole sheet once the card is pre
   // The test site's name.
   await expect(card.locator(".pin-place")).toHaveText(/^Essais /);
   await expect(card.getByText("18,5 m", { exact: true })).toBeVisible();
-  await expect(card.getByText(fr.depthSources.measured)).toBeVisible();
-  await expect(card.getByRole("button", { name: fr.pins.edit })).toHaveCount(0);
+  await expect(card.getByText(fr.depthSourceWords.measured)).toBeVisible();
+  await expect(card.getByRole("button", { name: fr.pins.edit, exact: true })).toHaveCount(0);
   await expect(panelOf(page)).toHaveCount(0);
 
   // A press on its depth, as anywhere but on its cross, opens the whole sheet in the panel.
@@ -88,10 +89,23 @@ test("shows a chosen pin's short card, then its whole sheet once the card is pre
   await expect(panelOf(page)).toHaveCount(0);
   await expect(page).not.toHaveURL(/pin=/);
   await expect(markerOf(page, name)).toBeFocused();
+  // A press on the pin: beside the map, its whole sheet at once; below it, its short card.
   await page.keyboard.press("Enter");
-  await expect(focusedName(page)).toHaveText(name);
-  await card.getByRole("button", CLOSE_SHEET).click();
-  await expect(card).toHaveCount(0);
+  if (panelBeside(size)) {
+    await expect(title).toBeFocused();
+    await expect(card).toHaveCount(0);
+    await panelOf(page).getByRole("button", CLOSE_SHEET).click();
+    await expect(panelOf(page)).toHaveCount(0);
+    await markerOf(page, name).click();
+    await expect(title).toBeFocused();
+    await expect(card).toHaveCount(0);
+    await panelOf(page).getByRole("button", CLOSE_SHEET).click();
+    await expect(panelOf(page)).toHaveCount(0);
+  } else {
+    await expect(focusedName(page)).toHaveText(name);
+    await card.getByRole("button", CLOSE_SHEET).click();
+    await expect(card).toHaveCount(0);
+  }
   await expect(markerOf(page, name)).toBeFocused();
 });
 
@@ -123,7 +137,7 @@ test("holds the short card above its marker on a desktop, or below it near the t
   await expect.poll(async () => (await gaps()).below).toBeGreaterThanOrEqual(0);
 });
 
-test("keeps the panel open from a pin to a site and back", async ({
+test("gives the panel to another pin or site chosen on the map beside it, or closes it for one found by search", async ({
   browser,
   page,
   // Before the pins, so the site is removed after them.
@@ -149,35 +163,35 @@ test("keeps the panel open from a pin to a site and back", async ({
   await label.press("Enter");
   await expect(focusedName(page)).toHaveText(site);
   await showWholeSheet(page, site);
-  await page.evaluate(() => {
-    Reflect.set(window, "panelsRemoved", 0);
-    new MutationObserver((changes) => {
-      const gone = changes.flatMap(({ removedNodes }) => [...removedNodes]);
-      if (gone.some((node) => node instanceof Element && node.matches(".pins-panel")))
-        Reflect.set(window, "panelsRemoved", Number(Reflect.get(window, "panelsRemoved")) + 1);
-    }).observe(document.body, { childList: true, subtree: true });
-  });
-  const expectInPanel = async (name: string) => {
-    await expect(panelOf(page).getByRole("heading", { level: 3, name })).toBeFocused();
-    await expect(cardOf(page)).toHaveCount(0);
+  // Chosen on the map beside it, the new pin or site takes the panel at once; else the panel closes for its card.
+  const beside = panelBeside(size);
+  const expectChosen = async (name: string, onMap: boolean) => {
+    if (beside && onMap) {
+      await expect(sheetOf(page).getByRole("heading", { level: 3, name })).toBeFocused();
+      await expect(cardOf(page)).toHaveCount(0);
+      return;
+    }
+    await expect(cardOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
+    await expect(panelOf(page)).toHaveCount(0);
+    await showWholeSheet(page, name);
   };
   const search = async (name: string) => {
     await page.getByRole("combobox", { name: fr.search.label }).fill(name);
     await page.locator(".search").getByRole("option").click();
   };
 
-  await markerOf(page, pinA).click();
-  await expectInPanel(pinA);
+  // By keyboard, as the site: once the sheet below has slid the map, the pin may sit under a map control.
+  await markerOf(page, pinA).press("Enter");
+  await expectChosen(pinA, true);
   await label.press("Enter");
-  await expectInPanel(site);
+  await expectChosen(site, true);
   await search(pinB);
-  await expectInPanel(pinB);
+  await expectChosen(pinB, false);
   await search(site);
-  await expectInPanel(site);
-  expect(await page.evaluate(() => Reflect.get(window, "panelsRemoved"))).toBe(0);
+  await expectChosen(site, false);
 });
 
-test("gives back on « Annuler » the short card or the whole sheet, whichever showed", async ({
+test("gives back on « Annuler » the site's short card or the whole sheet, whichever showed", async ({
   browser,
   // Before the pins, so the site is removed after them.
   testSites,
@@ -196,9 +210,22 @@ test("gives back on « Annuler » the short card or the whole sheet, whichever s
     await page.goto(viewLink(viewAt(at, 16)));
     await expectReadyAsDiver(page);
     const label = page.locator(".map-area").getByRole("button", { name: site, exact: true });
-    for (const { name, marker, chosen, form } of [
-      { name: pin, marker: markerOf(page, pin), chosen: chosenPinOf(page), form: ".pin-editor" },
-      { name: site, marker: label, chosen: chosenSiteOf(page), form: ".site-form" },
+    const below = !panelBeside(size);
+    for (const { name, marker, chosen, form, cardEdits } of [
+      {
+        name: pin,
+        marker: markerOf(page, pin),
+        chosen: chosenPinOf(page),
+        form: ".pin-editor",
+        cardEdits: false,
+      },
+      {
+        name: site,
+        marker: label,
+        chosen: chosenSiteOf(page),
+        form: ".site-form",
+        cardEdits: below,
+      },
     ]) {
       const editAndCancel = async () => {
         await chosen.getByRole("button", { name: fr.pins.edit }).click();
@@ -212,9 +239,12 @@ test("gives back on « Annuler » the short card or the whole sheet, whichever s
       };
       await marker.press("Enter");
       await expect(focusedName(page)).toHaveText(name);
-      await editAndCancel();
-      await expect(cardOf(page)).toBeVisible();
-      await expect(panelOf(page)).toHaveCount(0);
+      // A site's short card below the map has « Modifier »; a pin's waits for its whole sheet.
+      if (cardEdits) {
+        await editAndCancel();
+        await expect(cardOf(page)).toBeVisible();
+        await expect(panelOf(page)).toHaveCount(0);
+      }
 
       await showWholeSheet(page, name);
       await editAndCancel();
@@ -283,6 +313,7 @@ test("puts the panel beside the map on a phone held sideways", async ({
   expect(card.y + card.height).toBeLessThanOrEqual(marker.y);
   expect(marker.y + marker.height).toBeLessThanOrEqual(whole.y + whole.height);
   await showWholeSheet(page, name);
+  await waitForMotion(panelOf(page));
   const map = await page.locator(".map-area").boundingBox();
   const panel = await panelOf(page).boundingBox();
   if (!map || !panel) throw new Error("No map or no panel on screen");

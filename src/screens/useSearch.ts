@@ -48,7 +48,7 @@ export function useMapChoice(
         // No sheet takes the keyboard: left in the field, a tablet's on-screen one would cover the lake.
         mapTitle.current?.focus();
       } else if (choice.kind === "site") onMap.showAround(choice.site);
-      else board.selectPin(choice.pin, { zoom: FOUND_PIN_ZOOM, open: onMap.unfolded });
+      else board.selectPin(choice.pin, { zoom: FOUND_PIN_ZOOM });
     }
     choice.settle(!formOpen);
     onChosen();

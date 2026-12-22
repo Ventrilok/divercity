@@ -38,8 +38,12 @@
   border-left-color: var(--surface);
 }
 
-/* In a low window, the marker under its card would be behind the depth, as it may be beside its sheet. */
+/* In a low window, the card is wider, as its icons stand beside the depth; and the marker under its card would be behind the depth, as it may be beside its sheet. */
 @media (max-height: 500px) {
+  .anchored-card {
+    width: min(460px, calc(100cqw - 32px));
+  }
+
   .app-body:has(.anchored-card, .pins-panel) .depth-readout {
     display: none;
   }

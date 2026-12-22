@@ -4,6 +4,8 @@ import { IconButton } from "./IconButton";
 import "./sheet.css";
 
 type Props = {
+  /** Left of the type and the name, such as a pin's badge. */
+  badge?: ReactNode;
   /** Above the name, such as a pin's type. */
   kind: ReactNode;
   name: string;
@@ -14,9 +16,10 @@ type Props = {
 };
 
 /** The top of a sheet: what it is and its name, and the cross that closes it. */
-export function SheetHead({ kind, name, place, titleRef, onClose }: Props) {
+export function SheetHead({ badge, kind, name, place, titleRef, onClose }: Props) {
   return (
     <div className="pin-sheet-head">
+      {badge}
       <div className="pin-sheet-title">
         <p className="pin-type">{kind}</p>
         <h3 ref={titleRef} tabIndex={-1}>

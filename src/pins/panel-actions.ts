@@ -37,12 +37,10 @@ export function panelActions(setState: Dispatch<SetStateAction<PanelState>>) {
     goTo: (pin: Pin, choosing?: Choosing) => setState((current) => goToPin(current, pin, choosing)),
     edit: (pin: Pin) => setState((current) => openEditor(current, pin)),
     move: (pin: Pin) => setState((current) => moveFromSheet(current, pin)),
-    editFromMenu: (pin: Pin | undefined, choosing?: Choosing) =>
-      setState((current) => editFromMenu(current, pin, choosing)),
+    editFromMenu: (pin: Pin | undefined) => setState((current) => editFromMenu(current, pin)),
     askDeleteFromMenu: (pin: Pin | undefined) =>
       setState((current) => askDeleteFromMenu(current, pin)),
-    openFromMenu: (pin: Pin | undefined, choosing?: Choosing) =>
-      setState((current) => openFromMenu(current, pin, choosing)),
+    openFromMenu: (pin: Pin | undefined) => setState((current) => openFromMenu(current, pin)),
     startPlacing: () => setState((current) => startPlacing(current, "new")),
     startPlacingAt: (point: Wgs84) => setState((current) => startPlacingAt(current, point)),
     place: (place: Place, sites: readonly Site[]) =>

@@ -68,6 +68,11 @@ export function pinLink(origin: string, pinId: string): string {
   return `${origin}${SCREEN_PATHS.map}?pin=${pinId}`;
 }
 
+/** A link that opens the map on a site's entry, at the given zoom and basemap, with the site's sheet. */
+export function siteLink(origin: string, view: LinkedView, siteId: string): string {
+  return `${origin}${SCREEN_PATHS.map}${mapLinkSearch(view, null, siteId)}`;
+}
+
 /** A link that opens the map on a place, at the given zoom and basemap, with no pin open. */
 export function placeLink(origin: string, view: LinkedView): string {
   return `${origin}${SCREEN_PATHS.map}${mapLinkSearch(view, null)}`;

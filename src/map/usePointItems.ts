@@ -2,7 +2,7 @@ import { useState, type RefObject } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
-import { placeLink, type MapLayer } from "../lib/map-link";
+import { pinLink, placeLink, siteLink, type MapLayer } from "../lib/map-link";
 import { shareOrCopy, type ShareStatus } from "../lib/share-or-copy";
 import type { MenuItem } from "../ui/menu-focus";
 import type { MenuTarget } from "./useMapMenu";
@@ -28,13 +28,17 @@ export function usePointItems(mapRef: RefObject<MapRef | null>, actions: PointAc
   const { layer, measure, onMeasureStart, onPlaceStart, pinMenu, onPinShare } = actions;
   const [shareStatus, setShareStatus] = useState<ShareStatus>(null);
 
-  // The link keeps the zoom and the basemap of the moment, centred on the point.
-  const share = (point: Wgs84) => {
-    const map = mapRef.current;
-    if (!map) return;
-    const url = placeLink(window.location.origin, { ...point, zoom: map.getZoom(), layer });
+  const shareUrl = (url: string) => {
     setShareStatus(null);
     void shareOrCopy(text.mapMenu.shareTitle, url).then(setShareStatus);
+  };
+  // The link keeps the zoom and the basemap of the moment, centred on the point; with a site, it opens its sheet too.
+  const share = (point: Wgs84, siteId: string | null = null) => {
+    const map = mapRef.current;
+    if (!map) return;
+    const view = { ...point, zoom: map.getZoom(), layer };
+    const { origin } = window.location;
+    shareUrl(siteId === null ? placeLink(origin, view) : siteLink(origin, view, siteId));
   };
   const measureFrom = (point: Wgs84) => {
     measure.startAt(point);
@@ -62,5 +66,15 @@ export function usePointItems(mapRef: RefObject<MapRef | null>, actions: PointAc
       { label: text.mapMenu.sharePlace, onChoose: () => share(point) },
     ];
   };
-  return { itemsFor, measureFrom, shareStatus, clearShare: () => setShareStatus(null) };
+  const shareSite = (site: { id: string; entry: Wgs84 }) => share(site.entry, site.id);
+  // From a card under the pointer: the pin's link, without opening it; the outcome shows on the map.
+  const sharePin = (pinId: string) => shareUrl(pinLink(window.location.origin, pinId));
+  return {
+    itemsFor,
+    measureFrom,
+    shareSite,
+    sharePin,
+    shareStatus,
+    clearShare: () => setShareStatus(null),
+  };
 }

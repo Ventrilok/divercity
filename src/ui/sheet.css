@@ -68,7 +68,7 @@
 .pin-summary .pin-type,
 .pin-marker-preview .pin-type {
   margin: 0;
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -201,4 +201,17 @@
   border: 1px solid var(--text-muted);
   border-radius: 10px;
   font: inherit;
+}
+
+/* A pin's or a site's sheet fades in, as the panel slides open or from one pin to the next. */
+@media (prefers-reduced-motion: no-preference) {
+  .pin-sheet {
+    animation: sheet-in 320ms ease-out;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+  }
 }

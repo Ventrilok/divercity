@@ -9,6 +9,7 @@ import {
   profileOf,
   showLanguageButton,
 } from "./menu";
+import { waitForMotion } from "./layout";
 import { signUp } from "./session";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -101,9 +102,12 @@ test("cuts a long pseudonym with an ellipsis at every size", async ({ page }, te
       overflow: "hidden",
     });
     await expect(page.getByRole("link", { name })).toHaveAttribute("title", name);
-    const { scrollWidth, clientWidth } = await page
-      .locator(width < 768 ? ".menu-panel" : ".side-menu")
-      .evaluate(({ scrollWidth, clientWidth }) => ({ scrollWidth, clientWidth }));
+    const menu = page.locator(width < 768 ? ".menu-panel" : ".side-menu");
+    await waitForMotion(menu);
+    const { scrollWidth, clientWidth } = await menu.evaluate(({ scrollWidth, clientWidth }) => ({
+      scrollWidth,
+      clientWidth,
+    }));
     expect(scrollWidth, `at ${width} px`).toBe(clientWidth);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }

@@ -183,6 +183,7 @@ export const fr = {
     model: "estimée",
     measured: "mesurée en plongée",
   },
+  depthSourceWords: { model: "Estimée", measured: "Mesurée" },
   pinTypes: {
     wreck: "Épave",
     structure: "Structure",

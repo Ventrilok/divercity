@@ -60,11 +60,11 @@ export type PinsBoard = {
   /** `null` unless a signed-in diver can place a pin: « Ajouter une épingle » in a point's menu opens a form there. */
   placeStart: ((point: Wgs84) => void) | null;
   /** « Modifier » in a pin's menu; `null` for a visitor. A pin gone meanwhile is left alone. */
-  editPin: ((id: string, choosing?: Choosing) => void) | null;
+  editPin: ((id: string) => void) | null;
   /** « Supprimer » in a pin's menu: it asks first; `null` for a visitor. A pin gone meanwhile is left alone. */
   askDeletePin: ((id: string) => void) | null;
   /** « Partager » in a pin's menu, for everyone. A pin gone meanwhile is left alone. */
-  sharePin: (id: string, choosing?: Choosing) => void;
+  sharePin: (id: string) => void;
   /** A point the chosen pin's sheet asked to measure from; the map starts the measure, then calls `measured`. */
   measureFrom: Wgs84 | null;
   measured: () => void;
@@ -116,6 +116,7 @@ type SheetControls = {
   remove: PinSheetActions["remove"];
   share: PinShare;
   askMeasure: (point: Wgs84) => void;
+  pins: readonly Pin[];
 };
 
 /** The chosen pin's sheet: a visitor, `null`, is invited to sign in; while the session is unknown, neither. */
@@ -123,13 +124,14 @@ function sheetOf(
   pin: Pin | null,
   userId: string | null | undefined,
   actions: ReturnType<typeof panelActions>,
-  { sites, remove, share, askMeasure }: SheetControls,
+  { sites, remove, share, askMeasure, pins }: SheetControls,
 ): PinSheetProps | null {
   if (!pin) return null;
   const edit = { onEdit: () => actions.edit(pin), onMove: () => actions.move(pin), remove };
   return {
     pin,
     siteName: siteNameOf(sites, pin.siteId),
+    sitePinCount: pins.filter((other) => other.siteId === pin.siteId).length,
     onClose: actions.back,
     actions: userId ? edit : null,
     invite: userId === null,
@@ -160,7 +162,7 @@ function pinMenuOf(
 ): Pick<PinsBoard, "editPin" | "askDeletePin"> {
   if (!userId) return { editPin: null, askDeletePin: null };
   return {
-    editPin: (id, choosing) => actions.editFromMenu(pinById(pins, id), choosing),
+    editPin: (id) => actions.editFromMenu(pinById(pins, id)),
     askDeletePin: (id) => actions.askDeleteFromMenu(pinById(pins, id)),
   };
 }
@@ -176,9 +178,9 @@ function sharePinOf(
   actions: ReturnType<typeof panelActions>,
   share: (pin: Pin) => void,
 ): PinsBoard["sharePin"] {
-  return (id, choosing) => {
+  return (id) => {
     const pin = pinById(pins, id);
-    actions.openFromMenu(pin, choosing);
+    actions.openFromMenu(pin);
     if (pin && !formOpen) share(pin);
   };
 }
@@ -229,7 +231,7 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
     panel: {
       open: state.open,
       onToggle: actions.toggle,
-      sheet: sheetOf(sheetPin, userId, actions, { sites, remove, share, askMeasure }),
+      sheet: sheetOf(sheetPin, userId, actions, { sites, remove, share, askMeasure, pins }),
       form,
     },
   };

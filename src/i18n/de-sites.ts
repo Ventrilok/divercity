@@ -16,7 +16,6 @@ export const deSites: typeof frSites = {
     seePins: (count: number) => (count > 1 ? `${count} Pins ansehen` : "Pin ansehen"),
     maxDepthLabel: "Max. Tiefe",
     // On the short card, right after the depth.
-    maxDepthAside: "max. Tiefe",
     // The way to the entry point, outside DiverCity: the name says where it leads.
     directions: "Route (Google Maps)",
     directionsWord: "Route",

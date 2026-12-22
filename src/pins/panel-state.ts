@@ -40,10 +40,7 @@ export type Editor = {
 };
 // A form just opened.
 const UNTOUCHED = { failure: null, conflict: null, siteChosen: false, depthCleared: false };
-/**
- * How a pin is chosen: `zoom` is the zoom the map goes to it at; `open` shows its whole sheet at once, as when the panel holds
- * a site's.
- */
+/** `zoom` is the zoom the map goes to the pin at; `open` gives back its whole sheet, after a form opened from it. */
 export type Choosing = { zoom?: number; open?: boolean };
 export type PanelView =
   | { kind: "list" }
@@ -91,14 +88,13 @@ export function askToFinishEditing(state: PanelState): PanelState {
   return { ...state, notice: "finishEditing", open: true };
 }
 
-/** Unfolded on a sheet, the panel shows the new one; otherwise the map shows the pin's short card. The map stays still. */
+/** The map shows the pin's card, and the panel closes: only a press on the card opens it. The map stays still. */
 export function selectPin(state: PanelState, pin: Pin, choosing: Choosing = {}): PanelState {
-  // A form in progress is never replaced by a sheet.
   if (state.view.kind === "editor") return askToFinishEditing(state);
   return {
     ...state,
     view: { kind: "sheet", pinId: pin.id, confirmingDelete: false },
-    open: choosing.open || (state.open && state.view.kind === "sheet"),
+    open: choosing.open ?? false,
     // A way to another pin, still waiting for the map to open, is given up.
     focus: null,
     placing: null,
@@ -220,9 +216,10 @@ export function saveFailed(state: PanelState, failure: WriteFailure): PanelState
   return withEditor(state, (editor) => ({ ...editor, failure, conflict: null }));
 }
 
-/** The form gives way to the whole sheet of the pin saved, in the form's place. */
-export function saved(state: PanelState, pin: Pin): PanelState {
-  return selectPin({ ...state, view: { kind: "list" } }, pin, { open: true });
+/** Saved or given up, the form gives way to its pin, shown as before: its card, or its whole sheet. A new pin's card. */
+export function leaveForm(state: PanelState, pin: Pin): PanelState {
+  const open = state.view.kind === "editor" && state.view.editor.fromSheet;
+  return selectPin({ ...state, view: { kind: "list" } }, pin, { open });
 }
 
 /** The map has moved to the request `served`: a later return to the map keeps the view the diver leaves. */
@@ -256,9 +253,7 @@ export function moveFromSheet(state: PanelState, pin: Pin): PanelState {
 export function cancelEditor(state: PanelState): PanelState {
   const editor = state.view.kind === "editor" ? state.view.editor : null;
   const base = editor?.conflict?.kind === "deleted" ? null : (editor?.base ?? null);
-  if (editor && base) {
-    return selectPin({ ...state, view: { kind: "list" } }, base, { open: editor.fromSheet });
-  }
+  if (base) return leaveForm(state, base);
   return {
     ...state,
     view: { kind: "list" },

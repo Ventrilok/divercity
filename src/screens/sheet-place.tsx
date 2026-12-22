@@ -20,25 +20,22 @@ const NOTHING = { panelSheet: null, footCard: null, mapCard: null };
  * map; pressed, the card gives way to the whole sheet in the panel. Closed by its cross, either gives the keyboard to
  * the pin.
  */
-export function sheetPlace({ sheet, open, onToggle }: PinsPanelProps, wide: boolean): SheetPlace {
+export function sheetPlace(
+  { sheet, open, onToggle }: PinsPanelProps,
+  wide: boolean,
+  onSite: (siteId: string) => void,
+): SheetPlace {
   if (!sheet) return { ...NOTHING, onClose: null };
   const { pin } = sheet;
   const onClose = () => {
     sheet.onClose();
     focusMarker(pin.id);
   };
-  if (open) return { ...NOTHING, panelSheet: { ...sheet, onClose }, onClose };
-  const card = (
-    <PinSummary
-      key={pin.id}
-      pin={pin}
-      siteName={sheet.siteName}
-      onOpen={onToggle}
-      onEdit={sheet.actions?.onEdit ?? null}
-      shareStatus={sheet.shareStatus}
-      onClose={onClose}
-    />
-  );
+  if (open) {
+    const panelSheet = { ...sheet, onClose, onSite: () => onSite(pin.siteId) };
+    return { ...NOTHING, panelSheet, onClose };
+  }
+  const card = <PinSummary key={pin.id} {...sheet} onOpen={onToggle} onClose={onClose} />;
   if (!wide) return { ...NOTHING, footCard: card, onClose };
   const mapCard: MapCard = { id: pin.id, point: pin.point, marker: "pin", content: card };
   return { ...NOTHING, mapCard, onClose };

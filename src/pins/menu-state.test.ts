@@ -41,7 +41,7 @@ describe("« Modifier » in a pin's menu", () => {
 });
 
 describe("« Supprimer » in a pin's menu", () => {
-  it("opens the pin's sheet with the deletion question asked", () => {
+  it("opens the pin's whole sheet with the deletion question asked", () => {
     const state = askDeleteFromMenu(INITIAL_PANEL, wreck);
     expect(state.view).toEqual({ kind: "sheet", pinId: "wreck", confirmingDelete: true });
     expect(state.open).toBe(true);
@@ -56,12 +56,11 @@ describe("« Supprimer » in a pin's menu", () => {
 });
 
 describe("« Partager » in a pin's menu", () => {
-  it("opens the pin's sheet, the map still", () => {
+  it("opens the pin's card, the map still", () => {
     const state = openFromMenu(INITIAL_PANEL, wreck);
     expect(state.view).toEqual({ kind: "sheet", pinId: "wreck", confirmingDelete: false });
     expect(state.open).toBe(false);
     expect(state.focus).toBeNull();
-    expect(openFromMenu(INITIAL_PANEL, wreck, { open: true }).open).toBe(true);
   });
 
   it("keeps a form open and asks to finish it first", () => {

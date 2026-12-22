@@ -8,8 +8,9 @@ import {
   deselectPin,
   editDraft,
   goToPin,
+  openEditor,
   placed,
-  saved,
+  leaveForm,
   saveFailed,
   selectPin,
   showList,
@@ -48,7 +49,7 @@ describe("panel state", () => {
     });
   });
 
-  it("opens the sheet folded, unless unfolded on a sheet, and leaves the map still", () => {
+  it("opens the pin's card, closing another's whole sheet, and leaves the map still", () => {
     expect(selectPin(INITIAL_PANEL, first)).toEqual({
       view: { kind: "sheet", pinId: "first", confirmingDelete: false },
       open: false,
@@ -58,9 +59,7 @@ describe("panel state", () => {
       notice: null,
     });
     expect(selectPin({ ...INITIAL_PANEL, open: true }, first).open).toBe(false);
-    expect(selectPin({ ...selectPin(INITIAL_PANEL, first), open: true }, second).open).toBe(true);
-    // As when the panel holds a site's whole sheet.
-    expect(selectPin(INITIAL_PANEL, first, { open: true }).open).toBe(true);
+    expect(selectPin({ ...selectPin(INITIAL_PANEL, first), open: true }, second).open).toBe(false);
   });
 
   it("numbers each centring request so a repeated pin is requested again", () => {
@@ -152,13 +151,19 @@ describe("panel state", () => {
       expect(editDraft(INITIAL_PANEL, newDraft(place, []))).toBe(INITIAL_PANEL);
     });
 
-    it("opens the whole sheet of the saved pin, the map still", () => {
-      const state = saved({ ...form, open: false }, first);
+    it("opens the card of the saved pin, the map still", () => {
+      const state = leaveForm(form, first);
       expect(state.view).toEqual({ kind: "sheet", pinId: "first", confirmingDelete: false });
-      expect(state.open).toBe(true);
+      expect(state.open).toBe(false);
       expect(state.focus).toBeNull();
       expect(state.notice).toBeNull();
     });
+  });
+
+  it("gives back on « Enregistrer » the whole sheet a form was opened from, else the card", () => {
+    const card = selectPin(INITIAL_PANEL, first);
+    expect(leaveForm(openEditor(card, first), first).open).toBe(false);
+    expect(leaveForm(openEditor({ ...card, open: true }, first), first).open).toBe(true);
   });
 
   it("forgets the request to focus the add button once it was applied", () => {

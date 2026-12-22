@@ -1,3 +1,9 @@
+/* The drop and its card: the card is placed from the drop's box. */
+.pin-marker-wrap {
+  position: relative;
+  display: block;
+}
+
 /* The pin's short card above the drop, its arrow on the drop. Never in the way of the pointer or of a click. */
 .pin-marker-preview {
   position: absolute;
@@ -5,9 +11,9 @@
   left: 50%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
   box-sizing: border-box;
-  width: 310px;
+  width: 270px;
   padding: 14px;
   border-radius: var(--radius-card);
   background: var(--surface);
@@ -18,8 +24,31 @@
   text-align: left;
   white-space: normal;
   transform: translateX(calc(-50% + var(--preview-shift, 0px)));
-  pointer-events: none;
+  cursor: pointer;
   visibility: hidden;
+  /* Lets the pointer cross from the drop to the card before it goes. */
+  transition: visibility 0s 0.4s;
+}
+
+/* The gap between the drop and the card belongs to the card, so the pointer crossing it keeps it. */
+.pin-marker-preview::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 12px;
+}
+
+.pin-marker-preview[data-below="true"]::before {
+  top: auto;
+  bottom: 100%;
+}
+
+.pin-preview-actions {
+  display: flex;
+  justify-content: space-around;
+  cursor: auto;
 }
 
 /* The arrow: a square turned a quarter, half of it out of the card. */
@@ -45,32 +74,58 @@
   bottom: auto;
 }
 
-/* The room of the cross that a press adds, so a long name breaks at the same place on both cards. */
-.pin-preview-head {
-  display: block;
-  padding-right: 52px;
+/* Smaller than the pressed card, which adds its cross and its icons. */
+.pin-marker-preview .pin-sheet-title {
+  display: flex;
+  flex-direction: column;
+}
+
+.pin-marker-preview .pin-summary-name {
+  font-size: 16px;
+}
+
+.pin-marker-preview .pin-sheet-head > .pin-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.pin-marker-preview .pin-sheet-head > .pin-badge svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pin-marker-preview .card-depth {
+  padding: 8px 12px;
+}
+
+.pin-marker-preview .card-depth .number {
+  font-size: 20px;
 }
 
 /* A touch screen has no hover: a tap only chooses the pin. */
 @media (hover: hover) {
-  .pin-marker:hover .pin-marker-preview {
+  .pin-marker-wrap:hover .pin-marker-preview {
     visibility: visible;
-    transition: visibility 0s 1s;
+    transition: visibility 0s 0.3s;
   }
 }
 
-.pin-marker:focus-visible .pin-marker-preview {
+.pin-marker-wrap:has(> .pin-marker:focus-visible) .pin-marker-preview,
+.pin-marker-preview:focus-within {
   visibility: visible;
+  transition: none;
 }
 
-/* The pin under the pointer or the keyboard comes above its neighbours, so none covers its preview. Over the inline
+/* The pin under the pointer or the keyboard comes above its neighbours, so none covers its card. Over the inline
    z-index the markers carry. */
-.maplibregl-marker:has(> .pin-marker:hover),
-.maplibregl-marker:has(> .pin-marker:focus-visible) {
+.maplibregl-marker:has(> .pin-marker-wrap:hover),
+.maplibregl-marker:has(> .pin-marker-wrap:focus-within) {
   z-index: 2 !important;
 }
 
-/* The chosen pin's card is open and says more. */
-.pin-marker[data-selected="true"] .pin-marker-preview {
+/* The chosen pin's whole sheet is open beside the map. */
+.pin-marker[data-selected="true"] + .pin-marker-preview,
+.site-marker[data-selected="true"] + .pin-marker-preview {
   display: none;
 }

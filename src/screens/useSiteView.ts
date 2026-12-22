@@ -28,13 +28,10 @@ export function useSiteView(board: PinsBoard, panel: SitePanel) {
   const [takeAddFocus, setAddFocus] = useState(false);
   const moveTo = (request: Omit<MapFocus, "key">) =>
     setFocus((current) => ({ ...request, key: (current?.key ?? 0) + 1 }));
-  // A site's whole sheet shows: the next one chosen, a pin's or a site's, takes its place in the panel.
-  const unfolded = panel.site !== null && panel.state.form === null && panel.state.open;
-  const pinUnfolded = board.panel.sheet !== null && board.panel.open;
   // Zoomed out, the site's pins show only in the near view: the map comes close enough for them.
   const open = (site: Site, how: Pick<MapFocus, "fit" | "still">) => {
     board.deselect();
-    panel.open(site.id, unfolded || pinUnfolded);
+    panel.open(site.id);
     moveTo({ point: site.entry, minZoom: NEAR_FROM_ZOOM, ...how });
   };
 
@@ -42,7 +39,6 @@ export function useSiteView(board: PinsBoard, panel: SitePanel) {
     focus,
     /** The map has moved to this `focus`: a request made since then stays. */
     clearFocus: () => setFocus((current) => unlessServed(current, focus)),
-    unfolded,
     takeAddFocus,
     setAddFocus,
     /** Chosen on the map, which stays still in the near view. */

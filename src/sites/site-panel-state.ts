@@ -37,9 +37,9 @@ export const CLOSED: SitePanelState = {
   failure: null,
 };
 
-/** A form in progress is never replaced by a sheet. */
-export function openSite(state: SitePanelState, id: string, open: boolean): SitePanelState {
-  return state.form ? state : { ...CLOSED, openId: id, open };
+/** The map shows the site's card: only a press on it opens the panel. A form in progress is never replaced. */
+export function openSite(state: SitePanelState, id: string): SitePanelState {
+  return state.form ? state : { ...CLOSED, openId: id };
 }
 
 /** The sheet closes; a form in progress stays. */
@@ -130,9 +130,12 @@ export function writeStarted(state: SitePanelState): SitePanelState {
   return { ...state, busy: true, failure: null };
 }
 
-/** Saved, the site's sheet shows; a failure keeps the form or the question as it was, so the diver can try again. */
+/** Saved, the site shows as before its form, its card or its whole sheet, a new site its card; a failure keeps the form or the question as it was, so the diver can try again. */
 export function writeEnded(state: SitePanelState, result: WriteResult): SitePanelState {
-  if (result.status === "saved") return { ...CLOSED, openId: result.row.id, open: true };
+  if (result.status === "saved") {
+    const open = state.form !== null && !state.form.isNew && state.form.fromSheet;
+    return { ...CLOSED, openId: result.row.id, open };
+  }
   return { ...state, busy: false, failure: result };
 }
 

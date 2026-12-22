@@ -18,6 +18,7 @@ import {
   withoutGone,
   writeEnded,
   writeStarted,
+  toggleFold,
 } from "./site-panel-state";
 import { siteFailures, siteFailureText } from "./site-failures";
 
@@ -31,7 +32,8 @@ const site: Site = {
   authorName: "Marine",
 };
 const point = { lat: 46.95, lon: 6.87 };
-const open = openSite(CLOSED, "s1", true);
+const card = openSite(CLOSED, "s1");
+const open = toggleFold(card);
 const editing = startEdit(open, site);
 const moving = startMove(editing);
 const creating = startNew(open);
@@ -69,7 +71,6 @@ describe("startEdit", () => {
   });
 
   it("unfolds the panel, and gives the short card back on « Annuler » when that showed before", () => {
-    const card = openSite(CLOSED, "s1", false);
     const fromCard = startEdit(card, site);
     expect(fromCard.open).toBe(true);
     expect(cancelForm(fromCard)).toEqual(card);
@@ -118,15 +119,15 @@ describe("startMove", () => {
 });
 
 describe("writeEnded", () => {
-  it("shows the saved site's sheet", () => {
+  it("shows a new site's card", () => {
     const saved = writeEnded(writeStarted(creating), { status: "saved", row: { id: "s2" } });
-    expect(saved).toEqual({ ...CLOSED, openId: "s2", open: true });
+    expect(saved).toEqual({ ...CLOSED, openId: "s2" });
   });
 
-  it("shows the whole sheet, also after a form opened from the short card", () => {
-    const fromCard = startEdit(openSite(CLOSED, "s1", false), site);
-    const saved = writeEnded(writeStarted(fromCard), { status: "saved", row: { id: "s1" } });
-    expect(saved.open).toBe(true);
+  it("shows the card or the whole sheet, whichever the form was opened from", () => {
+    const result = { status: "saved", row: { id: "s1" } } as const;
+    expect(writeEnded(writeStarted(startEdit(card, site)), result)).toEqual(card);
+    expect(writeEnded(writeStarted(editing), result)).toEqual(open);
   });
 
   it("keeps the form and tells why when the save fails", () => {
@@ -162,7 +163,7 @@ describe("closeSite and openSite", () => {
   it("close the sheet but leave an open form alone", () => {
     expect(closeSite(open)).toEqual(CLOSED);
     expect(closeSite(editing)).toBe(editing);
-    expect(openSite(creating, "s3", true)).toBe(creating);
+    expect(openSite(creating, "s3")).toBe(creating);
   });
 });
 

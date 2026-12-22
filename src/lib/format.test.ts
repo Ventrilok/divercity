@@ -16,8 +16,9 @@ describe("formatDepthM", () => {
 });
 
 describe("formatApproxDepthM", () => {
-  it("writes a depth read from the map after an approximation sign and a no-break space", () => {
-    expect(formatApproxDepthM(12.4)).toBe("≈\u00a012,4 m");
+  it("rounds a depth read from the map to the metre, after an approximation sign and a no-break space", () => {
+    expect(formatApproxDepthM(12.4)).toBe("≈\u00a012 m");
+    expect(formatApproxDepthM(26.8)).toBe("≈\u00a027 m");
   });
 });
 

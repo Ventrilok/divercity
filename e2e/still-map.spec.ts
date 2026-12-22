@@ -3,7 +3,14 @@ import { fr } from "../src/i18n/fr";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { CLOSE_SHEET, focusedName, panelBeside, showWholeSheet } from "./panel";
+import {
+  CLOSE_SHEET,
+  chosenPinOf,
+  focusedName,
+  panelBeside,
+  sheetOf,
+  showWholeSheet,
+} from "./panel";
 import { addButtonOf, addressCentre, distanceM } from "./placement";
 import { mapBox, stillBox, viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
@@ -82,15 +89,15 @@ test("keeps the map still from a pin chosen on it to its sheet and back", async 
     expect(Math.abs(now.x - start.x)).toBeLessThanOrEqual(2);
     expect(Math.abs(now.y - start.y)).toBeLessThanOrEqual(2);
   };
+  const before = addressCentre(page);
+  // Beside the map, the click opens the whole sheet at once; below it, the short card.
   await markerOf(page, name).click();
   await expect(focusedName(page)).toHaveText(name);
   await expectStill();
   await expect(page).toHaveURL(/pin=/);
-  const before = addressCentre(page);
   if (!panelBeside(size)) return;
 
-  await showWholeSheet(page, name);
-  await expectStill();
+  await expect(panelOf(page)).toBeVisible();
   // The map lost its right part: its centre, in the address, is now west of where it was.
   await expect.poll(() => before.e - addressCentre(page).e).toBeGreaterThan(50);
   await panelOf(page).getByRole("button", CLOSE_SHEET).click();
@@ -128,6 +135,7 @@ test("slides the map just enough to show a pin that the card or the panel would 
     expect(Math.abs(withCard.y - (card?.y ?? 0))).toBeLessThanOrEqual(2);
   }
 
+  // Beside the map, the press opened the whole sheet at once.
   await showWholeSheet(page, name);
   const withSheet = await tipOf(page, name);
   const map = await mapBox(page);
@@ -135,7 +143,7 @@ test("slides the map just enough to show a pin that the card or the panel would 
   if (beside) {
     expect(withSheet.x + 22).toBeLessThanOrEqual(map.x + map.width + 1);
     expect(withSheet.x + 22).toBeGreaterThan(map.x + map.width - 4);
-    expect(Math.abs(withSheet.y - withCard.y)).toBeLessThanOrEqual(2);
+    expect(Math.abs(withSheet.y - start.y)).toBeLessThanOrEqual(2);
   } else {
     const credit = await page.locator(".maplibregl-ctrl-attrib").boundingBox();
     expect(withSheet.y).toBeLessThanOrEqual(map.y + map.height + 1);
@@ -180,14 +188,15 @@ test("closes on Escape what is open on top, then the card or the sheet, never a 
     await page.goto(viewLink(viewAt(at, ZOOM)));
     await expectReadyAsDiver(page);
     const marker = markerOf(page, name);
-    const card = cardOf(page);
+    // The short card below the map; beside it, the whole sheet a press opens at once.
+    const card = chosenPinOf(page);
     const choose = async () => {
       await marker.press("Enter");
       await expect(focusedName(page)).toHaveText(name);
     };
     const escape = () => page.keyboard.press("Escape");
 
-    // From the card, then from the map.
+    // From the card or the sheet, then from the map.
     await choose();
     await escape();
     await expect(card).toHaveCount(0);
@@ -220,7 +229,7 @@ test("closes on Escape what is open on top, then the card or the sheet, never a 
     await expect(results).toHaveCount(0);
     await expect(card).toBeVisible();
 
-    // A measure hides the card at the foot of the map: ended, the card is back.
+    // A measure hides the card at the foot of the map: ended, the card is back; the sheet beside the map stays.
     const bar = page.getByRole("region", { name: fr.measure.label });
     await page.getByRole("button", { name: fr.measure.start, exact: true }).press("Enter");
     await expect(bar).toBeVisible();
@@ -234,7 +243,8 @@ test("closes on Escape what is open on top, then the card or the sheet, never a 
     await expect(marker).toBeFocused();
 
     await choose();
-    await card.getByRole("button", { name: fr.pins.edit }).click();
+    await showWholeSheet(page, name);
+    await sheetOf(page).getByRole("button", { name: fr.pins.edit }).click();
     const field = page.getByLabel(fr.editor.name, { exact: true });
     await field.fill("Nom en cours");
     await escape();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLOSED, openSite, startEdit, startNew } from "../sites/site-panel-state";
+import { CLOSED, openSite, startEdit, startNew, toggleFold } from "../sites/site-panel-state";
 import { shownPlace } from "./shown-place";
 
 const point = { lat: 46.95, lon: 6.87 };
@@ -33,9 +33,9 @@ describe("shownPlace", () => {
 
   it("is the site, under a new key for its card, its sheet and its form", () => {
     const keys = [
-      openSite(CLOSED, site.id, false),
-      openSite(CLOSED, site.id, true),
-      startEdit(openSite(CLOSED, site.id, true), site),
+      openSite(CLOSED, site.id),
+      toggleFold(openSite(CLOSED, site.id)),
+      startEdit(openSite(CLOSED, site.id), site),
     ].map((state) => {
       const shown = shownPlace(noPin, { site, state });
       expect(shown).toMatchObject({ point: site.entry, marker: "site" });

@@ -34,18 +34,7 @@ export function siteSheetPlace(
     const whole = <SiteSheet key={site.id} {...sheet} onClose={onClose} />;
     return { ...NOTHING, panelSheet: whole, onClose };
   }
-  const card = (
-    <SiteSummary
-      key={site.id}
-      site={site}
-      lakeName={sheet.lakeName}
-      deepest={sheet.deepest}
-      pinCount={sheet.pinCount}
-      onOpen={fold.onOpen}
-      onEdit={sheet.actions?.onEdit ?? null}
-      onClose={onClose}
-    />
-  );
+  const card = <SiteSummary key={site.id} {...sheet} onOpen={fold.onOpen} onClose={onClose} />;
   if (!wide) return { ...NOTHING, footCard: card, onClose };
   const mapCard: MapCard = { id: site.id, point: site.entry, marker: "site", content: card };
   return { ...NOTHING, mapCard, onClose };

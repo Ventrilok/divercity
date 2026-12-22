@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
+import { waitForMotion } from "./layout";
 import { chosenPinOf, CLOSE_SHEET, focusedName } from "./panel";
 import { chooseAdd, stillCentre } from "./placement";
 import { removePinAs } from "./pins-api";
@@ -188,6 +189,7 @@ test("lines up with the map beside the wide menu, and fits 768 px", async ({ pag
     return box;
   };
   await page.setViewportSize({ width: 1280, height: 800 });
+  await waitForMotion(page.locator(".side-menu"));
   await expect.poll(async () => (await boxOf(".search")).x).toBe((await boxOf(".map-area")).x);
   const map = await boxOf(".map-area");
   const signIn = await boxOf(".account-button");
@@ -197,6 +199,7 @@ test("lines up with the map beside the wide menu, and fits 768 px", async ({ pag
 
   await page.setViewportSize({ width: 768, height: 800 });
   for (const toggle of [fr.menu.expand, fr.menu.collapse]) {
+    await waitForMotion(page.locator(".side-menu"));
     expect((await boxOf(".search")).width).toBeGreaterThanOrEqual(160);
     const { x, width } = await boxOf(".account-button");
     expect(x + width).toBeLessThanOrEqual(748);

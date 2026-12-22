@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { mapLinkSearch, pinLink, placeLink, readMapLink, shownLayer } from "./map-link";
+import { mapLinkSearch, pinLink, placeLink, readMapLink, shownLayer, siteLink } from "./map-link";
 
 const PIN = "6f1c2b8e-3d4a-4e5f-9a0b-1c2d3e4f5a6b";
 
@@ -84,6 +84,13 @@ test("links a place at the zoom and on the basemap of the moment, with no pin", 
   const view = { lat: 46.95, lon: 6.85, zoom: 15.234, layer: "aerial" } as const;
   expect(placeLink("https://divercity.me", view)).toBe(
     "https://divercity.me/map?lat=46.95000&lon=6.85000&zoom=15.2&view=aerial",
+  );
+});
+
+test("links a site at its entry, at the zoom and on the basemap of the moment", () => {
+  const view = { lat: 46.95, lon: 6.85, zoom: 15.234, layer: "aerial" } as const;
+  expect(siteLink("https://divercity.me", view, "boudry")).toBe(
+    "https://divercity.me/map?lat=46.95000&lon=6.85000&zoom=15.2&view=aerial&site=boudry",
   );
 });
 

@@ -181,10 +181,8 @@ export const de: Texts<typeof fr> = {
     measuredSource: "Beim Tauchen gemessen",
     attribution: "Tiefen «model»: Quelle: Bundesamt für Landestopografie swisstopo (swissBATHY3D)",
   },
-  depthSources: {
-    model: "geschätzt",
-    measured: "beim Tauchen gemessen",
-  },
+  depthSources: { model: "geschätzt", measured: "beim Tauchen gemessen" },
+  depthSourceWords: { model: "Geschätzt", measured: "Gemessen" },
   pinTypes: {
     wreck: "Wrack",
     structure: "Bauwerk",

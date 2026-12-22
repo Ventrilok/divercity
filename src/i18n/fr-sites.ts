@@ -14,7 +14,6 @@ export const frSites = {
     seePins: (count: number) => (count > 1 ? `Voir les ${count} épingles` : "Voir l'épingle"),
     maxDepthLabel: "Profondeur max",
     // On the short card, right after the depth.
-    maxDepthAside: "profondeur max",
     // The way to the entry point, outside DiverCity: the name says where it leads.
     directions: "S'y rendre (Google Maps)",
     directionsWord: "S'y rendre",

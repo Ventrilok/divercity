@@ -2,13 +2,12 @@ import { useEffect, useRef, type ReactNode } from "react";
 import type { Site } from "../data/site-row";
 import type { Failure } from "../data/write-result";
 import { dateLocale, text } from "../i18n/text";
-import { directionsUrl } from "../lib/directions";
 import { formatDay } from "../lib/format";
 import { depthText } from "../ui/depth-text";
 import { PositionFact } from "../ui/PositionFact";
-import { SheetActions, type RemoveControl, type SheetAction } from "../ui/SheetActions";
+import type { RemoveControl } from "../ui/SheetActions";
 import { SheetHead } from "../ui/SheetHead";
-import { siteFailureText } from "./site-failures";
+import { SiteActions } from "./SiteActions";
 import "../ui/sheet.css";
 import "./site-sheet.css";
 
@@ -37,22 +36,9 @@ export type SiteSheetProps = {
   onClose: () => void;
 };
 
-function actionsOf({ site, actions }: SiteSheetProps): SheetAction[] {
-  const { directions, directionsWord } = text.sites;
-  const { edit, move } = text.sheetWords;
-  const changes: SheetAction[] = actions
-    ? [
-        { icon: "edit", name: text.pins.edit, word: edit, tone: "dark", onPress: actions.onEdit },
-        { icon: "move", name: text.pins.move, word: move, onPress: actions.onMove },
-      ]
-    : [];
-  const there = directionsUrl(site.entry);
-  return [{ icon: "directions", name: directions, word: directionsWord, href: there }, ...changes];
-}
-
 /** A site's sheet, laid out as a pin's: what it is, its lake, its deepest pin, its entry, its actions, its pins and its text. */
 export function SiteSheet(props: SiteSheetProps) {
-  const { site, deepest, failure } = props;
+  const { site, deepest } = props;
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -71,18 +57,16 @@ export function SiteSheet(props: SiteSheetProps) {
       <div className="pin-facts">
         <div className="pin-fact">
           <span className="pin-label">{text.sites.maxDepthLabel}</span>
-          <span className={deepest ? "pin-fact-depth number" : "pin-fact-none"}>
+          <span
+            className={deepest ? "pin-fact-depth number" : "pin-fact-none"}
+            data-source={deepest?.depthSource ?? undefined}
+          >
             {deepest ? depthText(deepest) : text.sites.noDepth}
           </span>
         </div>
         <PositionFact point={site.entry} />
       </div>
-      <SheetActions
-        actions={actionsOf(props)}
-        remove={props.actions?.remove ?? null}
-        question={text.sites.confirmRemove}
-      />
-      {failure && <p role="alert">{siteFailureText(failure)}</p>}
+      <SiteActions {...props} />
       {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
       <p className="site-sheet-pins">{props.pinsLink ?? text.sites.pinCount(props.pinCount)}</p>
       {site.description !== "" && <p className="pin-note">{site.description}</p>}

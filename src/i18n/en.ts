@@ -180,6 +180,7 @@ export const en: Texts<typeof fr> = {
     model: "estimated",
     measured: "measured while diving",
   },
+  depthSourceWords: { model: "Estimated", measured: "Measured" },
   pinTypes: {
     wreck: "Wreck",
     structure: "Structure",

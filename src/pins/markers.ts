@@ -17,6 +17,8 @@ export type MarkerSpec = {
   kind: string;
   depth: string | null;
   depthSource: DepthSource | null;
+  /** The pin's description, or empty: its start shows on the card. */
+  note: string;
   selected: boolean;
 };
 
@@ -50,6 +52,7 @@ export function pinMarkers(
       kind: text.pinTypes[pin.type],
       depth: pin.depthM === null ? null : depthText(pin),
       depthSource: pin.depthM === null ? null : pin.depthSource,
+      note: pin.note.trim(),
       selected: edited || pin.id === selectedId,
     };
   });

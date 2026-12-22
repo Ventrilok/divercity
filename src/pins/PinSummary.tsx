@@ -1,31 +1,30 @@
-import type { Pin } from "../data/pin-row";
 import { text } from "../i18n/text";
-import type { ShareStatus as Status } from "../lib/share-or-copy";
+import { CardDepth } from "../ui/CardDepth";
 import { depthText } from "../ui/depth-text";
 import { SummaryCard } from "../ui/SummaryCard";
-import { PinKind } from "./PinKind";
+import { PinActions } from "./PinActions";
+import { PinBadge } from "./PinBadge";
+import type { PinSheetProps } from "./PinSheet";
 import { ShareStatus } from "./ShareStatus";
 
-type Props = {
-  pin: Pin;
-  /** `null` until the sites are read. */
-  siteName: string | null;
-  onOpen: () => void;
-  /** `null` for a visitor. */
-  onEdit: (() => void) | null;
-  /** How the last share of this pin went, from its menu. */
-  shareStatus: Status;
-  onClose: () => void;
-};
-
-/** The chosen pin's short card: its type, its name, its site, its depth and where the depth comes from. */
-export function PinSummary({ pin, siteName, shareStatus, ...card }: Props) {
+/**
+ * The chosen pin's card: its type, name, site, depth and where it comes from, the start of its description, and two
+ * icons: measure and link. Editing waits in the whole sheet.
+ */
+export function PinSummary(props: PinSheetProps & { onOpen: () => void }) {
+  const { pin, siteName, shareStatus, onOpen, onClose } = props;
   return (
-    <SummaryCard kind={<PinKind type={pin.type} />} name={pin.name} place={siteName} {...card}>
-      <span className="number">{depthText(pin)}</span>
-      {pin.depthM !== null && pin.depthSource && (
-        <span data-source={pin.depthSource}>{text.depthSources[pin.depthSource]}</span>
-      )}
+    <SummaryCard
+      badge={<PinBadge type={pin.type} />}
+      kind={text.pinTypes[pin.type]}
+      name={pin.name}
+      place={siteName}
+      onOpen={onOpen}
+      onClose={onClose}
+      actions={<PinActions {...props} actions={null} />}
+    >
+      <CardDepth depth={pin.depthM === null ? null : depthText(pin)} source={pin.depthSource} />
+      {pin.note.trim() && <p className="card-note">{pin.note.trim()}</p>}
       <ShareStatus status={shareStatus} />
     </SummaryCard>
   );

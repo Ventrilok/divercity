@@ -19,6 +19,7 @@ import { MenuPoint } from "./MenuPoint";
 import { MapOverlays } from "./MapOverlays";
 import { MAX_ZOOM } from "../lib/zoom";
 import { MIN_ZOOM } from "./site";
+import type { MapSite } from "./SiteMarkers";
 import type { MapFollow } from "./useCentreReading";
 import { type MapFocus } from "./useMapFocus";
 import { useMapWiring } from "./useMapWiring";
@@ -49,7 +50,10 @@ type MapViewProps = {
   /** « Partager » in the menu of a pin, for everyone. */
   onPinShare: (id: string) => void;
   /** The sites' labels, held at their entry points; in the far view, given how many shown pins each site holds. */
-  siteMarkers: (counts: ReadonlyMap<string, number> | null) => ReactNode;
+  siteMarkers: (
+    counts: ReadonlyMap<string, number> | null,
+    onShare: (site: MapSite) => void,
+  ) => ReactNode;
   /** Called on a tap on the map that is not ignored (not while a point follows it), so the owner can deselect a pin. */
   onMapTap: () => void;
   /** Called when the diver starts measuring, so the owner can clear the map of what covers it. */
@@ -100,7 +104,7 @@ export function MapView(props: MapViewProps) {
   const { singles, namesShown, ...pins } = usePinGroups(mapRef, markers, startZoom);
   useEffect(() => registerLakes(props.lakes, window.location.origin), [props.lakes]);
   const wired = useMapWiring(mapRef, props, layer, ready);
-  const { measure, reading, readAt, pointMenu, onSelect, onClick } = wired;
+  const { measure, reading, readAt, pointMenu, markerActions, onClick } = wired;
   const { menu } = pointMenu;
   const placing = follow !== null;
 
@@ -119,8 +123,8 @@ export function MapView(props: MapViewProps) {
       doubleClickZoom={!measure.active}
     >
       <MapControls />
-      {props.siteMarkers(pins.counts)}
-      <MapMarkers markers={singles} onSelect={onSelect} namesShown={namesShown} inert={placing} />
+      {props.siteMarkers(pins.counts, pointMenu.shareSite)}
+      <MapMarkers markers={singles} namesShown={namesShown} {...markerActions} />
       <GroupMarkers groups={pins.groups} inert={placing} />
       {menu.point && <MenuPoint point={menu.point} />}
       {props.card && !placing && <AnchoredCard key={props.card.id} card={props.card} />}

@@ -36,7 +36,8 @@ test("marks depths read from the map", async ({ browser, page, testPins }, testI
   try {
     await page.goto("/map/pins");
     const rowOf = (name: string) => page.locator(".pins-table tbody tr").filter({ hasText: name });
-    await expect(rowOf(names.model)).toContainText(/≈\s6,5 m/);
+    // Rounded to the metre: an estimate claims no decimetre.
+    await expect(rowOf(names.model)).toContainText(/≈\s7 m/);
     await expect(rowOf(names.measured)).toContainText("18,5 m");
     await expect(rowOf(names.measured)).not.toContainText("≈");
     await expect(rowOf(names.none)).not.toContainText("≈");

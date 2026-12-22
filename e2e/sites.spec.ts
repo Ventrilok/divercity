@@ -15,9 +15,10 @@ import {
 } from "./placement";
 import { expectClearOfMapCorners } from "./layout";
 import {
-  chosenPinOf,
   chosenSiteOf,
+  editChosenPin,
   focusedName,
+  openSavedCard,
   panelBeside,
   pinOnlyOf,
   showWholeSheet,
@@ -61,6 +62,12 @@ function siteMarker(page: Page, name: string) {
   return page.locator(".map-area").getByRole("button", { name, exact: true });
 }
 
+// The card under the pointer, the label's neighbour.
+const sitePreviewOf = (page: Page, name: string) =>
+  page
+    .locator(".pin-marker-wrap")
+    .filter({ has: page.locator(`.site-marker[aria-label="${name}"]`) })
+    .locator(".pin-marker-preview");
 // A site's whole sheet and its form, in the panel beside or below the map.
 const siteSheetOf = (page: Page) => page.locator(".site-sheet");
 // The link to the site's pins, or the words that say there are none.
@@ -146,7 +153,7 @@ test("names a site at every zoom and shows its sheet to a visitor", async ({
   await expect(addButtonOf(page)).toHaveCount(0);
 });
 
-test("shows a chosen site's short card, clear of the map's corners, the map still, then its whole sheet", async ({
+test("shows a chosen site's short card below the map, or its whole sheet at once beside it, the map still", async ({
   browser,
   page,
   testSites,
@@ -160,24 +167,33 @@ test("shows a chosen site's short card, clear of the map's corners, the map stil
   await page.goto(viewLink(viewAt({ e: at.e + BESIDE_EAST_M, n: at.n }, 15)));
   const dot = siteMarker(page, name).locator(".site-marker-dot");
   const start = await stillBox(dot);
+  const expectStill = async () => {
+    const now = await stillBox(dot);
+    expect(Math.abs(now.x - start.x)).toBeLessThanOrEqual(2);
+    expect(Math.abs(now.y - start.y)).toBeLessThanOrEqual(2);
+  };
   await siteMarker(page, name).click();
   const card = siteCardOf(page);
-  await expect(focusedName(page)).toHaveText(name);
-  await expect(card).toContainText("Lac de Neuchâtel");
-  await expect(card.getByRole("button", { name: fr.pins.edit })).toHaveCount(0);
-  await expect(page.locator(".anchored-card")).toHaveCount(panelBeside(size) ? 1 : 0);
-  await expect(page.locator(".pins-panel")).toHaveCount(0);
-  const now = await stillBox(dot);
-  expect(Math.abs(now.x - start.x)).toBeLessThanOrEqual(2);
-  expect(Math.abs(now.y - start.y)).toBeLessThanOrEqual(2);
-  await expectClearOfMapCorners(page, card);
-
-  // Pressed, the card gives way to the whole sheet in the panel.
-  await showWholeSheet(page, name);
   const panel = page.getByRole("complementary", { name: fr.sites.panelLabel });
-  await expect(panel.locator(".site-sheet").getByRole("heading", { level: 3, name })).toBeFocused();
-  await expect(card).toHaveCount(0);
-  if (!panelBeside(size)) {
+  const title = panel.locator(".site-sheet").getByRole("heading", { level: 3, name });
+  if (panelBeside(size)) {
+    // Beside the map, no short card: the whole sheet opens in the panel at once.
+    await expect(title).toBeFocused();
+    await expect(card).toHaveCount(0);
+    await expectStill();
+  } else {
+    await expect(focusedName(page)).toHaveText(name);
+    await expect(card).toContainText("Lac de Neuchâtel");
+    await expect(card.getByRole("button", { name: fr.pins.edit })).toHaveCount(0);
+    await expect(page.locator(".anchored-card")).toHaveCount(0);
+    await expect(page.locator(".pins-panel")).toHaveCount(0);
+    await expectStill();
+    await expectClearOfMapCorners(page, card);
+
+    // Pressed, the card gives way to the whole sheet in the panel.
+    await showWholeSheet(page, name);
+    await expect(title).toBeFocused();
+    await expect(card).toHaveCount(0);
     // Folded again, the short card is back.
     const toggle = panel.locator(".pins-toggle");
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -244,8 +260,15 @@ test("says a site has neither pin nor depth, and offers no link", async ({
   await owner.close();
   await testSites.create(owner.token, { name, at });
   await page.goto(viewLink(viewAt(at, 15)));
+  // Its card says so, under the pointer beside the map, chosen below it.
+  const depth = `${fr.sites.pinCount(0)}${fr.sites.noDepth}`;
+  if (panelBeside(size)) {
+    await siteMarker(page, name).hover();
+    await expect(sitePreviewOf(page, name).locator(".card-depth")).toHaveText(depth);
+  }
   await siteMarker(page, name).click();
-  await expect(siteCardOf(page).locator(".pin-summary-depth")).toHaveText(fr.sites.pinCount(0));
+  if (!panelBeside(size))
+    await expect(siteCardOf(page).locator(".pin-summary-depth")).toHaveText(depth);
   await showWholeSheet(page, name);
   const sheet = siteSheetOf(page);
   await expect(sheet.locator(".pin-fact-none")).toHaveText(fr.sites.noDepth);
@@ -502,7 +525,7 @@ test("asks to finish a pin's form before a site opens", async ({
     await page.goto(viewLink(viewAt(at, 15)));
     await expectReadyAsDiver(page);
     await pinMarkerOf(page, pinName).click();
-    await chosenPinOf(page).getByRole("button", { name: fr.pins.edit }).click();
+    await editChosenPin(page, pinName);
     const pinForm = page.getByLabel(fr.editor.name, { exact: true });
     await expect(pinForm).toHaveValue(pinName);
 
@@ -616,7 +639,7 @@ test("lets a diver create a site from the panel", async ({
     await form.getByRole("button", { name: fr.sites.save }).click();
 
     const sheet = siteSheetOf(page);
-    await expect(sheet.getByRole("heading", { level: 3, name })).toBeFocused();
+    await openSavedCard(page, name);
     await expect(sheet).toContainText(fr.sites.pinCount(0));
     await expect(sheet.locator(".pin-note")).toHaveText("Depuis la rive.");
     await expect(siteMarker(page, name)).toBeVisible();
@@ -709,7 +732,7 @@ test("lets a diver create a site with the keyboard alone", async ({
     await page.keyboard.type(name);
     await page.keyboard.press("Enter");
 
-    await expect(siteSheetOf(page).getByRole("heading", { level: 3, name })).toBeFocused();
+    await openSavedCard(page, name);
     const id = await siteIdByName(request, diver.token, name);
     testSites.track(diver.token, id);
     const { entry } = await siteStateOf(request, diver.token, id);

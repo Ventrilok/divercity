@@ -1,0 +1,140 @@
+/* A pin's whole sheet, laid out as P1: the head with its badge, the icons with their words, the depth, the
+   description, then its details one per line. */
+.pin-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pin-sheet .pin-sheet-head {
+  align-items: center;
+  gap: 12px;
+}
+
+.pin-sheet .pin-sheet-head > .pin-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+
+.pin-sheet .pin-sheet-head > .pin-badge svg {
+  width: 24px;
+  height: 24px;
+}
+
+.pin-sheet .pin-sheet-title h3 {
+  margin: 0;
+}
+
+.pin-sheet .pin-sheet-title p {
+  margin: 0;
+}
+
+/* Every icon says what it does, under the pointer too. */
+.pin-sheet .sheet-actions {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  justify-items: center;
+  margin: 0;
+  padding: 0 6px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pin-sheet .sheet-actions .icon-button-word {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pin-sheet .card-depth .number {
+  font-size: 26px;
+}
+
+.pin-sheet .pin-note {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.sheet-info {
+  margin: 0;
+  padding: 4px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.sheet-info-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: var(--touch);
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+}
+
+.sheet-info-row > .icon {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.sheet-info-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sheet-info-row .icon-button-disc {
+  background: none;
+  color: var(--text-muted);
+}
+
+.sheet-info-link {
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.sheet-info-link:hover {
+  background: var(--surface-soft);
+}
+
+.sheet-info-link:focus-visible,
+.pin-remove-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sheet-info .pin-modified {
+  color: var(--text-muted);
+}
+
+/* Far from the everyday actions: a red-edged button with its icon and its word. */
+.pin-remove-link {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: var(--touch);
+  padding: 0 18px 0 14px;
+  border: 1px solid var(--danger);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--danger);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pin-remove-link:hover {
+  background: var(--danger);
+  color: var(--on-danger);
+}

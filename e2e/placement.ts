@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { wgs84ToLv95, type Lv95 } from "../src/lib/coords";
+import { waitForMotion } from "./layout";
 import { readWgs84AsLv95 } from "./pointer";
 
 const form = (page: Page) => page.locator(".pin-editor");
@@ -28,7 +29,9 @@ export async function startPlacement(page: Page): Promise<Locator> {
 // Waits for a form whose point follows the map, and for the map to have taken the size the panel leaves it.
 export async function placementForm(page: Page): Promise<Locator> {
   await expect(form(page).getByText(fr.editor.follow)).toBeVisible();
-  // The panel opens and the map shrinks: taps are placed on the map only once it has taken its new size.
+  // The panel opens and the map shrinks: taps are placed on the map only once it has taken its new size, the
+  // panel's slide over.
+  await waitForMotion(page.locator(".pins-panel"));
   const area = page.locator(".map-area");
   const canvas = page.locator(".maplibregl-canvas");
   await expect
