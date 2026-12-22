@@ -86,6 +86,9 @@
   --land-label: #4f4f4f;
   --river: #a9cde0;
   --map-label: #111111;
+  /* added: a moved pin's old spot, light with dark dashes on any map */
+  --origin-fill: rgba(255, 255, 255, 0.85);
+  --origin-edge: #111111;
 
   /* Ombres */
   --shadow-float: 0 2px 8px rgba(0, 0, 0, 0.12);
@@ -170,6 +173,8 @@
   --land-label: #9aa7b0;
   --river: #2d5566;
   --map-label: #ededed;
+  --origin-fill: rgba(255, 255, 255, 0.85);
+  --origin-edge: #111111;
 
   --shadow-float: 0 2px 8px rgba(0, 0, 0, 0.45);
   --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.55);

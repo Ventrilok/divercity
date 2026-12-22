@@ -42,7 +42,7 @@ export type PinsBoard = {
   load: PinsLoad;
   /** The pins the type filter shows. */
   visiblePins: readonly Pin[];
-  /** A pin chosen, here, in the search or on the pins page: its short card or its sheet opens and the map comes to it. */
+  /** A pin chosen in the search or on the pins page: its short card or its sheet opens and the map comes to it. */
   selectPin: (pin: Pin, choosing?: Choosing) => void;
   /** How the last share of the chosen pin went, wherever its sheet shows. */
   shareStatus: ShareStatus;
@@ -51,6 +51,7 @@ export type PinsBoard = {
   focus: FocusRequest | null;
   /** The map has moved to this `focus`, or to a site's before it: a request made since then stays. */
   focused: () => void;
+  /** A pin chosen on the map, which stays still. */
   selectMarker: (id: string, choosing?: Choosing) => void;
   /** The form's point follows the map, under the mark at its centre. */
   placing: boolean;
@@ -200,7 +201,7 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
   return {
     load,
     visiblePins: shown,
-    selectPin: actions.select,
+    selectPin: actions.goTo,
     shareStatus: share.status,
     markers: withSiteNames(markersOf(shown, sheetPin, form?.editor ?? null, state.placing), sites),
     focus: state.focus,

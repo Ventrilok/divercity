@@ -5,17 +5,21 @@ import type { MapLayer } from "../lib/map-link";
 import type { MapMarker } from "./MapMarkers";
 import { useCentreReading, type MapFollow } from "./useCentreReading";
 import { useDepthReading } from "./useDepthReading";
+import { useEscape } from "./useEscape";
 import { useMapClick } from "./useMapClick";
 import { useMapFocus, type MapFocus } from "./useMapFocus";
 import { useMarkerSelect } from "./useMarkerSelect";
 import { useMeasure } from "./useMeasure";
 import type { PinMenu } from "./usePointItems";
 import { usePointMenu } from "./usePointMenu";
+import { useShownPlace, type ShownPlace } from "./useShownPlace";
 
 type Wiring = {
   markers: readonly MapMarker[];
   focus: MapFocus | null;
   onFocused: () => void;
+  shown: ShownPlace | null;
+  onEscape: (() => void) | null;
   follow: MapFollow | null;
   onMarkerSelect: (id: string) => void;
   onPlaceStart: ((point: Wgs84) => void) | null;
@@ -36,18 +40,18 @@ export function useMapWiring(
   layer: MapLayer,
   ready: boolean,
 ) {
-  const { markers, focus, follow, onMarkerSelect, onMapTap } = wiring;
+  const { markers, focus, follow, shown, onMarkerSelect, onMapTap } = wiring;
   const { onPlaceStart, onMeasureStart, pinMenu, onPinShare } = wiring;
   const placing = follow !== null;
-  const measure = useMeasure(placing);
+  const measure = useMeasure(placing || focus);
+  useEscape(measure.active ? measure.finish : wiring.onEscape);
   const { reading, readAt } = useDepthReading(placing || measure.active);
   useCentreReading(mapRef, follow, ready);
   const footCard = Boolean(wiring.footCard);
-  useMapFocus(mapRef, focus, { ready, footCard }, wiring.onFocused);
-  // The map goes to a chosen pin or site: a measure under way ends.
-  useEffect(() => {
-    if (focus) measure.finish();
-  }, [focus]);
+  useShownPlace(mapRef, shown, { following: placing, ready });
+  // After it: a request starts from the map's new size, and its move takes the place of the slide.
+  const marker = placing ? null : (shown?.marker ?? null);
+  useMapFocus(mapRef, focus, { ready, footCard, marker }, wiring.onFocused);
   const pressable = !placing && !measure.active;
   const pointMenu = usePointMenu(mapRef, {
     pressable,

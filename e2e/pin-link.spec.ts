@@ -121,7 +121,8 @@ test("does not bring a pin's share status back after another pin", async ({
 
     const marker = (name: string) =>
       page.locator(".map-area").getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` });
-    await marker(nameB).click();
+    // With the keyboard: the panel may have opened over it. The map then slides to show it.
+    await marker(nameB).press("Enter");
     await expect(page.getByRole("heading", { level: 3, name: nameB })).toBeVisible();
     await marker(nameA).click();
     await expect(page.getByRole("heading", { level: 3, name: nameA })).toBeVisible();

@@ -5,7 +5,7 @@ import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { chosenPinOf, sheetOf, showWholeSheet } from "./panel";
 import { stillCentre } from "./placement";
-import { holdFinger, mapBox, screenPositionInView, viewAt, viewLink } from "./pointer";
+import { holdFinger, mapBox, screenPositionInView, stillBox, viewAt, viewLink } from "./pointer";
 import type { TestPin } from "./pins-api";
 import { expectReadyAsDiver } from "./session";
 import { catchShare } from "./share";
@@ -55,21 +55,9 @@ async function openOnPin(
   return { diver, page: diver.page, name, spot, id, siteId };
 }
 
-// The centre of the marker's drop once the map is still: two reads of its place, 100 ms apart, agree.
+// The centre of the marker's drop once the map is still.
 async function stillDropOf(marker: Locator): Promise<{ x: number; y: number }> {
-  const drop = marker.locator(".pin-marker-shape");
-  let box = await drop.boundingBox();
-  await expect
-    .poll(
-      async () => {
-        const before = box;
-        box = await drop.boundingBox();
-        return before?.x === box?.x && before?.y === box?.y;
-      },
-      { intervals: [100] },
-    )
-    .toBe(true);
-  if (!box) throw new Error("The marker is not displayed");
+  const box = await stillBox(marker.locator(".pin-marker-shape"));
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 

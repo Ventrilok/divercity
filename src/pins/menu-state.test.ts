@@ -26,11 +26,11 @@ const newPinForm = placed(
 const NO_PIN = undefined;
 
 describe("« Modifier » in a pin's menu", () => {
-  it("opens the pin's form from the list, with the map brought to the pin", () => {
+  it("opens the pin's form from the list, the map still", () => {
     const state = editFromMenu(INITIAL_PANEL, wreck);
     expect(state.view).toMatchObject({ kind: "editor", editor: { pinId: "wreck", base: wreck } });
     expect(state.open).toBe(true);
-    expect(state.focus?.point).toEqual(wreck.point);
+    expect(state.focus).toBeNull();
   });
 
   it("keeps a form open on another pin and asks to finish it first", () => {
@@ -45,7 +45,7 @@ describe("« Supprimer » in a pin's menu", () => {
     const state = askDeleteFromMenu(INITIAL_PANEL, wreck);
     expect(state.view).toEqual({ kind: "sheet", pinId: "wreck", confirmingDelete: true });
     expect(state.open).toBe(true);
-    expect(state.focus?.point).toEqual(wreck.point);
+    expect(state.focus).toBeNull();
   });
 
   it("keeps a form open and asks to finish it first", () => {
@@ -56,11 +56,11 @@ describe("« Supprimer » in a pin's menu", () => {
 });
 
 describe("« Partager » in a pin's menu", () => {
-  it("opens the pin's sheet, with the map brought to the pin", () => {
+  it("opens the pin's sheet, the map still", () => {
     const state = openFromMenu(INITIAL_PANEL, wreck);
     expect(state.view).toEqual({ kind: "sheet", pinId: "wreck", confirmingDelete: false });
     expect(state.open).toBe(false);
-    expect(state.focus?.point).toEqual(wreck.point);
+    expect(state.focus).toBeNull();
     expect(openFromMenu(INITIAL_PANEL, wreck, { open: true }).open).toBe(true);
   });
 

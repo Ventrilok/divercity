@@ -134,6 +134,9 @@ The site is responsive: a single version, usable on phone, tablet and desktop.
 | Desktop, or a phone held sideways | Map on the left; a short card at the chosen pin or site, then its whole sheet or a form in a panel on the right |
 | Tablet, phone | Map; a short card at its foot, then the whole sheet or a form in a panel under it that folds away; buttons big enough for a finger |
 
+The map stays still when a pin or a site is chosen on it, opened or closed; it slides only as far as needed to keep the
+marker and its card in sight. From the search, the pins page or a link, it centres on the pin or the site.
+
 One menu, in the same place on every page, holds the map, the pins, the information pages, the language, the
 theme and the signed-in diver's profile, in that order. The top bar keeps the name, the search and, for a
 visitor, the way to sign in.

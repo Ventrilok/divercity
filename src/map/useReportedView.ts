@@ -2,13 +2,31 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ViewStateChangeEvent } from "react-map-gl/maplibre";
 import { useLanguage } from "../i18n/text";
 import { shownLayer, type LinkedView, type MapCamera, type MapLayer } from "../lib/map-link";
+import { samePoint } from "../lib/same-point";
 import { useMapPalette } from "./map-palette";
-import { isSilentMove } from "./silent-move";
+import { isAdjustment, isSilentMove } from "./silent-move";
 import type { LakeTiles } from "../lib/lake-tiles";
 import { START } from "./site";
 import { mapStyle } from "./style";
+import type { MapFocus } from "./useMapFocus";
+import type { ShownPlace } from "./useShownPlace";
 
 const SITE_CAMERA: MapCamera = { ...START.center, zoom: START.zoom };
+
+/**
+ * The position button moves the map to where the diver is: that place must not reach the address, even when the map
+ * then makes room for a card or a panel, or only takes a new size. The diver's next move ends it.
+ */
+function useHiddenPlace() {
+  const hidden = useRef<MapCamera | null>(null);
+  return (event: object, here: MapCamera): boolean => {
+    const last = hidden.current;
+    const asLeft = last !== null && last.zoom === here.zoom && samePoint(last, here);
+    const stays = isSilentMove(event) || asLeft || (last !== null && isAdjustment(event));
+    hidden.current = stays ? here : null;
+    return stays;
+  };
+}
 
 /**
  * Holds the chosen basemap and tells the owner of the address which view the map shows after each change.
@@ -19,6 +37,8 @@ export function useReportedView({
   initialLayer,
   savedLayer,
   lakes,
+  focus,
+  shown,
   onViewChange,
 }: {
   /** The view a link named, or `null` for the default view of the site. */
@@ -26,6 +46,8 @@ export function useReportedView({
   initialLayer: MapLayer | null;
   savedLayer: MapLayer | null;
   lakes: readonly LakeTiles[];
+  focus: MapFocus | null;
+  shown: ShownPlace | null;
   onViewChange: (view: LinkedView) => void;
 }) {
   const [picked, setPicked] = useState<MapLayer | null>(null);
@@ -51,11 +73,19 @@ export function useReportedView({
     onViewChange({ ...camera.current, layer });
   }, [layer]);
 
+  // The address names the chosen pin once it knows a view: a map that stays still gives its own, one on its way to the
+  // pin tells where it ends.
+  const pinChosen = shown?.marker === "pin";
+  useEffect(() => {
+    if (pinChosen && !focus) onViewChange({ ...camera.current, layer });
+  }, [pinChosen]);
+
+  const isHidden = useHiddenPlace();
   const onMoveEnd = (event: ViewStateChangeEvent) => {
-    // The position button moves the map to where the diver is: that place must not reach the address.
-    if (isSilentMove(event)) return;
     const { latitude, longitude, zoom } = event.viewState;
-    camera.current = { lat: latitude, lon: longitude, zoom };
+    const here = { lat: latitude, lon: longitude, zoom };
+    if (isHidden(event, here)) return;
+    camera.current = here;
     onViewChange({ ...camera.current, layer });
   };
 

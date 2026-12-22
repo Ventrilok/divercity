@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
-import { draftFromPin, movedDraft, restoredDraft } from "./draft";
+import { draftFromPin, fieldsFromDraft, movedDraft, restoredDraft } from "./draft";
 import {
   INITIAL_PANEL,
   cancelEditor,
   cancelMove,
   editDraft,
   focused,
+  goToPin,
   moveFromSheet,
   openEditor,
   placed,
@@ -65,6 +66,17 @@ describe("moving a pin", () => {
     expect(state.placing).toBe("move");
   });
 
+  it("reads the model's depth again after passing over land, and saves none there", () => {
+    const onLand = placed(moving, { ...place, depthM: null }, []);
+    const draft = editorOf(onLand)?.draft;
+    expect(draft?.depthText).toBe("");
+    expect(draft && fieldsFromDraft(draft)).toMatchObject({ depthM: null, depthSource: null });
+    expect(editorOf(placed(onLand, place, []))?.draft).toMatchObject({
+      depthText: "30,0",
+      depthSource: "model",
+    });
+  });
+
   it("leaves the point alone when the map moves before « Déplacer »", () => {
     expect(placed(form, place, [])).toBe(form);
   });
@@ -114,6 +126,7 @@ describe("a form cancelled during a move", () => {
     const state = cancelEditor(placed(moving, place, []));
     expect(state.placing).toBeNull();
     expect(state.view).toEqual({ kind: "sheet", pinId: pin.id, confirmingDelete: false });
+    expect(state.focus).toBeNull();
   });
 });
 
@@ -153,7 +166,7 @@ describe("a move started from the sheet", () => {
 });
 
 describe("the map's way to a pin being moved", () => {
-  const onSheet = selectPin(INITIAL_PANEL, pin);
+  const onSheet = goToPin(INITIAL_PANEL, pin);
   const moving = moveFromSheet(onSheet, pin);
 
   it("is kept when « Déplacer » is pressed while the map serves the sheet's request", () => {

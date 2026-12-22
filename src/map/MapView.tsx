@@ -25,12 +25,17 @@ import { useMapWiring } from "./useMapWiring";
 import { usePinGroups } from "./usePinGroups";
 import type { PinMenu } from "./usePointItems";
 import { useReportedView } from "./useReportedView";
+import type { ShownPlace } from "./useShownPlace";
 
 type MapViewProps = {
   markers: readonly MapMarker[];
   focus: MapFocus | null;
   /** The map has moved to the focus request: the owner clears it. */
   onFocused: () => void;
+  /** The chosen pin or site: the map stays still around it, and slides only to keep it in sight. */
+  shown: ShownPlace | null;
+  /** Closes the chosen pin or site on Escape; `null` with none, or while a form is open. */
+  onEscape: (() => void) | null;
   onMarkerSelect: (id: string) => void;
   /**
    * When set, a mark is fixed at the centre of the map and the point under it follows the map: a drag, a zoom or the
@@ -122,7 +127,7 @@ export function MapView(props: MapViewProps) {
       <MapOverlays
         layer={layer}
         onLayerChange={setLayer}
-        mark={follow?.mark ?? null}
+        follow={follow}
         measure={measure}
         onMeasureStart={onMeasureStart}
         addButton={props.addButton}

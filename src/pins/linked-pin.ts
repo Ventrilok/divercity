@@ -1,10 +1,10 @@
 import type { Pin } from "../data/pin-row";
-import { selectPin, type PanelState } from "./panel-state";
+import { goToPin, type PanelState } from "./panel-state";
 
 /** The panel once the pins are known and a link names one: its sheet, or the news that it is gone. */
 export function openLinkedPin(state: PanelState, pins: readonly Pin[], pinId: string): PanelState {
   const pin = pins.find((candidate) => candidate.id === pinId);
-  if (pin) return selectPin(state, pin);
+  if (pin) return goToPin(state, pin);
   return { ...state, notice: "missing", open: true };
 }
 

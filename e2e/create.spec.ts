@@ -312,6 +312,8 @@ test("lets a diver add a pin with the keyboard alone", async ({
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toBeFocused();
     await placementForm(page);
+    // A new pin has no old spot to mark.
+    await expect(page.locator(".origin-marker")).toHaveCount(0);
     const start = await stillCentre(page);
 
     // Back to the map, whose arrow keys slide it under the pin, then forward to the name and the type.

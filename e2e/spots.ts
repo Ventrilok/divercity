@@ -16,11 +16,6 @@ export const SPOTS = {
     tablet: { e: 2_556_800, n: 1_200_900 },
     desktop: { e: 2_557_000, n: 1_200_900 },
   },
-  sheet: {
-    phone: { e: 2_556_600, n: 1_200_700 },
-    tablet: { e: 2_556_800, n: 1_200_700 },
-    desktop: { e: 2_557_000, n: 1_200_700 },
-  },
   label: {
     phone: { e: 2_556_600, n: 1_201_100 },
     tablet: { e: 2_556_800, n: 1_201_100 },
@@ -64,7 +59,8 @@ export const SPOTS = {
   // top and bottom the view buttons and the depth card cover; on a desktop up and to the right, beside
   // the pin's card, which stands above it.
   deselectBare: {
-    phone: { e: 2_556_900, n: 1_200_510 },
+    // North of the pin, which an open form slides to the foot of the map.
+    phone: { e: 2_556_900, n: 1_200_690 },
     tablet: { e: 2_556_650, n: 1_199_550 },
     desktop: { e: 2_557_100, n: 1_200_400 },
   },

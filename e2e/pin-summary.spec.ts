@@ -13,7 +13,7 @@ import {
   showWholeSheet,
 } from "./panel";
 import { addressCentre, stillCentre } from "./placement";
-import { dragMap, STACK_CLOSE_UP, viewAt, viewLink } from "./pointer";
+import { dragMap, settleOnLink, STACK_CLOSE_UP, stillBox, viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
@@ -24,7 +24,7 @@ const CHAIN = {
   tablet: { e: 2_590_000, n: 1_187_000 },
   desktop: { e: 2_590_000, n: 1_190_000 },
 } satisfies Record<string, Lv95>;
-// The pins, south-west and south-east of the site: on a phone's short map with it, out of its label's way.
+// The pins, north-west and north-east of the site: on a phone's short map with it, which ends at its foot.
 const PIN_ASIDE_M = 60;
 
 test.beforeEach(async ({ request }) => {
@@ -141,7 +141,7 @@ test("keeps the panel open from a pin to a site and back", async ({
     [pinA, -1],
     [pinB, 1],
   ] as const) {
-    const aside = { e: at.e + side * PIN_ASIDE_M, n: at.n - PIN_ASIDE_M };
+    const aside = { e: at.e + side * PIN_ASIDE_M, n: at.n + PIN_ASIDE_M };
     await testPins.create(diver.token, { name, type: "wreck", at: aside, siteId });
   }
   await page.goto(viewLink(viewAt(at, 16)));
@@ -191,7 +191,7 @@ test("gives back on « Annuler » the short card or the whole sheet, whichever s
   const { page } = diver;
   try {
     const siteId = await testSites.create(diver.token, { name: site, at });
-    const aside = { e: at.e - PIN_ASIDE_M, n: at.n - PIN_ASIDE_M };
+    const aside = { e: at.e - PIN_ASIDE_M, n: at.n + PIN_ASIDE_M };
     await testPins.create(diver.token, { name: pin, type: "wreck", at: aside, siteId });
     await page.goto(viewLink(viewAt(at, 16)));
     await expectReadyAsDiver(page);
@@ -241,7 +241,9 @@ test("scrolls a long sheet without moving the map", async ({
   const note = "Une ligne de note.\n".repeat(105);
   const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK, note });
   await page.goto(linkTo(id));
+  await settleOnLink(page, markerOf(page, name));
   await showWholeSheet(page, name);
+  await stillBox(markerOf(page, name));
   const centre = await stillCentre(page);
   const content = page.locator(".pins-content");
   await content.hover();
@@ -271,6 +273,15 @@ test("puts the panel beside the map on a phone held sideways", async ({
   const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   await page.goto(linkTo(id));
   await expect(page.locator(".anchored-card .pin-summary")).toBeVisible();
+  // The map is too low for the card above a pin at its centre: the pin goes lower, and the card is whole.
+  await settleOnLink(page, markerOf(page, name));
+  const marker = await stillBox(markerOf(page, name));
+  const card = await cardOf(page).boundingBox();
+  const whole = await page.locator(".map-area").boundingBox();
+  if (!card || !whole) throw new Error("No card or no map on screen");
+  expect(card.y).toBeGreaterThanOrEqual(whole.y);
+  expect(card.y + card.height).toBeLessThanOrEqual(marker.y);
+  expect(marker.y + marker.height).toBeLessThanOrEqual(whole.y + whole.height);
   await showWholeSheet(page, name);
   const map = await page.locator(".map-area").boundingBox();
   const panel = await panelOf(page).boundingBox();
@@ -294,9 +305,12 @@ test("keeps the credit in sight and the cross in reach under a long name on a na
   const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   await page.goto(linkTo(id));
   await expect(focusedName(page)).toHaveText(name);
-  await stillCentre(page);
+  await settleOnLink(page, markerOf(page, name));
   const card = await cardOf(page).boundingBox();
   if (!card) throw new Error("No card on screen");
+  // It leaves its marker in sight.
+  const marker = await stillBox(markerOf(page, name));
+  expect(marker.y + marker.height).toBeLessThanOrEqual(card.y + 1);
   for (const corner of [".maplibregl-ctrl-attrib", ".maplibregl-ctrl-scale"]) {
     const box = await page.locator(corner).boundingBox();
     if (!box) throw new Error(`No ${corner} on screen`);

@@ -23,7 +23,7 @@ import {
   showWholeSheet,
   siteCardOf,
 } from "./panel";
-import { dragMap, holdFinger, mapBox, tapInView, viewAt, viewLink } from "./pointer";
+import { dragMap, holdFinger, stillBox, tapInView, viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { pseudonymOf } from "./pins-api";
 import { catchShare } from "./share";
@@ -43,12 +43,12 @@ const MOVED_NORTH_M = 100;
 const SECOND_TAP_EAST_M = 150;
 // The pin of the test where a pin waits for a site's form: beside the site, on screen with it.
 const PIN_WEST_M = 100;
-// The pin whose form waits while a site is tapped: just north of it. The pin's name, beside it, would cover the site's
-// label; further south, on a phone's short map, the site would go under the credit.
-const PIN_NORTH_M = 120;
+// The pin whose form waits while a site is tapped: just south of it. The pin's name, beside it, would cover the site's
+// label; north of the site, on a phone's short map, whose foot the pin reaches, the site would be out of it.
+const PIN_SOUTH_M = 120;
 // The pins of a site's sheet, away from that one.
 const PINS_SOUTH_M = 100;
-// Where the map opens, beside the site, in the test where choosing the site brings it to the middle.
+// Where the map opens, beside the site, in the test where choosing the site leaves the map still.
 const BESIDE_EAST_M = 200;
 // The other site of the taken-name test, out of the way of the first one's label.
 const TAKEN_NORTH_M = 600;
@@ -144,7 +144,7 @@ test("names a site at every zoom and shows its sheet to a visitor", async ({
   await expect(addButtonOf(page)).toHaveCount(0);
 });
 
-test("shows a chosen site's short card, clear of the map's corners, the site in the middle, then its whole sheet", async ({
+test("shows a chosen site's short card, clear of the map's corners, the map still, then its whole sheet", async ({
   browser,
   page,
   testSites,
@@ -155,8 +155,9 @@ test("shows a chosen site's short card, clear of the map's corners, the site in 
   const owner = await openAsDiver(browser, testInfo, "b");
   await owner.close();
   await testSites.create(owner.token, { name, at });
-  // The map opens beside the site: choosing it brings it to the middle.
   await page.goto(viewLink(viewAt({ e: at.e + BESIDE_EAST_M, n: at.n }, 15)));
+  const dot = siteMarker(page, name).locator(".site-marker-dot");
+  const start = await stillBox(dot);
   await siteMarker(page, name).click();
   const card = siteCardOf(page);
   await expect(focusedName(page)).toHaveText(name);
@@ -164,18 +165,9 @@ test("shows a chosen site's short card, clear of the map's corners, the site in 
   await expect(card.getByRole("button", { name: fr.pins.edit })).toHaveCount(0);
   await expect(page.locator(".anchored-card")).toHaveCount(panelBeside(size) ? 1 : 0);
   await expect(page.locator(".pins-panel")).toHaveCount(0);
-  const dot = siteMarker(page, name).locator(".site-marker-dot");
-  await expect
-    .poll(async () => {
-      const box = await dot.boundingBox();
-      const map = await mapBox(page);
-      if (!box) return Number.POSITIVE_INFINITY;
-      return Math.max(
-        Math.abs(box.x + box.width / 2 - (map.x + map.width / 2)),
-        Math.abs(box.y + box.height / 2 - (map.y + map.height / 2)),
-      );
-    })
-    .toBeLessThanOrEqual(2);
+  const now = await stillBox(dot);
+  expect(Math.abs(now.x - start.x)).toBeLessThanOrEqual(2);
+  expect(Math.abs(now.y - start.y)).toBeLessThanOrEqual(2);
   await expectClearOfMapCorners(page, card);
 
   // Pressed, the card gives way to the whole sheet in the panel.
@@ -420,8 +412,8 @@ const pinMarkerOf = (page: Page, name: string) =>
 
 // What opens a pin's menu: a long press on its drop on a touch screen, a right click with a mouse.
 async function pressPinMarker(page: Page, name: string): Promise<void> {
-  const box = await pinMarkerOf(page, name).locator(".pin-marker-shape").boundingBox();
-  if (!box) throw new Error("The pin's marker is not displayed");
+  // The form that just opened may slide the map.
+  const box = await stillBox(pinMarkerOf(page, name).locator(".pin-marker-shape"));
   const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   if (test.info().project.use.hasTouch) await holdFinger(page, at);
   else await page.mouse.click(at.x, at.y, { button: "right" });
@@ -467,7 +459,8 @@ test("asks to finish a site's form before a pin opens", async ({
     await notPinShown();
     expect(await page.evaluate(() => Reflect.get(window, "shared"))).toBeUndefined();
 
-    await pinMarkerOf(page, pinName).click();
+    // With the keyboard: on a phone's short map, the notice lies over the pin.
+    await pinMarkerOf(page, pinName).press("Enter");
     await notPinShown();
   } finally {
     await diver.close();
@@ -492,7 +485,7 @@ test("asks to finish a pin's form before a site opens", async ({
     await testPins.create(diver.token, {
       name: pinName,
       type: "wreck",
-      at: { e: at.e, n: at.n + PIN_NORTH_M },
+      at: { e: at.e, n: at.n - PIN_SOUTH_M },
       siteId,
     });
     await page.goto(viewLink(viewAt(at, 15)));

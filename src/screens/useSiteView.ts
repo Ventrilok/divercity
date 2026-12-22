@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { Pin } from "../data/pin-row";
 import type { Site } from "../data/site-row";
 import type { Bounds } from "../lib/bounds";
 import type { Wgs84 } from "../lib/coords";
@@ -12,7 +11,7 @@ import type { PinsBoard } from "../pins/usePinsPanel";
 import type { SitePanel } from "../sites/useSitePanel";
 
 /** The pin that showed when « Un site » was chosen, for « Annuler »: its whole sheet if `open`, else its short card. */
-type Before = { pin: Pin; open: boolean };
+type Before = { pinId: string; open: boolean };
 
 const centreOf = ({ west, south, east, north }: Bounds): Wgs84 => ({
   lat: (south + north) / 2,
@@ -20,7 +19,7 @@ const centreOf = ({ west, south, east, north }: Bounds): Wgs84 => ({
 });
 
 /**
- * Around a site's sheet and form, as around a pin's: the map comes to the chosen site, and « Annuler » on a new site
+ * Around a site's sheet and form, as around a pin's: the map comes to a site found or chosen from afar, and « Annuler » on a new site
  * brings back the pin that showed before.
  */
 export function useSiteView(board: PinsBoard, panel: SitePanel) {
@@ -33,10 +32,10 @@ export function useSiteView(board: PinsBoard, panel: SitePanel) {
   const unfolded = panel.site !== null && panel.state.form === null && panel.state.open;
   const pinUnfolded = board.panel.sheet !== null && board.panel.open;
   // Zoomed out, the site's pins show only in the near view: the map comes close enough for them.
-  const open = (site: Site, fit?: Bounds) => {
+  const open = (site: Site, how: Pick<MapFocus, "fit" | "still">) => {
     board.deselect();
     panel.open(site.id, unfolded || pinUnfolded);
-    moveTo({ point: site.entry, minZoom: NEAR_FROM_ZOOM, fit });
+    moveTo({ point: site.entry, minZoom: NEAR_FROM_ZOOM, ...how });
   };
 
   return {
@@ -46,13 +45,14 @@ export function useSiteView(board: PinsBoard, panel: SitePanel) {
     unfolded,
     takeAddFocus,
     setAddFocus,
-    choose: (site: Site) => open(site),
+    /** Chosen on the map, which stays still in the near view. */
+    choose: (site: Site) => open(site, { still: true }),
     /** Found in the search: the map shows the whole area its pins may lie in. */
-    showAround: (site: Site) => open(site, boundsAround(site.entry, SITE_RADIUS_M)),
+    showAround: (site: Site) => open(site, { fit: boundsAround(site.entry, SITE_RADIUS_M) }),
     showExtent: (extent: Bounds) => moveTo({ point: centreOf(extent), extent }),
     add: () => {
       const pin = board.panel.sheet?.pin;
-      setBefore(pin ? { pin, open: board.panel.open } : null);
+      setBefore(pin ? { pinId: pin.id, open: board.panel.open } : null);
       board.deselect();
       panel.startNew();
     },
@@ -60,7 +60,7 @@ export function useSiteView(board: PinsBoard, panel: SitePanel) {
       const isNew = panel.state.form?.isNew;
       panel.cancel();
       if (!isNew) return;
-      if (before) board.selectPin(before.pin, { open: before.open });
+      if (before) board.selectMarker(before.pinId, { open: before.open });
       // With no sheet behind the new site, the keyboard returns to « + Ajouter ».
       else if (!panel.site) setAddFocus(true);
     },

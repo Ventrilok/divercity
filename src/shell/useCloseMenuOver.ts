@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from "react";
+import { listOpen } from "../lib/list-open";
 import { setExpanded } from "./useSideMenu";
 
 /** While the menu lies over the page, Escape or a press outside closes it and gives the focus back to its button. */
@@ -21,10 +22,9 @@ export function useCloseMenuOver(
       });
     };
     const escape = (event: KeyboardEvent) => {
-      // An open list, the languages or the themes, takes the first Escape. `:is` forgives browsers without `:open`.
-      if (event.key !== "Escape") return;
-      if (document.querySelector(":is(:popover-open, select:open)")) return;
-      // The same key on the window ends a measure.
+      // An open list, the languages or the themes, takes the first Escape.
+      if (event.key !== "Escape" || listOpen()) return;
+      // The same key on the window ends a measure, or closes the chosen pin.
       event.stopPropagation();
       setExpanded(false);
       toggle.current?.focus();

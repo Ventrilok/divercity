@@ -3,7 +3,7 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test } from "./fixtures";
 import { chosenPinOf, panelBeside } from "./panel";
-import { expectNoDiversPinAt, mapBox, screenPosition } from "./pointer";
+import { expectNoDiversPinAt, mapBox, screenPosition, stillBox } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { SPOTS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
@@ -12,21 +12,12 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-// Opening a pin eases the map to it: waits until the marker sits at the map's horizontal centre, then touches bare water
-// where it lies from the pin. The touch lands on water that spots.ts keeps
-// free of other pins.
+// Touches bare water where it lies from the chosen pin, once the map is still: a panel that opens may slide it. The
+// touch lands on water that spots.ts keeps free of other pins.
 async function touchBareWater(page: Page, size: Size): Promise<void> {
   const spot = SPOTS.deselect[size];
   const map = await mapBox(page);
-  const marker = page.locator(".map-area .pin-marker[data-selected='true']");
-  await expect
-    .poll(async () => {
-      const box = await marker.boundingBox();
-      return box ? Math.abs(box.x + box.width / 2 - (map.x + map.width / 2)) : 99;
-    })
-    .toBeLessThan(3);
-  const box = await marker.boundingBox();
-  if (!box) throw new Error("The chosen marker has no box");
+  const box = await stillBox(page.locator(".map-area .pin-marker[data-selected='true']"));
   const bare = screenPosition(SPOTS.deselectBare[size], map, spot);
   const tip = { x: box.x + box.width / 2, y: box.y + box.height };
   const centre = { x: map.x + map.width / 2, y: map.y + map.height / 2 };
@@ -87,8 +78,8 @@ test("keeps the form open when the map is touched", async ({ browser, testPins }
     // The touch started a reading: the form must still be there once its depth is shown.
     const depth = page.locator(".depth-readout .depth-readout-value");
     await expect(depth).toHaveCount(1);
-    // A phone hides the depth label while a form is open.
-    await expect(depth).toBeVisible({ visible: size !== "phone" });
+    // Below the map, an open form takes the place of the depth label.
+    await expect(depth).toBeVisible({ visible: panelBeside(size) });
     await expect(page.locator(".pin-editor")).toBeVisible();
   } finally {
     await diver.close();
