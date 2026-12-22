@@ -180,7 +180,8 @@ test("gives the panel to another pin or site chosen on the map beside it, or clo
     await page.locator(".search").getByRole("option").click();
   };
 
-  await markerOf(page, pinA).click();
+  // By keyboard, as the site: once the sheet below has slid the map, the pin may sit under a map control.
+  await markerOf(page, pinA).press("Enter");
   await expectChosen(pinA, true);
   await label.press("Enter");
   await expectChosen(site, true);
