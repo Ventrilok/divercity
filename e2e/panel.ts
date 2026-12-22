@@ -16,6 +16,12 @@ export async function showWholeSheet(page: Page, name: string): Promise<void> {
   await expect(sheetOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
 }
 
+/** « Modifier » on the chosen pin: its short card has none, so from its whole sheet. */
+export async function editChosenPin(page: Page, name: string): Promise<void> {
+  await showWholeSheet(page, name);
+  await sheetOf(page).getByRole("button", { name: fr.pins.edit }).click();
+}
+
 /** Saved, a new pin or site shows its card, with the keyboard on its name, and no panel; then opens the whole sheet. */
 export async function openSavedCard(page: Page, name: string): Promise<void> {
   await expect(focusedName(page)).toHaveText(name);

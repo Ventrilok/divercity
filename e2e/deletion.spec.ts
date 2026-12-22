@@ -26,7 +26,9 @@ test("deletes a pin", async ({ browser, page, testPins }, testInfo) => {
     await askToDelete(panel);
 
     await expect(panel.getByText(fr.deletion.confirm)).toBeFocused();
-    await expect(panel.getByRole("button", { name: fr.pins.edit })).toHaveCount(0);
+    // The question takes the place of « Supprimer » alone, at the foot of the sheet.
+    await expect(panel.locator(".pin-remove-link")).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: fr.pins.edit })).toBeVisible();
     await panel.getByRole("button", { name: fr.deletion.remove }).click();
 
     // The notice sits at the foot of the map, in place of the depth.

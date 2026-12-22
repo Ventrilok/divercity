@@ -3,7 +3,7 @@ import { fr } from "../src/i18n/fr";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { chosenPinOf, sheetOf, showWholeSheet } from "./panel";
+import { chosenPinOf, editChosenPin, sheetOf, showWholeSheet } from "./panel";
 import { stillCentre } from "./placement";
 import { holdFinger, mapBox, screenPositionInView, stillBox, viewAt, viewLink } from "./pointer";
 import type { TestPin } from "./pins-api";
@@ -157,11 +157,11 @@ test("asks before deleting from the menu", async ({ browser, testSites, testPins
     const menu = await openPinMenu(page, name);
     await menu.getByRole("menuitem", { name: fr.pins.remove }).click();
 
-    // Asked on the pin's card: the panel stays closed.
-    const sheet = page.locator(".pin-summary");
+    // Asked at the foot of the pin's whole sheet, the only place « Supprimer » shows.
+    const sheet = sheetOf(page);
     await expect(sheet.getByRole("heading", { name })).toBeVisible();
     await expect(sheet.getByText(fr.deletion.confirm)).toBeFocused();
-    await expect(sheetOf(page)).toHaveCount(0);
+    await expect(page.locator(".pin-summary")).toHaveCount(0);
     await sheet.getByRole("button", { name: fr.deletion.keep }).click();
     await expect(sheet.getByText(fr.deletion.confirm)).toHaveCount(0);
     await expect(markerOf(page, name)).toBeVisible();
@@ -228,7 +228,7 @@ test("keeps an open form", async ({ browser, testSites, testPins }, testInfo) =>
     await page.reload();
     await expectReadyAsDiver(page);
     await markerOf(page, other).click();
-    await chosenPinOf(page).getByRole("button", { name: fr.pins.edit }).click();
+    await editChosenPin(page, other);
     await expect(page.getByLabel(fr.editor.name, { exact: true })).toHaveValue(other);
     for (const item of [fr.pins.edit, fr.mapMenu.share]) {
       await foldPanel(page);

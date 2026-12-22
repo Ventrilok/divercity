@@ -77,7 +77,7 @@ async function expectLabel(page: Page, name: string): Promise<void> {
   expect(box.y + box.height).toBeLessThanOrEqual(window.height);
 }
 
-test("puts a pin's actions in one row, for a diver and a visitor", async ({
+test("puts a pin's everyday actions in one row with their words, and « Supprimer » at the foot", async ({
   browser,
   page,
   testPins,
@@ -87,45 +87,40 @@ test("puts a pin's actions in one row, for a diver and a visitor", async ({
   try {
     await testPins.create(diver.token, { name, type: "wreck", at: STACK });
     await openPinSheet(diver.page, name);
+    const sheet = sheetOf(diver.page);
     const row = rowOf(diver.page);
-    await expect(row.getByRole("button")).toHaveCount(5);
-    const all = [
-      fr.mapMenu.measureFrom,
-      fr.pins.edit,
-      fr.pins.move,
-      fr.share.button,
-      fr.pins.remove,
-    ];
+    // The everyday actions first; « Supprimer » waits at the foot of the sheet, away from them.
+    const all = [fr.mapMenu.measureFrom, fr.share.button, fr.pins.edit, fr.pins.move];
     expect(await namesIn(row)).toEqual(all);
     await expectRoomForEach(row);
-    const words = row.locator(".icon-button-word");
-    if (testInfo.project.use.hasTouch) {
-      const { edit, move, link, remove } = fr.sheetWords;
-      await expect(words).toHaveText([fr.measure.start, edit, move, link, remove]);
-      await expect(words.first()).toBeVisible();
-    } else {
-      await expect(words.first()).toBeHidden();
-    }
-    await expect(sheetOf(diver.page).locator("> :last-child")).toHaveText(/^Modifiée le /);
+    const { edit, move, link } = fr.sheetWords;
+    // Each icon says its word, on every screen.
+    await expect(row.locator(".icon-button-word")).toHaveText([fr.measure.start, link, edit, move]);
+    await expect(row.locator(".icon-button-word").first()).toBeVisible();
+    const remove = sheet.locator(".pin-remove-link");
+    await expect(sheet.locator("> :last-child")).toHaveClass("pin-remove-link");
+    await expect(remove).toHaveText(fr.pins.remove);
 
-    await row.getByRole("button", { name: fr.pins.remove }).click();
-    const answers = sheetOf(diver.page).locator(".pin-confirm").getByRole("button");
+    // Its question takes its place, under the details; « Garder » gives it back.
+    await remove.click();
+    await expect(sheet.getByText(fr.deletion.confirm)).toBeFocused();
+    const answers = sheet.locator(".pin-confirm").getByRole("button");
     await expect(answers).toHaveText([fr.deletion.keep, fr.deletion.remove]);
+    await expect(remove).toHaveCount(0);
+    expect(await namesIn(row)).toEqual(all);
+    await sheet.getByRole("button", { name: fr.deletion.keep }).click();
+    await expect(remove).toBeFocused();
 
-    // The card on the map has the same row, and asks there without opening the panel.
+    // The short card on the map keeps the two everyday icons: changes wait in the whole sheet.
     await diver.page.reload();
     const card = diver.page.locator(".pin-summary");
     await expectReadyAsDiver(diver.page);
-    await expect(card.locator(".sheet-actions .icon-button")).toHaveCount(5);
-    expect(await namesIn(card.locator(".sheet-actions"))).toEqual(all);
-    await card.getByRole("button", { name: fr.pins.remove, exact: true }).click();
-    await expect(card.locator(".pin-confirm").getByRole("button")).toHaveCount(2);
-    await card.getByRole("button", { name: fr.deletion.keep }).click();
-    await expect(card.getByRole("button", { name: fr.pins.remove, exact: true })).toBeFocused();
-    await expect(sheetOf(diver.page)).toHaveCount(0);
+    expect(await namesIn(card.locator(".sheet-actions"))).toEqual(all.slice(0, 2));
+    await expect(card.getByRole("button", { name: fr.pins.remove, exact: true })).toHaveCount(0);
 
     await openPinSheet(page, name);
-    expect(await namesIn(rowOf(page))).toEqual([fr.mapMenu.measureFrom, fr.share.button]);
+    expect(await namesIn(rowOf(page))).toEqual(all.slice(0, 2));
+    await expect(sheetOf(page).locator(".pin-remove-link")).toHaveCount(0);
   } finally {
     await diver.close();
   }
@@ -187,7 +182,7 @@ test("puts a site's actions in one row: the way there first, alone for a visitor
   }
 });
 
-test("fits five German words on a narrow phone", async ({ browser, testPins }, testInfo) => {
+test("fits four German words on a narrow phone", async ({ browser, testPins }, testInfo) => {
   test.skip(sizeOf(testInfo) !== "phone", "Phone only");
   const name = `Schmal ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "a");
@@ -196,15 +191,14 @@ test("fits five German words on a narrow phone", async ({ browser, testPins }, t
     const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK });
     await page.setViewportSize({ width: 320, height: 568 });
     for (const texts of [fr, de]) {
-      const { edit, move, link, remove } = texts.sheetWords;
+      const { edit, move, link } = texts.sheetWords;
       await page.goto(`${STACK_CLOSE_UP}&pin=${id}`);
       await showWholeSheet(page, name);
       await expect(rowOf(page).locator(".icon-button-word")).toHaveText([
         texts.measure.start,
+        link,
         edit,
         move,
-        link,
-        remove,
       ]);
       await expectRoomForEach(rowOf(page));
       await saveGermanHere(page);
@@ -227,7 +221,7 @@ test("names an icon under the mouse or the keyboard, until Escape", async ({
     await page.goto(`${STACK_CLOSE_UP}&pin=${id}`);
     await expectReadyAsDiver(page);
     const card = page.locator(".pin-summary");
-    for (const button of [fr.pins.close, fr.pins.edit]) {
+    for (const button of [fr.pins.close, fr.mapMenu.measureFrom]) {
       await card.getByRole("button", { name: button, exact: true }).hover();
       await expectLabel(page, button);
     }
@@ -237,7 +231,7 @@ test("names an icon under the mouse or the keyboard, until Escape", async ({
 
     await showWholeSheet(page, name);
     const sheet = sheetOf(page);
-    for (const button of [fr.pins.close, fr.mapMenu.measureFrom, fr.pins.remove]) {
+    for (const button of [fr.pins.close, fr.mapMenu.measureFrom, fr.pins.edit]) {
       await sheet.getByRole("button", { name: button, exact: true }).hover();
       await expectLabel(page, button);
     }

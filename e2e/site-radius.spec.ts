@@ -123,7 +123,9 @@ test("puts a pin on a site off every lake, with no model depth", async ({
     await page.getByLabel(fr.editor.depth, { exact: true }).fill("3,5");
     await page.getByRole("button", { name: fr.editor.save }).click();
     await showWholeSheet(page, name);
-    await expect(sheetOf(page).getByText(fr.depthSources.measured)).toBeVisible();
+    await expect(
+      sheetOf(page).locator(".card-depth").getByText(fr.depthSourceWords.measured),
+    ).toBeVisible();
   } finally {
     await pinIdByName(request, diver.token, name).then(
       (id) => testPins.track(diver.token, id),

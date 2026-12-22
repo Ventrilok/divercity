@@ -4,7 +4,14 @@ import type { Lv95 } from "../src/lib/coords";
 import { formatDepthM } from "../src/lib/format";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { CLOSE_SHEET, chosenSiteOf, sheetOf, showWholeSheet, siteCardOf } from "./panel";
+import {
+  CLOSE_SHEET,
+  chosenSiteOf,
+  panelBeside,
+  sheetOf,
+  showWholeSheet,
+  siteCardOf,
+} from "./panel";
 import { viewAt, viewLink } from "./pointer";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -86,11 +93,14 @@ test("marks the chosen site and leads to its pins, every type shown, then back t
   // The edge adds nothing to the label's size.
   const { width, height } = (await label.boundingBox()) ?? { width: 0, height: 0 };
   expect({ width, height }).toEqual({ width: before?.width, height: before?.height });
-  const card = siteCardOf(page);
-  await expect(card.locator(".pin-summary-depth")).toHaveText(
-    `${fr.sites.maxDepthLabel}${fr.sites.pinCount(2)}${formatDepthM(31.2)}`,
-  );
-  await expect(card.getByRole("link")).toHaveAccessibleName(fr.sites.directions);
+  // Below the map, its short card first; beside it, its whole sheet at once.
+  if (!panelBeside(size)) {
+    const card = siteCardOf(page);
+    await expect(card.locator(".pin-summary-depth")).toHaveText(
+      `${fr.sites.maxDepthLabel}${fr.sites.pinCount(2)}${formatDepthM(31.2)}`,
+    );
+    await expect(card.getByRole("link")).toHaveAccessibleName(fr.sites.directions);
+  }
 
   await showWholeSheet(page, name);
   await expect(label).toHaveAttribute("data-selected", "true");

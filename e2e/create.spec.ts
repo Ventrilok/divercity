@@ -95,7 +95,7 @@ test("creates a pin with the depth read on the map", async ({
     await openSavedCard(page, name);
     const title = panel.getByRole("heading", { level: 3, name });
     await expect(title).toBeFocused();
-    await expect(panel.getByText(fr.depthSources.model)).toBeVisible();
+    await expect(panel.locator(".card-depth").getByText(fr.depthSourceWords.model)).toBeVisible();
     const author = await pseudonymOf(request, diver.token);
     await expect(
       panel.getByText(fr.pins.modified(formatDay(new Date().toISOString(), "fr-CH"), author)),

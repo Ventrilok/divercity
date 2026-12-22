@@ -64,7 +64,7 @@ test("brings a typed LV95 position under the pin and saves the pin there", async
     await openSavedCard(page, name);
     const saved = readWgs84AsLv95((await sheet.locator(".pin-fact-position").textContent()) ?? "");
     expect(distanceM(saved, target)).toBeLessThanOrEqual(2);
-    await expect(sheet.locator(".pin-fact").first()).not.toContainText(oldDepth);
+    await expect(sheet.locator(".card-depth")).not.toContainText(oldDepth);
   } finally {
     await pinIdByName(request, diver.token, name).then(
       (id) => testPins.track(diver.token, id),

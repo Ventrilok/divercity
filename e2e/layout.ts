@@ -84,3 +84,8 @@ export async function expectInside(page: Page, control: Locator, holder: Locator
   expect(box.width, at).toBeGreaterThanOrEqual(44);
   expect(box.height, at).toBeGreaterThanOrEqual(44);
 }
+
+// The side panel slides and the side menu widens or narrows: boxes are read once they are done.
+export async function waitForMotion(element: Locator): Promise<void> {
+  await expect.poll(() => element.evaluate((box) => box.getAnimations().length)).toBe(0);
+}

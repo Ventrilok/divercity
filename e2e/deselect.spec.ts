@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test } from "./fixtures";
-import { chosenPinOf, panelBeside } from "./panel";
+import { chosenPinOf, editChosenPin, panelBeside } from "./panel";
 import { expectNoDiversPinAt, mapBox, screenPosition, stillBox } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { SPOTS } from "./spots";
@@ -71,7 +71,7 @@ test("keeps the form open when the map is touched", async ({ browser, testPins }
       .locator(".map-area")
       .getByRole("button", { name: `${name}, Épave` })
       .click();
-    await chosenPinOf(page).getByRole("button", { name: fr.pins.edit }).click();
+    await editChosenPin(page, name);
     await expect(page.locator(".pin-editor")).toBeVisible();
 
     await touchBareWater(page, size);
