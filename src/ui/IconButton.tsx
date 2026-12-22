@@ -1,4 +1,4 @@
-import { useEffect, useState, type Ref } from "react";
+import { useEffect, useState, type FocusEvent, type PointerEvent, type Ref } from "react";
 import { Icon } from "./Icon";
 import type { IconName } from "./icon-paths";
 import "./icon-button.css";
@@ -10,17 +10,19 @@ export type IconButtonProps = {
   /** A short word under the icon on a touch screen, which has no label. */
   word?: string;
   tone?: "dark" | "danger";
-  onPress: () => void;
-  ref?: Ref<HTMLButtonElement>;
-};
+} & (
+  | { onPress: () => void; ref?: Ref<HTMLButtonElement> }
+  /** An address outside DiverCity: a link, which opens in a new tab. */
+  | { href: string }
+);
 
 // In the top layer, so that neither the panel, the map nor the card cuts it.
 const raise = (label: HTMLElement | null) => {
   label?.togglePopover(true);
 };
 
-/** A round button with its icon alone: its name shows in a small label, which Escape hides. */
-export function IconButton({ icon, name, word, tone, onPress, ref }: IconButtonProps) {
+/** A round button, or link, with its icon alone: its name shows in a small label, which Escape hides. */
+export function IconButton({ icon, name, word, tone, ...does }: IconButtonProps) {
   const [labelled, setLabelled] = useState(false);
 
   useEffect(() => {
@@ -36,21 +38,19 @@ export function IconButton({ icon, name, word, tone, onPress, ref }: IconButtonP
     return () => document.removeEventListener("keydown", escape);
   }, [labelled]);
 
-  return (
-    <button
-      type="button"
-      ref={ref}
-      className="icon-button"
-      data-tone={tone}
-      aria-label={name}
-      onClick={onPress}
-      onPointerEnter={(event) => setLabelled(event.pointerType === "mouse")}
-      onPointerLeave={() => setLabelled(false)}
-      onFocus={(event) => {
-        if (event.currentTarget.matches(":focus-visible")) setLabelled(true);
-      }}
-      onBlur={() => setLabelled(false)}
-    >
+  const look = {
+    className: "icon-button",
+    "data-tone": tone,
+    "aria-label": name,
+    onPointerEnter: (event: PointerEvent) => setLabelled(event.pointerType === "mouse"),
+    onPointerLeave: () => setLabelled(false),
+    onFocus: (event: FocusEvent) => {
+      if (event.currentTarget.matches(":focus-visible")) setLabelled(true);
+    },
+    onBlur: () => setLabelled(false),
+  };
+  const content = (
+    <>
       <span className="icon-button-disc">
         <Icon name={icon} />
       </span>
@@ -60,6 +60,18 @@ export function IconButton({ icon, name, word, tone, onPress, ref }: IconButtonP
           {name}
         </span>
       )}
+    </>
+  );
+  if ("href" in does) {
+    return (
+      <a {...look} href={does.href} target="_blank" rel="noopener noreferrer">
+        {content}
+      </a>
+    );
+  }
+  return (
+    <button {...look} type="button" ref={does.ref} onClick={does.onPress}>
+      {content}
     </button>
   );
 }

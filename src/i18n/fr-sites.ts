@@ -15,6 +15,9 @@ export const frSites = {
     maxDepthLabel: "Profondeur max",
     // On the short card, right after the depth.
     maxDepthAside: "profondeur max",
+    // The way to the entry point, outside DiverCity: the name says where it leads.
+    directions: "S'y rendre (Google Maps)",
+    directionsWord: "S'y rendre",
     noDepth: "Aucune profondeur",
     // As a pin's line, with « site » in the masculine.
     modified: (day: string, author: string | null) =>

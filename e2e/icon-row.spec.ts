@@ -1,10 +1,12 @@
 import type { Locator, Page } from "@playwright/test";
 import { de } from "../src/i18n/de";
 import { fr } from "../src/i18n/fr";
+import { lv95ToWgs84 } from "../src/lib/coords";
+import { directionsUrl } from "../src/lib/directions";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { openPinSheet, sheetOf, showWholeSheet } from "./panel";
-import { STACK_CLOSE_UP, viewAt, viewLink } from "./pointer";
+import { STACK_CLOSE_UP, stillBox, viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
@@ -35,14 +37,14 @@ async function saveGermanHere(page: Page): Promise<void> {
   });
 }
 
+// Buttons, and the link to the directions.
+const iconsIn = (row: Locator) => row.locator(".icon-button");
 const namesIn = (row: Locator) =>
-  row
-    .getByRole("button")
-    .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")));
+  iconsIn(row).evaluateAll((icons) => icons.map((icon) => icon.getAttribute("aria-label")));
 
 // Each icon is at least 44 px wide and high, right of the one before, its word no wider than its column.
 async function expectRoomForEach(row: Locator): Promise<void> {
-  const icons = await row.getByRole("button").evaluateAll((buttons) =>
+  const icons = await iconsIn(row).evaluateAll((buttons) =>
     buttons.map((button) => {
       const { left, right, height } = button.getBoundingClientRect();
       const text = document.createRange();
@@ -116,7 +118,7 @@ test("puts a pin's actions in one row, for a diver and a visitor", async ({
   }
 });
 
-test("puts a site's actions in one row, for a diver alone", async ({
+test("puts a site's actions in one row: the way there first, alone for a visitor", async ({
   browser,
   page,
   testSites,
@@ -134,12 +136,39 @@ test("puts a site's actions in one row, for a diver alone", async ({
     await open(diver.page);
     await expectReadyAsDiver(diver.page);
     await expect(rowOf(diver.page)).toBeVisible();
-    expect(await namesIn(rowOf(diver.page))).toEqual([fr.pins.edit, fr.pins.move, fr.pins.remove]);
+    expect(await namesIn(rowOf(diver.page))).toEqual([
+      fr.sites.directions,
+      fr.pins.edit,
+      fr.pins.move,
+      fr.pins.remove,
+    ]);
+    await expectRoomForEach(rowOf(diver.page));
     await expect(sheetOf(diver.page).locator("> :last-child")).toHaveText(/^Modifié le /);
 
+    // Google Maps itself is never opened: the browser answers in its place.
+    const asked: string[] = [];
+    await page.context().route(/google/, async (route) => {
+      asked.push(route.request().url());
+      await route.fulfill({ contentType: "text/html", body: "Google Maps" });
+    });
     await open(page);
     await expect(sheetOf(page).getByText(fr.pins.signInToEdit)).toBeVisible();
-    await expect(rowOf(page)).toHaveCount(0);
+    expect(await namesIn(rowOf(page))).toEqual([fr.sites.directions]);
+    const link = rowOf(page).getByRole("link", { name: fr.sites.directions, exact: true });
+    const address = directionsUrl(lv95ToWgs84(SITE_AT[size]));
+    await expect(link).toHaveAttribute("href", address);
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(asked).toEqual([]);
+
+    await stillBox(page.locator(`.site-marker[aria-label="${name}"]`));
+    const map = page.url();
+    const opening = page.context().waitForEvent("page");
+    await link.click();
+    const there = await opening;
+    await expect(there).toHaveURL(address);
+    expect(asked[0]).toBe(address);
+    expect(page.url()).toBe(map);
+    await expect(sheetOf(page).getByRole("heading", { level: 3, name })).toBeVisible();
   } finally {
     await diver.close();
   }
