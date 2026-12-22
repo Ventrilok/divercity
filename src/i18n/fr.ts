@@ -127,6 +127,7 @@ export const fr = {
     name: "Nom",
     type: "Type",
     chooseType: "Choisir un type",
+    typeMissing: "Choisissez un type.",
     depth: "Profondeur (m)",
     depthFormat: "De 0,1 à 999,9, au dixième.",
     depthSource: "Source de la profondeur",
@@ -179,7 +180,7 @@ export const fr = {
       "Profondeurs «\u00a0model\u00a0»\u00a0: Source\u00a0: Office fédéral de topographie swisstopo (swissBATHY3D)",
   },
   depthSources: {
-    model: "lue sur la carte",
+    model: "estimée",
     measured: "mesurée en plongée",
   },
   pinTypes: {
