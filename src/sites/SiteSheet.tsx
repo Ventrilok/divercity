@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { Site } from "../data/site-row";
 import type { Failure } from "../data/write-result";
 import { dateLocale, text } from "../i18n/text";
@@ -25,6 +25,8 @@ export type SiteSheetProps = {
   deepest: DepthReading | null;
   /** The site's live pins. */
   pinCount: number;
+  /** The link to the site's pins, on the pins page; `null` without any. */
+  pinsLink: ReactNode;
   /** `null` for a visitor, and while the session is unknown. */
   actions: SiteSheetActions | null;
   /** A visitor is invited to sign in; not while the session is unknown. */
@@ -81,7 +83,7 @@ export function SiteSheet(props: SiteSheetProps) {
       )}
       {failure && <p role="alert">{siteFailureText(failure)}</p>}
       {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
-      <p className="site-sheet-count">{text.sites.pinCount(props.pinCount)}</p>
+      <p className="site-sheet-pins">{props.pinsLink ?? text.sites.pinCount(props.pinCount)}</p>
       {site.description !== "" && <p className="pin-note">{site.description}</p>}
       <p className="pin-modified">
         {text.sites.modified(formatDay(site.updatedAt, dateLocale()), site.authorName)}

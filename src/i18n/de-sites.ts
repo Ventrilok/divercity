@@ -12,7 +12,11 @@ export const deSites: typeof frSites = {
     editTitle: "Tauchplatz bearbeiten",
     pinCount: (count: number) =>
       count === 0 ? "Keine Pins" : `${count} Pin${count === 1 ? "" : "s"}`,
+    // The link from a site to its pins, at least one.
+    seePins: (count: number) => (count > 1 ? `${count} Pins ansehen` : "Pin ansehen"),
     maxDepthLabel: "Max. Tiefe",
+    // On the short card, right after the depth.
+    maxDepthAside: "max. Tiefe",
     noDepth: "Keine Tiefe",
     // As a pin's line; German needs no gender agreement here.
     modified: (day: string, author: string | null) =>

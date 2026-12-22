@@ -5,7 +5,12 @@ export type MapLayer = "bathymetry" | "aerial" | "national";
 export type MapCamera = { lat: number; lon: number; zoom: number };
 export type LinkedView = MapCamera & { layer: MapLayer };
 /** `layer` is `null` when the link names no view, or an unknown one. */
-export type MapLink = { camera: MapCamera | null; layer: MapLayer | null; pinId: string | null };
+export type MapLink = {
+  camera: MapCamera | null;
+  layer: MapLayer | null;
+  pinId: string | null;
+  siteId: string | null;
+};
 
 export const LAYERS: readonly MapLayer[] = ["national", "bathymetry", "aerial"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -33,6 +38,7 @@ export function readMapLink(search: string): MapLink {
     camera: cameraOf(params),
     layer,
     pinId: pin !== null && UUID.test(pin) ? pin.toLowerCase() : null,
+    siteId: params.get("site"),
   };
 }
 
@@ -45,11 +51,17 @@ export function shownLayer(
   return picked ?? linked ?? saved ?? "national";
 }
 
-export function mapLinkSearch(view: LinkedView, pinId: string | null): string {
+/** One place is open at a time: a pin comes before a site. */
+export function mapLinkSearch(
+  view: LinkedView,
+  pinId: string | null,
+  siteId: string | null = null,
+): string {
   const lat = view.lat.toFixed(5);
   const lon = view.lon.toFixed(5);
   const base = `?lat=${lat}&lon=${lon}&zoom=${view.zoom.toFixed(1)}&view=${view.layer}`;
-  return pinId === null ? base : `${base}&pin=${pinId}`;
+  if (pinId !== null) return `${base}&pin=${pinId}`;
+  return siteId === null ? base : `${base}&site=${encodeURIComponent(siteId)}`;
 }
 
 export function pinLink(origin: string, pinId: string): string {

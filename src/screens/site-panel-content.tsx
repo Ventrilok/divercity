@@ -4,6 +4,8 @@ import type { Wgs84 } from "../lib/coords";
 import { deepestPin } from "../lib/deepest-pin";
 import { pinsOutOfReach } from "../lib/nearest-sites";
 import type { LakeTiles } from "../lib/lake-tiles";
+import { sitePinsAddress } from "../lib/routes";
+import { Link } from "../links/Link";
 import { SiteForm } from "../sites/SiteForm";
 import type { SiteSheetProps } from "../sites/SiteSheet";
 import type { SitePanel } from "../sites/useSitePanel";
@@ -49,6 +51,8 @@ type SheetContext = {
   signedIn: boolean | undefined;
   /** « Modifier »: the site's form, in the panel. */
   onEdit: () => void;
+  /** Before the pins page opens on the site's pins. */
+  onSeePins: () => void;
 };
 
 /** The open site's sheet, while no form is open; else `null`. */
@@ -62,11 +66,19 @@ export function siteSheetOf(panel: SitePanel, context: SheetContext): SiteSheetP
     onKeep: panel.keep,
     onRemove: panel.remove,
   };
+  const pinCount = context.pins.filter(({ siteId }) => siteId === site.id).length;
+  const pinsLink =
+    pinCount > 0 ? (
+      <Link href={sitePinsAddress(site.id)} onNavigate={context.onSeePins}>
+        {text.sites.seePins(pinCount)}
+      </Link>
+    ) : null;
   return {
     site,
     lakeName: context.lakes.find(({ id }) => id === site.lakeId)?.name ?? null,
     deepest: deepestPin(context.pins, site.id),
-    pinCount: context.pins.filter(({ siteId }) => siteId === site.id).length,
+    pinCount,
+    pinsLink,
     actions: context.signedIn ? { onEdit: context.onEdit, onMove: panel.move, remove } : null,
     invite: context.signedIn === false,
     failure: state.failure,

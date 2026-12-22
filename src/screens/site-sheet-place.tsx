@@ -40,6 +40,7 @@ export function siteSheetPlace(
       site={site}
       lakeName={sheet.lakeName}
       deepest={sheet.deepest}
+      pinCount={sheet.pinCount}
       onOpen={fold.onOpen}
       onEdit={sheet.actions?.onEdit ?? null}
       onClose={onClose}

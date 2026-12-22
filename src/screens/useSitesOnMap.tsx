@@ -5,10 +5,10 @@ import type { Bounds } from "../lib/bounds";
 import type { LakeTiles } from "../lib/lake-tiles";
 import { SiteMarkers } from "../map/SiteMarkers";
 import type { MapFollow } from "../map/useCentreReading";
+import { PIN_TYPES } from "../pins/pin-types";
 import type { PanelContent } from "../pins/PinsPanel";
 import type { PinsBoard } from "../pins/usePinsPanel";
-import { useSitePanel, type SitePanel } from "../sites/useSitePanel";
-import type { SitesState } from "../sites/useSites";
+import type { SitePanel } from "../sites/useSitePanel";
 import { AddMenu } from "../ui/AddMenu";
 import { shownPlace } from "./shown-place";
 import { siteFormContent, siteSheetOf } from "./site-panel-content";
@@ -76,6 +76,8 @@ function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView, wide: bo
       <SiteMarkers
         sites={panel.sites}
         counts={counts}
+        // A new site's form keeps the one that showed before, for « Annuler ».
+        chosenId={panel.state.form?.isNew ? null : (panel.site?.id ?? null)}
         inert={follow !== null}
         onSelect={(id: string) => {
           if (formOpen || board.panel.form) return board.askToFinish();
@@ -110,17 +112,18 @@ function mapPropsOf(board: PinsBoard, panel: SitePanel, view: SiteView, wide: bo
  */
 export function useSitesOnMap(
   board: PinsBoard,
-  sites: SitesState,
+  panel: SitePanel,
   signedIn: boolean | undefined,
   lakes: readonly LakeTiles[],
 ) {
-  const panel = useSitePanel(sites);
   const view = useSiteView(board, panel);
   const wide = useWideScreen();
   useCloseOnPin(board, panel);
   const pins = board.load.status === "loaded" ? board.load.pins : NO_PINS;
   const form = siteFormContent(panel, { pins, goTo: view.goTo, onCancel: view.cancel });
-  const sheet = siteSheetOf(panel, { pins, lakes, signedIn, onEdit: panel.edit });
+  // Every type shown, the page lists as many pins as the link says.
+  const onSeePins = () => board.filter.onChange(new Set(PIN_TYPES));
+  const sheet = siteSheetOf(panel, { pins, lakes, signedIn, onEdit: panel.edit, onSeePins });
   const place = siteSheetPlace(sheet, wide, { open: panel.state.open, onOpen: panel.toggle });
   const shown =
     form ?? (sheet && place.panelSheet && { title: sheet.site.name, content: place.panelSheet });

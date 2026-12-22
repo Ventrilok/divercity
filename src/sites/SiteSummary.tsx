@@ -10,19 +10,22 @@ type Props = {
   lakeName: string | null;
   /** The deepest of the site's live pins that have a depth. */
   deepest: DepthReading | null;
+  /** The site's live pins. */
+  pinCount: number;
   onOpen: () => void;
   /** `null` for a visitor. */
   onEdit: (() => void) | null;
   onClose: () => void;
 };
 
-/** The chosen site's short card, as a pin's: its name, its lake and its greatest depth. */
-export function SiteSummary({ site, lakeName, deepest, ...card }: Props) {
+/** The chosen site's short card, as a pin's: its name, its lake, its greatest depth and its number of pins. */
+export function SiteSummary({ site, lakeName, deepest, pinCount, ...card }: Props) {
   return (
     <SummaryCard kind={text.sites.kind} name={site.name} place={lakeName} {...card}>
       {deepest && <span className="number">{depthText(deepest)}</span>}
       <span className="pin-summary-aside">
-        {deepest ? text.sites.maxDepthLabel : text.sites.noDepth}
+        {pinCount > 0 && `${deepest ? text.sites.maxDepthAside : text.sites.noDepth} · `}
+        {text.sites.pinCount(pinCount)}
       </span>
     </SummaryCard>
   );

@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Pin } from "../data/pin-row";
 import type { Site } from "../data/site-row";
 import { text } from "../i18n/text";
 import type { LakeTiles } from "../lib/lake-tiles";
-import { SCREEN_PATHS } from "../lib/routes";
+import { SCREEN_PATHS, siteIdIn } from "../lib/routes";
 import { Link } from "../links/Link";
 import { navigate } from "../links/useScreen";
 import { PinsPage } from "../pins/PinsPage";
@@ -18,6 +18,7 @@ export function PinsScreen({ board, lakes, sites }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   // A screen reader starts reading the new screen at its title.
   useEffect(() => heading.current?.focus(), []);
+  const [linkedSiteId] = useState(() => siteIdIn(window.location.search));
   const { load, visiblePins, selectPin: onSelect } = board;
   const { add } = board;
   // Chosen here, the pin opens on the map as a pin opened from the list does.
@@ -38,6 +39,7 @@ export function PinsScreen({ board, lakes, sites }: Props) {
       filter={board.filter}
       lakes={lakes}
       sites={sites}
+      linkedSiteId={linkedSiteId}
       onRetry={board.retry}
       heading={heading}
       seeOnMap={seeOnMap}

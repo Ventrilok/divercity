@@ -8,6 +8,7 @@ test("reads a view link", () => {
     camera: { lat: 46.95239, lon: 6.87377, zoom: 15.2 },
     layer: "aerial",
     pinId: null,
+    siteId: null,
   });
 });
 
@@ -71,6 +72,7 @@ test("reads back what it writes", () => {
     camera: { lat: 46.95239, lon: 6.87377, zoom: 17 },
     layer: "aerial",
     pinId: PIN,
+    siteId: null,
   });
 });
 
@@ -83,4 +85,14 @@ test("links a place at the zoom and on the basemap of the moment, with no pin", 
   expect(placeLink("https://divercity.me", view)).toBe(
     "https://divercity.me/map?lat=46.95000&lon=6.85000&zoom=15.2&view=aerial",
   );
+});
+
+test("names the chosen site, unless a pin is open", () => {
+  const view = { lat: 46.95, lon: 6.85, zoom: 15, layer: "aerial" } as const;
+  const search = mapLinkSearch(view, null, "a&b");
+  expect(readMapLink(search)).toMatchObject({ pinId: null, siteId: "a&b" });
+  expect(readMapLink(mapLinkSearch(view, PIN, "boudry"))).toMatchObject({
+    pinId: PIN,
+    siteId: null,
+  });
 });

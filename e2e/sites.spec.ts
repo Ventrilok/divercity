@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { lv95ToWgs84, type Lv95 } from "../src/lib/coords";
 import { distanceM } from "../src/lib/geodesy";
@@ -63,6 +63,8 @@ function siteMarker(page: Page, name: string) {
 
 // A site's whole sheet and its form, in the panel beside or below the map.
 const siteSheetOf = (page: Page) => page.locator(".site-sheet");
+// The link to the site's pins, or the words that say there are none.
+const sitePinsOf = (sheet: Locator) => sheet.locator(".site-sheet-pins");
 const siteFormOf = (page: Page) => page.locator(".site-form");
 // The ring at the centre of the map while a site's entry follows the map.
 const ringOf = (page: Page) => page.locator(".site-pick-centre");
@@ -132,7 +134,7 @@ test("names a site at every zoom and shows its sheet to a visitor", async ({
   await expect(sheet).toContainText(fr.sites.kind);
   await expect(sheet).toContainText("Lac de Neuchâtel");
   await expect(sheet).toContainText(fr.sites.maxDepthLabel);
-  await expect(sheet).toContainText(fr.sites.pinCount(1));
+  await expect(sitePinsOf(sheet).getByRole("link")).toHaveText(fr.sites.seePins(1));
   await expect(sheet).toContainText(/Modifié le /);
   await expect(sheet.getByText(fr.pins.signInToEdit)).toBeVisible();
   await expect(sheet.getByRole("button", { name: fr.pins.edit })).toHaveCount(0);
@@ -219,7 +221,7 @@ test("shows a site's deepest pin, its pins, its description and its last editor"
   await page.goto(viewLink(viewAt(at, 15)));
   const sheet = await openSiteSheet(page, name);
   await expect(sheet.locator(".pin-fact-depth")).toHaveText(formatDepthM(31.2));
-  await expect(sheet).toContainText(fr.sites.pinCount(2));
+  await expect(sitePinsOf(sheet).getByRole("link")).toHaveText(fr.sites.seePins(2));
   // Shown as typed, its line break kept.
   const note = sheet.locator(".pin-note");
   expect(await note.evaluate((element) => element.textContent)).toBe(description);
@@ -230,7 +232,7 @@ test("shows a site's deepest pin, its pins, its description and its last editor"
   );
 });
 
-test("says a site has no depth while none of its pins has one", async ({
+test("says a site has neither pin nor depth, and offers no link", async ({
   browser,
   page,
   testSites,
@@ -242,9 +244,13 @@ test("says a site has no depth while none of its pins has one", async ({
   await owner.close();
   await testSites.create(owner.token, { name, at });
   await page.goto(viewLink(viewAt(at, 15)));
-  const sheet = await openSiteSheet(page, name);
+  await siteMarker(page, name).click();
+  await expect(siteCardOf(page).locator(".pin-summary-depth")).toHaveText(fr.sites.pinCount(0));
+  await showWholeSheet(page, name);
+  const sheet = siteSheetOf(page);
   await expect(sheet.locator(".pin-fact-none")).toHaveText(fr.sites.noDepth);
-  await expect(sheet).toContainText(fr.sites.pinCount(0));
+  await expect(sitePinsOf(sheet)).toHaveText(fr.sites.pinCount(0));
+  await expect(sitePinsOf(sheet).getByRole("link")).toHaveCount(0);
   await expect(sheet.locator(".pin-note")).toHaveCount(0);
 });
 

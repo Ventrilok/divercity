@@ -9,6 +9,7 @@ import { PinsPanel } from "../pins/PinsPanel";
 import { PinTypeFilter } from "../pins/PinTypeFilter";
 import { ShareAnnouncement } from "../pins/ShareStatus";
 import type { PinsBoard } from "../pins/usePinsPanel";
+import { useSitePanel } from "../sites/useSitePanel";
 import type { SitesState } from "../sites/useSites";
 import type { MapChoice } from "./pin-results";
 import { sheetPlace } from "./sheet-place";
@@ -21,6 +22,9 @@ type MapScreenProps = {
   board: PinsBoard;
   lakes: readonly LakeTiles[];
   sites: SitesState;
+  /** The site chosen on the map, kept while another screen is open; on arrival, the one the link names. */
+  chosenSiteId: string | null;
+  onSiteChosen: (id: string | null) => void;
   /** Only a signed-in diver may change a site; `undefined` while the session is unknown. */
   signedIn: boolean | undefined;
   link: MapLink;
@@ -46,14 +50,22 @@ const pinMenuOf = ({ editPin, askDeletePin }: PinsBoard, { formOpen, unfolded }:
 const pinShareOf = (board: PinsBoard, { formOpen, unfolded }: OnMap) =>
   formOpen ? board.askToFinish : (id: string) => board.sharePin(id, { open: unfolded });
 
+/** The site's panel, opened on the site chosen before, unless a pin has been since. */
+function useChosenSite({ board, sites, chosenSiteId, onSiteChosen, view }: MapScreenProps) {
+  const panel = useSitePanel(sites, board.linkedPinId === null ? chosenSiteId : null);
+  const siteId = panel.site?.id ?? null;
+  useEffect(() => onSiteChosen(siteId), [siteId, onSiteChosen]);
+  useAddressBar(view, board.linkedPinId, siteId);
+  return panel;
+}
+
 export function MapScreen(props: MapScreenProps) {
   const { board, lakes, link, view, onViewChange } = props;
-  useAddressBar(view, board.linkedPinId);
   useScreenTitle(text.map.title);
   const retry = board.load.status === "failed" ? board.retry : null;
   const wide = useWideScreen();
   const place = sheetPlace(board.panel, wide);
-  const onMap = useSitesOnMap(board, props.sites, props.signedIn, lakes);
+  const onMap = useSitesOnMap(board, useChosenSite(props), props.signedIn, lakes);
   const heading = useRef<HTMLHeadingElement>(null);
   useMapChoice(props, board, onMap, heading);
   // Arriving by a link of the page just left, the keyboard lands on the map's title rather than nowhere; a sheet

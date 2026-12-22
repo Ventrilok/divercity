@@ -119,12 +119,19 @@ function useDiver() {
   return { account, profile, diver };
 }
 
+/** What the address says on arrival, then the site chosen on the map: the pins page's address names one too, which is not chosen there. */
+function useArrival(screen: Screen | null) {
+  const [link] = useState(() => readMapLink(window.location.search));
+  const [chosenSiteId, onSiteChosen] = useState(screen === "map" ? link.siteId : null);
+  return { link, siteChoice: { chosenSiteId, onSiteChosen } };
+}
+
 // The pins, the last map view and the account live here, above the screens, so changing screen loses none of them.
 export function App({ linkExpired, passwordRecovery }: AppProps) {
   // Every screen reads its text while drawing: a new language draws the whole tree again.
   useLanguage();
   const screen = useScreen();
-  const [link] = useState(() => readMapLink(window.location.search));
+  const { link, siteChoice } = useArrival(screen);
   const sites = useSites();
   const board = usePinsPanel(link.pinId, sites);
   const lakes = useLakes();
@@ -153,6 +160,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
               board={board}
               lakes={lakes}
               sites={sites}
+              {...siteChoice}
               signedIn={diver.signedIn}
               link={link}
               savedLayer={account?.mapView ?? null}
