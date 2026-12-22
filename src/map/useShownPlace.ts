@@ -26,12 +26,13 @@ export function useShownPlace(
 ): void {
   const key = shown?.key;
   const wasFollowing = useRef(following);
+  const centred = useRef(following);
   useLayoutEffect(() => {
-    const centred = following || wasFollowing.current;
+    centred.current = following || wasFollowing.current;
     wasFollowing.current = following;
-    const map = mapRef.current;
-    if (map) takeNewSize(map, centred);
+    mapRef.current?.resize(ADJUSTMENT);
   }, [mapRef, key, following]);
+  useKeptPicture(mapRef, centred, ready);
 
   const slide = useEffectEvent((map: MapRef) => {
     if (!shown) return;
@@ -52,25 +53,52 @@ export function useShownPlace(
       frame = requestAnimationFrame(slideOnceStill);
     };
     slideOnceStill();
+    // A panel that slides open or shut resizes the map for a while: the place is looked at once it is done.
+    let settle = 0;
+    const onResize = () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(slideOnceStill, SETTLE_MS);
+    };
+    map.on("resize", onResize);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(settle);
       map.off("moveend", onNextFrame);
+      map.off("resize", onResize);
     };
   }, [mapRef, key, following, ready]);
 }
 
+/** How long the map's size stays the same before a panel's slide counts as done. */
+const SETTLE_MS = 80;
+
+type Box = { left: number; right: number; top: number; bottom: number };
+
 /**
- * The panel that opened or closed changed the map's size: the map would keep its centre and shift the picture by half
- * the change. It takes the size at once, before the screen shows it, and gives that half back.
+ * A panel that opens, closes or slides changes the map's size: the map would keep its centre and shift the picture by
+ * half the change. At each new size it gives that half back, so the picture stays where it was on screen; not while a
+ * point follows the map, whose centre is what stays, nor during a move, which goes on to its own end.
  */
-function takeNewSize(map: MapRef, centred: boolean): void {
-  const { clientWidth: width, clientHeight: height } = map.getContainer();
-  const canvas = map.getCanvas();
-  const wider = width - canvas.clientWidth;
-  const taller = height - canvas.clientHeight;
-  if (wider === 0 && taller === 0) return;
-  map.resize(ADJUSTMENT);
-  // A move under way goes on to its own end.
-  if (centred || map.isMoving()) return;
-  map.panBy([wider / 2, taller / 2], { animate: false }, ADJUSTMENT);
+function useKeptPicture(
+  mapRef: RefObject<MapRef | null>,
+  centred: RefObject<boolean>,
+  ready: boolean,
+): void {
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    let last: Box = map.getContainer().getBoundingClientRect();
+    const onResize = () => {
+      const now = map.getContainer().getBoundingClientRect();
+      const dx = (now.left + now.right - last.left - last.right) / 2;
+      const dy = (now.top + now.bottom - last.top - last.bottom) / 2;
+      last = now;
+      if (centred.current || map.isMoving() || (dx === 0 && dy === 0)) return;
+      map.panBy([dx, dy], { animate: false }, ADJUSTMENT);
+    };
+    map.on("resize", onResize);
+    return () => {
+      map.off("resize", onResize);
+    };
+  }, [mapRef, centred, ready]);
 }
