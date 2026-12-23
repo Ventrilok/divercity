@@ -17,7 +17,7 @@ type SiteGroupMarkersProps = {
 
 /**
  * Nearby sites as one label, with how many they are and their count of shown pins, if any; a tap zooms in until the
- * first one comes away, so the others stay near the centre.
+ * first one comes away, by one level at least.
  */
 export function SiteGroupMarkers({ groups, counts, inert }: SiteGroupMarkersProps) {
   const { current: map } = useMap();

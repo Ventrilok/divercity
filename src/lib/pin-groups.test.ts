@@ -66,12 +66,16 @@ describe("zoomToStartSplit", () => {
 
   it("gives the zoom where the first member leaves, the closest two still grouped", () => {
     const members = [a, pin("b", 2_557_010, 1_200_000), pin("c", 2_557_060, 1_200_000)];
-    const zoom = zoomToStartSplit(members, 14, RADIUS_PX);
-    expect(zoom).toBeGreaterThan(14);
+    const zoom = zoomToStartSplit(members, 12, RADIUS_PX);
+    expect(zoom).toBeGreaterThan(13);
     const { singles, groups } = groupByScreen(members, zoom, RADIUS_PX);
     expect(singles.map(({ id }) => id)).toEqual(["c"]);
     expect(groups).toHaveLength(1);
     expect(groupByScreen(members, zoom - 0.2, RADIUS_PX).singles).toEqual([]);
+  });
+
+  it("zooms in by a whole level at least, even when a member is about to leave", () => {
+    expect(zoomToStartSplit([a, pin("c", 2_557_060, 1_200_000)], 14, RADIUS_PX)).toBe(15);
   });
 
   it("has no such zoom for members on the same spot", () => {
