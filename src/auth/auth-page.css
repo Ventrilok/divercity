@@ -67,6 +67,8 @@
   background: var(--surface);
   color: var(--text);
   font: inherit;
+  /* Below 16 px, an iPhone zooms in on the field. */
+  font-size: 16px;
 }
 
 .auth-page input[aria-invalid="true"] {

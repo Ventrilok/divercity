@@ -70,7 +70,8 @@ a.account-button {
   border: 1px solid var(--text-muted);
   border-radius: 10px;
   font: inherit;
-  font-size: 14px;
+  /* Below 16 px, an iPhone zooms in on the field. */
+  font-size: 16px;
 }
 
 .sign-in-dialog button:disabled {

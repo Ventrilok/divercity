@@ -30,3 +30,15 @@ test("never drops the picture under the form beside the menu", async ({ page }) 
     expect((await picture.boundingBox())?.y, `at ${width} px`).toBe((await form.boundingBox())?.y);
   }
 });
+
+test("keeps the account's fields at 16 px, so an iPhone does not zoom in", async ({ page }) => {
+  for (const address of ["/sign-in", "/sign-up", "/forgot-password"]) {
+    await page.goto(address);
+    const fields = page.locator("main input");
+    await expect(fields.first()).toBeVisible();
+    const sizes = await fields.evaluateAll((all) =>
+      all.map((field) => parseFloat(getComputedStyle(field).fontSize)),
+    );
+    expect(Math.min(...sizes), address).toBeGreaterThanOrEqual(16);
+  }
+});
