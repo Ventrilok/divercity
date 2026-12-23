@@ -82,3 +82,10 @@
     display: none;
   }
 }
+
+/* A form is left by « Annuler » or « Enregistrer »: the tabs come back at once, not when the panel's content goes. */
+@media (max-width: 767.98px) {
+  .app:has([data-panel="below"] .pins-panel[data-closing="false"] .pin-editor) .tab-bar {
+    display: none;
+  }
+}
