@@ -154,3 +154,29 @@
   border-radius: 20px;
   box-shadow: none;
 }
+
+/* While the diver types in a form, it takes all the room above the phone's keyboard, over the map and the search. */
+@media (max-width: 767.98px) {
+  [data-panel="below"] .pins-panel[data-keyboard="true"]:has(.pin-editor) {
+    position: fixed;
+    /* Over the search's results, as the menu's panel. */
+    z-index: 6;
+    inset-inline: 0;
+    top: var(--visible-top);
+    height: var(--visible-height);
+    border-radius: 0;
+  }
+
+  .pins-panel[data-keyboard="true"]:has(.pin-editor) .pins-toggle {
+    display: none;
+  }
+
+  /* Keeps the panel's place under the map: resized, the map could move the point under its mark. */
+  [data-panel="below"]:has(
+      .pins-panel[data-keyboard="true"][data-closing="false"] .pin-editor
+    )::after {
+    content: "";
+    flex: none;
+    height: 60%;
+  }
+}

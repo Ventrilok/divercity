@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { text } from "../i18n/text";
 import { PinEditor, type PinEditorProps } from "./PinEditor";
 import { PinSheet, type PinSheetProps } from "./PinSheet";
+import { useAboveKeyboard } from "./useAboveKeyboard";
 import { useClosingPanel } from "./useClosingPanel";
 import "./pins.css";
 
@@ -69,8 +70,11 @@ function PanelFrame({
   children,
   closing,
 }: FrameProps & { closing: boolean }) {
+  const panel = useRef<HTMLElement>(null);
+  useAboveKeyboard(panel);
   return (
     <aside
+      ref={panel}
       className="pins-panel"
       aria-label={label}
       data-open={open}
