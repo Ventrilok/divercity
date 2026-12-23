@@ -23,6 +23,9 @@ function place(panel: HTMLElement, viewport: VisualViewport): void {
   }
   panel.dataset.keyboard = "true";
   if (!wasOpen) document.activeElement?.scrollIntoView({ block: "nearest" });
+  // Safari slides the page to where the field was before the panel moved, at times past the page's end, and then
+  // reports less room than there is. The panel holds all there is to see: the page goes back to its top.
+  window.scrollTo(0, 0);
 }
 
 /**

@@ -165,6 +165,8 @@
     top: var(--visible-top);
     height: var(--visible-height);
     border-radius: 0;
+    /* Safari's bars and keyboard let what is behind them show through: the form's ground, not the map. */
+    box-shadow: 0 0 0 100vmax var(--surface);
   }
 
   .pins-panel[data-keyboard="true"]:has(.pin-editor) .pins-toggle {
