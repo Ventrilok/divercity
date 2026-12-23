@@ -132,7 +132,7 @@ The site is responsive: a single version, usable on phone, tablet and desktop.
 | Screen | Layout |
 | --- | --- |
 | Desktop, or a phone held sideways | Map on the left; a short card at the chosen pin or site, then its whole sheet or a form in a panel on the right |
-| Tablet, phone | Map; a short card at its foot, then the whole sheet or a form in a panel under it that folds away; buttons big enough for a finger |
+| Tablet, phone | Map; a short card at its foot, then the whole sheet or a form in a panel under it that folds away; buttons big enough for a finger. On a phone held upright, a form fills the room above the keyboard while the diver types |
 
 The map stays still when a pin or a site is chosen on it, opened or closed; it slides only as far as needed to keep the
 marker and its card in sight. From the search, the pins page or a link, it centres on the pin or the site.
@@ -145,7 +145,7 @@ visitor, the way to sign in.
 | --- | --- |
 | Desktop, from 1200 px | Column on the left, wide or narrowed to its icons; the choice is kept on the device |
 | Tablet, from 768 px | Column of icons on the left, which opens over the page |
-| Phone | Tabs at the bottom: map, pins, and « Menu », which opens a panel above them with all the rest |
+| Phone | Tabs at the bottom: map, pins, and « Menu », which opens a panel above them with all the rest; hidden while a form is open, unless the phone is held sideways |
 
 - Touch gestures are handled by MapLibre. A long press or a right click opens a menu: add, measure,
   share; on a pin: edit, delete, measure, share.
