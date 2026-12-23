@@ -23,7 +23,7 @@ import type { MapSite } from "./SiteMarkers";
 import type { MapFollow } from "./useCentreReading";
 import { type MapFocus } from "./useMapFocus";
 import { useMapWiring } from "./useMapWiring";
-import { usePinGroups } from "./usePinGroups";
+import { usePinGroups, type FarView } from "./usePinGroups";
 import type { PinMenu } from "./usePointItems";
 import { useReportedView } from "./useReportedView";
 import type { ShownPlace } from "./useShownPlace";
@@ -49,11 +49,8 @@ type MapViewProps = {
   pinMenu: PinMenu | null;
   /** « Partager » in the menu of a pin, for everyone. */
   onPinShare: (id: string) => void;
-  /** The sites' labels, held at their entry points; in the far view, given how many shown pins each site holds. */
-  siteMarkers: (
-    counts: ReadonlyMap<string, number> | null,
-    onShare: (site: MapSite) => void,
-  ) => ReactNode;
+  /** The sites' labels, held at their entry points, or grouped in the far view; `null` in the near view. */
+  siteMarkers: (far: FarView | null, onShare: (site: MapSite) => void) => ReactNode;
   /** Called on a tap on the map that is not ignored (not while a point follows it), so the owner can deselect a pin. */
   onMapTap: () => void;
   /** Called when the diver starts measuring, so the owner can clear the map of what covers it. */
@@ -123,7 +120,7 @@ export function MapView(props: MapViewProps) {
       doubleClickZoom={!measure.active}
     >
       <MapControls />
-      {props.siteMarkers(pins.counts, pointMenu.shareSite)}
+      {props.siteMarkers(pins.far, pointMenu.shareSite)}
       <MapMarkers markers={singles} namesShown={namesShown} {...markerActions} />
       <GroupMarkers groups={pins.groups} inert={placing} />
       {menu.point && <MenuPoint point={menu.point} />}

@@ -12,6 +12,10 @@ export const enSites: typeof frSites = {
     editTitle: "Edit site",
     pinCount: (count: number) =>
       count === 0 ? "No pins" : `${count} pin${count === 1 ? "" : "s"}`,
+    // Sites close together on a map zoomed out share one label; a press zooms in.
+    group: (sites: number) => `${sites} sites`,
+    groupLabel: (sites: number, pins: number) =>
+      `${sites} sites, ${pins === 0 ? "" : `${pins} pin${pins === 1 ? "" : "s"}, `}zoom in`,
     // The link from a site to its pins, at least one.
     seePins: (count: number) => (count > 1 ? `See the ${count} pins` : "See the pin"),
     maxDepthLabel: "Max depth",

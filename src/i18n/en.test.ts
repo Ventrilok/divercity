@@ -36,6 +36,10 @@ describe("English plurals", () => {
     expect(en.sites.pinCount(2)).toBe("2 pins");
     expect(en.sites.seePins(1)).toBe("See the pin");
     expect(en.sites.seePins(2)).toBe("See the 2 pins");
+    expect(en.sites.group(3)).toBe("3 sites");
+    expect(en.sites.groupLabel(3, 45)).toBe("3 sites, 45 pins, zoom in");
+    expect(en.sites.groupLabel(3, 1)).toBe("3 sites, 1 pin, zoom in");
+    expect(en.sites.groupLabel(3, 0)).toBe("3 sites, zoom in");
     expect(en.authPage.pictureText("Lake map", 0)).toContain("Lake map · 0 pins · ");
     expect(en.pinsPage.summary("Boudry", 1, 2)).toBe(
       "Boudry · 1 pin, including 2 depths measured while diving",

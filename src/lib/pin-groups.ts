@@ -65,3 +65,20 @@ export function zoomToSplit(members: readonly Groupable[], zoom: number, radiusP
   // On-screen distances double with each zoom step.
   return Math.min(UNGROUPED_FROM_ZOOM, zoom + Math.log2(radiusPx / closestPx) + 0.1);
 }
+
+/**
+ * The zoom where the first member leaves its group, a little beyond, and one level closer at least, so that a tap is
+ * seen to act; `Infinity` when all share one spot.
+ */
+export function zoomToStartSplit(
+  members: readonly Groupable[],
+  zoom: number,
+  radiusPx: number,
+): number {
+  const [first] = members;
+  // A group holds while every member is within the radius of its first one (see groupByScreen).
+  const farthestPx = first
+    ? Math.max(...members.map(({ point }) => apartPx(first.point, point, zoom)))
+    : 0;
+  return zoom + Math.max(1, Math.log2(radiusPx / farthestPx) + 0.1);
+}

@@ -5,6 +5,7 @@ import type { Bounds } from "../lib/bounds";
 import type { LakeTiles } from "../lib/lake-tiles";
 import { SiteMarkers, type MapSite } from "../map/SiteMarkers";
 import type { MapFollow } from "../map/useCentreReading";
+import type { FarView } from "../map/usePinGroups";
 import { PIN_TYPES } from "../pins/pin-types";
 import type { PanelContent } from "../pins/PinsPanel";
 import type { PinsBoard } from "../pins/usePinsPanel";
@@ -89,11 +90,11 @@ function mapPropsOf(
     chooseSite,
     follow,
     shown: shownPlace(board.panel, panel),
-    siteMarkers: (counts: ReadonlyMap<string, number> | null, onShare: (site: MapSite) => void) => (
+    siteMarkers: (far: FarView | null, onShare: (site: MapSite) => void) => (
       <SiteMarkers
         sites={sitesWithFacts(panel.sites, pinsOf(board), lakes)}
         onShare={onShare}
-        counts={counts}
+        far={far}
         // A new site's form keeps the one that showed before, for « Annuler ».
         chosenId={panel.state.form?.isNew ? null : (panel.site?.id ?? null)}
         inert={follow !== null}

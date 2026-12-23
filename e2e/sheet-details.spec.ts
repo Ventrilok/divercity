@@ -91,8 +91,12 @@ test("slides the panel beside the map shut, out of the keyboard's way, then take
   await testPins.create(diver.token, { name, type: "wreck", at: STACK });
   await openPinSheet(page, name);
   const panel = page.locator(".pins-panel");
+  // The page's clock stands still, or on a slow machine the slide ends before both are read.
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
   await panel.getByRole("button", CLOSE_SHEET).click();
   await expect(panel).toHaveAttribute("data-closing", "true");
   await expect(panel).toHaveAttribute("inert", "");
+  await page.clock.resume();
   await expect(panel).toHaveCount(0);
 });
