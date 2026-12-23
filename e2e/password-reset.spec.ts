@@ -30,7 +30,10 @@ test("sets a new password from the e-mail link", async ({ page, browser }, testI
   await askReset(reset, diver.email);
   await reset.goto(await emailLinkFor(diver.email));
   const dialog = reset.getByRole("dialog", { name: fr.newPassword.title });
-  await dialog.getByLabel(fr.newPassword.password).fill(NEW_PASSWORD);
+  const field = dialog.getByLabel(fr.newPassword.password);
+  // Smaller, an iPhone would zoom in on it.
+  await expect(field).toHaveCSS("font-size", "16px");
+  await field.fill(NEW_PASSWORD);
   await dialog.getByRole("button", { name: fr.newPassword.save }).click();
   await expect(dialog.getByRole("status")).toHaveText(fr.newPassword.saved);
   await expect(dialog.getByRole("button", { name: fr.newPassword.save })).toBeDisabled();

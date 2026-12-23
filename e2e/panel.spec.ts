@@ -7,11 +7,10 @@ import { startPlacement } from "./placement";
 import { mapBox } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 
-// On a phone the header is 60 px high and the tabs take 68 px at the foot, with 8 px between the surfaces.
+// On a phone the header is 60 px high, with 8 px around and between the surfaces; a form hides the tabs.
 // From 768 px it is 76 px high on the grey page, which keeps 20 px around the
 // surfaces and 16 px between them.
 const HEADER_PHONE = 60;
-const TABS_PHONE = 68;
 const GAP_PHONE = 8;
 const SHELL_FROM = 768;
 const HEADER_SHELL = 76;
@@ -76,7 +75,7 @@ test("places the panel of a form for the screen size", async ({ browser }, testI
       expect(map.x + map.width).toBe(viewport.width - MARGIN - 360 - GAP);
     } else {
       const shell = viewport.width >= SHELL_FROM;
-      const bottom = viewport.height - (shell ? MARGIN : TABS_PHONE + GAP_PHONE);
+      const bottom = viewport.height - (shell ? MARGIN : GAP_PHONE);
       const gap = shell ? GAP : GAP_PHONE;
       await expect(toggle).toHaveText(fr.editor.newTitle);
       const open = await panel.boundingBox();

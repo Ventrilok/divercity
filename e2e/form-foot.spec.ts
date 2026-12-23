@@ -106,6 +106,31 @@ test("keeps the foot of a site's form in sight, with the message of a failed sav
   }
 });
 
+test("hides the phone's tabs while a pin's or a site's form is open", async ({
+  browser,
+}, testInfo) => {
+  test.skip(sizeOf(testInfo) !== "phone", "Phone only");
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  const tabs = page.locator(".tab-bar");
+  try {
+    await page.goto(viewLink(viewAt(SPOTS.depthTap[sizeOf(testInfo)], 16)));
+    await expectReadyAsDiver(page);
+    for (const choice of [fr.add.pin, fr.add.site]) {
+      await expect(tabs).toBeVisible();
+      await chooseAdd(page, choice);
+      await expect(formOf(page)).toBeVisible();
+      await expect(tabs).toBeHidden();
+      await expect(page.getByRole("combobox", { name: fr.search.label })).toBeVisible();
+      await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+      await formOf(page).getByRole("button", { name: fr.editor.cancel, exact: true }).click();
+      await expect(tabs).toBeVisible();
+    }
+  } finally {
+    await diver.close();
+  }
+});
+
 test("offers the depth's source as one choice of two buttons", async ({ browser }, testInfo) => {
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
