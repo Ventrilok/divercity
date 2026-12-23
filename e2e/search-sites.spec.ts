@@ -18,7 +18,7 @@ const LAKE_SITES = {
   tablet: { e: 2_549_800, n: 1_189_500 },
   desktop: { e: 2_545_500, n: 1_186_500 },
 } satisfies Record<string, Lv95>;
-// Off every lake, 20 km east of Boudry, 3 km and more south of the sites of site-counts.spec.ts.
+// Off every lake, 20 km east of Boudry.
 const LAND_SITES = {
   phone: { e: 2_580_000, n: 1_175_000 },
   tablet: { e: 2_580_000, n: 1_178_000 },

@@ -12,6 +12,10 @@ export const deSites: typeof frSites = {
     editTitle: "Tauchplatz bearbeiten",
     pinCount: (count: number) =>
       count === 0 ? "Keine Pins" : `${count} Pin${count === 1 ? "" : "s"}`,
+    // Sites close together on a map zoomed out share one label; a press zooms in.
+    group: (sites: number) => `${sites} Tauchplätze`,
+    groupLabel: (sites: number, pins: number) =>
+      `${sites} Tauchplätze, ${pins === 0 ? "" : `${pins} Pin${pins === 1 ? "" : "s"}, `}vergrössern`,
     // The link from a site to its pins, at least one.
     seePins: (count: number) => (count > 1 ? `${count} Pins ansehen` : "Pin ansehen"),
     maxDepthLabel: "Max. Tiefe",

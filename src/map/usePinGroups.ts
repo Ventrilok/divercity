@@ -12,6 +12,12 @@ import { useZoomAtLeast } from "./useZoomAtLeast";
  */
 export const GROUP_RADIUS_PX = 44;
 
+/** Sites closer than this share one label in the far view: at 100 px, names still covered each other. */
+export const SITE_GROUP_RADIUS_PX = 150;
+
+/** The map zoomed out: how many shown pins each site holds, and the zoom its sites group at. */
+export type FarView = { counts: ReadonlyMap<string, number>; zoom: number };
+
 /**
  * The pins as the map shows them at its zoom. In the far view they fold into their site's label as a count, except
  * the chosen one, or the one being edited; in the near view those that would overlap are grouped, once a zoom ends
@@ -30,9 +36,10 @@ export function usePinGroups(
     const shown = near ? markers : markers.filter((marker) => marker.selected);
     return groupByScreen(shown, zoom, GROUP_RADIUS_PX);
   }, [markers, near, zoom]);
+  const far: FarView | null = near ? null : { counts: pinCountsBySite(markers), zoom };
   return {
     ...grouped,
-    counts: near ? null : pinCountsBySite(markers),
+    far,
     namesShown,
     onZoomEnd: (event: ViewStateChangeEvent) => setZoom(event.viewState.zoom),
   };

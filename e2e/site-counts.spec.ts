@@ -8,12 +8,12 @@ import { focusedName } from "./panel";
 import { viewAt, viewLink } from "./pointer";
 import { expectSupabaseRunning } from "./supabase";
 
-// Off every lake, 20 km east of Boudry: zoomed out, a label spans about 5 km east of its entry, so these lie far from
-// every other test's labels, and 3 km apart, one label's height and more, as the sizes run at the same time.
+// Off every lake, 50 km east of Boudry and 10 km from every other test's sites: zoomed out, sites closer than 150 px,
+// about 3.9 km, share one label. These lie 6 km apart, as the sizes run at the same time.
 const COUNT_SITES = {
-  phone: { e: 2_580_000, n: 1_184_000 },
-  tablet: { e: 2_580_000, n: 1_187_000 },
-  desktop: { e: 2_580_000, n: 1_190_000 },
+  phone: { e: 2_610_000, n: 1_184_000 },
+  tablet: { e: 2_610_000, n: 1_190_000 },
+  desktop: { e: 2_610_000, n: 1_196_000 },
 } satisfies Record<string, Lv95>;
 // The far view, a step out from the near one.
 const FAR_ZOOM = NEAR_FROM_ZOOM - 1;

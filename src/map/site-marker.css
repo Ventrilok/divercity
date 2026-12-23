@@ -36,6 +36,11 @@
     0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
+/* A group of sites has no dot, which marks an entry point: the same room on both sides. */
+.site-group .site-marker-pill {
+  padding-left: 10px;
+}
+
 .site-marker-name {
   overflow: hidden;
   text-overflow: ellipsis;

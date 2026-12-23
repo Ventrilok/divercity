@@ -2,8 +2,11 @@ import { Marker } from "react-map-gl/maplibre";
 import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import { directionsUrl } from "../lib/directions";
+import { groupByScreen } from "../lib/pin-groups";
 import { placePreview } from "./place-preview";
+import { SiteGroupMarkers } from "./SiteGroupMarkers";
 import { SitePreview, type SiteFacts } from "./SitePreview";
+import { SITE_GROUP_RADIUS_PX, type FarView } from "./usePinGroups";
 import "./site-marker.css";
 
 /** `facts` for the card under the pointer; without them, no card. */
@@ -11,8 +14,8 @@ export type MapSite = { id: string; name: string; entry: Wgs84; facts?: SiteFact
 
 type SiteMarkersProps = {
   sites: readonly MapSite[];
-  /** In the far view, how many shown pins each site holds; `null` in the near view, where the pins show. */
-  counts: ReadonlyMap<string, number> | null;
+  /** In the far view, nearby sites group; `null` in the near view, where every site stands alone and the pins show. */
+  far: FarView | null;
   /** The site whose card, sheet or form shows. */
   chosenId: string | null;
   onSelect: (id: string) => void;
@@ -36,18 +39,30 @@ const pressOn =
 // The dot's centre, 10 px from the label's left edge, sits on the entry point.
 const DOT_OFFSET: [number, number] = [-10, 0];
 
+/** The sites' labels; in the far view, those that would cover each other are one, except the chosen site's. */
+export function SiteMarkers({ far, ...labels }: SiteMarkersProps) {
+  const { sites, chosenId, inert } = labels;
+  const items = sites.map((site) => ({ site, point: site.entry, selected: site.id === chosenId }));
+  const grouped = far && groupByScreen(items, far.zoom, SITE_GROUP_RADIUS_PX);
+  const alone = grouped ? grouped.singles.map(({ site }) => site) : sites;
+  // One shape in both views: a label that stays is not drawn anew, and keeps the keyboard.
+  return (
+    <>
+      <SiteLabels {...labels} sites={alone} counts={far?.counts} />
+      {grouped && <SiteGroupMarkers groups={grouped.groups} counts={far.counts} inert={inert} />}
+    </>
+  );
+}
+
+type SiteLabelsProps = Omit<SiteMarkersProps, "far"> & {
+  counts: ReadonlyMap<string, number> | undefined;
+};
+
 /**
- * Each site's name, at every zoom, in a label whose dot marks the entry point; in the far view, followed by its count
- * of shown pins, if any.
+ * Each site's name in a label whose dot marks the entry point; in the far view, followed by its count of shown pins,
+ * if any.
  */
-export function SiteMarkers({
-  sites,
-  counts,
-  chosenId,
-  onSelect,
-  inert,
-  onShare,
-}: SiteMarkersProps) {
+function SiteLabels({ sites, counts, chosenId, onSelect, inert, onShare }: SiteLabelsProps) {
   return sites.map((site) => {
     const { id, name, entry, facts } = site;
     const count = counts?.get(id);

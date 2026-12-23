@@ -3,6 +3,7 @@ import { fr } from "../src/i18n/fr";
 import { lv95ToWgs84, type Lv95 } from "../src/lib/coords";
 import { distanceM } from "../src/lib/geodesy";
 import { formatDay, formatDepthM } from "../src/lib/format";
+import { NEAR_FROM_ZOOM } from "../src/map/site";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import {
@@ -111,7 +112,7 @@ async function openSiteSheet(page: Page, name: string) {
   return sheet;
 }
 
-test("names a site at every zoom and shows its sheet to a visitor", async ({
+test("names a site in the near view and shows its sheet to a visitor", async ({
   browser,
   page,
   testSites,
@@ -132,9 +133,8 @@ test("names a site at every zoom and shows its sheet to a visitor", async ({
     depthSource: "measured",
     siteId,
   });
-  await page.goto(viewLink(viewAt(at, 10)));
-  // Zoomed out, the site's pin folds into its label.
-  await expect(siteMarker(page, `${name}, ${fr.sites.pinCount(1)}`)).toBeVisible();
+  await page.goto(viewLink(viewAt(at, NEAR_FROM_ZOOM)));
+  await expect(siteMarker(page, name)).toBeVisible();
 
   await page.goto(viewLink(viewAt(at, 16)));
   const sheet = await openSiteSheet(page, name);
