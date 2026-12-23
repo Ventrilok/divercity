@@ -9,14 +9,14 @@ import { viewAt, viewLink } from "./pointer";
 import { expectSupabaseRunning } from "./supabase";
 
 // Off every lake, 13 km east of Boudry and 8 km at least from every other test's sites. The sizes run at the same
-// time: 6 km apart, more than a group's 150 px in the far view (about 3.9 km), they never join.
+// time: 6 km apart, more than a group's 150 px in the far view (about 2 km), they never join.
 const GROUP_SITES = {
   phone: { e: 2_570_000, n: 1_172_000 },
   tablet: { e: 2_570_000, n: 1_178_000 },
   desktop: { e: 2_570_000, n: 1_184_000 },
 } satisfies Record<Size, Lv95>;
-// The two sites, about 77 px apart in the far view: one group; about 154 px in the near one.
-const APART_M = 2_000;
+// The two sites, about 77 px apart in the far view: one group.
+const APART_M = 1_000;
 // The far view, a step out from the near one.
 const FAR_ZOOM = NEAR_FROM_ZOOM - 1;
 
@@ -50,7 +50,7 @@ test("merges nearby sites into one label when zoomed out, which zooms in until t
   testPins,
 }, testInfo) => {
   const size = sizeOf(testInfo);
-  const owner = await openAsDiver(browser, testInfo, "d");
+  const owner = await openAsDiver(browser, testInfo, "e");
   await owner.close();
   const { west, east, view } = await makePair(testSites, owner.token, size);
   await testPins.create(owner.token, {
@@ -91,7 +91,7 @@ test("keeps the open site out of its group, and gives the keyboard to the group 
   page,
   testSites,
 }, testInfo) => {
-  const owner = await openAsDiver(browser, testInfo, "d");
+  const owner = await openAsDiver(browser, testInfo, "e");
   await owner.close();
   const { west, east, view } = await makePair(testSites, owner.token, sizeOf(testInfo));
   await page.goto(`${view}&site=${west}`);

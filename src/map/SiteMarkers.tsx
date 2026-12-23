@@ -39,7 +39,7 @@ const pressOn =
 // The dot's centre, 10 px from the label's left edge, sits on the entry point.
 const DOT_OFFSET: [number, number] = [-10, 0];
 
-/** The sites' labels; in the far view, those that would cover each other are one, except the chosen site's. */
+/** The sites' labels; in the far view, nearby ones share one, except the chosen site's. */
 export function SiteMarkers({ far, ...labels }: SiteMarkersProps) {
   const { sites, chosenId, inert } = labels;
   const items = sites.map((site) => ({ site, point: site.entry, selected: site.id === chosenId }));
