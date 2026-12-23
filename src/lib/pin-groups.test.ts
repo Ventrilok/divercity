@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lv95ToWgs84 } from "./coords";
-import { groupByScreen, UNGROUPED_FROM_ZOOM, zoomToSplit } from "./pin-groups";
+import { groupByScreen, UNGROUPED_FROM_ZOOM, zoomToSplit, zoomToStartSplit } from "./pin-groups";
 
 const RADIUS_PX = 26;
 const pin = (id: string, e: number, n: number, selected = false) => ({
@@ -58,5 +58,23 @@ describe("zoomToSplit", () => {
   it("stops at zoom 17 for pins that would come apart only closer in", () => {
     const a = pin("a", 2_557_000, 1_200_000);
     expect(zoomToSplit([a, { ...a, id: "a2" }], 14, RADIUS_PX)).toBe(UNGROUPED_FROM_ZOOM);
+  });
+});
+
+describe("zoomToStartSplit", () => {
+  const a = pin("a", 2_557_000, 1_200_000);
+
+  it("gives the zoom where the first member leaves, the closest two still grouped", () => {
+    const members = [a, pin("b", 2_557_010, 1_200_000), pin("c", 2_557_060, 1_200_000)];
+    const zoom = zoomToStartSplit(members, 14, RADIUS_PX);
+    expect(zoom).toBeGreaterThan(14);
+    const { singles, groups } = groupByScreen(members, zoom, RADIUS_PX);
+    expect(singles.map(({ id }) => id)).toEqual(["c"]);
+    expect(groups).toHaveLength(1);
+    expect(groupByScreen(members, zoom - 0.2, RADIUS_PX).singles).toEqual([]);
+  });
+
+  it("has no such zoom for members on the same spot", () => {
+    expect(zoomToStartSplit([a, { ...a, id: "a2" }], 10, RADIUS_PX)).toBe(Infinity);
   });
 });
