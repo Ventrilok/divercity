@@ -39,7 +39,7 @@ test("counts the divers who saw a pin and dates the last, without saying who", a
   testPins,
 }, testInfo) => {
   const name = `Vue ${sizeOf(testInfo)} ${Date.now()}`;
-  const author = await openAsDiver(browser, testInfo, "e");
+  const author = await openAsDiver(browser, testInfo, "f");
   const other = await openAsDiver(browser, testInfo, "b");
   await other.close();
   const diver = await openAsDiver(browser, testInfo, "a");
@@ -93,7 +93,7 @@ test("counts the divers who saw a pin and dates the last, without saying who", a
 
 test("confirms a pin from its short card, which stays", async ({ browser, testPins }, testInfo) => {
   const name = `Petite fiche ${sizeOf(testInfo)} ${Date.now()}`;
-  const author = await openAsDiver(browser, testInfo, "e");
+  const author = await openAsDiver(browser, testInfo, "f");
   await author.close();
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
@@ -119,7 +119,7 @@ test("confirms a pin from the card under the mouse or the keyboard", async ({
 }, testInfo) => {
   test.skip(!!testInfo.project.use.hasTouch, "The card shows under a mouse or a keyboard only");
   const name = `Survol ${sizeOf(testInfo)} ${Date.now()}`;
-  const author = await openAsDiver(browser, testInfo, "e");
+  const author = await openAsDiver(browser, testInfo, "f");
   await author.close();
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
@@ -157,7 +157,7 @@ test("says why a sighting is refused, each reason in its own words", async ({
   testPins,
 }, testInfo) => {
   const name = `Refus ${sizeOf(testInfo)} ${Date.now()}`;
-  const author = await openAsDiver(browser, testInfo, "e");
+  const author = await openAsDiver(browser, testInfo, "f");
   await author.close();
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
@@ -196,7 +196,7 @@ test("shows no badge while the counts cannot be read, never « Jamais revue »",
   testPins,
 }, testInfo) => {
   const name = `Sans compte ${sizeOf(testInfo)} ${Date.now()}`;
-  const author = await openAsDiver(browser, testInfo, "e");
+  const author = await openAsDiver(browser, testInfo, "f");
   await author.close();
   const pin = { name, type: "wreck", at: STACK, depthM: 12.5 } as const;
   const id = await testPins.create(author.token, pin);
