@@ -72,7 +72,13 @@ export function useMapWiring(
     mapClick(event);
   };
   // What a pin's marker and its card do.
-  const onMeasure = pointMenu.measureFrom;
-  const markerActions = { onSelect, inert: placing, onMeasure, onShare: pointMenu.sharePin };
+  const markerActions = {
+    onSelect,
+    inert: placing,
+    onMeasure: pointMenu.measureFrom,
+    // As in the pin's menu, so an open form is never lost.
+    onEdit: wiring.pinMenu?.onEdit ?? null,
+    onShare: pointMenu.sharePin,
+  };
   return { measure, reading, readAt, pointMenu, markerActions, onClick };
 }
