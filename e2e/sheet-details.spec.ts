@@ -32,7 +32,6 @@ test("lays out a pin's sheet: actions, depth, description, details, then « Supp
       type: "wreck",
       at: STACK,
       depthM: 9.5,
-      depthSource: "measured",
       note: "Ancre au nord.",
     });
     await openPinSheet(page, name);

@@ -11,9 +11,6 @@ import { SiteActions } from "./SiteActions";
 import "../ui/sheet.css";
 import "./site-sheet.css";
 
-/** A depth as a pin carries it: a depth read from the map is an estimate. */
-export type DepthReading = { depthM: number | null; depthSource: string | null };
-
 /** What a signed-in diver does from a site's sheet. « Déplacer » opens its form with its entry following the map. */
 export type SiteSheetActions = { onEdit: () => void; onMove: () => void; remove: RemoveControl };
 
@@ -22,7 +19,7 @@ export type SiteSheetProps = {
   /** The name of the site's lake, once the lakes are read. */
   lakeName: string | null;
   /** The deepest of the site's live pins that have a depth. */
-  deepest: DepthReading | null;
+  deepest: { depthM: number | null } | null;
   /** The site's live pins. */
   pinCount: number;
   /** The link to the site's pins, on the pins page; `null` without any. */
@@ -57,10 +54,7 @@ export function SiteSheet(props: SiteSheetProps) {
       <div className="pin-facts">
         <div className="pin-fact">
           <span className="pin-label">{text.sites.maxDepthLabel}</span>
-          <span
-            className={deepest ? "pin-fact-depth number" : "pin-fact-none"}
-            data-source={deepest?.depthSource ?? undefined}
-          >
+          <span className={deepest ? "pin-fact-depth number" : "pin-fact-none"}>
             {deepest ? depthText(deepest) : text.sites.noDepth}
           </span>
         </div>

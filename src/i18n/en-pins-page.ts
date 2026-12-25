@@ -4,9 +4,7 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
 
 export const enPinsPage: typeof frPinsPage = {
   pinsPage: {
-    summary: (site: string, count: number, measured: number) =>
-      `${site} · ${plural(count, "pin")}` +
-      (measured > 0 ? `, including ${plural(measured, "depth")} measured while diving` : ""),
+    summary: (site: string, count: number) => `${site} · ${plural(count, "pin")}`,
     lake: "Lake:",
     site: "Site:",
     allLakes: "All lakes",
@@ -19,7 +17,6 @@ export const enPinsPage: typeof frPinsPage = {
     columns: { name: "Name", depth: "Depth", updated: "Updated", actions: "Actions" },
     seeOnMap: "See on the map",
     seeOnMapNamed: (name: string) => `See on the map: ${name}`,
-    source: { measured: "measured", model: "estimated" },
     by: (name: string) => `by ${name}`,
   },
 };

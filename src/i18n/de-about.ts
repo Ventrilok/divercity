@@ -9,11 +9,7 @@ const data: Section = {
       " des Bundesamts für Landestopografie swisstopo, ebenso wie die Hintergrundkarten und die Luftbilder. Die Tiefen beziehen sich auf einen festen Seespiegel, der ebenfalls von swisstopo stammt.",
     ],
     [
-      "Die Pins werden von der Community hinzugefügt. Eine Tiefe kann ",
-      { strong: "beim Tauchen gemessen" },
-      " oder ",
-      { strong: "von der Karte abgelesen" },
-      " sein (mit vorangestelltem ≈): Die Details des Pins geben immer an, welches von beiden.",
+      "Die Pins werden von der Community hinzugefügt. Ihre Tiefe ist immer die der Karte an dieser Stelle: der Seegrund, nicht der höchste Punkt eines Wracks. Stimmt sie nicht, verschieben Sie den Pin.",
     ],
   ],
 };
@@ -78,7 +74,7 @@ export const deAbout: typeof frAbout = {
         },
         add: {
           title: "Hinzufügen",
-          text: "Zurück am Ufer setzen Sie einen Pin auf das, was Sie gefunden haben, mit der Tiefe von Ihrem Tauchcomputer.",
+          text: "Zurück am Ufer setzen Sie einen Pin auf das, was Sie gefunden haben: Die Karte gibt die Tiefe an.",
         },
         fix: {
           title: "Korrigieren",

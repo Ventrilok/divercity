@@ -67,7 +67,7 @@ export function PinSheet(props: PinSheetProps) {
       />
       <PinActions {...props} />
       <ShareStatus status={props.shareStatus} />
-      <CardDepth depth={pin.depthM === null ? null : depthText(pin)} source={pin.depthSource} />
+      <CardDepth depth={pin.depthM === null ? null : depthText(pin)} />
       {pin.note !== "" && <p className="pin-note">{pin.note}</p>}
       <PinInfo pin={pin} site={site || null} />
       {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}

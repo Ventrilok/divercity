@@ -68,10 +68,8 @@ describe("de", () => {
     expect(de.sites.groupLabel(3, 1)).toBe("3 Tauchplätze, 1 Pin, vergrössern");
     expect(de.sites.groupLabel(3, 0)).toBe("3 Tauchplätze, vergrössern");
     expect(de.sites.stranded(1)).toBe("1 Pin wäre mehr als 1\u00a0km vom neuen Einstieg entfernt.");
-    expect(de.pinsPage.summary("Boudry plage", 1, 0)).toBe("Boudry plage · 1 Pin");
-    expect(de.pinsPage.summary("Boudry plage", 4, 2)).toBe(
-      "Boudry plage · 4 Pins, davon 2 Tiefen beim Tauchen gemessen",
-    );
+    expect(de.pinsPage.summary("Boudry plage", 1)).toBe("Boudry plage · 1 Pin");
+    expect(de.pinsPage.summary("Boudry plage", 4)).toBe("Boudry plage · 4 Pins");
     expect(de.authPage.pictureText("Boudry plage", 1)).toMatch(/^Boudry plage · 1 Pin · Tiefen/);
   });
 

@@ -13,7 +13,6 @@ type Props = {
   kind: string;
   place: string | null;
   depth: string | null;
-  depthSource: keyof typeof text.depthSources | null;
   note: string;
   onMeasure: () => void;
   onShare: () => void;
@@ -23,7 +22,7 @@ type Props = {
  * The pin's card, above it under the pointer or the keyboard: its type, name, site, depth, the start of its
  * description, and two icons. A press elsewhere on the card reaches the marker, which opens the whole sheet.
  */
-export function PinPreview({ color, icon, name, kind, place, depth, depthSource, ...rest }: Props) {
+export function PinPreview({ color, icon, name, kind, place, depth, ...rest }: Props) {
   const { note, onMeasure, onShare } = rest;
   return (
     <span className="pin-marker-preview">
@@ -40,7 +39,7 @@ export function PinPreview({ color, icon, name, kind, place, depth, depthSource,
         </span>
       </span>
       <span aria-hidden="true">
-        <CardDepth depth={depth} source={depthSource} />
+        <CardDepth depth={depth} />
       </span>
       {note && (
         <span className="card-note" aria-hidden="true">

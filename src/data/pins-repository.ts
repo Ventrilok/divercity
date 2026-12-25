@@ -17,7 +17,8 @@ function rowOf(fields: PinFields) {
     type: fields.type,
     geom: ewktPoint(fields.point),
     depth_m: fields.depthM,
-    depth_source: fields.depthSource,
+    // The database still ties a source to a depth, though nothing reads it: it goes with the column.
+    depth_source: fields.depthM === null ? null : ("model" as const),
     note: fields.note,
   };
 }

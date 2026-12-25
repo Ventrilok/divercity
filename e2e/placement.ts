@@ -57,13 +57,16 @@ export async function formPosition(page: Page): Promise<Lv95> {
   );
 }
 
+// The depth the form shows, or what it says in its place; not what a screen reader is told of it.
+export const formDepth = (page: Page) =>
+  form(page).locator(".card-depth > :is(.number, .card-depth-none)");
+
 // The position the form shows, once the map and the depth reads have stopped changing it.
 export async function settledPosition(page: Page): Promise<Lv95> {
-  const depth = page.getByLabel(fr.editor.depth, { exact: true });
   let last = "";
   await expect
     .poll(async () => {
-      const text = `${await formPosition(page).then((at) => `${at.e} ${at.n}`)} ${await depth.inputValue()}`;
+      const text = `${await formPosition(page).then((at) => `${at.e} ${at.n}`)} ${await formDepth(page).innerText()}`;
       const settled = text === last;
       last = text;
       return settled;

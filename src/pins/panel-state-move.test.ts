@@ -26,7 +26,6 @@ const pin: Pin = {
   type: "wreck",
   point: { lat: 46.9, lon: 6.8 },
   depthM: 5,
-  depthSource: "model",
   note: "Bouée",
   updatedAt: "2026-12-05T06:37:41.209274+00:00",
   authorName: null,
@@ -66,15 +65,11 @@ describe("moving a pin", () => {
     expect(state.placing).toBe("move");
   });
 
-  it("reads the model's depth again after passing over land, and saves none there", () => {
+  it("takes the map's depth again after passing over land, and saves none there", () => {
     const onLand = placed(moving, { ...place, depthM: null }, []);
     const draft = editorOf(onLand)?.draft;
-    expect(draft?.depthText).toBe("");
-    expect(draft && fieldsFromDraft(draft)).toMatchObject({ depthM: null, depthSource: null });
-    expect(editorOf(placed(onLand, place, []))?.draft).toMatchObject({
-      depthText: "30,0",
-      depthSource: "model",
-    });
+    expect(draft && fieldsFromDraft(draft)).toMatchObject({ depthM: null });
+    expect(editorOf(placed(onLand, place, []))?.draft).toMatchObject({ depthM: 30 });
   });
 
   it("leaves the point alone when the map moves before « Déplacer »", () => {

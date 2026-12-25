@@ -61,7 +61,7 @@ test("puts a pin's form in the room above the keyboard", async ({ browser }, tes
   try {
     await page.goto(linkTo("phone"));
     await startPlacement(page);
-    const labels = [fr.editor.name, fr.editor.depth, fr.editor.note, fr.position.label];
+    const labels = [fr.editor.name, fr.editor.note, fr.position.label];
     for (const label of labels) {
       await closeKeyboard(page);
       const field = formOf(page).getByLabel(label, { exact: true });
