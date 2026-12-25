@@ -29,8 +29,10 @@ type MapMarkersProps = {
   namesShown: boolean;
   /** While a point follows the map: the markers stay in sight, but the keyboard passes them by. */
   inert: boolean;
-  /** The card's two icons. */
+  /** The card's icons. */
   onMeasure: (point: Wgs84) => void;
+  /** `null` for a visitor. */
+  onEdit: ((id: string) => void) | null;
   onShare: (id: string) => void;
 };
 
@@ -38,6 +40,7 @@ const onCardIcons = (target: EventTarget | null) =>
   target instanceof Element && target.closest(".pin-preview-actions") !== null;
 
 export function MapMarkers({ markers, onSelect, namesShown, inert, ...card }: MapMarkersProps) {
+  const { onEdit } = card;
   return markers.map(({ id, point, color, icon, name, label, selected, ...preview }) => (
     <Marker
       key={id}
@@ -78,6 +81,7 @@ export function MapMarkers({ markers, onSelect, namesShown, inert, ...card }: Ma
             name={name}
             {...preview}
             onMeasure={() => card.onMeasure(point)}
+            onEdit={onEdit && (() => onEdit(id))}
             onShare={() => card.onShare(id)}
           />
         )}

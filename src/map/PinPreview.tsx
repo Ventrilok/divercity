@@ -16,15 +16,18 @@ type Props = {
   depthSource: keyof typeof text.depthSources | null;
   note: string;
   onMeasure: () => void;
+  /** `null` for a visitor. */
+  onEdit: (() => void) | null;
   onShare: () => void;
 };
 
 /**
  * The pin's card, above it under the pointer or the keyboard: its type, name, site, depth, the start of its
- * description, and two icons. A press elsewhere on the card reaches the marker, which opens the whole sheet.
+ * description, and its icons: measure and link, with edit between them for a diver. A press elsewhere on the card
+ * reaches the marker, which opens the whole sheet.
  */
 export function PinPreview({ color, icon, name, kind, place, depth, depthSource, ...rest }: Props) {
-  const { note, onMeasure, onShare } = rest;
+  const { note, onMeasure, onEdit, onShare } = rest;
   return (
     <span className="pin-marker-preview">
       <span className="pin-sheet-head" aria-hidden="true">
@@ -49,6 +52,7 @@ export function PinPreview({ color, icon, name, kind, place, depth, depthSource,
       )}
       <span className="pin-preview-actions">
         <IconButton icon="ruler" name={text.mapMenu.measureFrom} onPress={onMeasure} />
+        {onEdit && <IconButton icon="edit" name={text.pins.edit} onPress={onEdit} />}
         <IconButton icon="link" name={text.share.button} onPress={onShare} />
       </span>
     </span>

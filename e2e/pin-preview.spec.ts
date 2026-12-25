@@ -5,6 +5,7 @@ import { expect, test } from "./fixtures";
 import { CLOSE_SHEET, sheetOf } from "./panel";
 import { viewAt, viewLink } from "./pointer";
 import { catchShare } from "./share";
+import { expectReadyAsDiver } from "./session";
 import { SPOTS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -14,6 +15,9 @@ const NOTE = "Coque retournée, hélice à l'est.";
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
+
+// Off every lake, 3 km north of icon-row.spec.ts's site: far from every other test's.
+const EDIT_AT = { e: 2_600_000, n: 1_193_000 };
 
 // Close in on the pin: further out it may fold into a group with the divers' own pins.
 const PREVIEW_ZOOM = 18;
@@ -106,6 +110,60 @@ test("shows a pin's card under the pointer or the keyboard, whose icons act with
     await expect(page.locator(".pins-panel")).toHaveCount(0);
   } finally {
     await diver.close();
+  }
+});
+
+test("edits a pin from its card, by keyboard or mouse, and never replaces an open form", async ({
+  browser,
+  // Before the pins, so the site is removed after them.
+  testSites,
+  testPins,
+}, testInfo) => {
+  test.skip(!!testInfo.project.use.hasTouch, "The card shows under a mouse or a keyboard only");
+  const stamp = `${sizeOf(testInfo)} ${Date.now()}`;
+  const name = `Carte ${stamp}`;
+  const other = `Voisine ${stamp}`;
+  const { page, token, close } = await openAsDiver(browser, testInfo, "d");
+  const { e, n } = EDIT_AT;
+  const siteId = await testSites.create(token, { name: `Site ${stamp}`, at: { e, n: n - 600 } });
+  await testPins.create(token, { name, type: "wreck", at: EDIT_AT, siteId });
+  await testPins.create(token, { name: other, type: "wreck", at: { e: e + 60, n }, siteId });
+  const field = page.getByLabel(fr.editor.name, { exact: true });
+  const editOn = (pin: string) =>
+    previewOf(page, pin).getByRole("button", { name: fr.pins.edit, exact: true });
+  const open = async () => {
+    await page.goto(viewLink(viewAt(EDIT_AT, 17)));
+    await expectReadyAsDiver(page);
+  };
+  try {
+    await open();
+    await markerOf(page, name).focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    for (const icon of [fr.mapMenu.measureFrom, fr.pins.edit, fr.share.button]) {
+      await page.keyboard.press("Tab");
+      const button = previewOf(page, name).getByRole("button", { name: icon, exact: true });
+      await expect(button).toBeFocused();
+    }
+    await page.keyboard.press("Shift+Tab");
+    await expect(editOn(name)).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(field).toHaveValue(name);
+
+    await open();
+    await markerOf(page, name).hover();
+    await editOn(name).click();
+    await expect(page.getByRole("heading", { name: fr.editor.editTitle })).toBeVisible();
+    await expect(field).toHaveValue(name);
+
+    // Another pin's card only asks to finish the form, whose changes stay.
+    await field.fill(`${name} bis`);
+    await markerOf(page, other).hover();
+    await editOn(other).click();
+    await expect(page.getByText(fr.pins.finishEditing)).toBeVisible();
+    await expect(field).toHaveValue(`${name} bis`);
+  } finally {
+    await close();
   }
 });
 
