@@ -218,18 +218,10 @@ test("fits five words on a narrow phone, in French and in German", async ({
     await page.setViewportSize({ width: 320, height: 568 });
     for (const texts of [fr, de]) {
       const { edit, move, link } = texts.sheetWords;
-      const { confirm, confirmAgain, word, wordAgain } = texts.sightings;
-      const words = (seen: string) => [texts.measure.start, link, seen, edit, move];
       const icons = rowOf(page).locator(".icon-button-word");
       await page.goto(`${STACK_CLOSE_UP}&pin=${id}`);
       await showWholeSheet(page, name);
-      if (texts === fr) {
-        await expect(icons).toHaveText(words(word));
-        await expectRoomForEach(rowOf(page));
-        await rowOf(page).getByRole("button", { name: confirm, exact: true }).click();
-      }
-      await expect(icons).toHaveText(words(wordAgain));
-      await expect(rowOf(page).getByRole("button", { name: confirmAgain })).toBeVisible();
+      await expect(icons).toHaveText([texts.measure.start, link, texts.sightings.word, edit, move]);
       await expectRoomForEach(rowOf(page));
       await saveGermanHere(page);
     }

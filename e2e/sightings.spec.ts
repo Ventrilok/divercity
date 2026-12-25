@@ -12,7 +12,7 @@ import { expectSupabaseRunning } from "./supabase";
 
 const words = fr.sightings;
 const CONFIRM = { name: words.confirm, exact: true };
-const AGAIN = { name: words.confirmAgain, exact: true };
+const SEEN = { ...CONFIRM, pressed: true };
 const { measureFrom } = fr.mapMenu;
 
 const today = (month: "long" | "short") => formatDay(new Date().toISOString(), "fr-CH", month);
@@ -60,18 +60,9 @@ test("counts the divers who saw a pin and dates the last, without saying who", a
     await expect(linesIn(sheet)).toHaveText(seenBy(1));
     await expect(badgeIn(sheet)).toHaveAttribute("data-seen", "true");
     await expect(mineIn(sheet)).toBeVisible();
-    await expect(sheet.getByRole("button", AGAIN)).toHaveAttribute("data-tone", "dark");
-    await expect(sheet.getByRole("button", CONFIRM)).toHaveCount(0);
+    await expect(sheet.getByRole("button", SEEN)).toHaveAttribute("data-tone", "dark");
     // A sighting is no edit.
     await expect(sheet.locator(".pin-modified")).toHaveText(modified);
-
-    // Seen again: the same diver counts once.
-    const saved = diver.page.waitForResponse(/\/rpc\/confirm_sighting/);
-    const counted = diver.page.waitForResponse(/\/rpc\/pin_sighting_counts/);
-    await sheet.getByRole("button", AGAIN).click();
-    expect((await saved).ok()).toBe(true);
-    await counted;
-    await expect(linesIn(sheet)).toHaveText(seenBy(1));
 
     // A visitor and the pin's author read the badge, and have no button.
     await confirmSightingAs(request, other.token, id);
@@ -83,7 +74,6 @@ test("counts the divers who saw a pin and dates the last, without saying who", a
     await expect(sheetOf(author.page).getByRole("button", { name: edit })).toBeVisible();
     for (const reader of [page, author.page]) {
       await expect(sheetOf(reader).getByRole("button", CONFIRM)).toHaveCount(0);
-      await expect(sheetOf(reader).getByRole("button", AGAIN)).toHaveCount(0);
     }
   } finally {
     await diver.close();
@@ -106,7 +96,7 @@ test("confirms a pin from its short card, which stays", async ({ browser, testPi
     expect(await namesIn(card)).toEqual([measureFrom, words.confirm, fr.share.button]);
     await card.getByRole("button", CONFIRM).click();
     await expect(linesIn(card)).toHaveText(seenBy(1));
-    await expect(card.getByRole("button", AGAIN)).toBeVisible();
+    await expect(card.getByRole("button", SEEN)).toBeVisible();
     await expect(sheetOf(page)).toHaveCount(0);
   } finally {
     await diver.close();
@@ -132,9 +122,10 @@ test("confirms a pin from the card under the mouse or the keyboard", async ({
       .locator(".pin-marker-wrap")
       .filter({ has: marker })
       .locator(".pin-marker-preview");
-    await marker.focus();
-    await page.keyboard.press("Shift+Tab");
+    // A key first: the browser then shows the focus that a script moves. Tabbing back and forth could stop on the
+    // icons of a neighbour's card.
     await page.keyboard.press("Tab");
+    await marker.focus();
     await expect(preview).toBeVisible();
     await expect(linesIn(preview)).toHaveText(neverSeen());
     for (const icon of [measureFrom, fr.pins.edit, words.confirm]) {
@@ -144,7 +135,7 @@ test("confirms a pin from the card under the mouse or the keyboard", async ({
     await page.keyboard.press("Enter");
     await expect(linesIn(preview)).toHaveText(seenBy(1));
     // The keyboard stays on the button, and the pin unopened.
-    await expect(preview.getByRole("button", AGAIN)).toBeFocused();
+    await expect(preview.getByRole("button", SEEN)).toBeFocused();
     await expect(cardOf(page)).toHaveCount(0);
   } finally {
     await diver.close();

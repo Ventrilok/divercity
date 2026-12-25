@@ -9,9 +9,8 @@ import { expectSupabaseRunning } from "./supabase";
 
 const words = fr.sightings;
 const CONFIRM = { name: words.confirm, exact: true };
-const AGAIN = { name: words.confirmAgain, exact: true };
+const SEEN = { ...CONFIRM, pressed: true };
 const SIGHTINGS = /\/rest\/v1\/pin_sightings/;
-const WITHDRAW = { name: words.withdraw, exact: true };
 
 const today = (month: "long" | "short") => formatDay(new Date().toISOString(), "fr-CH", month);
 const seenBy = (divers: number) => [words.seen(today("short")), words.byDivers(divers)];
@@ -39,25 +38,26 @@ test("withdraws the diver's own sighting, and no other, then lets them confirm a
     const sheet = sheetOf(page);
     const lines = sheet.locator(".card-depth-badge .card-depth-aside > span");
     const mine = sheet.getByRole("listitem").filter({ hasText: words.byYou(today("long")) });
-    const withdraw = mine.getByRole("button", WITHDRAW);
+    const seen = sheet.getByRole("button", CONFIRM);
     await expect(lines).toHaveText(seenBy(1));
     // Somebody else's sighting is not theirs to withdraw.
-    await expect(sheet.getByRole("button", WITHDRAW)).toHaveCount(0);
+    await expect(seen).toHaveAttribute("aria-pressed", "false");
 
-    await sheet.getByRole("button", CONFIRM).click();
+    await seen.click();
     await expect(lines).toHaveText(seenBy(2));
+    await expect(seen).toHaveAttribute("aria-pressed", "true");
     await expect(mine.locator("xpath=following-sibling::li")).toHaveClass(/pin-modified/);
 
-    await withdraw.focus();
+    await seen.focus();
     await page.keyboard.press("Enter");
     await expect(lines).toHaveText(seenBy(1));
     await expect(mine).toHaveCount(0);
-    // The keyboard is not lost with the row.
-    await expect(sheet.getByRole("button", CONFIRM)).toBeFocused();
+    await expect(seen).toHaveAttribute("aria-pressed", "false");
+    await expect(seen).toBeFocused();
 
     await page.keyboard.press("Enter");
     await expect(lines).toHaveText(seenBy(2));
-    await expect(withdraw).toBeVisible();
+    await expect(mine).toBeVisible();
   } finally {
     await diver.close();
   }
@@ -93,11 +93,10 @@ test("says why a withdrawal is refused, and keeps the sighting", async ({
         route.request().method() === "DELETE" ? route.fulfill(answer) : route.fallback(),
       );
       const refused = page.waitForResponse((response) => response.request().method() === "DELETE");
-      await sheet.getByRole("button", WITHDRAW).click();
+      await sheet.getByRole("button", SEEN).click();
       await refused;
       await expect(page.getByRole("alert").filter({ hasText: sentence })).toBeVisible();
-      await expect(sheet.getByRole("button", AGAIN)).toBeVisible();
-      await expect(sheet.getByRole("button", WITHDRAW)).toBeVisible();
+      await expect(sheet.getByRole("button", SEEN)).toBeVisible();
       await page.unroute(SIGHTINGS);
     }
   } finally {

@@ -1,20 +1,14 @@
-import type { Ref } from "react";
 import { text } from "../i18n/text";
 import { seenButton } from "../ui/pin-sighting";
 import { SheetActions, type SheetAction } from "../ui/SheetActions";
 import type { PinSheetProps } from "./PinSheet";
 
-type Props = Pick<PinSheetProps, "actions" | "sighting" | "onMeasure" | "onShare"> & {
-  /** The button « Je l'ai vue ». */
-  seenRef?: Ref<HTMLButtonElement>;
-};
+type Props = Pick<PinSheetProps, "actions" | "sighting" | "onMeasure" | "onShare">;
 
-function actionsOf({ actions, sighting, onMeasure, onShare, seenRef }: Props): SheetAction[] {
+function actionsOf({ actions, sighting, onMeasure, onShare }: Props): SheetAction[] {
   const { edit, move, link } = text.sheetWords;
-  const { word, wordAgain } = text.sightings;
   const button = seenButton(sighting);
-  const seenWord = sighting.mineAt === null ? word : wordAgain;
-  const seen = button ? [{ ...button, word: seenWord, ref: seenRef }] : [];
+  const seen = button ? [{ ...button, word: text.sightings.word }] : [];
   const measure: SheetAction = {
     icon: "ruler",
     name: text.mapMenu.measureFrom,

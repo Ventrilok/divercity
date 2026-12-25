@@ -24,8 +24,8 @@ type Read = {
 const UNREAD: Read = { userId: null, counts: null, mine: null };
 
 /**
- * What each pin's card shows of its sightings, « Je l'ai vue » for a signed-in diver on a pin of somebody else, and
- * « Retirer » for their own sighting.
+ * What each pin's card shows of its sightings, and « Je l'ai vue » for a signed-in diver on a pin of somebody else: a
+ * second press takes their sighting back.
  */
 export function useSightings(
   userId: string | null | undefined,
@@ -68,10 +68,13 @@ export function useSightings(
     setState((current) => sightingRefused(current, status, pins));
   }
 
-  return ({ id, createdBy }) => ({
-    badge: badges.get(id) ?? null,
-    mineAt: read.userId === userId ? (mine?.get(id) ?? null) : null,
-    onSeen: userId && createdBy !== userId ? () => void write(id, confirmSighting) : null,
-    onWithdraw: () => void write(id, withdrawSighting),
-  });
+  return ({ id, createdBy }) => {
+    const mineAt = read.userId === userId ? (mine?.get(id) ?? null) : null;
+    const send = mineAt === null ? confirmSighting : withdrawSighting;
+    return {
+      badge: badges.get(id) ?? null,
+      mineAt,
+      onToggle: userId && createdBy !== userId ? () => void write(id, send) : null,
+    };
+  };
 }
