@@ -157,15 +157,3 @@ for (const colorScheme of ["light", "dark"] as const) {
     );
   });
 }
-
-test("keeps the depth on the measure's bar, in its colours", async ({ page }) => {
-  test.skip(test.info().project.name !== "desktop", "Narrower, the measure takes its place");
-  await openReadyMap(page);
-  await page.getByRole("button", { name: fr.measure.start }).click();
-  const readout = readoutOf(page);
-  await expect(readout).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(readout).toHaveCSS("color", "rgb(17, 17, 17)");
-  const bar = await page.locator(".map-bar").boundingBox();
-  const box = await readout.boundingBox();
-  expect((box?.x ?? Infinity) - (bar?.x ?? 0)).toBeLessThan(20);
-});

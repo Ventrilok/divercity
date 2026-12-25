@@ -263,8 +263,8 @@ test("measures from the pressed point", async ({ browser }, testInfo) => {
     const bar = page.getByRole("region", { name: fr.measure.label });
     await expect(bar).toContainText(fr.measure.to);
     await tapAt(page, northOf(spot));
-    await expect(bar).toContainText(fr.measure.again);
-    const flatM = Number(/(\d+) m à plat/.exec(await bar.innerText())?.[1]);
+    await expect(bar).toContainText(/\d+ m en surface/);
+    const flatM = Number(/(\d+) m en surface/.exec(await bar.innerText())?.[1]);
     expect(Math.abs(flatM - 300)).toBeLessThanOrEqual(10);
   } finally {
     await diver.close();

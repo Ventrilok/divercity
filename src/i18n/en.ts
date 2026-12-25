@@ -3,6 +3,7 @@ import { enAbout } from "./en-about";
 import { enAuth } from "./en-auth";
 import { enContact } from "./en-contact";
 import { enLegal } from "./en-legal";
+import { enMeasure } from "./en-measure";
 import { enPinsPage } from "./en-pins-page";
 import { enPosition } from "./en-position";
 import { enScreens } from "./en-screens";
@@ -100,21 +101,7 @@ export const en: Texts<typeof fr> = {
     // The title handed to the system share sheet with the link of a place.
     shareTitle: "DiverCity",
   },
-  measure: {
-    start: "Measure",
-    label: "Measurement",
-    from: "Tap the starting point.",
-    to: "Tap the end point.",
-    again: "Tap the map to start again.",
-    finish: "Clear the measurement",
-    flat: (distance: string) => `${distance} horizontal`,
-    bearing: (out: string, back: string) => `Magnetic bearing ${out}, return ${back}`,
-    tooClose: "Points too close for a bearing.",
-    alongBottom: (distance: string) => `${distance} along the bottom`,
-    alongBottomReading: "Reading depths…",
-    alongBottomUnknown: "Length along the bottom unknown: part of the route is outside the data.",
-    depths: (from: string, to: string) => `From ${from} to ${to} deep`,
-  },
+  measure: enMeasure,
   editor: {
     newTitle: "New pin",
     editTitle: "Edit the pin",
