@@ -15,6 +15,7 @@ export const dePinsPage: typeof frPinsPage = {
     noLake: "Ausserhalb der Seen",
     allSites: "Alle Tauchplätze",
     sort: "Sortieren:",
+    reverse: "Reihenfolge umkehren",
     orders: { updated: "Zuletzt geändert", name: "Name", depth: "Tiefe" },
     columns: { name: "Name", depth: "Tiefe", updated: "Geändert", actions: "Aktionen" },
     seeOnMap: "Auf der Karte zeigen",

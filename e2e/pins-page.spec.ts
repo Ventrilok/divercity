@@ -2,7 +2,7 @@ import type { Download, Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf, type Size } from "./divers";
-import { expect, test } from "./fixtures";
+import { expect, test, type TestPins } from "./fixtures";
 import { placementForm, settledPosition } from "./placement";
 import { mapBox, viewAt, viewLink } from "./pointer";
 import { MEASURE, STACK, TEST_SITE } from "./spots";
@@ -57,37 +57,98 @@ test("lists the site's pins in a table, filtered by type", async ({
   }
 });
 
-test("sorts the pins by last change, name or depth", async ({
+// Presses a column's title; on a phone, its order in the menu, or the button beside it to turn the order round.
+async function sortBy(page: Page, size: Size, order: "updated" | "name" | "depth") {
+  if (size !== "phone") {
+    await page.getByRole("button", { name: fr.pinsPage.columns[order], exact: true }).click();
+    return;
+  }
+  const menu = page.getByLabel(fr.pinsPage.sort);
+  if ((await menu.inputValue()) === order) {
+    await page.getByRole("button", { name: fr.pinsPage.reverse }).click();
+  } else {
+    await menu.selectOption(order);
+  }
+}
+
+// Three pins, made in this order: 6 m, 30 m, then one without a depth.
+async function createThree(testPins: TestPins, token: string, stamp: string) {
+  const pin = { type: "wreck", at: STACK } as const;
+  const depthSource = "measured";
+  await testPins.create(token, { ...pin, name: `B ${stamp}`, depthM: 6, depthSource });
+  await testPins.create(token, { ...pin, name: `A ${stamp}`, depthM: 30, depthSource });
+  await testPins.create(token, { ...pin, name: `C ${stamp}` });
+}
+
+test("sorts the pins by last change, name or depth, both ways", async ({
   browser,
   page,
   testPins,
 }, testInfo) => {
-  const stamp = `Tri ${sizeOf(testInfo)} ${Date.now()}`;
+  const size = sizeOf(testInfo);
+  const stamp = `Tri ${size} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");
   try {
-    const at = STACK;
-    await testPins.create(diver.token, {
-      name: `B ${stamp}`,
-      type: "wreck",
-      at,
-      depthM: 6,
-      depthSource: "measured",
-    });
-    await testPins.create(diver.token, {
-      name: `A ${stamp}`,
-      type: "wreck",
-      at,
-      depthM: 30,
-      depthSource: "measured",
-    });
+    await createThree(testPins, diver.token, stamp);
     await page.goto("/map/pins");
     const names = rowsWith(page, stamp).locator("strong");
-    await expect(names).toHaveText([`A ${stamp}`, `B ${stamp}`]);
-    const sort = page.getByLabel(fr.pinsPage.sort);
-    await sort.selectOption({ label: fr.pinsPage.orders.depth });
-    await expect(names).toHaveText([`B ${stamp}`, `A ${stamp}`]);
-    await sort.selectOption({ label: fr.pinsPage.orders.name });
-    await expect(names).toHaveText([`A ${stamp}`, `B ${stamp}`]);
+    const expectOrder = (letters: string) =>
+      expect(names).toHaveText([...letters].map((letter) => `${letter} ${stamp}`));
+    await expectOrder("CAB");
+    await sortBy(page, size, "updated");
+    await expectOrder("BAC");
+    await sortBy(page, size, "name");
+    await expectOrder("ABC");
+    await sortBy(page, size, "name");
+    await expectOrder("CBA");
+    await sortBy(page, size, "depth");
+    await expectOrder("BAC");
+    await sortBy(page, size, "depth");
+    await expectOrder("ABC");
+  } finally {
+    await diver.close();
+  }
+});
+
+test("says which way the pins are sorted, and sorts from the keyboard", async ({
+  browser,
+  page,
+  testPins,
+}, testInfo) => {
+  const size = sizeOf(testInfo);
+  const diver = await openAsDiver(browser, testInfo, "b");
+  try {
+    await testPins.create(diver.token, {
+      name: `Sens ${size} ${Date.now()}`,
+      type: "wreck",
+      at: STACK,
+    });
+    await page.goto("/map/pins");
+    await expect(page.locator(".pins-table")).toBeVisible();
+    const menu = page.getByLabel(fr.pinsPage.sort);
+    const reverse = page.getByRole("button", { name: fr.pinsPage.reverse });
+    const title = page.getByRole("button", { name: fr.pinsPage.columns.depth, exact: true });
+    if (size === "phone") {
+      await expect(title).toHaveCount(0);
+      await expect(menu).toHaveValue("updated");
+      await expect(reverse).toHaveAttribute("aria-pressed", "false");
+      await reverse.press("Enter");
+      await expect(reverse).toHaveAttribute("aria-pressed", "true");
+      return;
+    }
+    await expect(menu).toBeHidden();
+    await expect(reverse).toHaveCount(0);
+    const sorted = page.locator(".pins-table th[aria-sort]");
+    await expect(sorted).toHaveText(new RegExp(fr.pinsPage.columns.updated));
+    await expect(sorted).toHaveAttribute("aria-sort", "descending");
+    await page.getByRole("button", { name: fr.pinsPage.columns.name, exact: true }).focus();
+    await page.keyboard.press("Tab");
+    await expect(title).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(sorted).toHaveText(new RegExp(fr.pinsPage.columns.depth));
+    await expect(sorted).toHaveAttribute("aria-sort", "ascending");
+    await page.keyboard.press("Enter");
+    await expect(sorted).toHaveAttribute("aria-sort", "descending");
   } finally {
     await diver.close();
   }

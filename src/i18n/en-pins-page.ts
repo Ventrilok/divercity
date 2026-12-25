@@ -14,6 +14,7 @@ export const enPinsPage: typeof frPinsPage = {
     noLake: "Not on a lake",
     allSites: "All sites",
     sort: "Sort:",
+    reverse: "Reverse the order",
     orders: { updated: "Last updated", name: "Name", depth: "Depth" },
     columns: { name: "Name", depth: "Depth", updated: "Updated", actions: "Actions" },
     seeOnMap: "See on the map",

@@ -4,12 +4,12 @@ import { text } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import { MyDeletions, type MyDeletionsProps } from "./MyDeletions";
 import { PinExport } from "./PinExport";
-import { PinSort } from "./PinSort";
+import { PinSort, type PinSortProps } from "./PinSort";
 import { PlaceFilters } from "./PlaceFilters";
 import { type PlaceLake, type PlaceSite } from "./place-filter";
 import { PinsTable } from "./PinsTable";
 import { PinTypeFilter, type PinTypeFilterProps } from "./PinTypeFilter";
-import { sortPins, type PinOrder } from "./sort-pins";
+import { pressedOrder, sortPins, type PinSorting } from "./sort-pins";
 import type { PinsLoad } from "./usePins";
 import { usePlaceFilter } from "./usePlaceFilter";
 import "./pins-page.css";
@@ -31,9 +31,12 @@ type Props = {
   myDeletions: MyDeletionsProps;
 };
 
-type BodyProps = Pick<Props, "load" | "onRetry" | "seeOnMap"> & { pins: readonly Pin[] };
+type BodyProps = Pick<Props, "load" | "onRetry" | "seeOnMap"> & {
+  pins: readonly Pin[];
+  sort: PinSortProps;
+};
 
-function PinsPageBody({ load, pins, onRetry, seeOnMap }: BodyProps) {
+function PinsPageBody({ load, pins, sort, onRetry, seeOnMap }: BodyProps) {
   if (load.status === "loading") return <p>{text.pins.loading}</p>;
   if (load.status === "failed") {
     return (
@@ -47,14 +50,18 @@ function PinsPageBody({ load, pins, onRetry, seeOnMap }: BodyProps) {
   }
   if (load.pins.length === 0) return <p>{text.pins.empty}</p>;
   if (pins.length === 0) return <p>{text.pins.noMatch}</p>;
-  return <PinsTable pins={pins} seeOnMap={seeOnMap} />;
+  return <PinsTable pins={pins} sort={sort} seeOnMap={seeOnMap} />;
 }
 
 /** Every pin in a table, filtered by lake, site and type and sorted as the diver chooses. */
 export function PinsPage(props: Props) {
   const { load, visiblePins, filter, lakes, sites, heading, onAdd, myDeletions, ...rest } = props;
   const { linkedSiteId, ...body } = rest;
-  const [order, setOrder] = useState<PinOrder>("updated");
+  const [sorting, setSorting] = useState<PinSorting>({ order: "updated", reversed: false });
+  const sort: PinSortProps = {
+    sorting,
+    onPress: (order) => setSorting(pressedOrder(sorting, order)),
+  };
   const { shown, filters: place } = usePlaceFilter(visiblePins, lakes, sites, linkedSiteId);
   const all = load.status === "loaded" ? load.pins : [];
   const measured = all.filter((pin) => pin.depthSource === "measured").length;
@@ -82,9 +89,9 @@ export function PinsPage(props: Props) {
       <div className="pins-page-tools">
         <PinTypeFilter {...filter} />
         <PlaceFilters {...place} />
-        <PinSort order={order} onChange={setOrder} />
+        <PinSort {...sort} />
       </div>
-      <PinsPageBody load={load} pins={sortPins(shown, order)} {...body} />
+      <PinsPageBody load={load} pins={sortPins(shown, sorting)} sort={sort} {...body} />
       {load.status === "loaded" && (
         <div className="pins-page-foot">
           <PinExport pins={shown} />
