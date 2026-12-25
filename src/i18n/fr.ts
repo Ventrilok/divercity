@@ -114,11 +114,9 @@ export const fr = {
     type: "Type",
     chooseType: "Choisir un type",
     typeMissing: "Choisissez un type.",
-    depth: "Profondeur (m)",
-    depthFormat: "De 0,1 à 999,9, au dixième.",
-    depthSource: "Source de la profondeur",
-    model: "Lue sur la carte",
-    measured: "Mesurée en plongée",
+    depth: "Profondeur",
+    depthReading: "Lecture…",
+    noDepthHere: "Aucune profondeur ici",
     note: "Note",
     site: "Site",
     chooseSite: "Choisir un site",
@@ -160,16 +158,9 @@ export const fr = {
   export: {
     csv: "Exporter en CSV",
     geoJson: "Exporter en GeoJSON",
-    modelSource: "Lue sur la carte (swissBATHY3D, swisstopo)",
-    measuredSource: "Mesurée en plongée",
     attribution:
-      "Profondeurs «\u00a0model\u00a0»\u00a0: Source\u00a0: Office fédéral de topographie swisstopo (swissBATHY3D)",
+      "Profondeurs\u00a0: Source\u00a0: Office fédéral de topographie swisstopo (swissBATHY3D)",
   },
-  depthSources: {
-    model: "estimée",
-    measured: "mesurée en plongée",
-  },
-  depthSourceWords: { model: "Estimée", measured: "Mesurée" },
   pinTypes: {
     wreck: "Épave",
     structure: "Structure",

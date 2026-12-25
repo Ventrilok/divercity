@@ -8,7 +8,7 @@ import { catchShare } from "./share";
 import { SPOTS } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
-const DETAILS = `${fr.pinTypes.wreck} · 12,5 m`;
+const DETAILS = `${fr.pinTypes.wreck} · 13 m`;
 const NOTE = "Coque retournée, hélice à l'est.";
 
 test.beforeEach(async ({ request }) => {
@@ -42,7 +42,6 @@ test("shows a pin's card under the pointer or the keyboard, whose icons act with
     type: "wreck",
     at,
     depthM: 12.5,
-    depthSource: "measured",
     note: NOTE,
   });
   try {
@@ -67,7 +66,7 @@ test("shows a pin's card under the pointer or the keyboard, whose icons act with
 
     await marker.hover();
     await expect(preview).toBeVisible({ timeout: 2_000 });
-    for (const text of [fr.pinTypes.wreck, name, "12,5", fr.depthSourceWords.measured, NOTE]) {
+    for (const text of [fr.pinTypes.wreck, name, "13 m", NOTE]) {
       await expect(preview).toContainText(text);
     }
     // The pointer crosses from the drop onto the card: the card stays.
@@ -124,7 +123,6 @@ test("shows no preview on a tap, which opens the pin", async ({
     type: "wreck",
     at,
     depthM: 12.5,
-    depthSource: "measured",
   });
   try {
     await page.goto(viewLink(viewAt(at, PREVIEW_ZOOM)));

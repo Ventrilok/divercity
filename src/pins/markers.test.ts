@@ -9,7 +9,6 @@ const wreck: Pin = {
   type: "wreck",
   point: { lat: 46.95, lon: 6.85 },
   depthM: null,
-  depthSource: null,
   note: "",
   updatedAt: "2026-12-05T10:00:00+00:00",
   authorName: null,
@@ -29,7 +28,6 @@ describe("pinMarkers", () => {
         label: "Épave du Lac, Épave",
         kind: "Épave",
         depth: null,
-        depthSource: null,
         note: "",
         selected: false,
       },
@@ -44,17 +42,8 @@ describe("pinMarkers", () => {
     });
   });
 
-  it("gives the depth and where it comes from, as the pin's sheet writes them", () => {
-    const measured: Pin = { ...wreck, depthM: 12.5, depthSource: "measured" };
-    const read: Pin = { ...wreck, depthM: 12.5, depthSource: "model" };
-    expect(pinMarkers([measured], null, null, null)[0]).toMatchObject({
-      depth: "12,5 m",
-      depthSource: "measured",
-    });
-    expect(pinMarkers([read], null, null, null)[0]).toMatchObject({
-      depth: "≈\u00a013 m",
-      depthSource: "model",
-    });
+  it("gives the depth as the pin's sheet writes it", () => {
+    expect(pinMarkers([{ ...wreck, depthM: 12.5 }], null, null, null)[0]?.depth).toBe("13 m");
   });
 
   it("marks the chosen pin", () => {

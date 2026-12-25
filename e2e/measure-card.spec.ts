@@ -117,7 +117,10 @@ test("keeps the arrows parallel to the line on a turned map", async ({ page }) =
   await expect
     .poll(async () => Math.abs((await turnOf(out)) - (await lineTurn(page))))
     .toBeLessThan(2);
-  expect(((await turnOf(back)) - (await turnOf(out)) + 360) % 360).toBeCloseTo(180, 5);
+  // Read again until the map stands still: the two arrows are read one after the other.
+  await expect
+    .poll(async () => ((await turnOf(back)) - (await turnOf(out)) + 360) % 360)
+    .toBeCloseTo(180, 5);
 });
 
 for (const [language, texts] of Object.entries({ fr, de, en })) {

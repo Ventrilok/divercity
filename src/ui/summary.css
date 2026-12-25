@@ -140,7 +140,7 @@
   font-size: 12px;
 }
 
-/* Where the depth comes from on the left, the depth on the right. */
+/* What the depth is on the left, the depth on the right. */
 .card-depth {
   display: flex;
   align-items: center;
@@ -159,7 +159,6 @@
   letter-spacing: -0.02em;
 }
 
-.card-depth-source,
 .card-depth-none {
   display: inline-flex;
   align-items: center;
@@ -179,15 +178,6 @@
 
 .card-depth-aside > :first-child {
   font-weight: 600;
-}
-
-.card-depth-source .icon {
-  width: 16px;
-  height: 16px;
-}
-
-.card-depth-source[data-source="measured"] {
-  color: var(--success);
 }
 
 /* In a low window, such as a phone held sideways, the icons stand beside the depth: the card and its marker both fit.

@@ -3,7 +3,7 @@ export const frAuth = {
   authPage: {
     pictureTitle: "Reprenez là où vous en étiez",
     pictureText: (site: string, count: number | null) =>
-      `${site}${count === null ? "" : ` · ${count} épingle${count > 1 ? "s" : ""}`} · profondeurs mesurées en plongée ou lues sur la carte swisstopo`,
+      `${site}${count === null ? "" : ` · ${count} épingle${count > 1 ? "s" : ""}`} · profondeurs lues sur la carte swisstopo`,
   },
   auth: {
     signIn: "Se connecter",

@@ -164,8 +164,8 @@ test("measures along the bottom and gives the depths at both ends", async ({ pag
   expect(along).toBeGreaterThanOrEqual(flat);
   expect(along).toBeLessThanOrEqual(flat + 30);
   const [from, to] = await bar.locator(".measure-end .number").allInnerTexts();
-  expect(from).toMatch(/^\d+(,\d)? m$/);
-  expect(to).toMatch(/^\d+(,\d)? m$/);
+  expect(from).toMatch(/^\d+ m$/);
+  expect(to).toMatch(/^\d+ m$/);
   expect(text).toContain(fr.measure.depths(from ?? "", to ?? ""));
 });
 
