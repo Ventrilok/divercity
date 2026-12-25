@@ -309,12 +309,16 @@ test("narrows the pins and the export to the chosen site", async ({
       type: "wreck",
       at: STACK,
       siteId: hereId,
+      depthM: 6,
+      depthSource: "measured",
     });
     await testPins.create(diver.token, {
       name: `Là ${stamp}`,
       type: "wreck",
       at: OTHER_SITES[size],
       siteId,
+      depthM: 30,
+      depthSource: "measured",
     });
     await page.goto("/map/pins");
     const here = rowsWith(page, `Ici ${stamp}`);
@@ -327,6 +331,19 @@ test("narrows the pins and the export to the chosen site", async ({
     const site = page.locator("label", { hasText: fr.pinsPage.site }).locator("select");
     await expect(lake.locator("option").first()).toHaveText(fr.pinsPage.allLakes);
     await expect(site.locator("option").first()).toHaveText(fr.pinsPage.allSites);
+
+    // Each filter offers only what the others leave.
+    const offered = (label: string) => site.locator("option", { hasText: label });
+    const limit = page.getByLabel(fr.pinsPage.depth);
+    await limit.fill("20");
+    await expect(offered(otherSite)).toHaveCount(0);
+    await expect(offered(hereSite)).toHaveCount(1);
+    await limit.press("End");
+    await expect(offered(otherSite)).toHaveCount(1);
+    await site.selectOption(hereId);
+    await expect(limit).toHaveAttribute("max", "6");
+    await expect(page.locator(".pin-filter-count").filter({ hasText: /^1$/ })).toHaveCount(1);
+    await site.selectOption("");
 
     await site.selectOption({ label: hereSite });
     await expect(there).toHaveCount(0);

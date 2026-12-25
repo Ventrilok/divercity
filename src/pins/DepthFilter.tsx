@@ -1,7 +1,7 @@
 import { text } from "../i18n/text";
 
 type Props = {
-  /** The deepest pin, where the slider ends: there, every pin shows. */
+  /** The deepest pin the other filters leave, where the slider ends: there, no limit is set. */
   deepestM: number;
   /** `null`, no limit. */
   limitM: number | null;
