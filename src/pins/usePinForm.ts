@@ -17,7 +17,9 @@ import {
   type PanelState,
 } from "./panel-state";
 import type { PinEditorProps } from "./PinEditor";
+import { askSave, depthGivenUp } from "./save-state";
 import { useLeaveWarning } from "./useLeaveWarning";
+import { useSaveOnceRead } from "./useSaveOnceRead";
 
 /** Every live site, and how to read them again once the pin's site turns out deleted. */
 export type FormSites = { sites: readonly Site[]; reload: () => Promise<Site[] | null> };
@@ -25,6 +27,20 @@ export type FormSites = { sites: readonly Site[]; reload: () => Promise<Site[] |
 export type FormPins = { reload: () => Promise<Pin[] | null>; put: (pin: Pin) => void };
 
 type SetPanel = Dispatch<SetStateAction<PanelState>>;
+
+const positionOf = (
+  { placing }: PanelState,
+  base: Pin | null,
+  setState: SetPanel,
+  { sites }: FormSites,
+): PinEditorProps["position"] => ({
+  following: placing !== null,
+  move: base && {
+    onStart: () => setState((current) => startPlacing(current, "move")),
+    onCancel: () => setState(cancelMove),
+  },
+  onPoint: (point) => setState((current) => pointTyped(current, point, sites)),
+});
 
 /** What the form of a pin needs, or null when none is open. `saving` lasts through the request. */
 export function usePinForm(
@@ -34,22 +50,27 @@ export function usePinForm(
   sites: FormSites,
 ): PinEditorProps | null {
   const [saving, setSaving] = useState(false);
+  const editor = state.view.kind === "editor" ? state.view.editor : null;
   // Not while saving: the save ends on the pin's sheet, with nothing left to lose.
-  useLeaveWarning(state.view.kind === "editor" && !saving && formEdited(state.view.editor));
-  if (state.view.kind !== "editor") return null;
-  const { editor } = state.view;
+  useLeaveWarning(editor !== null && !saving && formEdited(editor));
+  useSaveOnceRead(
+    editor,
+    () => void save(),
+    () => setState(depthGivenUp),
+  );
+  if (!editor) return null;
 
   async function save() {
-    const fields = fieldsFromDraft(editor.draft);
+    setState(saveStarted);
+    const fields = editor && fieldsFromDraft(editor.draft);
     if (!fields) return;
     setSaving(true);
-    setState(saveStarted);
-    await writePin(fields);
+    await writePin(editor.base, fields);
     setSaving(false);
   }
 
-  async function writePin(fields: PinFields) {
-    const result = editor.base ? await updatePin(editor.base, fields) : await createPin(fields);
+  async function writePin(base: Pin | null, fields: PinFields) {
+    const result = base ? await updatePin(base, fields) : await createPin(fields);
     if (result.status === "conflict") {
       const reloaded = await pins.reload();
       setState((current) => conflictReloaded(current, reloaded));
@@ -70,16 +91,9 @@ export function usePinForm(
     editor,
     sites: sites.sites,
     saving,
-    position: {
-      following: state.placing !== null,
-      move: editor.base && {
-        onStart: () => setState((current) => startPlacing(current, "move")),
-        onCancel: () => setState(cancelMove),
-      },
-      onPoint: (point) => setState((current) => pointTyped(current, point, sites.sites)),
-    },
+    position: positionOf(state, editor.base, setState, sites),
     onChange: (draft) => setState((current) => editDraft(current, draft)),
-    onSave: () => void save(),
+    onSave: () => setState(askSave),
     onCancel: () => setState(cancelEditor),
   };
 }

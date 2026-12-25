@@ -1,6 +1,7 @@
 import type { Pin } from "../data/pin-row";
 import { text } from "../i18n/text";
 import { wgs84ToLv95 } from "../lib/coords";
+import { roundDepthM } from "../lib/format";
 
 function round6(degrees: number): number {
   return Number(degrees.toFixed(6));
@@ -15,8 +16,7 @@ function feature(pin: Pin) {
       id: pin.id,
       name: pin.name,
       type: pin.type,
-      depth_m: pin.depthM,
-      depth_source: pin.depthSource,
+      depth_m: pin.depthM === null ? null : roundDepthM(pin.depthM),
       note: pin.note,
       lv95_e: Math.round(lv95.e),
       lv95_n: Math.round(lv95.n),

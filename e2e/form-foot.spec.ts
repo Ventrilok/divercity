@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { chooseAdd, startPlacement } from "./placement";
+import { chooseAdd, formDepth, startPlacement } from "./placement";
 import { viewAt, viewLink } from "./pointer";
 import { SPOTS } from "./spots";
 import { expectReadyAsDiver } from "./session";
@@ -66,10 +66,10 @@ test("keeps « Annuler » and « Enregistrer » in sight in a pin's form", async
     await page.goto(viewLink(viewAt(SPOTS.depthTap[sizeOf(testInfo)], 16)));
     await startPlacement(page);
     await expectFootInSight(page);
-    expect(await tabThroughFields(page)).toBeGreaterThanOrEqual(7);
+    expect(await tabThroughFields(page)).toBeGreaterThanOrEqual(5);
     await page.setViewportSize(SMALLEST);
     await expectFootInSight(page);
-    expect(await tabThroughFields(page)).toBeGreaterThanOrEqual(7);
+    expect(await tabThroughFields(page)).toBeGreaterThanOrEqual(5);
   } finally {
     await diver.close();
   }
@@ -131,41 +131,20 @@ test("hides the phone's tabs while a pin's or a site's form is open", async ({
   }
 });
 
-test("offers the depth's source as one choice of two buttons", async ({ browser }, testInfo) => {
+test("gives the map's depth to read, not to type", async ({ browser }, testInfo) => {
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
     await page.goto(viewLink(viewAt(SPOTS.depthTap[sizeOf(testInfo)], 16)));
     await startPlacement(page);
-    const group = page.getByRole("group", { name: fr.editor.depthSource });
-    await expect(group.getByRole("radio")).toHaveCount(2);
-    const measured = group.getByRole("radio", { name: fr.editor.measured });
-    const model = group.getByRole("radio", { name: fr.editor.model });
-    await expect(model).toBeChecked();
-    expect(
-      await page
-        .locator(".pin-source", { hasText: fr.editor.model })
-        .evaluate((button) => getComputedStyle(button).backgroundColor),
-    ).toBe("rgb(17, 17, 17)");
-
-    const [first, second] = [await boxOf(measured), await boxOf(model)];
-    expect(first.right).toBeLessThanOrEqual(second.x + 1);
-    expect(first.y).toBeCloseTo(second.y, 0);
-    expect(first.height).toBeGreaterThanOrEqual(44);
-
-    await model.focus();
-    await page.keyboard.press("ArrowLeft");
-    await expect(measured).toBeChecked();
-    await expect(measured).toBeFocused();
-
-    // On the narrowest phone both buttons stay whole inside the form, side by side or one above the other.
-    await page.setViewportSize(SMALLEST);
-    const choices = page.locator(".pin-source-choices");
-    await expect(async () => {
-      const [outer, a, b] = [await boxOf(choices), await boxOf(measured), await boxOf(model)];
-      for (const button of [a, b]) expect(button.right).toBeLessThanOrEqual(outer.right + 1);
-      expect(a.right <= b.x + 1 || a.bottom <= b.y + 1).toBe(true);
-    }).toPass();
+    await expect(formDepth(page)).toHaveText(/^\d+ m$/);
+    const line = formOf(page).locator(".card-depth");
+    await expect(line.getByText(fr.editor.depth, { exact: true })).toBeVisible();
+    await expect(line.locator("input")).toHaveCount(0);
+    await expect(formOf(page).getByRole("radio")).toHaveCount(0);
+    // Told to a screen reader once the depth no longer changes.
+    const depth = await formDepth(page).innerText();
+    await expect(line.getByRole("status")).toHaveText(`${fr.editor.depth} ${depth}`);
   } finally {
     await diver.close();
   }

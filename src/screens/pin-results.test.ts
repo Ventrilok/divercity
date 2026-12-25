@@ -11,7 +11,6 @@ const wreck: Pin = {
   type: "wreck",
   point,
   depthM: 12.3,
-  depthSource: "measured",
   note: "",
   updatedAt: "2026-12-05T06:37:41.209274+00:00",
   authorName: null,
@@ -29,10 +28,10 @@ const details = (pin: Pin, sites: Site[]) =>
   pinResults([pin], sites, "barque", () => {}).map(({ detail }) => detail);
 
 it("tells pins of the same name apart by their site and depth", () => {
-  expect(details(wreck, [boudry])).toEqual(["Boudry plage · 12,3 m"]);
+  expect(details(wreck, [boudry])).toEqual(["Boudry plage · 12 m"]);
   expect(details({ ...wreck, depthM: null }, [boudry])).toEqual(["Boudry plage"]);
   // The sites may be read after the pins.
-  expect(details(wreck, [])).toEqual(["12,3 m"]);
+  expect(details(wreck, [])).toEqual(["12 m"]);
   expect(details({ ...wreck, depthM: null }, [])).toEqual([null]);
 });
 

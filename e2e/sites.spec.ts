@@ -130,7 +130,6 @@ test("names a site in the near view and shows its sheet to a visitor", async ({
     type: "wreck",
     at: { e: at.e, n: at.n - PINS_SOUTH_M },
     depthM: 18.5,
-    depthSource: "measured",
     siteId,
   });
   await page.goto(viewLink(viewAt(at, NEAR_FROM_ZOOM)));
@@ -230,7 +229,6 @@ test("shows a site's deepest pin, its pins, its description and its last editor"
       type: "wreck",
       at: south,
       depthM,
-      depthSource: "measured",
       siteId,
     });
   }

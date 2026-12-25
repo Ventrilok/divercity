@@ -50,8 +50,7 @@
   font-weight: 700;
 }
 
-.pin-field,
-.pin-sources {
+.pin-field {
   display: block;
   margin: 12px 0;
   padding: 0;
@@ -76,61 +75,13 @@
   resize: vertical;
 }
 
-.pin-sources legend {
-  padding: 0;
-}
-
-/* Two buttons in one field, one under the other when their words do not fit. */
-.pin-source-choices {
-  display: flex;
-  flex-wrap: wrap;
-  margin-top: 4px;
-  padding: 3px;
-  border: 1px solid var(--field-edge);
-  border-radius: 12px;
-}
-
-.pin-source {
+/* As tall with no depth as with one: the fields under it stay still while the pin moves. */
+.pin-editor .card-depth {
+  /* Holds the line a screen reader hears, which would otherwise scroll out of the form. */
   position: relative;
   box-sizing: border-box;
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 8px;
-  border-radius: 9px;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-}
-
-.pin-source:has(input:checked) {
-  background: var(--inverse);
-  color: var(--on-inverse);
-  forced-color-adjust: none;
-}
-
-.pin-source:has(input:focus-visible) {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.pin-sources:disabled .pin-source {
-  color: var(--text-muted);
-  cursor: default;
-}
-
-/* The radio covers its button, unseen: it keeps the arrow keys and what a screen reader says. */
-.pin-source input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: inherit;
+  min-height: 50px;
+  margin: 12px 0;
 }
 
 .pin-editor input:focus-visible,

@@ -13,34 +13,23 @@ test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
 });
 
-test("marks depths read from the map", async ({ browser, page, testPins }, testInfo) => {
+test("shows one kind of depth, to the whole metre, or none", async ({
+  browser,
+  page,
+  testPins,
+}, testInfo) => {
   const stamp = `${sizeOf(testInfo)} ${Date.now()}`;
-  const names = { model: `Modèle ${stamp}`, measured: `Mesure ${stamp}`, none: `Sans ${stamp}` };
+  const names = { deep: `Fond ${stamp}`, none: `Sans ${stamp}` };
   const preparer = await openAsDiver(browser, testInfo, "c");
   const { token } = preparer;
-  await testPins.create(token, {
-    name: names.model,
-    type: "wreck",
-    at: STACK,
-    depthM: 6.5,
-    depthSource: "model",
-  });
-  await testPins.create(token, {
-    name: names.measured,
-    type: "wreck",
-    at: STACK,
-    depthM: 18.5,
-    depthSource: "measured",
-  });
+  await testPins.create(token, { name: names.deep, type: "wreck", at: STACK, depthM: 23.5 });
   await testPins.create(token, { name: names.none, type: "landmark", at: STACK });
   try {
     await page.goto("/map/pins");
-    const rowOf = (name: string) => page.locator(".pins-table tbody tr").filter({ hasText: name });
-    // Rounded to the metre: an estimate claims no decimetre.
-    await expect(rowOf(names.model)).toContainText(/≈\s7 m/);
-    await expect(rowOf(names.measured)).toContainText("18,5 m");
-    await expect(rowOf(names.measured)).not.toContainText("≈");
-    await expect(rowOf(names.none)).not.toContainText("≈");
+    const depthOf = (name: string) =>
+      page.locator(".pins-table tbody tr").filter({ hasText: name }).locator("td").nth(1);
+    await expect(depthOf(names.deep)).toHaveText("24 m");
+    await expect(depthOf(names.none)).toHaveText(fr.pins.noDepth);
 
     await openPinSheet(page, names.none);
     const sheet = sheetOf(page);
@@ -48,7 +37,6 @@ test("marks depths read from the map", async ({ browser, page, testPins }, testI
     // The type name is text, not the pin's colour: Repère's yellow on white is too pale to read.
     const typeColor = await sheet.locator(".pin-type").evaluate((e) => getComputedStyle(e).color);
     expect(typeColor).toBe("rgb(17, 17, 17)");
-    await expect(sheet).not.toContainText("≈");
   } finally {
     await preparer.close();
   }
