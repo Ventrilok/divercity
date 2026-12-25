@@ -2,9 +2,10 @@ import type { Pin } from "../data/pin-row";
 // The spreadsheet export stays French, like its column names, whatever the interface language (owner, 2026-12-17).
 import { fr } from "../i18n/fr";
 import { wgs84ToLv95 } from "../lib/coords";
-import { zurichDay } from "../lib/format";
+import { roundDepthM, zurichDay } from "../lib/format";
 
 const BOM = "\uFEFF";
+const DEPTH_SOURCE = "swissBATHY3D, swisstopo";
 const HEADER = [
   "nom",
   "type",
@@ -31,9 +32,7 @@ function decimal(value: number, digits: number): string {
 }
 
 function depthFields(pin: Pin): string[] {
-  if (pin.depthM === null) return ["", ""];
-  const source = pin.depthSource === "model" ? fr.export.modelSource : fr.export.measuredSource;
-  return [decimal(pin.depthM, 1), source];
+  return pin.depthM === null ? ["", ""] : [String(roundDepthM(pin.depthM)), DEPTH_SOURCE];
 }
 
 function pinRow(pin: Pin): string {

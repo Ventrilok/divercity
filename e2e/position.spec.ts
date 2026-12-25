@@ -7,7 +7,14 @@ import { expect, test } from "./fixtures";
 import { formatLv95 } from "./lv95";
 import { openPinSheet, openSavedCard, sheetOf, chooseType } from "./panel";
 import { pinIdByName } from "./pins-api";
-import { addressCentre, chooseAdd, distanceM, startPlacement, stillCentre } from "./placement";
+import {
+  addressCentre,
+  chooseAdd,
+  distanceM,
+  formDepth,
+  startPlacement,
+  stillCentre,
+} from "./placement";
 import { readWgs84AsLv95, viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { siteIdByName, siteStateOf } from "./sites-api";
@@ -49,12 +56,11 @@ test("brings a typed LV95 position under the pin and saves the pin there", async
     await startPlacement(page);
     await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
     await chooseType(page, fr.pinTypes.wreck);
-    // The model depth of the spot the form opened on, which belongs to that spot only.
-    const depth = page.getByLabel(fr.editor.depth, { exact: true });
-    await expect(depth).toHaveValue(/^\d+,\d$/);
-    const oldDepth = await depth.inputValue();
+    // The depth of the spot the form opened on, which belongs to that spot only.
+    await expect(formDepth(page)).toHaveText(/^\d+ m$/);
+    const oldDepth = await formDepth(page).innerText();
     // « Enregistrer » straight after typing: leaving the field reads the position, the map jumps there, and the pin
-    // is saved at the point now under the mark, without the old spot's depth.
+    // is saved at the point now under the mark, with the depth read there.
     await positionField(page).fill(formatLv95(target));
     await page.getByRole("button", { name: fr.editor.save }).click();
 
@@ -62,7 +68,8 @@ test("brings a typed LV95 position under the pin and saves the pin there", async
     await openSavedCard(page, name);
     const saved = readWgs84AsLv95((await sheet.locator(".pin-fact-position").textContent()) ?? "");
     expect(distanceM(saved, target)).toBeLessThanOrEqual(2);
-    await expect(sheet.locator(".card-depth")).not.toContainText(oldDepth);
+    await expect(sheet.locator(".card-depth")).toHaveText(/^\d+ m$/);
+    await expect(sheet.locator(".card-depth")).not.toHaveText(oldDepth);
   } finally {
     await pinIdByName(request, diver.token, name).then(
       (id) => testPins.track(diver.token, id),

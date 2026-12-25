@@ -6,7 +6,6 @@ import { samePoint } from "../lib/same-point";
 import { unlessServed } from "../lib/unless-served";
 import type { PinField } from "./changed-fields";
 import {
-  depthAwaited,
   draftFromPin,
   followedDraft,
   movedDraft,
@@ -33,13 +32,13 @@ export type Editor = {
   conflict: Conflict | null;
   /** The diver chose the site: a new pin's site no longer follows its point. */
   siteChosen: boolean;
-  /** The diver emptied the depth: a new pin gets no suggestion again until its point moves. */
-  depthCleared: boolean;
+  /** « Enregistrer » was pressed: the save starts once the depth is read. */
+  saveAsked: boolean;
   /** The pin's whole sheet showed before the form, not its short card: « Annuler » gives back the one that did. */
   fromSheet: boolean;
 };
 // A form just opened.
-const UNTOUCHED = { failure: null, conflict: null, siteChosen: false, depthCleared: false };
+const UNTOUCHED = { failure: null, conflict: null, siteChosen: false, saveAsked: false };
 /** `zoom` is the zoom the map goes to the pin at; `open` gives back its whole sheet, after a form opened from it. */
 export type Choosing = { zoom?: number; open?: boolean };
 export type PanelView =
@@ -148,8 +147,8 @@ export function withEditor(state: PanelState, change: (editor: Editor) => Editor
 }
 
 /**
- * The point under the mark: the first opens a new pin's form, on the site nearest the point; then the point and the
- * model depth follow the map, and a new pin's site too until the diver chooses one. Once the form is closed, or
+ * The point under the mark: the first opens a new pin's form, on the site nearest the point; then the point and its
+ * depth follow the map, and a new pin's site too until the diver chooses one. Once the form is closed, or
  * before « Déplacer », the map moves alone.
  */
 export function placed(state: PanelState, place: Place, sites: readonly Site[]): PanelState {
@@ -172,23 +171,20 @@ export function placed(state: PanelState, place: Place, sites: readonly Site[]):
     const still = samePoint(editor.draft.point, place.point);
     const failure = still ? editor.failure : null;
     if (placing === "move") return { ...editor, draft: movedDraft(editor.draft, place), failure };
-    const depthCleared = editor.depthCleared && still;
-    const suggested = depthCleared ? { ...place, depthM: undefined } : place;
-    const followed = followedDraft(editor.draft, suggested, editor.siteChosen ? null : sites);
-    return { ...editor, draft: followed, failure, depthCleared };
+    const followed = followedDraft(editor.draft, place, editor.siteChosen ? null : sites);
+    return { ...editor, draft: followed, failure };
   });
 }
 
 /**
  * A position typed in the form while its point follows the map: the point takes it at once, and the site as for a
  * drag, so a save straight after has it; the map jumps there with no easing, so nothing reports a point on the way,
- * and then reads the depth. A model depth stays empty until that read: it belonged to the old point.
+ * and then reads the depth.
  */
 export function pointTyped(state: PanelState, point: Wgs84, sites: readonly Site[]): PanelState {
   if (state.placing === null) return state;
   const focus = { point, key: (state.focus?.key ?? 0) + 1, instant: true };
-  const moved = placed({ ...state, focus }, { point, depthM: undefined }, sites);
-  return withEditor(moved, (editor) => ({ ...editor, draft: depthAwaited(editor.draft) }));
+  return placed({ ...state, focus }, { point, depthM: undefined }, sites);
 }
 
 /** « Annuler le déplacement »: the point stops following the map and goes back to where the pin is. */
@@ -201,15 +197,13 @@ export function cancelMove(state: PanelState): PanelState {
 export function editDraft(state: PanelState, draft: PinDraft): PanelState {
   return withEditor(state, (editor) => {
     const siteChosen = editor.siteChosen || draft.site !== editor.draft.site;
-    const depthCleared =
-      draft.depthText === "" && (editor.depthCleared || editor.draft.depthText !== "");
-    return { ...editor, draft, failure: null, siteChosen, depthCleared };
+    return { ...editor, draft, failure: null, siteChosen };
   });
 }
 
 /** A save starts: the last failure goes, so a failure that repeats is announced afresh. The conflict stays until the outcome. */
 export function saveStarted(state: PanelState): PanelState {
-  return withEditor(state, (editor) => ({ ...editor, failure: null }));
+  return withEditor(state, (editor) => ({ ...editor, failure: null, saveAsked: false }));
 }
 
 export function saveFailed(state: PanelState, failure: WriteFailure): PanelState {

@@ -39,18 +39,18 @@ test.beforeEach(async ({ request }) => {
   await expectLakeTilesServed(request);
 });
 
-test("reads 121,4 m at the deep reference point", async ({ page }) => {
+test("reads 121 m at the deep reference point", async ({ page }) => {
   await openReadyMap(page);
   await pointAt(page, DEEP);
-  await expect(depthOf(page)).toHaveText("121,4 m");
+  await expect(depthOf(page)).toHaveText("121 m");
 });
 
-test("reads 2,1 m on the plateau", async ({ page }) => {
+test("reads 2 m on the plateau", async ({ page }) => {
   const at = viewAt(PLATEAU, 14);
   await page.goto(viewLink(at));
   await page.waitForLoadState("networkidle");
   await tapInView(page, PLATEAU, at);
-  await expect(depthOf(page)).toHaveText("2,1 m");
+  await expect(depthOf(page)).toHaveText("2 m");
 });
 
 // A point in the water off Vaumarcus, 5 km west of Boudry: only the lake's own tiles cover it.
@@ -60,7 +60,7 @@ test("reads the depth off Vaumarcus", async ({ page }) => {
   await page.goto(viewLink(at));
   await page.waitForLoadState("networkidle");
   await tapInView(page, vaumarcus, at);
-  await expect(depthOf(page)).toHaveText(/^\d+,\d m$/);
+  await expect(depthOf(page)).toHaveText(/^\d+ m$/);
 });
 
 test("shows no depth on land", async ({ page }) => {

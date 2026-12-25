@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
-import { depthEdited, draftFromPin, fieldsFromDraft } from "./draft";
+import { draftFromPin } from "./draft";
 import {
   INITIAL_PANEL,
   cancelEditor,
-  editDraft,
   openEditor,
   placed,
   pointTyped,
@@ -42,7 +41,6 @@ const pin: Pin = {
   type: "wreck",
   point: start,
   depthM: 5,
-  depthSource: "model",
   note: "",
   updatedAt: "2026-12-05T06:37:41.209274+00:00",
   authorName: null,
@@ -54,31 +52,15 @@ const draftOf = (state: PanelState) =>
 describe("typing a position in the form", () => {
   const form = placed(startPlacing(INITIAL_PANEL, "new"), { point: start, depthM: 3 }, sites);
 
-  it("gives a new pin the typed point and its nearest site at once, without the old point's model depth", () => {
+  it("gives a new pin the typed point and its nearest site at once, without the old point's depth", () => {
     const draft = draftOf(pointTyped(form, typed, sites));
-    expect(draft).toMatchObject({ point: typed, site: "typed", depthText: "" });
-    // Saved before the map reads the new point's depth, the pin has none rather than a wrong one.
-    if (!draft) throw new Error("No form");
-    expect(fieldsFromDraft({ ...draft, type: "wreck" })).toMatchObject({
-      point: typed,
-      depthM: null,
-      depthSource: null,
-    });
+    expect(draft).toMatchObject({ point: typed, site: "typed" });
+    expect(draft?.depthM).toBeUndefined();
   });
 
-  it("fills the model depth again once the map reads it at the typed point", () => {
+  it("takes the depth once the map reads it at the typed point", () => {
     const state = placed(pointTyped(form, typed, sites), { point: typed, depthM: 41.2 }, sites);
-    expect(draftOf(state)).toMatchObject({ depthText: "41,2", depthSource: "model" });
-  });
-
-  it("keeps a depth the diver measured", () => {
-    const draft = draftOf(form);
-    if (!draft) throw new Error("No form");
-    const measured = editDraft(form, depthEdited(draft, "12,5"));
-    expect(draftOf(pointTyped(measured, typed, sites))).toMatchObject({
-      depthText: "12,5",
-      depthSource: "measured",
-    });
+    expect(draftOf(state)).toMatchObject({ depthM: 41.2 });
   });
 
   it("asks the map to jump to the typed point, each time a new request", () => {
@@ -87,12 +69,12 @@ describe("typing a position in the form", () => {
     expect(pointTyped(once, typed, sites).focus?.key).toBe(2);
   });
 
-  it("moves a saved pin's point after « Déplacer », its site kept, its model depth read again", () => {
+  it("moves a saved pin's point after « Déplacer », its site kept, its depth read again", () => {
     const moving = startPlacing(openEditor(selectPin(INITIAL_PANEL, pin), pin), "move");
     const state = pointTyped(moving, typed, sites);
-    expect(draftOf(state)).toEqual({ ...draftFromPin(pin), point: typed, depthText: "" });
+    expect(draftOf(state)).toEqual({ ...draftFromPin(pin), point: typed, depthM: undefined });
     const read = placed(state, { point: typed, depthM: 41.2 }, sites);
-    expect(draftOf(read)).toMatchObject({ depthText: "41,2", depthSource: "model" });
+    expect(draftOf(read)).toMatchObject({ depthM: 41.2 });
   });
 
   it("changes nothing once the point no longer follows the map", () => {

@@ -85,6 +85,10 @@ const mapOptions = () =>
   ({
     minZoom: MIN_ZOOM,
     maxZoom: MAX_ZOOM,
+    // Always seen from above. Left on, the tilt gesture would still take two fingers sliding together, and the map would
+    // not follow them.
+    maxPitch: 0,
+    touchPitch: false,
     locale: text.mapLibre,
     attributionControl: { compact: false },
     style: { position: "absolute", inset: 0 },

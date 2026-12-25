@@ -57,7 +57,6 @@ export function PinsPage(props: Props) {
   const [order, setOrder] = useState<PinOrder>("updated");
   const { shown, filters: place } = usePlaceFilter(visiblePins, lakes, sites, linkedSiteId);
   const all = load.status === "loaded" ? load.pins : [];
-  const measured = all.filter((pin) => pin.depthSource === "measured").length;
   return (
     <main className="pins-page">
       <div className="pins-page-head">
@@ -67,9 +66,7 @@ export function PinsPage(props: Props) {
           </h2>
           {/* Counted once the pins are read: « 0 épingle » would be wrong while loading or after a failure. */}
           {load.status === "loaded" && (
-            <p className="pins-page-summary">
-              {text.pinsPage.summary(text.map.title, all.length, measured)}
-            </p>
+            <p className="pins-page-summary">{text.pinsPage.summary(text.map.title, all.length)}</p>
           )}
         </div>
         {onAdd && (

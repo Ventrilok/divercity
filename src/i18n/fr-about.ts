@@ -25,11 +25,7 @@ const data: Section = {
       " de l’Office fédéral de topographie swisstopo, tout comme les fonds de carte et les photos aériennes. Les profondeurs sont calculées par rapport à un niveau du lac fixe, lui aussi fourni par swisstopo.",
     ],
     [
-      "Les épingles sont ajoutées par la communauté. Une profondeur peut être ",
-      { strong: "mesurée en plongée" },
-      " ou ",
-      { strong: "lue sur la carte" },
-      " (précédée de ≈)\u00a0: la fiche indique toujours laquelle.",
+      "Les épingles sont ajoutées par la communauté. Leur profondeur est toujours celle de la carte à cet endroit\u00a0: le fond du lac, pas le haut d’une épave. Si elle ne va pas, déplacez l’épingle.",
     ],
   ],
 };
@@ -94,7 +90,7 @@ export const frAbout = {
         },
         add: {
           title: "Ajouter",
-          text: "De retour sur le bord, placez une épingle sur ce que vous avez trouvé, avec la profondeur lue sur votre ordinateur.",
+          text: "De retour sur le bord, placez une épingle sur ce que vous avez trouvé\u00a0: la carte donne la profondeur.",
         },
         fix: {
           title: "Corriger",

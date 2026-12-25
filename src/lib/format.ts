@@ -1,10 +1,11 @@
-export function formatDepthM(depthM: number): string {
-  return `${depthM.toFixed(1).replace(".", ",")} m`;
+/** To the whole metre, half up; through the tenth first, so the tiles' 23.499999 is the 23.5 the database keeps. */
+export function roundDepthM(depthM: number): number {
+  return Math.round(Math.round(depthM * 10) / 10);
 }
 
-/** A depth read from the map, not measured: rounded to the metre, and the sign says it is an estimate. */
-export function formatApproxDepthM(depthM: number): string {
-  return `≈\u00a0${Math.round(depthM)} m`;
+/** A depth as every screen shows it. */
+export function formatDepthM(depthM: number): string {
+  return `${roundDepthM(depthM)} m`;
 }
 
 // Written by hand: browsers disagree on the Swiss thousands separator (Chromium uses a narrow space, Node an apostrophe).

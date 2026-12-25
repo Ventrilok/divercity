@@ -1,4 +1,4 @@
-import type { DepthSource, Pin, PinFields, PinType } from "../data/pin-row";
+import type { Pin, PinFields, PinType } from "../data/pin-row";
 import type { Site } from "../data/site-row";
 import type { Wgs84 } from "../lib/coords";
 import { sitesInReach } from "../lib/nearest-sites";
@@ -12,19 +12,14 @@ export type PinDraft = {
   name: string;
   type: PinType | "";
   point: Wgs84;
-  depthText: string;
-  depthSource: DepthSource | null;
+  /** The map's depth at the point: `null` where it has none, `undefined` while it is being read. */
+  depthM: number | null | undefined;
   note: string;
 };
 
-/** The depth the model gives at a place, as the form writes it. */
-function modelDepth(place: Place): Pick<PinDraft, "depthText" | "depthSource"> {
-  const tenths = place.depthM == null ? 0 : Math.round(place.depthM * 10);
-  const hasDepth = tenths >= 1;
-  return {
-    depthText: hasDepth ? (tenths / 10).toFixed(1).replace(".", ",") : "",
-    depthSource: hasDepth ? "model" : null,
-  };
+/** As the database keeps it; it refuses a depth of 0. */
+function depthToTenth(depthM: Place["depthM"]): PinDraft["depthM"] {
+  return depthM == null ? depthM : Math.round(depthM * 10) / 10 || null;
 }
 
 // The nearest site within 1 km, or none: a new site is made on the map, not from the pin.
@@ -37,7 +32,7 @@ export function newDraft(place: Place, sites: readonly Site[]): PinDraft {
     name: "",
     type: "",
     point: place.point,
-    ...modelDepth(place),
+    depthM: depthToTenth(place.depthM),
     note: "",
   };
 }
@@ -49,74 +44,40 @@ export function draftFromPin(pin: Pin): PinDraft {
     name: pin.name,
     type: pin.type,
     point: pin.point,
-    depthText: pin.depthM === null ? "" : pin.depthM.toFixed(1).replace(".", ","),
-    depthSource: pin.depthSource,
+    depthM: pin.depthM,
     note: pin.note,
   };
 }
 
-/**
- * A model depth belongs to a point, so it is read again at the new one; a measured depth stays. Where the model has
- * none, such as on land, the source is kept: the map may only be passing there, and the next point is read again.
- */
+/** A depth belongs to a point: at a new one, the old depth goes at once, before the new one is read. */
 export function movedDraft(draft: PinDraft, place: Place): PinDraft {
-  const moved = { ...draft, point: place.point };
-  if (draft.depthSource !== "model" || place.depthM === undefined) return moved;
-  return { ...moved, depthText: modelDepth(place).depthText };
+  return { ...draft, point: place.point, depthM: depthToTenth(place.depthM) };
 }
 
-/** « Annuler le déplacement »: the pin's own point and depth come back; a depth the diver typed stays. */
-export function restoredDraft(draft: PinDraft, pin: Pin): PinDraft {
-  const stored = draftFromPin(pin);
-  if (draft.depthSource === "measured") return { ...draft, point: stored.point };
-  const { point, depthText, depthSource } = stored;
-  return { ...draft, point, depthText, depthSource };
+/** « Annuler le déplacement »: the pin's own point and depth come back. */
+export function restoredDraft(draft: PinDraft, { point, depthM }: Pin): PinDraft {
+  return { ...draft, point, depthM };
 }
 
-/**
- * A new pin's point follows the map: the model's depth and the nearest site follow it, unless the diver typed a
- * depth or chose the site (`sites` is then `null`).
- */
+/** A new pin follows the map with its nearest site, unless the diver chose the site (`sites` is then `null`). */
 export function followedDraft(
   draft: PinDraft,
   place: Place,
   sites: readonly Site[] | null,
 ): PinDraft {
   const site = sites ? nearestSite(sites, place.point) : draft.site;
-  const moved = { ...draft, point: place.point, site };
-  if (draft.depthSource === "measured" || place.depthM === undefined) return moved;
-  return { ...moved, ...modelDepth(place) };
+  return { ...movedDraft(draft, place), site };
 }
 
-/**
- * A typed position moves the point at once, before the model's depth there is read: a model depth is emptied
- * meanwhile, its source kept so the read fills it again, and a save in between keeps no depth rather than the old
- * point's. A measured depth stays.
- */
-export function depthAwaited(draft: PinDraft): PinDraft {
-  return draft.depthSource === "model" ? { ...draft, depthText: "" } : draft;
-}
-
-/** Typing a depth means the diver measured it; emptying the field leaves no source. */
-export function depthEdited(draft: PinDraft, text: string): PinDraft {
-  return { ...draft, depthText: text, depthSource: text === "" ? null : "measured" };
-}
-
-/** The fields to write, or null while the draft has no type or no site. */
+/** The fields to write, or null while the draft has no type or no site, or its depth is being read. */
 export function fieldsFromDraft(draft: PinDraft): PinFields | null {
-  if (draft.type === "" || draft.site === null) return null;
-  const depth =
-    draft.depthText === ""
-      ? Number.NaN
-      : Math.round(Number(draft.depthText.replace(",", ".")) * 10) / 10;
-  const hasDepth = Number.isFinite(depth);
+  if (draft.type === "" || draft.site === null || draft.depthM === undefined) return null;
   return {
     siteId: draft.site,
     name: draft.name.trim(),
     type: draft.type,
     point: draft.point,
-    depthM: hasDepth ? depth : null,
-    depthSource: hasDepth ? draft.depthSource : null,
+    depthM: draft.depthM,
     note: draft.note,
   };
 }
