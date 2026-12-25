@@ -131,7 +131,8 @@ test("edits a pin from its card, by keyboard or mouse, and never replaces an ope
   const { e, n } = EDIT_AT;
   const siteId = await testSites.create(token, { name: `Site ${stamp}`, at: { e, n: n - 600 } });
   await testPins.create(token, { name, type: "wreck", at: EDIT_AT, siteId });
-  await testPins.create(token, { name: other, type: "wreck", at: { e: e + 60, n }, siteId });
+  // To the south: the names run east, and the form's panel, once open, hides the east of the map.
+  await testPins.create(token, { name: other, type: "wreck", at: { e, n: n - 60 }, siteId });
   const field = page.getByLabel(fr.editor.name, { exact: true });
   const editOn = (pin: string) =>
     previewOf(page, pin).getByRole("button", { name: fr.pins.edit, exact: true });
