@@ -160,7 +160,7 @@ test("narrows the pins and the exports to a depth, with the other filters", asyn
   testPins,
 }, testInfo) => {
   const stamp = `Limite ${sizeOf(testInfo)} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "f");
   try {
     await createThree(testPins, diver.token, stamp);
     await page.goto("/map/pins");
