@@ -16,7 +16,6 @@ export function sitesWithFacts(
     const facts = {
       lake: lakes.find(({ id }) => id === site.lakeId)?.name ?? null,
       depth: deepest ? depthText(deepest) : null,
-      depthSource: deepest?.depthSource ?? null,
       pinCount: pins.filter(({ siteId }) => siteId === site.id).length,
     };
     return { ...site, facts };

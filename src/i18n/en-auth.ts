@@ -6,7 +6,7 @@ export const enAuth: Texts<typeof frAuth> = {
   authPage: {
     pictureTitle: "Pick up where you left off",
     pictureText: (site: string, count: number | null) =>
-      `${site}${count === null ? "" : ` · ${count} pin${count === 1 ? "" : "s"}`} · depths measured while diving or read from the swisstopo map`,
+      `${site}${count === null ? "" : ` · ${count} pin${count === 1 ? "" : "s"}`} · depths read from the swisstopo map`,
   },
   auth: {
     signIn: "Sign in",

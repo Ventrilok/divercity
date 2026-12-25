@@ -1,4 +1,4 @@
-import type { DepthSource, Pin, PinType } from "../data/pin-row";
+import type { Pin, PinType } from "../data/pin-row";
 import type { Wgs84 } from "../lib/coords";
 import type { PinIcon } from "../lib/pin-look";
 import { text } from "../i18n/text";
@@ -13,10 +13,9 @@ export type MarkerSpec = {
   icon: PinIcon;
   name: string;
   label: string;
-  /** What the preview shows, as the pin's sheet writes it: the type, the depth and where it comes from. */
+  /** What the preview shows, as the pin's sheet writes it: the type and the depth. */
   kind: string;
   depth: string | null;
-  depthSource: DepthSource | null;
   /** The pin's description, or empty: its start shows on the card. */
   note: string;
   selected: boolean;
@@ -51,7 +50,6 @@ export function pinMarkers(
       label: `${pin.name}, ${text.pinTypes[pin.type]}`,
       kind: text.pinTypes[pin.type],
       depth: pin.depthM === null ? null : depthText(pin),
-      depthSource: pin.depthM === null ? null : pin.depthSource,
       note: pin.note.trim(),
       selected: edited || pin.id === selectedId,
     };

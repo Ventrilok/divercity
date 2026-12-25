@@ -55,7 +55,6 @@ test("exports the shown pins as CSV", async ({ browser, page, testPins }, testIn
           ...pin,
           at: STACK,
           depthM: 8,
-          depthSource: "measured",
           note: "Chaîne",
         });
       },
@@ -67,9 +66,9 @@ test("exports the shown pins as CSV", async ({ browser, page, testPins }, testIn
     const text = await readDownload(download);
     expect(text.startsWith("﻿nom;type;profondeur_m;")).toBe(true);
     const lines = text.split("\r\n");
-    expect(lines.some((line) => line.startsWith(`${hazard};Danger;8,0;Mesurée en plongée;`))).toBe(
-      true,
-    );
+    expect(
+      lines.some((line) => line.startsWith(`${hazard};Danger;8;swissBATHY3D, swisstopo;`)),
+    ).toBe(true);
     expect(lines.some((line) => line.startsWith(`Export épave`))).toBe(false);
     expect(text).not.toContain(wreck);
   } finally {
@@ -88,7 +87,6 @@ test("exports the shown pins as GeoJSON", async ({ browser, page, testPins }, te
           ...pin,
           at: STACK,
           depthM: 8,
-          depthSource: "measured",
           note: "Chaîne",
         });
       },

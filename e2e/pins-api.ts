@@ -1,5 +1,5 @@
 import type { APIRequestContext } from "@playwright/test";
-import type { DepthSource, PinType } from "../src/data/pin-row";
+import type { PinType } from "../src/data/pin-row";
 import { lv95ToWgs84, type Lv95 } from "../src/lib/coords";
 import { ewktPoint } from "../src/lib/ewkb";
 import type { Size } from "./divers";
@@ -10,7 +10,6 @@ export type TestPin = {
   type: PinType;
   at: Lv95;
   depthM?: number;
-  depthSource?: DepthSource;
   note?: string;
   /** The `testPins` fixture defaults it to a test site of the test's own. */
   siteId?: string;
@@ -40,7 +39,8 @@ export async function createPinAs(
       type: pin.type,
       geom: ewktPoint(lv95ToWgs84(pin.at)),
       depth_m: pin.depthM ?? null,
-      depth_source: pin.depthSource ?? null,
+      // The database still ties a source to a depth, though nothing reads it.
+      depth_source: pin.depthM === undefined ? null : "model",
       note: pin.note ?? "",
     },
   });

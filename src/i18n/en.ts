@@ -127,11 +127,11 @@ export const en: Texts<typeof fr> = {
     type: "Type",
     chooseType: "Choose a type",
     typeMissing: "Choose a type.",
-    depth: "Depth (m)",
-    depthFormat: "From 0.1 to 999.9, to one decimal place.",
-    depthSource: "Depth source",
-    model: "Read from the map",
-    measured: "Measured while diving",
+    depth: "Depth",
+    // Under « depth », in the form: the diver types none.
+    depthFromMap: "read from the map",
+    depthReading: "Reading…",
+    noDepthHere: "No depth here",
     note: "Note",
     site: "Site",
     chooseSite: "Choose a site",
@@ -172,15 +172,8 @@ export const en: Texts<typeof fr> = {
   export: {
     csv: "Export as CSV",
     geoJson: "Export as GeoJSON",
-    modelSource: "Read from the map (swissBATHY3D, swisstopo)",
-    measuredSource: "Measured while diving",
-    attribution: "“model” depths: Source: Federal Office of Topography swisstopo (swissBATHY3D)",
+    attribution: "Depths: Source: Federal Office of Topography swisstopo (swissBATHY3D)",
   },
-  depthSources: {
-    model: "estimated",
-    measured: "measured while diving",
-  },
-  depthSourceWords: { model: "Estimated", measured: "Measured" },
   pinTypes: {
     wreck: "Wreck",
     structure: "Structure",

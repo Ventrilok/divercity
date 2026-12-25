@@ -28,7 +28,6 @@ test("opens a pin's sheet and gives the keyboard back to its marker", async ({
     type: "wreck",
     at: STACK,
     depthM: 12.5,
-    depthSource: "measured",
     note: "Ligne 1\nLigne 2",
   });
   try {
@@ -43,7 +42,7 @@ test("opens a pin's sheet and gives the keyboard back to its marker", async ({
     await expect(sheet.getByText(fr.pinTypes.wreck, { exact: true })).toBeVisible();
     // The test site's name, under the pin's.
     await expect(sheet.locator(".pin-place")).toHaveText(/^Essais /);
-    await expect(sheet.getByText("12,5 m", { exact: true })).toBeVisible();
+    await expect(sheet.getByText("13 m", { exact: true })).toBeVisible();
     await expect(sheet.getByText(fr.position.label, { exact: true })).toBeVisible();
     await expect(sheet.getByText(formatPosition(lv95ToWgs84(STACK), "wgs84"))).toBeVisible();
     const note = sheet.locator(".pin-note");

@@ -66,7 +66,6 @@ test("marks the chosen site and leads to its pins, every type shown, then back t
     type: "wreck",
     at: south,
     depthM: 31.2,
-    depthSource: "measured",
     siteId,
   });
   await testPins.create(owner.token, {

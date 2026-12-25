@@ -6,7 +6,7 @@ export const deAuth: Texts<typeof frAuth> = {
   authPage: {
     pictureTitle: "Machen Sie dort weiter, wo Sie aufgehört haben",
     pictureText: (site: string, count: number | null) =>
-      `${site}${count === null ? "" : ` · ${count} Pin${count === 1 ? "" : "s"}`} · Tiefen beim Tauchen gemessen oder von der swisstopo-Karte abgelesen`,
+      `${site}${count === null ? "" : ` · ${count} Pin${count === 1 ? "" : "s"}`} · Tiefen von der swisstopo-Karte abgelesen`,
   },
   auth: {
     signIn: "Anmelden",

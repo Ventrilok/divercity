@@ -30,22 +30,22 @@ test("tells two pins of the same name apart, with the mouse and the keyboard", a
   const pin = { name: `Épave jumelle ${stamp}`, type: "wreck", at: STACK } as const;
   const diver = await openAsDiver(browser, testInfo, "e");
   await diver.close();
-  await testPins.create(diver.token, { ...pin, depthM: 12.3, depthSource: "measured" });
-  await testPins.create(diver.token, { ...pin, depthM: 20, depthSource: "measured" });
+  await testPins.create(diver.token, { ...pin, depthM: 12.3 });
+  await testPins.create(diver.token, { ...pin, depthM: 20 });
   await page.goto("/map");
   const field = fieldOf(page);
   await field.fill(`epave jumelle ${stamp}`);
   const results = resultsOf(page);
   await expect(results).toHaveCount(2);
-  await expect(results.filter({ hasText: /Essais .* · 12,3 m$/ })).toHaveCount(1);
-  await expect(results.filter({ hasText: /Essais .* · 20,0 m$/ })).toHaveCount(1);
+  await expect(results.filter({ hasText: /Essais .* · 12 m$/ })).toHaveCount(1);
+  await expect(results.filter({ hasText: /Essais .* · 20 m$/ })).toHaveCount(1);
 
   // Up from the field goes to the last result, then round to the first.
   await field.press("ArrowUp");
   await expect(results.last()).toHaveAttribute("aria-selected", "true");
   await field.press("ArrowDown");
   await expect(results.first()).toHaveAttribute("aria-selected", "true");
-  const firstDepth = /[\d,]+ m$/.exec(await results.first().innerText())?.[0] ?? "";
+  const firstDepth = /\d+ m$/.exec(await results.first().innerText())?.[0] ?? "";
   await field.press("Enter");
   await expect(sheetTitle(page, pin.name)).toBeVisible();
   await expect(chosenPinOf(page)).toContainText(firstDepth);

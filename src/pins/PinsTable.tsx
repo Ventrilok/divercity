@@ -12,9 +12,9 @@ type Props = {
   seeOnMap: (pin: Pin) => ReactNode;
 };
 
-/** The site's pins a line each: name and type, depth and where it comes from, last change and by whom. */
+/** The site's pins a line each: name and type, depth, last change and by whom. */
 export function PinsTable({ pins, seeOnMap }: Props) {
-  const { columns, source, by } = text.pinsPage;
+  const { columns, by } = text.pinsPage;
   return (
     <table className="pins-table">
       <thead>
@@ -40,15 +40,9 @@ export function PinsTable({ pins, seeOnMap }: Props) {
               </div>
             </td>
             <td>
-              <span
-                className={pin.depthM === null ? "pins-table-detail" : "number"}
-                data-source={pin.depthSource ?? undefined}
-              >
+              <span className={pin.depthM === null ? "pins-table-detail" : "number"}>
                 {depthText(pin)}
               </span>
-              {pin.depthSource && (
-                <span className="pins-table-detail">{source[pin.depthSource]}</span>
-              )}
             </td>
             <td>
               {formatDay(pin.updatedAt, dateLocale())}
