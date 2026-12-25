@@ -141,6 +141,8 @@ test("shows the saved pin even when the pins cannot be read again", async ({
     page.on("response", (response) => {
       if (pinsRequests.test(response.url()) && response.status() === 500) failedReads += 1;
     });
+    // The save waits for the depth, longer than the check below on a busy machine.
+    await expect(formDepth(page)).toHaveText(/^\d+ m$/);
     await page.getByRole("button", { name: fr.editor.save }).click();
     // Both lists were asked again, the live pins and "Mes suppressions", and neither could be read.
     await expect.poll(() => failedReads).toBeGreaterThanOrEqual(2);
