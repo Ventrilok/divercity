@@ -38,15 +38,13 @@ test("lists the site's pins in a table, filtered by type", async ({
       type: "wreck",
       at: STACK,
       depthM: 18.5,
-      depthSource: "measured",
     });
     await page.goto("/map/pins");
     await expect(page.getByRole("heading", { name: fr.screens.titles.pins })).toBeFocused();
     await expect(page.getByText(`${fr.map.title} · `)).toBeVisible();
     const row = rowsWith(page, stamp);
     await expect(row).toContainText(fr.pinTypes.wreck);
-    await expect(row).toContainText("18,5 m");
-    await expect(row).toContainText(fr.pinsPage.source.measured);
+    await expect(row).toContainText("19 m");
     await expect(row).toContainText(fr.pinsPage.by(`b-${sizeOf(testInfo)}`));
 
     await page.getByRole("button", { name: new RegExp(`^${fr.filters.type}`) }).click();
@@ -71,14 +69,12 @@ test("sorts the pins by last change, name or depth", async ({
       type: "wreck",
       at,
       depthM: 6,
-      depthSource: "measured",
     });
     await testPins.create(diver.token, {
       name: `A ${stamp}`,
       type: "wreck",
       at,
       depthM: 30,
-      depthSource: "measured",
     });
     await page.goto("/map/pins");
     const names = rowsWith(page, stamp).locator("strong");

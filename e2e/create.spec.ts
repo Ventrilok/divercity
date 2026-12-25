@@ -11,6 +11,7 @@ import {
   addressCentre,
   chooseAdd,
   distanceM,
+  formDepth,
   placementForm,
   settledPosition,
   slideMap,
@@ -84,8 +85,8 @@ test("creates a pin with the depth read on the map", async ({
     const panel = page.locator(".pin-sheet");
     // The test site is the nearest to the spot: the pin goes there unless the diver says otherwise.
     await expect(siteField(page).locator("option:checked")).toHaveText(site);
-    await expect(page.getByLabel(fr.editor.depth, { exact: true })).toHaveValue(/^\d+,\d$/);
-    await expect(page.getByRole("radio", { name: fr.editor.model })).toBeChecked();
+    await expect(formDepth(page)).toHaveText(/^\d+ m$/);
+    const depth = await formDepth(page).innerText();
     await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
     await chooseType(page, fr.pinTypes.wreck);
     await page.getByLabel(fr.editor.note, { exact: true }).fill("Bouée jaune");
@@ -94,7 +95,7 @@ test("creates a pin with the depth read on the map", async ({
     await openSavedCard(page, name);
     const title = panel.getByRole("heading", { level: 3, name });
     await expect(title).toBeFocused();
-    await expect(panel.locator(".card-depth").getByText(fr.depthSourceWords.model)).toBeVisible();
+    await expect(panel.locator(".card-depth")).toHaveText(depth);
     const author = await pseudonymOf(request, diver.token);
     await expect(
       panel.getByText(fr.pins.modified(formatDay(new Date().toISOString(), "fr-CH"), author)),
@@ -140,6 +141,8 @@ test("shows the saved pin even when the pins cannot be read again", async ({
     page.on("response", (response) => {
       if (pinsRequests.test(response.url()) && response.status() === 500) failedReads += 1;
     });
+    // The save waits for the depth, longer than the check below on a busy machine.
+    await expect(formDepth(page)).toHaveText(/^\d+ m$/);
     await page.getByRole("button", { name: fr.editor.save }).click();
     // Both lists were asked again, the live pins and "Mes suppressions", and neither could be read.
     await expect.poll(() => failedReads).toBeGreaterThanOrEqual(2);
@@ -230,44 +233,6 @@ test("says to make a site on the map first when there is none to choose", async 
         (select) => select instanceof HTMLSelectElement && select.validity.valid,
       ),
     ).toBe(false);
-  } finally {
-    await diver.close();
-  }
-});
-
-test("marks a typed depth as measured", async ({ browser }, testInfo) => {
-  const diver = await openAsDiver(browser, testInfo, "a");
-  const { page } = diver;
-  try {
-    await page.goto("/");
-    await placePin(page, sizeOf(testInfo));
-    const depth = page.getByLabel(fr.editor.depth, { exact: true });
-    const model = page.getByRole("radio", { name: fr.editor.model });
-    const measured = page.getByRole("radio", { name: fr.editor.measured });
-
-    // Emptying a field still waiting for its suggestion changes nothing, and the digits would follow the suggestion.
-    await expect(depth).toHaveValue(/^\d+,\d$/);
-    // Typed key by key: a comma must not be dropped on the way, or 21,4 would become 214.
-    await depth.fill("");
-    await depth.pressSequentially("21,4");
-    await expect(depth).toHaveValue("21,4");
-    await expect(measured).toBeChecked();
-    await expect(model).not.toBeChecked();
-    expect(
-      await depth.evaluate((input) => input instanceof HTMLInputElement && input.validity.valid),
-    ).toBe(true);
-
-    // The browser must really apply the format: a depth under a tenth is refused.
-    await depth.fill("0");
-    expect(
-      await depth.evaluate((input) => input instanceof HTMLInputElement && input.validity.valid),
-    ).toBe(false);
-
-    await depth.fill("");
-    await expect(measured).not.toBeChecked();
-    await expect(model).not.toBeChecked();
-    await expect(measured).toBeDisabled();
-    await expect(model).toBeDisabled();
   } finally {
     await diver.close();
   }

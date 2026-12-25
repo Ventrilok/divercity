@@ -20,7 +20,6 @@ export function SiteSummary(props: SiteSheetProps & { onOpen: () => void }) {
     >
       <CardDepth
         depth={deepest ? depthText(deepest) : null}
-        source={deepest?.depthSource ?? null}
         none={text.sites.noDepth}
         aside={
           deepest

@@ -165,7 +165,7 @@ test("measures along the bottom and gives the depths at both ends", async ({ pag
   const along = Number(/(\d+) m le long du fond/.exec(text)?.[1]);
   expect(along).toBeGreaterThanOrEqual(flat);
   expect(along).toBeLessThanOrEqual(flat + 30);
-  expect(text).toMatch(/De \d+,\d m à \d+,\d m de profondeur/);
+  expect(text).toMatch(/De \d+ m à \d+ m de profondeur/);
 });
 
 test("measures from one pin to another with the keyboard", async ({

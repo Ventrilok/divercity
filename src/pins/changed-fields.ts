@@ -8,7 +8,7 @@ export function changedFields(before: Pin, after: Pin): PinField[] {
     name: before.name !== after.name,
     type: before.type !== after.type,
     position: before.point.lat !== after.point.lat || before.point.lon !== after.point.lon,
-    depth: before.depthM !== after.depthM || before.depthSource !== after.depthSource,
+    depth: before.depthM !== after.depthM,
     note: before.note !== after.note,
   };
   const order: PinField[] = ["name", "type", "position", "depth", "note"];

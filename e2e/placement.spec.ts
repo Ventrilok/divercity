@@ -4,10 +4,13 @@ import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { expectClearOfMapCorners } from "./layout";
+import { chooseType, openSavedCard, sheetOf } from "./panel";
+import { pinIdByName } from "./pins-api";
 import {
   addButtonOf,
   addressCentre,
   distanceM,
+  formDepth,
   formPosition,
   settledPosition,
   startPlacement,
@@ -42,8 +45,6 @@ async function expectTipOnCentre(page: Page): Promise<void> {
     .toBeLessThanOrEqual(3);
 }
 
-const depthField = (page: Page) => page.getByLabel(fr.editor.depth, { exact: true });
-
 test("opens the form at once, at the point under the pin at the centre", async ({
   browser,
 }, testInfo) => {
@@ -55,11 +56,10 @@ test("opens the form at once, at the point under the pin at the centre", async (
     const form = await startPlacement(page);
     await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toBeFocused();
     await expect(addButtonOf(page)).toHaveCount(0);
-    await expect(depthField(page)).toHaveValue(/^\d+,\d$/);
-    await expect(page.getByRole("radio", { name: fr.editor.model })).toBeChecked();
+    await expect(formDepth(page)).toHaveText(/^\d+ m$/);
     expect(distanceM(await settledPosition(page), spot)).toBeLessThanOrEqual(10);
     await expectTipOnCentre(page);
-    const position = form.locator(".number").first();
+    const position = form.locator(".position-value");
     expect(await position.evaluate((e) => getComputedStyle(e).fontFamily)).toContain(
       "JetBrains Mono",
     );
@@ -76,12 +76,12 @@ test("moves the point and its depth as the map is dragged", async ({ browser }, 
     await page.goto(viewLink(viewAt(spot, 15)));
     await startPlacement(page);
     const before = await settledPosition(page);
-    const depthBefore = await depthField(page).inputValue();
+    const depthBefore = await formDepth(page).innerText();
 
     await dragMap(page, -80, 0);
     await expect.poll(async () => (await formPosition(page)).e - before.e).toBeGreaterThan(50);
-    await expect(depthField(page)).not.toHaveValue(depthBefore);
-    await expect(depthField(page)).toHaveValue(/^\d+,\d$/);
+    await expect(formDepth(page)).not.toHaveText(depthBefore);
+    await expect(formDepth(page)).toHaveText(/^\d+ m$/);
     // The point is the one under the pin at the centre of the map.
     const after = await settledPosition(page);
     await expect.poll(() => distanceM(addressCentre(page), after)).toBeLessThanOrEqual(3);
@@ -180,7 +180,7 @@ test("shows no depth off the bathymetry", async ({ browser }, testInfo) => {
     await page.goto(viewLink(viewAt(LAND, 16)));
     await startPlacement(page);
     await settledPosition(page);
-    await expect(depthField(page)).toHaveValue("");
+    await expect(formDepth(page)).toHaveText(fr.editor.noDepthHere);
   } finally {
     await diver.close();
   }
@@ -214,54 +214,70 @@ test("shows the position before the depth read ends", async ({ browser }, testIn
     await startPlacement(page);
     await expect.poll(() => tiles.held.length).toBeGreaterThan(0);
     expect(distanceM(await formPosition(page), spot)).toBeLessThanOrEqual(10);
-    await expect(depthField(page)).toHaveValue("");
+    await expect(formDepth(page)).toHaveText(fr.editor.depthReading);
 
     await tiles.release();
-    await expect(depthField(page)).toHaveValue(/^\d+,\d$/);
+    await expect(formDepth(page)).toHaveText(/^\d+ m$/);
   } finally {
     await diver.close();
   }
 });
 
-test("keeps a cleared depth empty when its read ends later", async ({ browser }, testInfo) => {
-  const spot = SPOTS.depthTap[sizeOf(testInfo)];
+test("waits for the depth before it saves", async ({
+  browser,
+  request,
+  testSites,
+  testPins,
+}, testInfo) => {
+  const size = sizeOf(testInfo);
+  const spot = SPOTS.create[size];
+  const name = `Attente ${size} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
+    await testSites.create(diver.token, {
+      name: `Site attente ${size} ${Date.now()}`,
+      at: { e: spot.e, n: spot.n - 150 },
+    });
     await page.goto(viewLink(viewAt(spot, 16)));
     await page.waitForLoadState("networkidle");
     const tiles = await holdDepthTiles(page);
-    let finished = 0;
-    page.on("requestfinished", (request) => {
-      if (request.url().includes("depth.pmtiles")) finished += 1;
+    let written = 0;
+    page.on("request", (sent) => {
+      if (sent.method() === "POST" && sent.url().includes("/rest/v1/pins")) written += 1;
     });
     await startPlacement(page);
     await expect.poll(() => tiles.held.length).toBeGreaterThan(0);
-    await depthField(page).fill("2");
-    await depthField(page).fill("");
+    await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
+    await chooseType(page, fr.pinTypes.wreck);
+    const save = page.getByRole("button", { name: fr.editor.save });
+    await save.click();
+    await expect(save).toBeDisabled();
+    expect(written).toBe(0);
 
     await tiles.release();
-    // The read is over once depth data came and no more has for 500 ms.
-    let before = 0;
-    await expect
-      .poll(
-        () => {
-          const quiet = finished > 0 && finished === before;
-          before = finished;
-          return quiet;
-        },
-        { intervals: [500] },
-      )
-      .toBe(true);
-    await expect(depthField(page)).toHaveValue("");
-    await depthField(page).pressSequentially("21,4");
-    await expect(depthField(page)).toHaveValue("21,4");
-    await expect(page.getByRole("radio", { name: fr.editor.measured })).toBeChecked();
+    await openSavedCard(page, name);
+    await expect(sheetOf(page).locator(".card-depth")).toHaveText(/^\d+ m$/);
+    expect(written).toBe(1);
+  } finally {
+    await pinIdByName(request, diver.token, name).then(
+      (id) => testPins.track(diver.token, id),
+      () => undefined,
+    );
+    await diver.close();
+  }
+});
 
-    // Emptied again, it takes the depth of the next place.
-    await depthField(page).fill("");
-    await dragMap(page, -80, 0);
-    await expect(depthField(page)).toHaveValue(/^\d+,\d$/);
+test("lets a pin be saved when its depth never comes", async ({ browser }, testInfo) => {
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await page.goto(viewLink(viewAt(SPOTS.depthTap[sizeOf(testInfo)], 16)));
+    await page.waitForLoadState("networkidle");
+    await holdDepthTiles(page);
+    await startPlacement(page);
+    await expect(formDepth(page)).toHaveText(fr.editor.depthReading);
+    await expect(formDepth(page)).toHaveText(fr.editor.noDepthHere, { timeout: 15_000 });
   } finally {
     await diver.close();
   }

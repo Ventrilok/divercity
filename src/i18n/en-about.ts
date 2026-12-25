@@ -9,11 +9,7 @@ const data: Section = {
       " model of the Federal Office of Topography swisstopo, as do the base maps and the aerial photos. Depths are calculated from a fixed lake level, also provided by swisstopo.",
     ],
     [
-      "Pins are added by the community. A depth can be ",
-      { strong: "measured while diving" },
-      " or ",
-      { strong: "read from the map" },
-      " (preceded by ≈): the pin’s details always say which.",
+      "Pins are added by the community. Their depth is always the map’s at that spot: the lake bottom, not the top of a wreck. If it is not right, move the pin.",
     ],
   ],
 };
@@ -78,7 +74,7 @@ export const enAbout: typeof frAbout = {
         },
         add: {
           title: "Add",
-          text: "Back on shore, place a pin on what you found, with the depth read from your dive computer.",
+          text: "Back on shore, place a pin on what you found: the map gives the depth.",
         },
         fix: {
           title: "Correct",

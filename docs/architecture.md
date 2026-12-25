@@ -201,7 +201,12 @@ Model details:
   lake share a single namespace for all of Switzerland. Nicknames, pin names and site names follow the same
   character rules.
 - An online pin belongs to an online site: a site that has online pins cannot be deleted.
-- `depth_source` is `model` (depth read from the map) or `measured` (depth taken while diving).
+- `depth_m` is the map's depth at the pin's point, to the tenth, or null where the map has none. The browser reads it
+  from the depth tiles when the pin is placed or moved, and sends it: the database cannot check it. Screens and
+  exports round it to the whole metre. A save waits for the read, 10 seconds at most; after that, or after a failed
+  read, the pin has no depth.
+- `depth_source` is no longer read. The site still writes `model` with a depth, as a check ties the two, until the
+  column is dropped.
 - A deletion fills `deleted_at` instead of erasing the row.
 - A trigger writes the pin's full state (`snapshot`, as JSON) to `pin_revisions` on every change.
   It must exist from the first pin.

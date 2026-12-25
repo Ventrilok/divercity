@@ -34,7 +34,6 @@ test("shows a site's card under the pointer, whose icons act without opening the
     type: "wreck",
     at: { e: SITE_AT.e, n: SITE_AT.n - PIN_SOUTH_M },
     depthM: 24.5,
-    depthSource: "measured",
     siteId,
   });
   await catchShare(page, true);

@@ -5,8 +5,7 @@ const TEXT_FIELDS: readonly (keyof Omit<PinDraft, "point">)[] = [
   "site",
   "name",
   "type",
-  "depthText",
-  "depthSource",
+  "depthM",
   "note",
 ];
 
@@ -18,7 +17,7 @@ function sameDraft(a: PinDraft, b: PinDraft): boolean {
 /** Whether leaving the page now would lose something the diver did in the form. */
 export function formEdited({ base, draft, siteChosen }: Editor): boolean {
   if (base) return !sameDraft(draft, draftFromPin(base));
-  // A new pin's point, site and model depth follow the map on their own: only what the diver typed or chose counts.
+  // A new pin's point, site and depth follow the map on their own: only what the diver typed or chose counts.
   const typed = draft.name !== "" || draft.type !== "" || draft.note !== "";
-  return typed || draft.depthSource === "measured" || siteChosen;
+  return typed || siteChosen;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { Site } from "../data/site-row";
 import { text } from "../i18n/text";
-import { DepthFields } from "./DepthFields";
+import { DepthLine } from "./DepthLine";
 import { EditorActions } from "./EditorActions";
 import type { PinDraft } from "./draft";
 import type { Editor } from "./panel-state";
@@ -11,6 +11,7 @@ import { SiteField } from "./SiteField";
 import { TypeField } from "./TypeField";
 import "../ui/editor.css";
 import "../ui/sheet.css";
+import "../ui/summary.css";
 
 export type PinEditorProps = {
   editor: Editor;
@@ -61,7 +62,7 @@ export function PinEditor(props: PinEditorProps) {
           />
         </label>
         <TypeField value={draft.type} onChange={(type) => onChange({ ...draft, type })} />
-        <DepthFields draft={draft} onChange={onChange} />
+        <DepthLine depthM={draft.depthM} />
         <NoteField value={draft.note} onChange={(note) => onChange({ ...draft, note })} />
         <PositionField point={draft.point} hint={text.editor.follow} {...props.position} />
       </div>

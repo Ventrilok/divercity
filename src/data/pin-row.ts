@@ -4,7 +4,6 @@ import type { Database } from "./database.types";
 import type { WriteResult } from "./write-result";
 
 export type PinType = Database["public"]["Enums"]["pin_type"];
-export type DepthSource = Database["public"]["Enums"]["depth_source"];
 
 export type Pin = {
   id: string;
@@ -13,7 +12,6 @@ export type Pin = {
   type: PinType;
   point: Wgs84;
   depthM: number | null;
-  depthSource: DepthSource | null;
   note: string;
   /** Exactly as the API returned it: writes filter on this text. */
   updatedAt: string;
@@ -27,12 +25,11 @@ export type PinFields = {
   type: PinType;
   point: Wgs84;
   depthM: number | null;
-  depthSource: DepthSource | null;
   note: string;
 };
 
 export const PIN_SELECT =
-  "id, site_id, name, type, geom, depth_m, depth_source, note, updated_at, author:profiles!pins_updated_by_fkey(display_name)";
+  "id, site_id, name, type, geom, depth_m, note, updated_at, author:profiles!pins_updated_by_fkey(display_name)";
 
 /** The shape PIN_SELECT returns. */
 export type PinRow = {
@@ -42,7 +39,6 @@ export type PinRow = {
   type: PinType;
   geom: unknown;
   depth_m: number | null;
-  depth_source: DepthSource | null;
   note: string;
   updated_at: string;
   author: { display_name: string } | null;
@@ -58,7 +54,6 @@ export function pinFromRow(row: PinRow): Pin | null {
     type: row.type,
     point,
     depthM: row.depth_m,
-    depthSource: row.depth_source,
     note: row.note,
     updatedAt: row.updated_at,
     authorName: row.author?.display_name ?? null,

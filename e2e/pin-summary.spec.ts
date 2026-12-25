@@ -54,7 +54,6 @@ test("shows a linked pin's short card, its whole sheet once pressed, and beside 
     type: "wreck",
     at: STACK,
     depthM: 18.5,
-    depthSource: "measured",
   });
   await page.goto(linkTo(id));
   const card = cardOf(page);
@@ -63,13 +62,12 @@ test("shows a linked pin's short card, its whole sheet once pressed, and beside 
   await expect(card.getByText(fr.pinTypes.wreck, { exact: true })).toBeVisible();
   // The test site's name.
   await expect(card.locator(".pin-place")).toHaveText(/^Essais /);
-  await expect(card.getByText("18,5 m", { exact: true })).toBeVisible();
-  await expect(card.getByText(fr.depthSourceWords.measured)).toBeVisible();
+  await expect(card.getByText("19 m", { exact: true })).toBeVisible();
   await expect(card.getByRole("button", { name: fr.pins.edit, exact: true })).toHaveCount(0);
   await expect(panelOf(page)).toHaveCount(0);
 
   // A press on its depth, as anywhere but on its cross, opens the whole sheet in the panel.
-  const depth = await card.getByText("18,5 m", { exact: true }).boundingBox();
+  const depth = await card.getByText("19 m", { exact: true }).boundingBox();
   if (!depth) throw new Error("The card shows no depth");
   await page.mouse.click(depth.x + depth.width / 2, depth.y + depth.height / 2);
   const title = panelOf(page).getByRole("heading", { level: 3, name });
