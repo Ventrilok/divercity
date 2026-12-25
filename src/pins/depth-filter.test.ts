@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
-import { depthLimit, upToDepth } from "./depth-filter";
+import { deepestShownM, upToDepth } from "./depth-filter";
 
 const pin = (depthM: number | null): Pin => ({
   id: String(depthM),
@@ -32,19 +32,14 @@ describe("upToDepth", () => {
   });
 });
 
-describe("depthLimit", () => {
-  it.each([
-    ["20", 20],
-    [" 20 ", 20],
-    ["0", 0],
-    ["12,5", 12.5],
-    ["12.5", 12.5],
-    ["12,", 12],
-  ])("reads %j as %d m", (typed, limitM) => {
-    expect(depthLimit(typed)).toBe(limitM);
+describe("deepestShownM", () => {
+  it("gives the deepest pin to the metre shown", () => {
+    expect(deepestShownM(PINS)).toBe(31);
+    expect(deepestShownM([pin(20.5), pin(null)])).toBe(21);
   });
 
-  it.each(["", " ", "abc", "-5", "20 m", ","])("sets no limit for %j", (typed) => {
-    expect(depthLimit(typed)).toBeNull();
+  it("gives 0 when no pin has a depth", () => {
+    expect(deepestShownM([])).toBe(0);
+    expect(deepestShownM([pin(null)])).toBe(0);
   });
 });

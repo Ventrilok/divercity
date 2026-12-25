@@ -4,7 +4,7 @@ import { text } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import { MyDeletions, type MyDeletionsProps } from "./MyDeletions";
 import { DepthFilter } from "./DepthFilter";
-import { depthLimit, upToDepth } from "./depth-filter";
+import { deepestShownM, upToDepth } from "./depth-filter";
 import { PinExport } from "./PinExport";
 import { PinSort, type PinSortProps } from "./PinSort";
 import { PlaceFilters } from "./PlaceFilters";
@@ -64,8 +64,8 @@ export function PinsPage(props: Props) {
     sorting,
     onPress: (order) => setSorting(pressedOrder(sorting, order)),
   };
-  const [maxDepth, setMaxDepth] = useState("");
-  const upTo = upToDepth(visiblePins, depthLimit(maxDepth));
+  const [limitM, setLimitM] = useState<number | null>(null);
+  const upTo = upToDepth(visiblePins, limitM);
   const { shown, filters: place } = usePlaceFilter(upTo, lakes, sites, linkedSiteId);
   const all = load.status === "loaded" ? load.pins : [];
   const measured = all.filter((pin) => pin.depthSource === "measured").length;
@@ -93,7 +93,7 @@ export function PinsPage(props: Props) {
       <div className="pins-page-tools">
         <PinTypeFilter {...filter} />
         <PlaceFilters {...place} />
-        <DepthFilter typed={maxDepth} onChange={setMaxDepth} />
+        <DepthFilter deepestM={deepestShownM(all)} limitM={limitM} onChange={setLimitM} />
         <PinSort {...sort} />
       </div>
       <PinsPageBody load={load} pins={sortPins(shown, sorting)} sort={sort} {...body} />

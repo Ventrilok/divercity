@@ -86,11 +86,11 @@
   outline-offset: 2px;
 }
 
-/* The field and its words share one pill. */
+/* The slider and its words share one pill. */
 .pins-depth {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   box-sizing: border-box;
   min-height: 44px;
   padding: 0 14px;
@@ -99,19 +99,18 @@
   font-weight: 600;
 }
 
-/* 16 px, under which Safari zooms in on the field. */
+/* As tall as the pill, for a finger. */
 .pins-depth input {
-  box-sizing: border-box;
-  width: 48px;
-  height: 32px;
-  padding: 0 4px;
-  border: 1px solid var(--field-edge);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 16px;
-  text-align: center;
+  width: 140px;
+  height: 42px;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* The pill keeps its width while the depth changes. */
+.pins-depth-limit {
+  min-width: 11ch;
+  white-space: nowrap;
 }
 
 .pins-depth input:focus-visible,

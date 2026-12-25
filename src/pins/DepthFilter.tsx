@@ -1,23 +1,35 @@
 import { text } from "../i18n/text";
 
-type Props = { typed: string; onChange: (typed: string) => void };
+type Props = {
+  /** The deepest pin, where the slider ends: there, every pin shows. */
+  deepestM: number;
+  /** `null`, no limit. */
+  limitM: number | null;
+  onChange: (limitM: number | null) => void;
+};
 
-/** The deepest pins to show: empty, every pin does. */
-export function DepthFilter({ typed, onChange }: Props) {
-  const { depth, upTo } = text.pinsPage;
+/** The deepest pins to show, on a slider. */
+export function DepthFilter({ deepestM, limitM, onChange }: Props) {
+  const { depth, upTo, anyDepth } = text.pinsPage;
+  const shown = limitM === null ? anyDepth : upTo(limitM);
   return (
     <label className="pins-sort">
       {depth}
       <span className="pins-depth">
-        {upTo}
         <input
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          value={typed}
-          onChange={(event) => onChange(event.target.value)}
+          type="range"
+          min={0}
+          max={deepestM}
+          value={limitM ?? deepestM}
+          aria-valuetext={shown}
+          onChange={({ target }) => {
+            const chosenM = target.valueAsNumber;
+            onChange(chosenM < deepestM ? chosenM : null);
+          }}
         />
-        m
+        <span className="pins-depth-limit" aria-hidden="true">
+          {shown}
+        </span>
       </span>
     </label>
   );

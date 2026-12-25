@@ -168,6 +168,7 @@ test("narrows the pins and the exports to a depth, with the other filters", asyn
     await expect(rows).toHaveCount(3);
     const limit = page.getByLabel(fr.pinsPage.depth);
     await limit.fill("20");
+    await expect(limit).toHaveAttribute("aria-valuetext", fr.pinsPage.upTo(20));
     await expect(rows.locator("strong")).toHaveText([`B ${stamp}`]);
 
     for (const name of [fr.export.csv, fr.export.geoJson]) {
@@ -185,7 +186,9 @@ test("narrows the pins and the exports to a depth, with the other filters", asyn
     await expect(rows).toHaveCount(0);
     await wrecks.check();
     await page.keyboard.press("Escape");
-    await limit.fill("");
+    // At the end of the slider there is no limit any more.
+    await limit.press("End");
+    await expect(limit).toHaveAttribute("aria-valuetext", fr.pinsPage.anyDepth);
     await expect(rows).toHaveCount(3);
   } finally {
     await diver.close();
