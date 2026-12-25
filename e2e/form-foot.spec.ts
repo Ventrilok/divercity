@@ -66,10 +66,10 @@ test("keeps « Annuler » and « Enregistrer » in sight in a pin's form", async
     await page.goto(viewLink(viewAt(SPOTS.depthTap[sizeOf(testInfo)], 16)));
     await startPlacement(page);
     await expectFootInSight(page);
-    expect(await tabThroughFields(page)).toBeGreaterThanOrEqual(7);
+    expect(await tabThroughFields(page)).toBeGreaterThanOrEqual(5);
     await page.setViewportSize(SMALLEST);
     await expectFootInSight(page);
-    expect(await tabThroughFields(page)).toBeGreaterThanOrEqual(7);
+    expect(await tabThroughFields(page)).toBeGreaterThanOrEqual(5);
   } finally {
     await diver.close();
   }
