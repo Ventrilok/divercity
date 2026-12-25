@@ -8,7 +8,7 @@ import type { PinSheetProps } from "./PinSheet";
 import { ShareStatus } from "./ShareStatus";
 
 /**
- * The chosen pin's card: its type, name, site, depth, the start of its description, and two
+ * The chosen pin's card: its type, name, site, depth, sightings, the start of its description, and two
  * icons: measure and link. Editing waits in the whole sheet.
  */
 export function PinSummary(props: PinSheetProps & { onOpen: () => void }) {
@@ -23,7 +23,7 @@ export function PinSummary(props: PinSheetProps & { onOpen: () => void }) {
       onClose={onClose}
       actions={<PinActions {...props} actions={null} />}
     >
-      <CardDepth depth={pin.depthM === null ? null : depthText(pin)} />
+      <CardDepth depth={pin.depthM === null ? null : depthText(pin)} badge={props.sighting.badge} />
       {pin.note.trim() && <p className="card-note">{pin.note.trim()}</p>}
       <ShareStatus status={shareStatus} />
     </SummaryCard>

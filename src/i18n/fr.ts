@@ -7,6 +7,7 @@ import { frPinsPage } from "./fr-pins-page";
 import { frPosition } from "./fr-position";
 import { frScreens } from "./fr-screens";
 import { frShell } from "./fr-shell";
+import { frSightings } from "./fr-sightings";
 import { frSites } from "./fr-sites";
 
 export const fr = {
@@ -45,6 +46,7 @@ export const fr = {
   ...frPosition,
   ...frScreens,
   ...frShell,
+  ...frSightings,
   ...frSites,
   pins: {
     title: "Épingles",

@@ -52,6 +52,10 @@ export const pinOnlyOf = (page: Page) =>
 /** The name that has the keyboard: the title of a whole sheet, or the button a short card's name is. */
 export const focusedName = (page: Page) => page.locator("h3:focus, h3 > button:focus");
 
+/** The depth in the whole sheet, without the sightings beside it. */
+export const sheetDepth = (page: Page) =>
+  sheetOf(page).locator(".card-depth > :is(.number, .card-depth-none)");
+
 /** The cross that closes the sheet or the short card. */
 export const CLOSE_SHEET = { name: fr.pins.close, exact: true };
 

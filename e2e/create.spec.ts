@@ -4,7 +4,7 @@ import { formatDay } from "../src/lib/format";
 import type { Page } from "@playwright/test";
 import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test, type TestSites } from "./fixtures";
-import { openSavedCard } from "./panel";
+import { openSavedCard, sheetDepth } from "./panel";
 import { pinIdByName, pseudonymOf } from "./pins-api";
 import {
   addButtonOf,
@@ -95,7 +95,7 @@ test("creates a pin with the depth read on the map", async ({
     await openSavedCard(page, name);
     const title = panel.getByRole("heading", { level: 3, name });
     await expect(title).toBeFocused();
-    await expect(panel.locator(".card-depth")).toHaveText(depth);
+    await expect(sheetDepth(page)).toHaveText(depth);
     const author = await pseudonymOf(request, diver.token);
     await expect(
       panel.getByText(fr.pins.modified(formatDay(new Date().toISOString(), "fr-CH"), author)),

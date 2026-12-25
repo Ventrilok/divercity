@@ -2,6 +2,7 @@ import { Marker } from "react-map-gl/maplibre";
 import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import type { PinIcon } from "../lib/pin-look";
+import type { PinSighting } from "../ui/pin-sighting";
 import { placePreview } from "./place-preview";
 import { PinPreview } from "./PinPreview";
 import { PinShape } from "./PinShape";
@@ -19,6 +20,7 @@ export type MapMarker = {
   /** The name of the pin's site; `null` until the sites are read. */
   place: string | null;
   note: string;
+  sighting: PinSighting;
   selected: boolean;
 };
 
@@ -61,7 +63,7 @@ export function MapMarkers({ markers, onSelect, namesShown, inert, ...card }: Ma
           className="pin-marker"
           inert={inert}
           aria-label={label}
-          // A screen reader hears the depth too, which the card shows.
+          // A screen reader hears the depth and the sightings too, which the card shows.
           aria-describedby={`pin-depth-${id}`}
           data-selected={selected}
           // A press on the marker asks for the menu of its pin rather than of the map under it.
@@ -71,6 +73,7 @@ export function MapMarkers({ markers, onSelect, namesShown, inert, ...card }: Ma
           {(selected || namesShown) && <span className="pin-marker-name">{name}</span>}
           <span id={`pin-depth-${id}`} className="visually-hidden">
             {preview.kind} · {preview.depth ?? text.pins.noDepth}
+            {preview.sighting.badge && ` · ${preview.sighting.badge.lines.join(" ")}`}
           </span>
         </button>
         {!inert && (

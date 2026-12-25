@@ -180,6 +180,36 @@
   font-weight: 600;
 }
 
+/* Always left of the depth: too long for the card, such as a German date, the words wrap instead. */
+.card-depth:has(> .card-depth-badge + .number) {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+/* A pin's sightings: green once seen, grey if never. */
+.card-depth-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  white-space: normal;
+}
+
+.card-depth-badge[data-seen="true"] {
+  color: var(--success);
+}
+
+.card-depth-badge > .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.card-depth-badge > .card-depth-aside {
+  color: inherit;
+  font-weight: 600;
+}
+
 /* In a low window, such as a phone held sideways, the icons stand beside the depth: the card and its marker both fit.
    The card on the map is wider there (`map/anchored-card.css`). */
 @media (max-height: 500px) {

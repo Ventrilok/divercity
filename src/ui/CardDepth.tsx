@@ -1,18 +1,34 @@
 import { text } from "../i18n/text";
+import { Icon } from "./Icon";
+
+/** A pin's sightings in two lines: last seen, or never. */
+export type DepthBadge = { seen: boolean; lines: readonly [string, string] };
 
 type Props = {
   /** Written out, or null when the pin has none. */
   depth: string | null;
   /** On the left, a line each, such as a site's « Profondeur max » and « 3 épingles ». */
   aside?: readonly string[];
+  /** On the left of a pin's depth; `null` while it is not known. */
+  badge?: DepthBadge | null;
   /** Said when there is no depth, such as a site's « Aucune profondeur ». */
   none?: string;
 };
 
 /** The depth box of a card: the depth on the right. */
-export function CardDepth({ depth, aside, none = text.pins.noDepth }: Props) {
+export function CardDepth({ depth, aside, badge, none = text.pins.noDepth }: Props) {
   return (
     <span className="card-depth">
+      {badge && (
+        <span className="card-depth-badge" data-seen={badge.seen}>
+          <Icon name={badge.seen ? "check" : "eye"} />
+          <span className="card-depth-aside">
+            {badge.lines.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </span>
+        </span>
+      )}
       {aside && (
         <span className="card-depth-aside">
           {aside.map((line) => (

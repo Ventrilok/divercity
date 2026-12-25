@@ -4,7 +4,7 @@ import { formatDay } from "../src/lib/format";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openPinSheet, sheetOf } from "./panel";
+import { openPinSheet, sheetDepth, sheetOf } from "./panel";
 import { pseudonymOf } from "./pins-api";
 import {
   distanceM,
@@ -275,7 +275,7 @@ test("moves a pin and reads its depth again", async ({ browser, testPins }, test
     const sheet = page.locator(".pin-sheet");
     await expect(sheet.getByRole("heading", { level: 3, name })).toBeFocused();
     expect(distanceM(await sheetPosition(page), spot)).toBeLessThanOrEqual(10);
-    await expect(sheet.locator(".card-depth")).toHaveText(depth);
+    await expect(sheetDepth(page)).toHaveText(depth);
   } finally {
     await diver.close();
     await preparer.close();
@@ -305,7 +305,7 @@ test("leaves a pin where it was when its move is given up", async ({
     await page.getByRole("button", { name: fr.editor.cancel, exact: true }).click();
     await expect(page.locator(".pin-sheet").getByRole("heading", { level: 3, name })).toBeFocused();
     expect(distanceM(await sheetPosition(page), startOf(spot))).toBeLessThanOrEqual(2);
-    await expect(page.locator(".pin-sheet .card-depth")).toHaveText("13 m");
+    await expect(sheetDepth(page)).toHaveText("13 m");
   } finally {
     await diver.close();
     await preparer.close();

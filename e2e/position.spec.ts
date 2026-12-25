@@ -5,7 +5,7 @@ import { formatPosition } from "../src/lib/position-format";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { formatLv95 } from "./lv95";
-import { openPinSheet, openSavedCard, sheetOf, chooseType } from "./panel";
+import { openPinSheet, openSavedCard, sheetDepth, sheetOf, chooseType } from "./panel";
 import { pinIdByName } from "./pins-api";
 import {
   addressCentre,
@@ -68,8 +68,8 @@ test("brings a typed LV95 position under the pin and saves the pin there", async
     await openSavedCard(page, name);
     const saved = readWgs84AsLv95((await sheet.locator(".pin-fact-position").textContent()) ?? "");
     expect(distanceM(saved, target)).toBeLessThanOrEqual(2);
-    await expect(sheet.locator(".card-depth")).toHaveText(/^\d+ m$/);
-    await expect(sheet.locator(".card-depth")).not.toHaveText(oldDepth);
+    await expect(sheetDepth(page)).toHaveText(/^\d+ m$/);
+    await expect(sheetDepth(page)).not.toHaveText(oldDepth);
   } finally {
     await pinIdByName(request, diver.token, name).then(
       (id) => testPins.track(diver.token, id),

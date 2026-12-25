@@ -8,6 +8,7 @@ import { dePinsPage } from "./de-pins-page";
 import { dePosition } from "./de-position";
 import { deScreens } from "./de-screens";
 import { deShell } from "./de-shell";
+import { deSightings } from "./de-sightings";
 import { deSites } from "./de-sites";
 import type { fr } from "./fr";
 import type { Texts } from "./texts";
@@ -48,6 +49,7 @@ export const de: Texts<typeof fr> = {
   ...dePosition,
   ...deScreens,
   ...deShell,
+  ...deSightings,
   ...deSites,
   pins: {
     title: "Pins",

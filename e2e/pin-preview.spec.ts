@@ -53,7 +53,9 @@ test("shows a pin's card under the pointer or the keyboard, whose icons act with
     await page.goto(viewLink(viewAt(at, PREVIEW_ZOOM)));
     const marker = markerOf(page, name);
     const preview = previewOf(page, name);
-    await expect(marker).toHaveAccessibleDescription(DETAILS);
+    await expect(marker).toHaveAccessibleDescription(
+      new RegExp(`^${DETAILS} · ${fr.sightings.never} ${fr.sightings.since("")}`),
+    );
 
     // The keyboard shows the card, and reaches its two icons.
     await marker.focus();

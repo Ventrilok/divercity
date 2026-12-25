@@ -23,12 +23,16 @@ export function formatBearingDeg(bearingDeg: number): string {
   return `${Math.round(bearingDeg) % 360}°`;
 }
 
-/** The day of an instant in Zurich, written in full in the locale given, such as "fr-CH". */
-export function formatDay(instant: string, locale: string): string {
+/** The day of an instant in Zurich, in the locale given, such as "fr-CH"; its month in full unless short is asked. */
+export function formatDay(
+  instant: string,
+  locale: string,
+  month: "long" | "short" = "long",
+): string {
   return new Date(instant).toLocaleDateString(locale, {
     timeZone: "Europe/Zurich",
     day: "numeric",
-    month: "long",
+    month,
     year: "numeric",
   });
 }

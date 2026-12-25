@@ -4,7 +4,7 @@ import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { expectClearOfMapCorners } from "./layout";
-import { chooseType, openSavedCard, sheetOf } from "./panel";
+import { chooseType, openSavedCard, sheetDepth } from "./panel";
 import { pinIdByName } from "./pins-api";
 import {
   addButtonOf,
@@ -257,7 +257,7 @@ test("waits for the depth before it saves", async ({
 
     await tiles.release();
     await openSavedCard(page, name);
-    await expect(sheetOf(page).locator(".card-depth")).toHaveText(/^\d+ m$/);
+    await expect(sheetDepth(page)).toHaveText(/^\d+ m$/);
     expect(written).toBe(1);
   } finally {
     await pinIdByName(request, diver.token, name).then(
