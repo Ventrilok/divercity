@@ -179,7 +179,7 @@ two files.
 
 ## Supabase
 
-Six tables. A lake's map is shared by all divers; there is no notion of project.
+Seven tables. A lake's map is shared by all divers; there is no notion of project.
 
 | Table | Main columns | Role |
 | --- | --- | --- |
@@ -188,6 +188,7 @@ Six tables. A lake's map is shared by all divers; there is no notion of project.
 | `site_revisions` | `id`, `site_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per site creation, edit or deletion |
 | `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `depth_source`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | A pin of the shared map |
 | `pin_revisions` | `id`, `pin_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per creation, edit or deletion |
+| `pin_sightings` | `pin_id`, `diver_id`, `seen_at` | One row per diver and pin they confirmed having seen, with the latest date |
 | `profiles` | `id`, `display_name`, `locale`, `account_deleted` | Public nickname and language of each registered user; stays, renamed « divers-N », when the account is deleted |
 
 Model details:
@@ -209,6 +210,9 @@ Model details:
 - A deletion fills `deleted_at` instead of erasing the row.
 - A trigger writes the pin's full state (`snapshot`, as JSON) to `pin_revisions` on every change.
   It must exist from the first pin.
+- A sighting is not an edit: it changes neither the pin's last edit nor its history. `pin_sighting_counts()` gives, for
+  each live pin, the number of divers, the latest date and the day the count starts. The sightings of a deleted pin are
+  kept and count again if it is restored.
 - No history screen in the MVP. The administrator restores a version with an SQL query.
 
 Access rights (RLS), enabled on all tables:
@@ -222,6 +226,10 @@ Access rights (RLS), enabled on all tables:
   the administrator. A deleted account no longer writes anything, even with a token that is still valid.
 - `pin_revisions` and `site_revisions`: read for signed-in users, written by the trigger
   only.
+- `pin_sightings`: a diver reads and withdraws only their own rows, and nobody writes one directly.
+  `confirm_sighting(pin)` saves the sighting of the session's diver, dated by the database, on a live pin placed by
+  somebody else. Everyone, visitors included, reads the counts through `pin_sighting_counts()`, never who saw which
+  pin. A deleted account no longer confirms or withdraws anything.
 - `profiles`: nickname readable by everyone, editable by its owner as long as their account exists. The email
   address is never exposed.
 
@@ -239,11 +247,13 @@ Authentication:
 - Write limit: 60 pin edits, and 60 site edits, per account in 10 minutes. It is checked on every
   request: a request that would push past 60 is refused as a whole, with none of its
   changes kept.
+- Sighting limit: 30 pins confirmed per account in 24 hours, separate from the edit limit. Confirming again a pin already
+  among the 30 is accepted.
 - The diver chooses their nickname at sign-up and can change it in « Mon compte ». It is unique, regardless of
   capitals or letter variants (full-width « Ｍarin » equals « Marin »); names
   starting with « divers- » are reserved for deleted accounts.
 - « Supprimer mon compte » erases the address, the password and the sessions. The profile stays, renamed « divers-N »
-  (one number per deleted account): pins and history keep their author without designating anyone any more, and
+  (one number per deleted account): pins, history and sightings keep their author without designating anyone any more, and
   no history row is added. A database function deletes the account of the session that calls it,
   and only that one: no `service_role` key in the site.
 - The administrator has no role in the application: they act from the Supabase dashboard (SQL queries
