@@ -172,7 +172,7 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
   const [state, setState] = useState(INITIAL_PANEL);
   const [measureFrom, askMeasure] = useState<Wgs84 | null>(null);
   const [types, setTypes] = useState<ReadonlySet<PinType>>(() => new Set(PIN_TYPES));
-  const sightingOf = useSightings(load);
+  const sightingOf = useSightings(userId, { load, reload }, setState);
   const actions = panelActions(setState);
   const waitingPinId = useLinkedPin(requestedPinId, load, setState);
   const pins = load.status === "loaded" ? load.pins : NO_PINS;

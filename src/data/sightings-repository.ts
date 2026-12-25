@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { writeResult, type WriteResult } from "./write-result";
 
 /** What everyone may know of a pin's sightings. */
 export type Sighting = {
@@ -22,4 +23,21 @@ export async function listSightings(): Promise<ReadonlyMap<string, Sighting> | n
       { divers, lastSeenAt: last_seen_at, since },
     ]),
   );
+}
+
+/** When the diver of the session saw each pin, by its id: the database gives back only their own rows. */
+export async function listMySightings(): Promise<ReadonlyMap<string, string> | null> {
+  const { data, error } = await supabase.from("pin_sightings").select("pin_id, seen_at");
+  if (error) return null;
+  return new Map(data.map(({ pin_id, seen_at }) => [pin_id, seen_at]));
+}
+
+/** « Je l'ai vue »: the database dates it and signs it with the diver of the session. */
+export async function confirmSighting(pinId: string): Promise<WriteResult> {
+  try {
+    const { error, status } = await supabase.rpc("confirm_sighting", { pin: pinId });
+    return writeResult({ error, status, rows: [{ id: pinId }] });
+  } catch {
+    return { status: "failed" };
+  }
 }

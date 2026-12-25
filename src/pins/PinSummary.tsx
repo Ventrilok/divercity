@@ -8,8 +8,8 @@ import type { PinSheetProps } from "./PinSheet";
 import { ShareStatus } from "./ShareStatus";
 
 /**
- * The chosen pin's card: its type, name, site, depth, sightings, the start of its description, and two
- * icons: measure and link. Editing waits in the whole sheet.
+ * The chosen pin's card: its type, name, site, depth, sightings, the start of its description, and its icons:
+ * measure and link, with « Je l'ai vue » between them for a diver. Editing waits in the whole sheet.
  */
 export function PinSummary(props: PinSheetProps & { onOpen: () => void }) {
   const { pin, siteName, shareStatus, onOpen, onClose } = props;

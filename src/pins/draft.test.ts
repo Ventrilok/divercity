@@ -93,6 +93,7 @@ describe("draftFromPin", () => {
     note: "Bouée",
     updatedAt: "2026-12-05T06:37:41.209274+00:00",
     authorName: null,
+    createdBy: null,
   };
 
   it("copies the pin, its depth to the tenth", () => {

@@ -16,6 +16,8 @@ export type Pin = {
   /** Exactly as the API returned it: writes filter on this text. */
   updatedAt: string;
   authorName: string | null;
+  /** The diver who placed it; `null` for a pin without author. */
+  createdBy: string | null;
 };
 
 /** What a diver fills in: the fields written when a pin is created. */
@@ -29,7 +31,7 @@ export type PinFields = {
 };
 
 export const PIN_SELECT =
-  "id, site_id, name, type, geom, depth_m, note, updated_at, author:profiles!pins_updated_by_fkey(display_name)";
+  "id, site_id, name, type, geom, depth_m, note, updated_at, created_by, author:profiles!pins_updated_by_fkey(display_name)";
 
 /** The shape PIN_SELECT returns. */
 export type PinRow = {
@@ -41,6 +43,7 @@ export type PinRow = {
   depth_m: number | null;
   note: string;
   updated_at: string;
+  created_by: string | null;
   author: { display_name: string } | null;
 };
 
@@ -57,6 +60,7 @@ export function pinFromRow(row: PinRow): Pin | null {
     note: row.note,
     updatedAt: row.updated_at,
     authorName: row.author?.display_name ?? null,
+    createdBy: row.created_by,
   };
 }
 

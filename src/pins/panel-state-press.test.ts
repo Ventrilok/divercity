@@ -21,6 +21,7 @@ const pin: Pin = {
   note: "",
   updatedAt: "2026-12-05T06:37:41.209274+00:00",
   authorName: null,
+  createdBy: null,
 };
 const place = { point: { lat: 46.95, lon: 6.87 }, depthM: 12.3 };
 const newForm = {

@@ -21,6 +21,7 @@ const pin: Pin = {
   note: "",
   updatedAt: "2026-12-05T06:37:41.209274+00:00",
   authorName: null,
+  createdBy: null,
 };
 
 const onSheet = selectPin(INITIAL_PANEL, pin);

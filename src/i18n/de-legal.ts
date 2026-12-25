@@ -1,7 +1,7 @@
 import type { Section } from "./fr-about";
 import type { frLegal } from "./fr-legal";
 
-const PRIVACY_UPDATED = "Aktualisiert am 19.\u00a0Dezember 2026.";
+const PRIVACY_UPDATED = "Aktualisiert am 25.\u00a0Dezember 2026.";
 const TERMS_UPDATED = "Aktualisiert am 11.\u00a0Dezember 2026.";
 const CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/deed.de";
 const EDOEB = "https://www.edoeb.admin.ch/de";
@@ -46,6 +46,10 @@ const privacy: readonly Section[] = [
       [
         { strong: "Pins" },
         ": Jede Version wird mit ihrem Autor und ihrem Datum aufbewahrt. Aktive Pins sind für alle sichtbar, ihr Verlauf und die gelöschten Pins für registrierte Taucher.",
+      ],
+      [
+        { strong: "Gesehene Pins" },
+        ": Wenn Sie «Gesehen» antippen, speichert DiverCity den Pin, Ihr Konto und das Datum; öffentlich sind nur die Anzahl der Taucher und das letzte Datum, und der Eintrag bleibt unter Ihrem Namen «divers-» bestehen, wenn Sie Ihr Konto löschen.",
       ],
     ],
   },

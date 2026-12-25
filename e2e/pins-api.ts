@@ -82,6 +82,19 @@ export async function updatePinAs(
   if (!response.ok()) throw new Error(`Pin update failed: ${response.status()}`);
 }
 
+// Confirms having seen a pin, as « Je l'ai vue » does.
+export async function confirmSightingAs(
+  request: APIRequestContext,
+  token: string,
+  pin: string,
+): Promise<void> {
+  const response = await request.post(`${supabaseEnv().url}/rest/v1/rpc/confirm_sighting`, {
+    headers: headers(token),
+    data: { pin },
+  });
+  if (!response.ok()) throw new Error(`Sighting failed: ${response.status()}`);
+}
+
 // Soft delete, filtered on deleted_at so a pin already deleted is left alone.
 export async function removePinAs(
   request: APIRequestContext,
