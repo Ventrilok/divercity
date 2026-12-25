@@ -154,6 +154,44 @@ test("says which way the pins are sorted, and sorts from the keyboard", async ({
   }
 });
 
+test("narrows the pins and the exports to a depth, with the other filters", async ({
+  browser,
+  page,
+  testPins,
+}, testInfo) => {
+  const stamp = `Limite ${sizeOf(testInfo)} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "b");
+  try {
+    await createThree(testPins, diver.token, stamp);
+    await page.goto("/map/pins");
+    const rows = rowsWith(page, stamp);
+    await expect(rows).toHaveCount(3);
+    const limit = page.getByLabel(fr.pinsPage.depth);
+    await limit.fill("20");
+    await expect(rows.locator("strong")).toHaveText([`B ${stamp}`]);
+
+    for (const name of [fr.export.csv, fr.export.geoJson]) {
+      const downloading = page.waitForEvent("download");
+      await page.getByRole("button", { name }).click();
+      const text = await readDownload(await downloading);
+      expect(text).toContain(`B ${stamp}`);
+      expect(text).not.toContain(`A ${stamp}`);
+      expect(text).not.toContain(`C ${stamp}`);
+    }
+
+    await page.getByRole("button", { name: new RegExp(`^${fr.filters.type}`) }).click();
+    const wrecks = page.getByRole("checkbox", { name: fr.pinTypes.wreck });
+    await wrecks.uncheck();
+    await expect(rows).toHaveCount(0);
+    await wrecks.check();
+    await page.keyboard.press("Escape");
+    await limit.fill("");
+    await expect(rows).toHaveCount(3);
+  } finally {
+    await diver.close();
+  }
+});
+
 test("opens a pin on the map from its line", async ({ browser, page, testPins }, testInfo) => {
   const name = `Voir ${sizeOf(testInfo)} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");

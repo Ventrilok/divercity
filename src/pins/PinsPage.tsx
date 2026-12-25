@@ -3,6 +3,8 @@ import type { Pin } from "../data/pin-row";
 import { text } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import { MyDeletions, type MyDeletionsProps } from "./MyDeletions";
+import { DepthFilter } from "./DepthFilter";
+import { depthLimit, upToDepth } from "./depth-filter";
 import { PinExport } from "./PinExport";
 import { PinSort, type PinSortProps } from "./PinSort";
 import { PlaceFilters } from "./PlaceFilters";
@@ -53,7 +55,7 @@ function PinsPageBody({ load, pins, sort, onRetry, seeOnMap }: BodyProps) {
   return <PinsTable pins={pins} sort={sort} seeOnMap={seeOnMap} />;
 }
 
-/** Every pin in a table, filtered by lake, site and type and sorted as the diver chooses. */
+/** Every pin in a table, filtered by type, lake, site and depth and sorted as the diver chooses. */
 export function PinsPage(props: Props) {
   const { load, visiblePins, filter, lakes, sites, heading, onAdd, myDeletions, ...rest } = props;
   const { linkedSiteId, ...body } = rest;
@@ -62,7 +64,9 @@ export function PinsPage(props: Props) {
     sorting,
     onPress: (order) => setSorting(pressedOrder(sorting, order)),
   };
-  const { shown, filters: place } = usePlaceFilter(visiblePins, lakes, sites, linkedSiteId);
+  const [maxDepth, setMaxDepth] = useState("");
+  const upTo = upToDepth(visiblePins, depthLimit(maxDepth));
+  const { shown, filters: place } = usePlaceFilter(upTo, lakes, sites, linkedSiteId);
   const all = load.status === "loaded" ? load.pins : [];
   const measured = all.filter((pin) => pin.depthSource === "measured").length;
   return (
@@ -89,6 +93,7 @@ export function PinsPage(props: Props) {
       <div className="pins-page-tools">
         <PinTypeFilter {...filter} />
         <PlaceFilters {...place} />
+        <DepthFilter typed={maxDepth} onChange={setMaxDepth} />
         <PinSort {...sort} />
       </div>
       <PinsPageBody load={load} pins={sortPins(shown, sorting)} sort={sort} {...body} />

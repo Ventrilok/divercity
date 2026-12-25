@@ -13,6 +13,8 @@ export const enPinsPage: typeof frPinsPage = {
     // The sites whose entry lies outside every lake, such as on a river.
     noLake: "Not on a lake",
     allSites: "All sites",
+    depth: "Depth:",
+    upTo: "up to",
     sort: "Sort:",
     reverse: "Reverse the order",
     orders: { updated: "Last updated", name: "Name", depth: "Depth" },
