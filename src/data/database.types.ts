@@ -63,6 +63,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"pin_sightings": {
+                  Row: {
+                    "diver_id": string,"pin_id": string,"seen_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "diver_id": string,"pin_id": string,"seen_at"?: string
+                  }
+                  Update: {
+                    "diver_id"?: string,"pin_id"?: string,"seen_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pin_sightings_diver_id_fkey"
+      columns: ["diver_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pin_sightings_pin_id_fkey"
+      columns: ["pin_id"]
+isOneToOne: false
+      referencedRelation: "pins"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"pins": {
                   Row: {
                     "created_at": string,"created_by": string | null,"deleted_at": string | null,"depth_m": number | null,"depth_source": Database["public"]['Enums']["depth_source"] | null,"geom": unknown,"id": string,"name": string,"note": string,"site_id": string,"type": Database["public"]['Enums']["pin_type"],"updated_at": string,"updated_by": string | null
@@ -173,7 +199,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "delete_my_account":
+            "confirm_sighting":
+{ Args: { "pin": string }; Returns: string
+                           },
+"delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "display_name_taken":
@@ -181,6 +210,11 @@ isOneToOne: false
                            },
 "is_clean_name":
 { Args: { "name": string }; Returns: boolean
+                           },
+"pin_sighting_counts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "divers": number,"last_seen_at": string,"pin_id": string,"since": string
+            }[]
                            }
           }
           Enums: {
