@@ -13,6 +13,7 @@ export const enSightings: typeof frSightings = {
     never: "Not seen",
     since: (day: string) => `since ${day}`,
     byYou: (day: string) => `Seen by you on ${day}`,
+    withdraw: "Remove",
     limited: "You have confirmed 30 pins in 24 hours, the maximum. Try again a little later.",
     signedOut: "Your session has expired. Sign in again, then try again.",
   },

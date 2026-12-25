@@ -13,6 +13,7 @@ export const deSightings: typeof frSightings = {
     never: "Nicht mehr gesehen",
     since: (day: string) => `seit ${day}`,
     byYou: (day: string) => `Von Ihnen gesehen am ${day}`,
+    withdraw: "Zurückziehen",
     limited:
       "Sie haben in 24 Stunden 30 Pins bestätigt, das ist das Maximum. Versuchen Sie es etwas später erneut.",
     signedOut:

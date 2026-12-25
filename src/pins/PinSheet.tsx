@@ -52,6 +52,12 @@ export function PinSheet(props: PinSheetProps) {
   useEffect(() => {
     focusTitle();
   }, [pin.id]);
+  const seenButton = useRef<HTMLButtonElement>(null);
+  const { mineAt } = props.sighting;
+  // « Retirer » goes with its row: the keyboard, which would fall back to the page, goes to « Je l'ai vue ».
+  useEffect(() => {
+    if (mineAt === null && document.activeElement === document.body) seenButton.current?.focus();
+  }, [mineAt]);
   const site = siteName && {
     name: siteName,
     pinCount: props.sitePinCount,
@@ -68,11 +74,11 @@ export function PinSheet(props: PinSheetProps) {
         titleRef={title}
         onClose={onClose}
       />
-      <PinActions {...props} />
+      <PinActions {...props} seenRef={seenButton} />
       <ShareStatus status={props.shareStatus} />
       <CardDepth depth={pin.depthM === null ? null : depthText(pin)} badge={props.sighting.badge} />
       {pin.note !== "" && <p className="pin-note">{pin.note}</p>}
-      <PinInfo pin={pin} site={site || null} seenAt={props.sighting.mineAt} />
+      <PinInfo pin={pin} site={site || null} sighting={props.sighting} />
       {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
       {props.actions && <PinRemove remove={props.actions.remove} />}
     </article>

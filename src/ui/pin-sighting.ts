@@ -10,6 +10,8 @@ export type PinSighting = {
   mineAt: string | null;
   /** « Je l'ai vue »; `null` for a visitor, for the pin's author, and while the session is unknown. */
   onSeen: (() => void) | null;
+  /** « Retirer », offered beside `mineAt`. */
+  onWithdraw: () => void;
 };
 
 /** The round button « Je l'ai vue », dark once the diver confirmed, or `null` for who may not confirm. */

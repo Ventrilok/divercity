@@ -11,6 +11,7 @@ export const frSightings = {
     never: "Jamais revue",
     since: (day: string) => `depuis le ${day}`,
     byYou: (day: string) => `Vue par vous le ${day}`,
+    withdraw: "Retirer",
     limited:
       "Vous avez confirmé 30 épingles en 24 heures, c'est le maximum. Réessayez un peu plus tard.",
     signedOut: "Votre session a expiré. Reconnectez-vous, puis recommencez.",
