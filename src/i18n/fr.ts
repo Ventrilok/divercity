@@ -129,8 +129,6 @@ export const fr = {
     chooseType: "Choisir un type",
     typeMissing: "Choisissez un type.",
     depth: "Profondeur",
-    // Under « depth », in the form: the diver types none.
-    depthFromMap: "lue sur la carte",
     depthReading: "Lecture…",
     noDepthHere: "Aucune profondeur ici",
     note: "Note",

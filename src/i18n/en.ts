@@ -128,8 +128,6 @@ export const en: Texts<typeof fr> = {
     chooseType: "Choose a type",
     typeMissing: "Choose a type.",
     depth: "Depth",
-    // Under « depth », in the form: the diver types none.
-    depthFromMap: "read from the map",
     depthReading: "Reading…",
     noDepthHere: "No depth here",
     note: "Note",

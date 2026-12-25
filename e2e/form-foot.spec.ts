@@ -140,9 +140,6 @@ test("gives the map's depth to read, not to type", async ({ browser }, testInfo)
     await expect(formDepth(page)).toHaveText(/^\d+ m$/);
     const line = formOf(page).locator(".card-depth");
     await expect(line.getByText(fr.editor.depth, { exact: true })).toBeVisible();
-    const origin = line.getByText(fr.editor.depthFromMap, { exact: true });
-    await expect(origin).toHaveCSS("font-style", "italic");
-    await expect(origin).toHaveCSS("font-weight", "400");
     await expect(line.locator("input")).toHaveCount(0);
     await expect(formOf(page).getByRole("radio")).toHaveCount(0);
     // Told to a screen reader once the depth no longer changes.

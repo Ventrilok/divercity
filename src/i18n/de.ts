@@ -131,8 +131,6 @@ export const de: Texts<typeof fr> = {
     chooseType: "Typ wählen",
     typeMissing: "Wählen Sie einen Typ.",
     depth: "Tiefe",
-    // Under « depth », in the form: the diver types none.
-    depthFromMap: "von der Karte abgelesen",
     depthReading: "Wird abgelesen…",
     noDepthHere: "Hier keine Tiefe",
     note: "Notiz",
