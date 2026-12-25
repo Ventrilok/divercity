@@ -124,7 +124,7 @@ test("edits a pin from its card, by keyboard or mouse, and never replaces an ope
   const stamp = `${sizeOf(testInfo)} ${Date.now()}`;
   const name = `Carte ${stamp}`;
   const other = `Voisine ${stamp}`;
-  const { page, token, close } = await openAsDiver(browser, testInfo, "d");
+  const { page, token, close } = await openAsDiver(browser, testInfo, "f");
   const { e, n } = EDIT_AT;
   const siteId = await testSites.create(token, { name: `Site ${stamp}`, at: { e, n: n - 600 } });
   await testPins.create(token, { name, type: "wreck", at: EDIT_AT, siteId });
@@ -141,6 +141,8 @@ test("edits a pin from its card, by keyboard or mouse, and never replaces an ope
     await markerOf(page, name).focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
+    // The card's icons take the focus only once it shows.
+    await expect(previewOf(page, name)).toBeVisible();
     for (const icon of [fr.mapMenu.measureFrom, fr.pins.edit, fr.share.button]) {
       await page.keyboard.press("Tab");
       const button = previewOf(page, name).getByRole("button", { name: icon, exact: true });
