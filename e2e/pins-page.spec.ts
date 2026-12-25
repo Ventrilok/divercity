@@ -87,7 +87,7 @@ test("sorts the pins by last change, name or depth, both ways", async ({
 }, testInfo) => {
   const size = sizeOf(testInfo);
   const stamp = `Tri ${size} ${Date.now()}`;
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "f");
   try {
     await createThree(testPins, diver.token, stamp);
     await page.goto("/map/pins");
@@ -116,7 +116,7 @@ test("says which way the pins are sorted, and sorts from the keyboard", async ({
   testPins,
 }, testInfo) => {
   const size = sizeOf(testInfo);
-  const diver = await openAsDiver(browser, testInfo, "b");
+  const diver = await openAsDiver(browser, testInfo, "f");
   try {
     await testPins.create(diver.token, {
       name: `Sens ${size} ${Date.now()}`,

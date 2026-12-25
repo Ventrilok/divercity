@@ -4,7 +4,7 @@ import { removeStaleTestPins } from "./pins-api";
 import { removeStaleTestSites } from "./sites-api";
 import { signUp } from "./session";
 
-for (const role of ["a", "b", "c", "d", "e"] satisfies Role[]) {
+for (const role of ["a", "b", "c", "d", "e", "f"] satisfies Role[]) {
   setup(`signs in diver ${role}`, async ({ browser }, testInfo) => {
     const size = sizeOf(testInfo);
     const file = diverStateFile(size, role);
