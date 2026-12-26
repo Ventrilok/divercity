@@ -18,11 +18,14 @@ import {
 } from "./panel-state";
 import type { PinEditorProps } from "./PinEditor";
 import { askSave, depthGivenUp } from "./save-state";
+import { useDraftDepth, type DepthSource } from "./useDraftDepth";
 import { useLeaveWarning } from "./useLeaveWarning";
 import { useSaveOnceRead } from "./useSaveOnceRead";
 
 /** Every live site, and how to read them again once the pin's site turns out deleted. */
 export type FormSites = { sites: readonly Site[]; reload: () => Promise<Site[] | null> };
+/** What the form reads besides the pins. */
+export type FormSources = { sites: FormSites; depths: DepthSource };
 /** How to read the pins again, and to show a pin just written before they are. */
 export type FormPins = { reload: () => Promise<Pin[] | null>; put: (pin: Pin) => void };
 
@@ -47,7 +50,7 @@ export function usePinForm(
   state: PanelState,
   pins: FormPins,
   setState: SetPanel,
-  sites: FormSites,
+  { sites, depths }: FormSources,
 ): PinEditorProps | null {
   const [saving, setSaving] = useState(false);
   const editor = state.view.kind === "editor" ? state.view.editor : null;
@@ -58,6 +61,7 @@ export function usePinForm(
     () => void save(),
     () => setState(depthGivenUp),
   );
+  const onRetryDepth = useDraftDepth(editor, depths, setState);
   if (!editor) return null;
 
   async function save() {
@@ -93,6 +97,7 @@ export function usePinForm(
     saving,
     position: positionOf(state, editor.base, setState, sites),
     onChange: (draft) => setState((current) => editDraft(current, draft)),
+    onRetryDepth,
     onSave: () => setState(askSave),
     onCancel: () => setState(cancelEditor),
   };

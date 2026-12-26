@@ -119,6 +119,8 @@ export const en: Texts<typeof fr> = {
     depth: "Depth",
     depthReading: "Reading…",
     noDepthHere: "No depth here",
+    // The read failed or took too long: the map may have a depth there.
+    depthUnread: "Depth not read",
     note: "Note",
     site: "Site",
     chooseSite: "Choose a site",

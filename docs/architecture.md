@@ -203,9 +203,11 @@ Model details:
   character rules.
 - An online pin belongs to an online site: a site that has online pins cannot be deleted.
 - `depth_m` is the map's depth at the pin's point, to the tenth, or null where the map has none. The browser reads it
-  from the depth tiles when the pin is placed or moved, and sends it: the database cannot check it. Screens and
-  exports round it to the whole metre. A save waits for the read, 10 seconds at most; after that, or after a failed
-  read, the pin has no depth.
+  from the depth tiles when the pin is placed or moved, or when « Modifier » opens a pin that has none, and sends it:
+  the database cannot check it. Screens and exports round it to the whole metre. The read waits for the list of lakes,
+  and starts again by itself once the list arrives. A save waits for the read, 10 seconds at most; after that, or after
+  a failed read, the form says so, apart from a point where the map has no depth, offers to read again, and saves the
+  pin without a depth.
 - A deletion fills `deleted_at` instead of erasing the row.
 - A trigger writes the pin's full state (`snapshot`, as JSON) to `pin_revisions` on every change.
   It must exist from the first pin.

@@ -1,11 +1,11 @@
 import { draftFromPin, type PinDraft } from "./draft";
 import type { Editor } from "./panel-state";
 
-const TEXT_FIELDS: readonly (keyof Omit<PinDraft, "point">)[] = [
+// The depth is never typed: it follows the point, or is read on opening for a pin that has none.
+const TEXT_FIELDS: readonly (keyof Omit<PinDraft, "point" | "depthM">)[] = [
   "site",
   "name",
   "type",
-  "depthM",
   "note",
 ];
 

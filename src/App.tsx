@@ -21,6 +21,7 @@ import { PlainScreen } from "./screens/PlainScreen";
 import { PrivacyScreen } from "./screens/PrivacyScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
 import { TermsScreen } from "./screens/TermsScreen";
+import { useDepthSource } from "./screens/useDepthSource";
 import { useSearch } from "./screens/useSearch";
 import { SearchField } from "./search/SearchField";
 import { AppHeader } from "./shell/AppHeader";
@@ -133,9 +134,9 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
   const screen = useScreen();
   const { link, siteChoice } = useArrival(screen);
   const sites = useSites();
-  const board = usePinsPanel(link.pinId, sites);
   const lakes = useLakes();
-  const search = useSearch(board.load, sites.sites, lakes);
+  const board = usePinsPanel(link.pinId, { sites, depths: useDepthSource(lakes) });
+  const search = useSearch(board.load, sites.sites, lakes.lakes);
   const [view, setView] = useState<LinkedView | null>(null);
   const pinCount = board.load.status === "loaded" ? board.load.pins.length : null;
   const { account, profile, diver } = useDiver();
@@ -158,7 +159,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
           map={
             <MapScreen
               board={board}
-              lakes={lakes}
+              lakes={lakes.lakes}
               sites={sites}
               {...siteChoice}
               signedIn={diver.signedIn}
@@ -169,7 +170,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
               {...search.request}
             />
           }
-          pins={<PinsScreen board={board} lakes={lakes} sites={sites.sites} />}
+          pins={<PinsScreen board={board} lakes={lakes.lakes} sites={sites.sites} />}
           profile={profile}
           linkExpired={expiredShown}
           pinCount={pinCount}

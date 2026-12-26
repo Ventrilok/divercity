@@ -119,6 +119,8 @@ export const fr = {
     depth: "Profondeur",
     depthReading: "Lecture…",
     noDepthHere: "Aucune profondeur ici",
+    // The read failed or took too long: the map may have a depth there.
+    depthUnread: "Profondeur non lue",
     note: "Note",
     site: "Site",
     chooseSite: "Choisir un site",

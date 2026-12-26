@@ -1,5 +1,5 @@
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Map as MapLibreMap, type MapMouseEvent, type MapRef } from "react-map-gl/maplibre";
 import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
@@ -8,7 +8,6 @@ import type { LinkedView, MapCamera, MapLayer } from "../lib/map-link";
 import "./map.css";
 import "./tools.css";
 import "./setup";
-import { registerLakes } from "./lake-depth";
 import { pressTolerance } from "./press-tolerance";
 import { AnchoredCard, type MapCard } from "./AnchoredCard";
 import { GroupMarkers } from "./GroupMarkers";
@@ -103,7 +102,6 @@ export function MapView(props: MapViewProps) {
   const { layer, setLayer, mapProps } = useReportedView(props);
   const startZoom = mapProps.initialViewState.zoom;
   const { singles, namesShown, ...pins } = usePinGroups(mapRef, markers, startZoom);
-  useEffect(() => registerLakes(props.lakes, window.location.origin), [props.lakes]);
   const wired = useMapWiring(mapRef, props, layer, ready);
   const { measure, reading, readAt, pointMenu, markerActions, onClick } = wired;
   const { menu } = pointMenu;

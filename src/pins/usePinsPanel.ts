@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { Pin } from "../data/pin-row";
 import type { Wgs84 } from "../lib/coords";
 import type { ShareStatus } from "../lib/share-or-copy";
-import type { Place } from "./draft";
 import { markersOf, siteNameOf, withDetails, type BoardMarker } from "./board-markers";
 import { panelActions } from "./panel-actions";
 import {
@@ -21,7 +20,7 @@ import { linkedPinId } from "./linked-pin";
 import { actOnPin, pinById } from "./menu-state";
 import { useLinkedPin } from "./useLinkedPin";
 import { usePinDeletion } from "./usePinDeletion";
-import { usePinForm, type FormSites } from "./usePinForm";
+import { usePinForm, type FormSites, type FormSources } from "./usePinForm";
 import { useShare, type PinShare } from "./useShare";
 import { usePins, type PinsLoad } from "./usePins";
 import { useSessionUser } from "./useSessionUser";
@@ -54,7 +53,7 @@ export type PinsBoard = {
   /** The form's point follows the map, under the mark at its centre. */
   placing: boolean;
   /** `null` unless a signed-in diver can place a pin: the point under the mark, each time the map moves. */
-  place: ((place: Place) => void) | null;
+  place: ((point: Wgs84) => void) | null;
   /** `null` unless a signed-in diver can place a pin: « Ajouter une épingle » in a point's menu opens a form there. */
   placeStart: ((point: Wgs84) => void) | null;
   /** « Modifier » in a pin's menu; `null` for a visitor. A pin gone meanwhile is left alone. */
@@ -167,18 +166,18 @@ function sharePinOf(
   };
 }
 
-export function usePinsPanel(requestedPinId: string | null, sites: FormSites): PinsBoard {
+export function usePinsPanel(askedPinId: string | null, { sites, depths }: FormSources): PinsBoard {
   const userId = useSessionUser();
   const { load, deleted, reload, put } = usePins(userId);
   const [state, setState] = useState(INITIAL_PANEL);
   const [measureFrom, askMeasure] = useState<Wgs84 | null>(null);
   const sightingOf = useSightings(userId, { load, reload }, setState);
   const actions = panelActions(setState);
-  const waitingPinId = useLinkedPin(requestedPinId, load, setState);
+  const waitingPinId = useLinkedPin(askedPinId, load, setState);
   const pins = load.status === "loaded" ? load.pins : NO_PINS;
   const { shown, filter } = useTypeFilter(pins);
   const sheetPin = shownPin(state, pins);
-  const form = usePinForm(state, { reload, put }, setState, sites);
+  const form = usePinForm(state, { reload, put }, setState, { sites, depths });
   const share = useShare(sheetPin);
   const { remove, restoring, onRestore } = usePinDeletion(sheetPin, state, reload, setState);
   const markers = markersOf(shown, sheetPin, form?.editor ?? null, state.placing);
@@ -194,7 +193,7 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
     focused: () => actions.focused(state.focus),
     selectMarker: (id, choosing) => actOnPin(pins, id, (pin) => actions.select(pin, choosing)),
     placing: state.placing !== null,
-    place: userId ? (place) => actions.place(place, sites.sites) : null,
+    place: userId ? (point) => actions.place(point, sites.sites) : null,
     placeStart: userId ? actions.startPlacingAt : null,
     ...pinMenuOf(userId, pins, actions),
     sharePin: sharePinOf(pins, form !== null, actions, share.share),

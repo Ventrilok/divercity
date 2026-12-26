@@ -12,6 +12,7 @@ import {
   type Editor,
   type PanelState,
 } from "./panel-state";
+import { depthRead } from "./save-state";
 
 const pin: Pin = {
   id: "wreck",
@@ -38,6 +39,12 @@ describe("an existing pin's form", () => {
 
   it("is untouched as it opens", () => {
     expect(formEdited(editorOf(form))).toBe(false);
+  });
+
+  it("is untouched once the map gives a depth to a pin that had none", () => {
+    const opened = openEditor(INITIAL_PANEL, { ...pin, depthM: null });
+    const { point } = editorOf(opened).draft;
+    expect(formEdited(editorOf(depthRead(opened, point, 101)))).toBe(false);
   });
 
   it("is edited once its name changes", () => {
