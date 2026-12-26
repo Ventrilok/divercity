@@ -97,9 +97,10 @@ test("creates a pin with the depth read on the map", async ({
     await expect(title).toBeFocused();
     await expect(sheetDepth(page)).toHaveText(depth);
     const author = await pseudonymOf(request, diver.token);
-    await expect(
-      panel.getByText(fr.pins.modified(formatDay(new Date().toISOString(), "fr-CH"), author)),
-    ).toBeVisible();
+    const modified = fr.pins.modified(formatDay(new Date().toISOString(), "fr-CH"));
+    await expect(panel.locator(".pin-modified")).toHaveText(
+      `${modified} ${fr.pinsPage.by(author)}`,
+    );
     await expect(
       page.locator(".map-area").getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` }),
     ).toBeVisible();

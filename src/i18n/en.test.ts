@@ -2,16 +2,6 @@ import { describe, expect, it } from "vitest";
 import { en } from "./en";
 import { fr } from "./fr";
 
-describe("en.pins.modified", () => {
-  it("names the author when there is one", () => {
-    expect(en.pins.modified("5 December 2026", "Marin")).toBe("Edited on 5 December 2026 by Marin");
-  });
-
-  it("leaves the author out when unknown", () => {
-    expect(en.pins.modified("5 December 2026", null)).toBe("Edited on 5 December 2026");
-  });
-});
-
 describe("en.editor.changed", () => {
   it("names the changed fields in parentheses", () => {
     expect(en.editor.changed("name, note")).toContain("editing it (name, note). Your input");

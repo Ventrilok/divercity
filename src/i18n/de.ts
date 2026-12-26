@@ -69,12 +69,12 @@ export const de: Texts<typeof fr> = {
     remove: "Löschen",
     signInToEdit: "Melden Sie sich an, um Pins hinzuzufügen oder zu bearbeiten.",
     finishEditing: "Speichern Sie zuerst die laufende Eingabe oder brechen Sie sie ab.",
-    modified: (day: string, author: string | null) =>
-      author ? `Geändert am ${day} von ${author}` : `Geändert am ${day}`,
+    modified: (day: string) => `Geändert am ${day}`,
   },
   links: { missing: "Dieser Pin existiert nicht oder wurde gelöscht." },
   // Under a sheet's icons on a touch screen, with « measure.start »: short, as five stand side by side.
   sheetWords: { edit: "Ändern", move: "Bewegen", link: "Link", remove: "Löschen" },
+  sheetTitles: { note: "Quelle und Beschreibung", location: "Lage" },
   share: {
     button: "Link kopieren",
     copied: "Link kopiert.",

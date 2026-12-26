@@ -1,0 +1,143 @@
+/* A sheet on a grey ground, its lines grouped in white rounded cards. */
+.pins-panel:has(.sheet-cards) {
+  background: var(--bg);
+}
+
+.sheet-cards .pin-sheet-head {
+  align-items: flex-start;
+}
+
+.sheet-cards .pin-sheet-title h3 {
+  margin-top: 8px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.sheet-cards .sheet-actions {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* White on the ground, unless the button has a colour of its own. */
+.sheet-cards
+  > :is(.pin-sheet-head, .sheet-actions)
+  .icon-button:not([data-tone])
+  .icon-button-disc {
+  background: var(--surface);
+}
+
+.sheet-section h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sheet-card {
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.sheet-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sheet-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.sheet-tile-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.sheet-tile-label > .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.sheet-tile-depth {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.sheet-tile-unit {
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.sheet-tile-none {
+  font-size: 14px;
+  letter-spacing: normal;
+}
+
+.sheet-tile-seen {
+  font-weight: 600;
+}
+
+/* The colours of the badge on the small cards: green once seen, orange after a year either way. */
+.sheet-tile-seen[data-seen="true"] {
+  color: var(--success);
+}
+
+.sheet-tile-seen[data-old="true"] {
+  color: var(--warning-text);
+}
+
+.sheet-tile-detail {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* On a line of their own here, « par 4 plongeurs » and « par Marin » start with a capital. */
+.sheet-tile-detail::first-letter,
+.sheet-foot-author::first-letter {
+  text-transform: uppercase;
+}
+
+.sheet-cards .sheet-mine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.sheet-mine > .icon {
+  flex: none;
+}
+
+.sheet-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sheet-foot .pin-modified {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.sheet-foot-author {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+/* The question takes the whole width, under the last change. */
+.sheet-foot > .pin-confirm {
+  flex: 1 0 100%;
+}

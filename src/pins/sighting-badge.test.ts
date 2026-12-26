@@ -16,6 +16,7 @@ describe("badgeOf", () => {
       seen: true,
       old: false,
       lines: ["Vue le 2 nov. 2026", "par 4 plongeurs"],
+      value: "2 nov. 2026",
     });
     expect(badgeOf({ ...seen, divers: 1 }, today).lines[1]).toBe("par 1 plongeur");
   });
@@ -25,6 +26,7 @@ describe("badgeOf", () => {
       seen: false,
       old: false,
       lines: ["Jamais revue", "depuis le 11 déc. 2026"],
+      value: "Jamais revue",
     });
   });
 

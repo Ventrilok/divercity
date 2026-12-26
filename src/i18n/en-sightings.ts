@@ -5,6 +5,8 @@ export const enSightings: typeof frSightings = {
     confirm: "I've seen it",
     // Under the icon: short, as five stand side by side.
     word: "Seen",
+    // Above the day alone, on the whole sheet.
+    last: "Last seen",
     // The badge, on two lines beside the depth.
     seen: (day: string) => `Seen ${day}`,
     byDivers: (count: number) => `by ${count} diver${count === 1 ? "" : "s"}`,

@@ -15,7 +15,7 @@ const pin = (id: string): Pin => ({
   authorName: null,
   createdBy: null,
 });
-const badge = (seen: boolean) => ({ seen, old: false, lines: ["", ""] as const });
+const badge = (seen: boolean) => ({ seen, old: false, lines: ["", ""] as const, value: "" });
 const at = "2026-12-20T10:00:00+00:00";
 const onToggle = () => {};
 const SIGHTINGS: Record<string, PinSighting> = {

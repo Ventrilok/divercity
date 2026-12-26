@@ -52,9 +52,23 @@ export const pinOnlyOf = (page: Page) =>
 /** The name that has the keyboard: the title of a whole sheet, or the button a short card's name is. */
 export const focusedName = (page: Page) => page.locator("h3:focus, h3 > button:focus");
 
-/** The depth in the whole sheet, without the sightings beside it. */
-export const sheetDepth = (page: Page) =>
-  sheetOf(page).locator(".card-depth > :is(.number, .card-depth-none)");
+/** The depth in a pin's whole sheet, without the sightings beside it. */
+export const sheetDepth = (page: Page) => sheetOf(page).locator(".sheet-tile-depth");
+
+/** Nothing of the sheet runs out of the panel, nor out of its tile, in either theme. */
+export async function expectNothingCutOff(page: Page): Promise<void> {
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((chosen) => {
+      document.documentElement.dataset.theme = chosen;
+    }, theme);
+    const wide = await page
+      .locator(".pins-content, .sheet-tile, .sheet-foot")
+      .evaluateAll((boxes) =>
+        boxes.filter((box) => box.scrollWidth > box.clientWidth).map((box) => box.className),
+      );
+    expect(wide, theme).toEqual([]);
+  }
+}
 
 /** The cross that closes the sheet or the short card. */
 export const CLOSE_SHEET = { name: fr.pins.close, exact: true };

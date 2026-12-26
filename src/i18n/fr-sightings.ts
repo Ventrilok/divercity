@@ -3,6 +3,8 @@ export const frSightings = {
     confirm: "Je l'ai vue",
     // Under the icon: short, as five stand side by side.
     word: "Vue",
+    // Above the day alone, on the whole sheet.
+    last: "Dernière vue",
     // The badge, on two lines beside the depth.
     seen: (day: string) => `Vue le ${day}`,
     byDivers: (count: number) => `par ${count} plongeur${count > 1 ? "s" : ""}`,

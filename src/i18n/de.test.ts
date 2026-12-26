@@ -39,10 +39,9 @@ describe("de", () => {
   });
 
   it("names the author of a change when there is one", () => {
-    expect(de.pins.modified("5. Dezember 2026", "Marin")).toBe(
+    expect(de.sites.modified("5. Dezember 2026", "Marin")).toBe(
       "Geändert am 5. Dezember 2026 von Marin",
     );
-    expect(de.pins.modified("5. Dezember 2026", null)).toBe("Geändert am 5. Dezember 2026");
     expect(de.sites.modified("5. Dezember 2026", null)).toBe("Geändert am 5. Dezember 2026");
   });
 

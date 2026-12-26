@@ -19,6 +19,11 @@ const today = (month: "long" | "short") => formatDay(new Date().toISOString(), "
 const seenBy = (divers: number) => [words.seen(today("short")), words.byDivers(divers)];
 const neverSeen = () => [words.never, words.since(today("short"))];
 
+// The whole sheet's « Dernière vue » says the day alone.
+const SEEN_TILE = ".sheet-tile-seen";
+const tileIn = (page: Page) => sheetOf(page).locator(`${SEEN_TILE}, .sheet-tile-detail`);
+const tileSeenBy = (divers: number) => [today("short"), words.byDivers(divers)];
+
 const badgeIn = (card: Locator) => card.locator(".card-depth-badge");
 const linesIn = (card: Locator) => badgeIn(card).locator(".card-depth-aside > span");
 const cardOf = (page: Page) => page.locator(".pin-summary");
@@ -49,26 +54,26 @@ test("counts the divers who saw a pin and dates the last, without saying who", a
 
     await openPinSheet(diver.page, name);
     const sheet = sheetOf(diver.page);
-    await expect(linesIn(sheet)).toHaveText(neverSeen());
-    await expect(badgeIn(sheet)).toHaveAttribute("data-seen", "false");
+    await expect(tileIn(diver.page)).toHaveText(neverSeen());
+    await expect(sheet.locator(SEEN_TILE)).toHaveCSS("color", "rgb(17, 17, 17)");
     await expect(sheetDepth(diver.page)).toHaveText("13 m");
     const { edit, move } = fr.pins;
     expect(await namesIn(sheet)).toEqual([measureFrom, fr.share.button, words.confirm, edit, move]);
-    const modified = await sheet.locator(".pin-modified").innerText();
+    const modified = (await sheet.locator(".pin-modified").textContent()) ?? "";
 
     await sheet.getByRole("button", CONFIRM).click();
-    await expect(linesIn(sheet)).toHaveText(seenBy(1));
-    await expect(badgeIn(sheet)).toHaveAttribute("data-seen", "true");
+    await expect(tileIn(diver.page)).toHaveText(tileSeenBy(1));
+    await expect(sheet.locator(SEEN_TILE)).toHaveCSS("color", "rgb(46, 125, 79)");
     await expect(mineIn(sheet)).toBeVisible();
     await expect(sheet.getByRole("button", SEEN)).toHaveAttribute("data-tone", "dark");
     // A sighting is no edit.
     await expect(sheet.locator(".pin-modified")).toHaveText(modified);
 
-    // A visitor and the pin's author read the badge, and have no button.
+    // A visitor and the pin's author read the counts, and have no button.
     await confirmSightingAs(request, other.token, id);
     for (const reader of [page, author.page]) {
       await openPinSheet(reader, name);
-      await expect(linesIn(sheetOf(reader))).toHaveText(seenBy(2));
+      await expect(tileIn(reader)).toHaveText(tileSeenBy(2));
       await expect(mineIn(sheetOf(reader))).toHaveCount(0);
     }
     await expect(sheetOf(author.page).getByRole("button", { name: edit })).toBeVisible();
@@ -168,7 +173,7 @@ test("says why a sighting is refused, each reason in its own words", async ({
       await page.route(saving, (route) => route.fulfill({ status, json: { code, message: "" } }));
       await confirm.click();
       await expect(refusal(sentence)).toBeVisible();
-      await expect(linesIn(sheetOf(page))).toHaveText(neverSeen());
+      await expect(tileIn(page)).toHaveText(neverSeen());
       await page.unroute(saving);
     }
 
@@ -181,7 +186,7 @@ test("says why a sighting is refused, each reason in its own words", async ({
   }
 });
 
-test("shows no badge while the counts cannot be read, never « Jamais revue »", async ({
+test("says « — » while the counts cannot be read, never « Jamais revue », and turns orange after a year", async ({
   browser,
   page,
   testPins,
@@ -201,8 +206,16 @@ test("shows no badge while the counts cannot be read, never « Jamais revue »",
   await refused;
   await showWholeSheet(page, name);
   await expect(sheetDepth(page)).toHaveText("13 m");
-  await expect(badgeIn(sheetOf(page))).toHaveCount(0);
+  await expect(tileIn(page)).toHaveText(["—"]);
   await expect(page.getByText(words.never)).toHaveCount(0);
+
+  const at = "2024-11-02T10:00:00+00:00";
+  const old = { pin_id: id, divers: 4, last_seen_at: at, since: at };
+  await page.unroute(counting);
+  await page.route(counting, (route) => route.fulfill({ json: [old] }));
+  await openPinSheet(page, name);
+  await expect(tileIn(page)).toHaveText([formatDay(at, "fr-CH", "short"), words.byDivers(4)]);
+  await expect(sheetOf(page).locator(SEEN_TILE)).toHaveCSS("color", "rgb(176, 79, 0)");
 });
 
 test("tells, sorts and filters the pins list by sightings", async ({
@@ -281,16 +294,16 @@ test("starts again from zero once the depth changes, not the type, for the diver
     await updatePinAs(request, author.token, id, { type: "structure" });
     await openPinSheet(page, name);
     const sheet = sheetOf(page);
-    await expect(linesIn(sheet)).toHaveText(seenBy(1));
+    await expect(tileIn(page)).toHaveText(tileSeenBy(1));
     await expect(mineIn(sheet)).toBeVisible();
 
     await updatePinAs(request, author.token, id, { depth_m: 14 });
     await openPinSheet(page, name);
-    await expect(linesIn(sheet)).toHaveText(neverSeen());
+    await expect(tileIn(page)).toHaveText(neverSeen());
     await expect(mineIn(sheet)).toHaveCount(0);
 
     await sheet.getByRole("button", CONFIRM).click();
-    await expect(linesIn(sheet)).toHaveText(seenBy(1));
+    await expect(tileIn(page)).toHaveText(tileSeenBy(1));
     await expect(mineIn(sheet)).toBeVisible();
   } finally {
     await diver.close();

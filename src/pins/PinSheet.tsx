@@ -4,17 +4,20 @@ import { text } from "../i18n/text";
 import type { ShareStatus as Status } from "../lib/share-or-copy";
 import { PinActions } from "./PinActions";
 import { PinBadge } from "./PinBadge";
-import { PinInfo } from "./PinInfo";
-import { PinRemove } from "./PinRemove";
+import { PinFoot } from "./PinFoot";
+import { PinSiteRow } from "./PinSiteRow";
+import { SeenTile } from "./SeenTile";
 import { ShareStatus } from "./ShareStatus";
-import { CardDepth } from "../ui/CardDepth";
-import { depthText } from "../ui/depth-text";
+import { DepthTile } from "../ui/DepthTile";
+import { NoteSection } from "../ui/NoteSection";
 import type { PinSighting } from "../ui/pin-sighting";
-import { SheetHead } from "../ui/SheetHead";
+import { PositionRow } from "../ui/PositionRow";
 import type { RemoveControl } from "../ui/SheetActions";
+import { SheetHead } from "../ui/SheetHead";
+import { SheetSection } from "../ui/SheetSection";
 import "../ui/sheet.css";
 import "../ui/sheet-info.css";
-import "../ui/summary.css";
+import "../ui/sheet-cards.css";
 
 /** What a signed-in diver does from a pin's sheet. */
 export type PinSheetActions = { onEdit: () => void; onMove: () => void; remove: RemoveControl };
@@ -52,29 +55,41 @@ export function PinSheet(props: PinSheetProps) {
   useEffect(() => {
     focusTitle();
   }, [pin.id]);
-  const site = siteName && {
-    name: siteName,
-    pinCount: props.sitePinCount,
-    onOpen: props.onSite ?? null,
-  };
 
   return (
-    <article className="pin-sheet">
+    <article className="pin-sheet sheet-cards">
       <SheetHead
-        badge={<PinBadge type={pin.type} />}
-        kind={text.pinTypes[pin.type]}
+        kind={
+          <>
+            <PinBadge type={pin.type} />
+            {text.pinTypes[pin.type]}
+          </>
+        }
         name={pin.name}
-        place={siteName}
         titleRef={title}
         onClose={onClose}
       />
       <PinActions {...props} />
       <ShareStatus status={props.shareStatus} />
-      <CardDepth depth={pin.depthM === null ? null : depthText(pin)} badge={props.sighting.badge} />
-      {pin.note !== "" && <p className="pin-note">{pin.note}</p>}
-      <PinInfo pin={pin} site={site || null} seenAt={props.sighting.mineAt} />
+      <NoteSection title={text.sheetTitles.note} text={pin.note} />
+      <div className="sheet-tiles">
+        <DepthTile label={text.pins.depthLabel} depthM={pin.depthM} none={text.pins.noDepth} />
+        <SeenTile badge={props.sighting.badge} />
+      </div>
+      <SheetSection title={text.sheetTitles.location}>
+        <ul className="sheet-info">
+          {siteName && (
+            <PinSiteRow
+              name={siteName}
+              pinCount={props.sitePinCount}
+              onOpen={props.onSite ?? null}
+            />
+          )}
+          <PositionRow point={pin.point} />
+        </ul>
+      </SheetSection>
+      <PinFoot pin={pin} seenAt={props.sighting.mineAt} remove={props.actions?.remove ?? null} />
       {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
-      {props.actions && <PinRemove remove={props.actions.remove} />}
     </article>
   );
 }
