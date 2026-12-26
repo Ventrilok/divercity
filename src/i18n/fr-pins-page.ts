@@ -9,6 +9,9 @@ export const frPinsPage = {
     // The sites whose entry lies outside every lake, such as on a river.
     noLake: "Hors lac",
     allSites: "Tous les sites",
+    depth: "Profondeur\u00a0:",
+    upTo: (depthM: number) => `jusqu'à ${depthM}\u00a0m`,
+    anyDepth: "toutes",
     sort: "Trier\u00a0:",
     reverse: "Inverser l'ordre",
     orders: { updated: "Dernière mise à jour", name: "Nom", depth: "Profondeur" },
