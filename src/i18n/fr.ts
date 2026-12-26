@@ -3,6 +3,7 @@ import { frAbout } from "./fr-about";
 import { frAuth } from "./fr-auth";
 import { frContact } from "./fr-contact";
 import { frLegal } from "./fr-legal";
+import { frMeasure } from "./fr-measure";
 import { frPinsPage } from "./fr-pins-page";
 import { frPosition } from "./fr-position";
 import { frScreens } from "./fr-screens";
@@ -100,22 +101,7 @@ export const fr = {
     // The title handed to the system share sheet with the link of a place.
     shareTitle: "DiverCity",
   },
-  measure: {
-    start: "Mesurer",
-    label: "Mesure",
-    from: "Touchez le point de départ.",
-    to: "Touchez le point d'arrivée.",
-    again: "Touchez la carte pour recommencer.",
-    finish: "Effacer la mesure",
-    flat: (distance: string) => `${distance} à plat`,
-    bearing: (out: string, back: string) => `Cap magnétique ${out}, retour ${back}`,
-    tooClose: "Points trop proches pour un cap.",
-    alongBottom: (distance: string) => `${distance} le long du fond`,
-    alongBottomReading: "Lecture des profondeurs…",
-    alongBottomUnknown:
-      "Longueur le long du fond inconnue\u00a0: une partie du trajet est hors des données.",
-    depths: (from: string, to: string) => `De ${from} à ${to} de profondeur`,
-  },
+  measure: frMeasure,
   editor: {
     newTitle: "Nouvelle épingle",
     editTitle: "Modifier l'épingle",

@@ -21,23 +21,19 @@
   margin: 0;
 }
 
-.depth-readout,
-.map-bar {
-  border: 0;
-  border-radius: 22px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
-
 /* A small dark label centred at the foot of the map, 64 px clear of both edges: the depth, then where it is. */
 .depth-readout {
   left: 64px;
   width: fit-content;
   margin-inline: auto;
   padding: 8px 18px;
+  border: 0;
+  border-radius: 22px;
   background: var(--label);
   color: var(--on-label);
   font-size: 13px;
   text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   pointer-events: none;
 }
 
@@ -53,64 +49,6 @@
 /* Above an open sheet or form, the map has no room for it. */
 .app-body[data-panel="below"]:has(.pins-panel) .depth-readout {
   display: none;
-}
-
-/* The measure's card holds the readout and the measure, which lose their own card. */
-.map-bar > .map-card {
-  position: static;
-  max-width: none;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.map-bar {
-  padding: 8px 8px 8px 18px;
-}
-
-/* Below 1024 px the measure takes the readout's place. */
-.map-bar > .depth-readout {
-  display: none;
-}
-
-/* From 1024 px the readout, then the measure, form a bar along the bottom of the map. */
-@media (min-width: 1024px) {
-  .map-bar {
-    right: 8px;
-    max-width: none;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 18px;
-  }
-
-  /* Beside the measure, the readout is on the bar's surface, on one line. */
-  .map-bar > .depth-readout {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 12px;
-    margin: 0;
-    padding-right: 18px;
-    border-right: 1px solid var(--border);
-    color: inherit;
-    text-align: start;
-  }
-
-  .map-bar .depth-readout-value {
-    font-size: 17px;
-  }
-
-  .map-bar .depth-readout-position {
-    color: var(--text-muted);
-  }
-
-  /* The measure goes under the readout when the two do not fit side by side. */
-  .map-bar > .measure-bar {
-    flex: 1 1 480px;
-  }
 }
 
 .tap-marker {
