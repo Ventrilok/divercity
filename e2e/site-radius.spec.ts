@@ -4,7 +4,7 @@ import { wgs84ToLv95, type Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { formatLv95 } from "./lv95";
-import { sheetOf, showWholeSheet, chooseType } from "./panel";
+import { sheetDepth, showWholeSheet, chooseType } from "./panel";
 import { pinIdByName } from "./pins-api";
 import { addressCentre, distanceM, formDepth, startPlacement } from "./placement";
 import { tapInView, viewAt, viewLink } from "./pointer";
@@ -118,7 +118,7 @@ test("puts a pin on a site off every lake, with no depth", async ({
     await fillPin(page, name);
     await page.getByRole("button", { name: fr.editor.save }).click();
     await showWholeSheet(page, name);
-    await expect(sheetOf(page).locator(".card-depth")).toHaveText(fr.pins.noDepth);
+    await expect(sheetDepth(page)).toHaveText(fr.pins.noDepth);
   } finally {
     await pinIdByName(request, diver.token, name).then(
       (id) => testPins.track(diver.token, id),

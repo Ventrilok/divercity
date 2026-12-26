@@ -71,6 +71,8 @@ describe("de", () => {
     expect(de.pinsPage.summary("Boudry plage", 1)).toBe("Boudry plage · 1 Pin");
     expect(de.pinsPage.summary("Boudry plage", 4)).toBe("Boudry plage · 4 Pins");
     expect(de.authPage.pictureText("Boudry plage", 1)).toMatch(/^Boudry plage · 1 Pin · Tiefen/);
+    expect(de.sightings.byDivers(1)).toBe("von 1 Taucher");
+    expect(de.sightings.byDivers(4)).toBe("von 4 Tauchern");
   });
 
   it("translates the remaining sentences built from values", () => {

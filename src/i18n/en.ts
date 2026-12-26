@@ -8,6 +8,7 @@ import { enPinsPage } from "./en-pins-page";
 import { enPosition } from "./en-position";
 import { enScreens } from "./en-screens";
 import { enShell } from "./en-shell";
+import { enSightings } from "./en-sightings";
 import { enSites } from "./en-sites";
 import type { fr } from "./fr";
 import type { Texts } from "./texts";
@@ -48,6 +49,7 @@ export const en: Texts<typeof fr> = {
   ...enPosition,
   ...enScreens,
   ...enShell,
+  ...enSightings,
   ...enSites,
   pins: {
     title: "Pins",

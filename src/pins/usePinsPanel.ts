@@ -3,13 +3,12 @@ import type { Pin, PinType } from "../data/pin-row";
 import type { Wgs84 } from "../lib/coords";
 import type { ShareStatus } from "../lib/share-or-copy";
 import type { Place } from "./draft";
-import { pinMarkers, type MarkerSpec } from "./markers";
+import { markersOf, siteNameOf, withDetails, type BoardMarker } from "./board-markers";
 import { panelActions } from "./panel-actions";
 import {
   INITIAL_PANEL,
   shownPin,
   type Choosing,
-  type Editor,
   type FocusRequest,
   type Notice,
   type PanelState,
@@ -27,7 +26,8 @@ import { usePinForm, type FormSites } from "./usePinForm";
 import { useShare, type PinShare } from "./useShare";
 import { usePins, type PinsLoad } from "./usePins";
 import { useSessionUser } from "./useSessionUser";
-import { visiblePins, withChosen } from "./visible-pins";
+import { useSightings } from "./useSightings";
+import { visiblePins } from "./visible-pins";
 
 /** A new pin's form, from « + Ajouter » on the map. */
 export type PinAddProps = {
@@ -46,8 +46,7 @@ export type PinsBoard = {
   selectPin: (pin: Pin, choosing?: Choosing) => void;
   /** How the last share of the chosen pin went, wherever its sheet shows. */
   shareStatus: ShareStatus;
-  /** With the name of the pin's site, `null` until the sites are read. */
-  markers: (MarkerSpec & { place: string | null })[];
+  markers: BoardMarker[];
   focus: FocusRequest | null;
   /** The map has moved to this `focus`, or to a site's before it: a request made since then stays. */
   focused: () => void;
@@ -91,32 +90,13 @@ export type PinsBoard = {
 
 const NO_PINS: readonly Pin[] = [];
 
-function markersOf(
-  shown: readonly Pin[],
-  chosen: Pin | null,
-  editor: Editor | null,
-  placing: PanelState["placing"],
-): MarkerSpec[] {
-  const draft = editor && {
-    pinId: editor.pinId,
-    point: editor.draft.point,
-    type: editor.draft.type,
-  };
-  return pinMarkers(withChosen(shown, chosen), chosen?.id ?? null, draft, placing);
-}
-
-const siteNameOf = ({ sites }: FormSites, siteId: string) =>
-  sites.find(({ id }) => id === siteId)?.name ?? null;
-
-const withSiteNames = (markers: MarkerSpec[], sites: FormSites) =>
-  markers.map((marker) => ({ ...marker, place: siteNameOf(sites, marker.siteId) }));
-
 type SheetControls = {
   sites: FormSites;
   remove: PinSheetActions["remove"];
   share: PinShare;
   askMeasure: (point: Wgs84) => void;
   pins: readonly Pin[];
+  sightingOf: ReturnType<typeof useSightings>;
 };
 
 /** The chosen pin's sheet: a visitor, `null`, is invited to sign in; while the session is unknown, neither. */
@@ -124,7 +104,7 @@ function sheetOf(
   pin: Pin | null,
   userId: string | null | undefined,
   actions: ReturnType<typeof panelActions>,
-  { sites, remove, share, askMeasure, pins }: SheetControls,
+  { sites, remove, share, askMeasure, pins, sightingOf }: SheetControls,
 ): PinSheetProps | null {
   if (!pin) return null;
   const edit = { onEdit: () => actions.edit(pin), onMove: () => actions.move(pin), remove };
@@ -134,6 +114,7 @@ function sheetOf(
     sitePinCount: pins.filter((other) => other.siteId === pin.siteId).length,
     onClose: actions.back,
     actions: userId ? edit : null,
+    sighting: sightingOf(pin),
     invite: userId === null,
     // The sheet closes so it hides neither the measure nor the pins around it.
     onMeasure: () => {
@@ -191,6 +172,7 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
   const [state, setState] = useState(INITIAL_PANEL);
   const [measureFrom, askMeasure] = useState<Wgs84 | null>(null);
   const [types, setTypes] = useState<ReadonlySet<PinType>>(() => new Set(PIN_TYPES));
+  const sightingOf = useSightings(load);
   const actions = panelActions(setState);
   const waitingPinId = useLinkedPin(requestedPinId, load, setState);
   const pins = load.status === "loaded" ? load.pins : NO_PINS;
@@ -199,13 +181,15 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
   const form = usePinForm(state, { reload, put }, setState, sites);
   const share = useShare(sheetPin);
   const { remove, restoring, onRestore } = usePinDeletion(sheetPin, state, reload, setState);
+  const markers = markersOf(shown, sheetPin, form?.editor ?? null, state.placing);
+  const controls = { sites, remove, share, askMeasure, pins, sightingOf };
 
   return {
     load,
     visiblePins: shown,
     selectPin: actions.goTo,
     shareStatus: share.status,
-    markers: withSiteNames(markersOf(shown, sheetPin, form?.editor ?? null, state.placing), sites),
+    markers: withDetails(markers, sites, sightingOf),
     focus: state.focus,
     focused: () => actions.focused(state.focus),
     selectMarker: (id, choosing) => actOnPin(pins, id, (pin) => actions.select(pin, choosing)),
@@ -224,14 +208,11 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
     filter: { types, allPins: pins, onChange: setTypes },
     myDeletions: { pins: deleted, disabled: restoring, onRestore },
     notice: state.notice,
-    retry: () => {
-      void reload();
-      void sites.reload();
-    },
+    retry: () => void Promise.all([reload(), sites.reload()]),
     panel: {
       open: state.open,
       onToggle: actions.toggle,
-      sheet: sheetOf(sheetPin, userId, actions, { sites, remove, share, askMeasure, pins }),
+      sheet: sheetOf(sheetPin, userId, actions, controls),
       form,
     },
   };

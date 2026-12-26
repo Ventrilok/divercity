@@ -2,6 +2,7 @@ import { text } from "../i18n/text";
 import { PIN_ICON_COLOR, PIN_ICON_PATHS, type PinIcon } from "../lib/pin-look";
 import { CardDepth } from "../ui/CardDepth";
 import { IconButton } from "../ui/IconButton";
+import type { PinSighting } from "../ui/pin-sighting";
 import "../ui/sheet.css";
 import "../ui/summary.css";
 import "./pin-preview.css";
@@ -14,6 +15,7 @@ type Props = {
   place: string | null;
   depth: string | null;
   note: string;
+  sighting: PinSighting;
   onMeasure: () => void;
   /** `null` for a visitor. */
   onEdit: (() => void) | null;
@@ -21,12 +23,12 @@ type Props = {
 };
 
 /**
- * The pin's card, above it under the pointer or the keyboard: its type, name, site, depth, the start of its
- * description, and its icons: measure and link, with edit between them for a diver. A press elsewhere on the card
- * reaches the marker, which opens the whole sheet.
+ * The pin's card, above it under the pointer or the keyboard: its type, name, site, depth, sightings, the
+ * start of its description, and its icons: measure and link, with edit between them for a diver. A press elsewhere on the
+ * card reaches the marker, which opens the whole sheet.
  */
 export function PinPreview({ color, icon, name, kind, place, depth, ...rest }: Props) {
-  const { note, onMeasure, onEdit, onShare } = rest;
+  const { note, sighting, onMeasure, onEdit, onShare } = rest;
   return (
     <span className="pin-marker-preview">
       <span className="pin-sheet-head" aria-hidden="true">
@@ -42,7 +44,7 @@ export function PinPreview({ color, icon, name, kind, place, depth, ...rest }: P
         </span>
       </span>
       <span aria-hidden="true">
-        <CardDepth depth={depth} />
+        <CardDepth depth={depth} badge={sighting.badge} />
       </span>
       {note && (
         <span className="card-note" aria-hidden="true">

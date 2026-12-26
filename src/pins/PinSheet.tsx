@@ -9,6 +9,7 @@ import { PinRemove } from "./PinRemove";
 import { ShareStatus } from "./ShareStatus";
 import { CardDepth } from "../ui/CardDepth";
 import { depthText } from "../ui/depth-text";
+import type { PinSighting } from "../ui/pin-sighting";
 import { SheetHead } from "../ui/SheetHead";
 import type { RemoveControl } from "../ui/SheetActions";
 import "../ui/sheet.css";
@@ -30,6 +31,7 @@ export type PinSheetProps = {
   onClose: () => void;
   /** `null` for a visitor, who can neither edit, move nor delete, and while the session is unknown. */
   actions: PinSheetActions | null;
+  sighting: PinSighting;
   /** A visitor is invited to sign in; not while the session is unknown, so a diver never sees it flash by. */
   invite: boolean;
   /** « Mesurer depuis ici », for everyone: a measure starts at the pin, as from its menu. */
@@ -67,7 +69,7 @@ export function PinSheet(props: PinSheetProps) {
       />
       <PinActions {...props} />
       <ShareStatus status={props.shareStatus} />
-      <CardDepth depth={pin.depthM === null ? null : depthText(pin)} />
+      <CardDepth depth={pin.depthM === null ? null : depthText(pin)} badge={props.sighting.badge} />
       {pin.note !== "" && <p className="pin-note">{pin.note}</p>}
       <PinInfo pin={pin} site={site || null} />
       {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
