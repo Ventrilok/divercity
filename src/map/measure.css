@@ -1,32 +1,150 @@
+/* The dark card of a measure, centred at the foot of the map as the depth label: as wide as its text while the points
+   are chosen. The map stays draggable around it. */
 .measure-bar {
+  /* Centred, but beside the tools column where the map is just wide enough: a phone on its side is too low for both. */
+  left: clamp(8px, 100cqw - 704px, 64px);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
-}
-
-.measure-bar div {
-  flex: 1 1 100%;
-}
-
-@media (min-width: 1024px) {
-  .measure-bar div {
-    display: flex;
-    flex: 1 1 0;
-    flex-wrap: wrap;
-    gap: 4px 20px;
-  }
-}
-
-.measure-bar button {
-  pointer-events: auto;
-}
-
-.measure-finish {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  gap: 20px;
+  width: fit-content;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 10px 12px 10px 24px;
+  border: 0;
   border-radius: 22px;
+  background: var(--label);
+  color: var(--on-label);
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.measure-bar .icon-button-disc {
+  background: var(--label-soft);
+  color: var(--on-label);
+}
+
+.measure-bar .depth-readout-position {
+  font-size: 13px;
+}
+
+/* Measured: the two ends and the cross, then the figures under a rule. */
+.measure-bar[data-measured="true"] {
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  width: auto;
+  padding: 12px 12px 16px 20px;
+  text-align: start;
+}
+
+.measure-bar[data-measured="true"] .measure-head {
+  flex: 1;
+}
+
+.measure-ends,
+.measure-path {
+  display: flex;
+  align-items: center;
+}
+
+.measure-ends {
+  gap: 12px;
+}
+
+.measure-end {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.measure-end .number {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.measure-label {
+  color: var(--on-label-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* As the line on the map, with a disc at each end. */
+.measure-path {
+  flex: 1;
+  justify-content: space-between;
+  height: 2px;
+  background: var(--label-accent);
+}
+
+.measure-path::before,
+.measure-path::after {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--label-accent);
+  content: "";
+}
+
+.measure-figures {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  /* As far from the card's right edge as from its left one, unlike the cross. */
+  width: calc(100% - 12px);
+  padding-top: 10px;
+  border-top: 1px solid var(--label-line);
+}
+
+.measure-figure {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.measure-figure svg {
+  flex: none;
+  color: var(--on-label-muted);
+}
+
+.measure-figure .number {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.measure-figure[data-way="out"] :is(svg, .number) {
+  color: var(--label-accent);
+}
+
+.measure-figure[data-way="back"] :is(svg, .number) {
+  color: var(--label-return);
+}
+
+.measure-too-close {
+  grid-column: span 2;
+  align-self: center;
+}
+
+/* Over a narrow map: the whole width, each end on two lines, the distances then the headings side by side. */
+@container map (max-width: 639px) {
+  .measure-bar {
+    right: 8px;
+    left: 8px;
+  }
+
+  .measure-end {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .measure-figures {
+    grid-template-columns: repeat(2, auto);
+  }
 }
 
 .measure-point {

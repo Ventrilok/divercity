@@ -9,10 +9,11 @@ export interface Reading {
   fromTap: boolean;
 }
 
-const NO_READING = () => {};
+/** What the depth under the pointer is for: the map's label, or the choice of a measure's points; else it is hidden. */
+export type ReadingUse = "label" | "measure" | "none";
 
-/** The depth under the pointer. Paused while placing or measuring: the readout is hidden and starts again blank. */
-export function useDepthReading(paused: boolean) {
+/** The depth under the pointer. Each new use starts blank. */
+export function useDepthReading(use: ReadingUse) {
   const [reading, setReading] = useState<Reading | null>(null);
   const [readAt] = useState(() => {
     const latest = latestOnly<number | null>();
@@ -21,10 +22,10 @@ export function useDepthReading(paused: boolean) {
         if (depthM !== STALE) setReading({ point, depthM, fromTap });
       });
   });
-  const [wasPaused, setWasPaused] = useState(paused);
-  if (paused !== wasPaused) {
-    setWasPaused(paused);
+  const [lastUse, setLastUse] = useState(use);
+  if (use !== lastUse) {
+    setLastUse(use);
     setReading(null);
   }
-  return paused ? { reading: null, readAt: NO_READING } : { reading, readAt };
+  return { reading: use === "none" ? null : reading, readAt };
 }

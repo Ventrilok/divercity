@@ -86,7 +86,36 @@
   outline-offset: 2px;
 }
 
+.pins-order-reverse:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The table's headers sort where they show. */
+.pins-order {
+  display: none;
+  gap: 8px;
+}
+
+.pins-order-reverse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
 @media (max-width: 599px) {
+  .pins-order {
+    display: flex;
+  }
+
   .pins-page {
     padding: 20px 16px;
   }
