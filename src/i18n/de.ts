@@ -4,6 +4,7 @@ import { deAbout } from "./de-about";
 import { deAuth } from "./de-auth";
 import { deContact } from "./de-contact";
 import { deLegal } from "./de-legal";
+import { deMeasure } from "./de-measure";
 import { dePinsPage } from "./de-pins-page";
 import { dePosition } from "./de-position";
 import { deScreens } from "./de-screens";
@@ -104,22 +105,7 @@ export const de: Texts<typeof fr> = {
     // The title handed to the system share sheet with the link of a place.
     shareTitle: "DiverCity",
   },
-  measure: {
-    start: "Messen",
-    label: "Messung",
-    from: "Tippen Sie auf den Startpunkt.",
-    to: "Tippen Sie auf den Endpunkt.",
-    again: "Tippen Sie auf die Karte, um neu zu beginnen.",
-    finish: "Messung löschen",
-    flat: (distance: string) => `${distance} horizontal`,
-    bearing: (out: string, back: string) => `Magnetkurs ${out}, Rückkurs ${back}`,
-    tooClose: "Punkte zu nah für einen Kurs.",
-    alongBottom: (distance: string) => `${distance} entlang dem Grund`,
-    alongBottomReading: "Tiefen werden abgelesen…",
-    alongBottomUnknown:
-      "Länge entlang dem Grund unbekannt: Ein Teil der Strecke liegt ausserhalb der Daten.",
-    depths: (from: string, to: string) => `Von ${from} bis ${to} Tiefe`,
-  },
+  measure: deMeasure,
   editor: {
     newTitle: "Neuer Pin",
     editTitle: "Pin bearbeiten",
@@ -133,8 +119,6 @@ export const de: Texts<typeof fr> = {
     chooseType: "Typ wählen",
     typeMissing: "Wählen Sie einen Typ.",
     depth: "Tiefe",
-    // Under « depth », in the form: the diver types none.
-    depthFromMap: "von der Karte abgelesen",
     depthReading: "Wird abgelesen…",
     noDepthHere: "Hier keine Tiefe",
     note: "Notiz",

@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
@@ -31,6 +31,14 @@ const previewOf = (page: Page, name: string) =>
     .filter({ has: page.getByRole("button", { name: `${name}, ${fr.pinTypes.wreck}` }) })
     .locator(".pin-marker-preview");
 
+// A key first: the browser then shows the focus that a script moves. Tabbing back and forth instead could stop on the
+// icons of the neighbour's card, which shows in between.
+async function focusByKeyboard(page: Page, marker: Locator): Promise<void> {
+  await page.keyboard.press("Tab");
+  await marker.focus();
+  await expect(marker).toBeFocused();
+}
+
 test("shows a pin's card under the pointer or the keyboard, whose icons act without opening the pin", async ({
   browser,
   page,
@@ -58,10 +66,7 @@ test("shows a pin's card under the pointer or the keyboard, whose icons act with
     );
 
     // The keyboard shows the card, and reaches its two icons.
-    await marker.focus();
-    await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Tab");
-    await expect(marker).toBeFocused();
+    await focusByKeyboard(page, marker);
     await expect(preview).toBeVisible();
     for (const icon of [fr.mapMenu.measureFrom, fr.share.button]) {
       await page.keyboard.press("Tab");
@@ -124,11 +129,12 @@ test("edits a pin from its card, by keyboard or mouse, and never replaces an ope
   const stamp = `${sizeOf(testInfo)} ${Date.now()}`;
   const name = `Carte ${stamp}`;
   const other = `Voisine ${stamp}`;
-  const { page, token, close } = await openAsDiver(browser, testInfo, "d");
+  const { page, token, close } = await openAsDiver(browser, testInfo, "f");
   const { e, n } = EDIT_AT;
   const siteId = await testSites.create(token, { name: `Site ${stamp}`, at: { e, n: n - 600 } });
   await testPins.create(token, { name, type: "wreck", at: EDIT_AT, siteId });
-  await testPins.create(token, { name: other, type: "wreck", at: { e: e + 60, n }, siteId });
+  // To the south: the names run east, and the form's panel, once open, hides the east of the map.
+  await testPins.create(token, { name: other, type: "wreck", at: { e, n: n - 60 }, siteId });
   const field = page.getByLabel(fr.editor.name, { exact: true });
   const editOn = (pin: string) =>
     previewOf(page, pin).getByRole("button", { name: fr.pins.edit, exact: true });
@@ -138,9 +144,9 @@ test("edits a pin from its card, by keyboard or mouse, and never replaces an ope
   };
   try {
     await open();
-    await markerOf(page, name).focus();
-    await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Tab");
+    await focusByKeyboard(page, markerOf(page, name));
+    // The card's icons take the focus only once it shows.
+    await expect(previewOf(page, name)).toBeVisible();
     for (const icon of [fr.mapMenu.measureFrom, fr.pins.edit, fr.share.button]) {
       await page.keyboard.press("Tab");
       const button = previewOf(page, name).getByRole("button", { name: icon, exact: true });

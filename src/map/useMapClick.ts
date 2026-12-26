@@ -24,6 +24,7 @@ export function useMapClick({ placing, measure, readAt, onMapTap, panTo }: Actio
     // Measuring keeps the open sheet: the tap only adds a point.
     if (!measure.active) onMapTap();
     if (measure.active) measure.add(point);
-    else readAt(point, true);
+    // A measure marks its own points: its tap only gives the depth.
+    readAt(point, !measure.active);
   };
 }
