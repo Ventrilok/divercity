@@ -55,9 +55,9 @@ again and adds a `delete` row. This query is tested word for word by
 
 ## Undoing a reset of the sightings
 
-A pin that is moved, or whose type changes, starts its sightings again from zero. The earlier ones are kept. To make them
-count again, first put the pin back as it was, then find in the history the last row before the mistaken change and
-replace `123` with its `id`:
+A pin moved more than 3 m, or whose depth changes by more than 1 m, starts its sightings again from zero. The
+earlier ones are kept. To make them count again, first put the pin back as it was, then find in the history the last row
+before the mistaken change and replace `123` with its `id`:
 
 ```sql
 update public.pins as pin
