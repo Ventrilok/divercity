@@ -21,6 +21,8 @@ type Read = {
   mine: Awaited<ReturnType<typeof listMySightings>>;
 };
 
+export type SightingOf = (pin: Pick<Pin, "id" | "createdBy">) => PinSighting;
+
 const UNREAD: Read = { userId: null, counts: null, mine: null };
 
 /**
@@ -31,7 +33,7 @@ export function useSightings(
   userId: string | null | undefined,
   { load, reload }: Pick<ReturnType<typeof usePins>, "load" | "reload">,
   setState: Dispatch<SetStateAction<PanelState>>,
-): (pin: Pick<Pin, "id" | "createdBy">) => PinSighting {
+): SightingOf {
   const [{ counts, mine, ...read }, setRead] = useState(UNREAD);
   const [written, setWritten] = useState(0);
   const language = useLanguage();
@@ -68,11 +70,13 @@ export function useSightings(
     setState((current) => sightingRefused(current, status, pins));
   }
 
+  const ofDiver = read.userId === userId ? mine : null;
   return ({ id, createdBy }) => {
-    const mineAt = read.userId === userId ? (mine?.get(id) ?? null) : null;
+    const mineAt = ofDiver?.get(id) ?? null;
     const send = mineAt === null ? confirmSighting : withdrawSighting;
     return {
       badge: badges.get(id) ?? null,
+      lastSeenAt: counts?.get(id)?.lastSeenAt ?? null,
       mineAt,
       onToggle: userId && createdBy !== userId ? () => void write(id, send) : null,
     };

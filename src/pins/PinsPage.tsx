@@ -8,10 +8,13 @@ import { PinExport } from "./PinExport";
 import { PinSort, type PinSortProps } from "./PinSort";
 import { PlaceFilters } from "./PlaceFilters";
 import { type PlaceLake, type PlaceSite } from "./place-filter";
+import { SeenFilter } from "./SeenFilter";
 import { PinsTable } from "./PinsTable";
 import { PinTypeFilter, type PinTypeFilterProps } from "./PinTypeFilter";
 import { pressedOrder, sortPins, type PinSorting } from "./sort-pins";
 import type { PinsLoad } from "./usePins";
+import type { PinsBoard } from "./usePinsPanel";
+import type { SightingOf } from "./useSightings";
 import { useListFilters } from "./useListFilters";
 import "./pins-page.css";
 
@@ -19,6 +22,7 @@ type Props = {
   load: PinsLoad;
   visiblePins: readonly Pin[];
   filter: PinTypeFilterProps;
+  sightings: PinsBoard["sightings"];
   lakes: readonly PlaceLake[];
   sites: readonly PlaceSite[];
   /** The site the address names: the lists start on it and its lake. */
@@ -35,9 +39,10 @@ type Props = {
 type BodyProps = Pick<Props, "load" | "onRetry" | "seeOnMap"> & {
   pins: readonly Pin[];
   sort: PinSortProps;
+  sightingOf: SightingOf | null;
 };
 
-function PinsPageBody({ load, pins, sort, onRetry, seeOnMap }: BodyProps) {
+function PinsPageBody({ load, pins, sort, sightingOf, onRetry, seeOnMap }: BodyProps) {
   if (load.status === "loading") return <p>{text.pins.loading}</p>;
   if (load.status === "failed") {
     return (
@@ -51,45 +56,62 @@ function PinsPageBody({ load, pins, sort, onRetry, seeOnMap }: BodyProps) {
   }
   if (load.pins.length === 0) return <p>{text.pins.empty}</p>;
   if (pins.length === 0) return <p>{text.pins.noMatch}</p>;
-  return <PinsTable pins={pins} sort={sort} seeOnMap={seeOnMap} />;
+  return <PinsTable pins={pins} sort={sort} sightingOf={sightingOf} seeOnMap={seeOnMap} />;
 }
 
-/** Every pin in a table, filtered by type, lake, site and depth and sorted as the diver chooses. */
+function PinsPageHead({ load, heading, onAdd }: Pick<Props, "load" | "heading" | "onAdd">) {
+  return (
+    <div className="pins-page-head">
+      <div>
+        <h2 ref={heading} tabIndex={-1}>
+          {text.screens.titles.pins}
+        </h2>
+        {/* Counted once the pins are read: « 0 épingle » would be wrong while loading or after a failure. */}
+        {load.status === "loaded" && (
+          <p className="pins-page-summary">
+            {text.pinsPage.summary(text.map.title, load.pins.length)}
+          </p>
+        )}
+      </div>
+      {onAdd && (
+        <button type="button" className="button-primary pins-page-add" onClick={onAdd}>
+          <Icon name="plus" />
+          {text.pins.add}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Every pin in a table, filtered by type, lake, site, sightings and depth and sorted as the diver chooses. */
 export function PinsPage(props: Props) {
-  const { load, visiblePins, filter, heading, onAdd, myDeletions } = props;
+  const { load, visiblePins, filter, sightings, myDeletions } = props;
   const [sorting, setSorting] = useState<PinSorting>({ order: "updated", reversed: false });
+  const all = load.status === "loaded" ? load.pins : [];
+  // Not read, the sightings are left out rather than told as « Jamais revue ».
+  const sightingOf = all.some((pin) => sightings.of(pin).badge) ? sightings.of : null;
   const sort: PinSortProps = {
+    orders: sightingOf ? ["updated", "name", "depth", "seen"] : ["updated", "name", "depth"],
     sorting,
     onPress: (order) => setSorting(pressedOrder(sorting, order)),
   };
-  const all = load.status === "loaded" ? load.pins : [];
-  const { shown, typed, place, depth } = useListFilters(all, visiblePins, props);
+  const { shown, typed, place, seen, depth } = useListFilters(all, visiblePins, props);
   return (
     <main className="pins-page">
-      <div className="pins-page-head">
-        <div>
-          <h2 ref={heading} tabIndex={-1}>
-            {text.screens.titles.pins}
-          </h2>
-          {/* Counted once the pins are read: « 0 épingle » would be wrong while loading or after a failure. */}
-          {load.status === "loaded" && (
-            <p className="pins-page-summary">{text.pinsPage.summary(text.map.title, all.length)}</p>
-          )}
-        </div>
-        {onAdd && (
-          <button type="button" className="button-primary pins-page-add" onClick={onAdd}>
-            <Icon name="plus" />
-            {text.pins.add}
-          </button>
-        )}
-      </div>
+      <PinsPageHead {...props} />
       <div className="pins-page-tools">
         <PinTypeFilter {...filter} allPins={typed} />
         <PlaceFilters {...place} />
+        {sightingOf && <SeenFilter {...seen} />}
         <DepthFilter {...depth} />
         <PinSort {...sort} />
       </div>
-      <PinsPageBody {...props} pins={sortPins(shown, sorting)} sort={sort} />
+      <PinsPageBody
+        {...props}
+        pins={sortPins(shown, sorting, (pin) => sightings.of(pin).lastSeenAt)}
+        sort={sort}
+        sightingOf={sightingOf}
+      />
       {load.status === "loaded" && (
         <div className="pins-page-foot">
           <PinExport pins={shown} />

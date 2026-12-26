@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Pin, PinType } from "../data/pin-row";
+import type { Pin } from "../data/pin-row";
 import type { Wgs84 } from "../lib/coords";
 import type { ShareStatus } from "../lib/share-or-copy";
 import type { Place } from "./draft";
@@ -13,7 +13,6 @@ import {
   type Notice,
   type PanelState,
 } from "./panel-state";
-import { PIN_TYPES } from "./pin-types";
 import type { PinsPanelProps } from "./PinsPanel";
 import type { PinSheetActions, PinSheetProps } from "./PinSheet";
 import type { MyDeletionsProps } from "./MyDeletions";
@@ -26,8 +25,8 @@ import { usePinForm, type FormSites } from "./usePinForm";
 import { useShare, type PinShare } from "./useShare";
 import { usePins, type PinsLoad } from "./usePins";
 import { useSessionUser } from "./useSessionUser";
-import { useSightings } from "./useSightings";
-import { visiblePins } from "./visible-pins";
+import { useSightings, type SightingOf } from "./useSightings";
+import { useTypeFilter } from "./useTypeFilter";
 
 /** A new pin's form, from « + Ajouter » on the map. */
 export type PinAddProps = {
@@ -77,6 +76,8 @@ export type PinsBoard = {
   add: PinAddProps | null;
   /** The types shown on the map and on the pins page. */
   filter: PinTypeFilterProps;
+  /** What the pins page says of each pin's sightings. */
+  sightings: { of: SightingOf; signedIn: boolean };
   /** The pins page's export and, for a diver, the pins they deleted. */
   myDeletions: MyDeletionsProps;
   /** What the map tells the diver about the pins, at its foot. */
@@ -96,7 +97,7 @@ type SheetControls = {
   share: PinShare;
   askMeasure: (point: Wgs84) => void;
   pins: readonly Pin[];
-  sightingOf: ReturnType<typeof useSightings>;
+  sightingOf: SightingOf;
 };
 
 /** The chosen pin's sheet: a visitor, `null`, is invited to sign in; while the session is unknown, neither. */
@@ -171,12 +172,11 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
   const { load, deleted, reload, put } = usePins(userId);
   const [state, setState] = useState(INITIAL_PANEL);
   const [measureFrom, askMeasure] = useState<Wgs84 | null>(null);
-  const [types, setTypes] = useState<ReadonlySet<PinType>>(() => new Set(PIN_TYPES));
   const sightingOf = useSightings(userId, { load, reload }, setState);
   const actions = panelActions(setState);
   const waitingPinId = useLinkedPin(requestedPinId, load, setState);
   const pins = load.status === "loaded" ? load.pins : NO_PINS;
-  const shown = visiblePins(pins, types);
+  const { shown, filter } = useTypeFilter(pins);
   const sheetPin = shownPin(state, pins);
   const form = usePinForm(state, { reload, put }, setState, sites);
   const share = useShare(sheetPin);
@@ -205,7 +205,8 @@ export function usePinsPanel(requestedPinId: string | null, sites: FormSites): P
     deselect: actions.deselect,
     add: addOf(userId, state, form !== null, actions),
     linkedPinId: linkedPinId(waitingPinId, state),
-    filter: { types, allPins: pins, onChange: setTypes },
+    filter,
+    sightings: { of: sightingOf, signedIn: Boolean(userId) },
     myDeletions: { pins: deleted, disabled: restoring, onRestore },
     notice: state.notice,
     retry: () => void Promise.all([reload(), sites.reload()]),

@@ -213,7 +213,7 @@ Model details:
   each live pin, the number of divers, the latest date and the day the count starts. The sightings of a deleted pin are
   kept and count again if it is restored. The site reads the counts again with the pins and after each sighting made or
   withdrawn; when it cannot, the cards show no badge rather than « Jamais revue ». The badge turns orange once the date
-  it shows is more than a year old.
+  it shows is more than a year old. The pins page says the same in a column, sorted and filtered in the browser.
 - No history screen in the MVP. The administrator restores a version with an SQL query.
 
 Access rights (RLS), enabled on all tables:
