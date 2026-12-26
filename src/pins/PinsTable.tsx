@@ -4,24 +4,27 @@ import { dateLocale, text } from "../i18n/text";
 import { formatDay } from "../lib/format";
 import { depthText } from "../ui/depth-text";
 import { PinBadge } from "./PinBadge";
+import type { PinSortProps } from "./PinSort";
+import { SortHeader } from "./SortHeader";
 import "./pins-table.css";
 
 type Props = {
   pins: readonly Pin[];
+  sort: PinSortProps;
   /** The way from a line to the pin on the map: the screen makes it, as it knows the addresses. */
   seeOnMap: (pin: Pin) => ReactNode;
 };
 
 /** The site's pins a line each: name and type, depth, last change and by whom. */
-export function PinsTable({ pins, seeOnMap }: Props) {
+export function PinsTable({ pins, sort, seeOnMap }: Props) {
   const { columns, by } = text.pinsPage;
   return (
     <table className="pins-table">
       <thead>
         <tr>
-          <th scope="col">{columns.name}</th>
-          <th scope="col">{columns.depth}</th>
-          <th scope="col">{columns.updated}</th>
+          <SortHeader order="name" {...sort} />
+          <SortHeader order="depth" {...sort} />
+          <SortHeader order="updated" {...sort} />
           <th scope="col">
             <span className="visually-hidden">{columns.actions}</span>
           </th>

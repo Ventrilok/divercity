@@ -36,6 +36,10 @@
   --label: #171b1f;
   --on-label: #ffffff;
   --on-label-muted: #c9d2d8;
+  --label-accent: #ff8a33; /* added: the way out on the measure's card */
+  --label-return: #8be3f2; /* added: the way back */
+  --label-soft: #30373d; /* added: a round button on it */
+  --label-line: #3b434a; /* added: a rule on it */
 
   /* Logo: added, read from the mockups */
   --logo-disc: #111111;
@@ -128,6 +132,10 @@
   --label: #171b1f;
   --on-label: #ffffff;
   --on-label-muted: #c9d2d8;
+  --label-accent: #ff8a33; /* added: the way out on the measure's card */
+  --label-return: #8be3f2; /* added: the way back */
+  --label-soft: #30373d; /* added: a round button on it */
+  --label-line: #3b434a; /* added: a rule on it */
 
   --logo-disc: #2a2d31;
   --logo-wave: #9dc8de;

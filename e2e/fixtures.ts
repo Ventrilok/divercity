@@ -4,7 +4,7 @@ import { createPinAs, removePinAs, type TestPin } from "./pins-api";
 import { createSiteAs, removeSiteAs } from "./sites-api";
 import { TEST_SITE } from "./spots";
 
-type TestPins = {
+export type TestPins = {
   create: (token: string, pin: TestPin) => Promise<string>;
   track: (token: string, id: string) => void;
 };

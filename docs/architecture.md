@@ -147,6 +147,7 @@ visitor, the way to sign in.
 | Tablet, from 768 px | Column of icons on the left, which opens over the page |
 | Phone | Tabs at the bottom: map, pins, and « Menu », which opens a panel above them with all the rest; hidden while a form is open, unless the phone is held sideways |
 
+- The map turns but never tilts: it is always seen from above. The compass brings north back up.
 - Touch gestures are handled by MapLibre. A long press or a right click opens a menu: add, measure,
   share; on a pin: edit, delete, measure, share.
 - On a touch screen, the depth is shown at the touched point.
