@@ -1,7 +1,7 @@
 import type { Section } from "./fr-about";
 import type { frLegal } from "./fr-legal";
 
-const PRIVACY_UPDATED = "Updated on 19 December 2026.";
+const PRIVACY_UPDATED = "Updated on 25 December 2026.";
 const TERMS_UPDATED = "Updated on 11 December 2026.";
 const CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/deed.en";
 const FDPIC = "https://www.edoeb.admin.ch/en";
@@ -43,6 +43,10 @@ const privacy: readonly Section[] = [
       [
         { strong: "Pins" },
         ": every version is kept with its author and its date. Pins online are visible to everyone; their history and deleted pins are visible to registered divers.",
+      ],
+      [
+        { strong: "Pins seen" },
+        ": when you press “I've seen it”, DiverCity keeps the pin, your account and the date; only the number of divers and the latest date are public, and the record stays under your “divers-” name if you delete your account.",
       ],
     ],
   },

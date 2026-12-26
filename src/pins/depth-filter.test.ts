@@ -11,6 +11,7 @@ const pin = (depthM: number | null): Pin => ({
   depthM,
   note: "",
   updatedAt: "2026-12-01T10:00:00+00:00",
+  createdBy: null,
   authorName: null,
 });
 const PINS = [4, 20, 20.4, 20.5, 31, null].map(pin);

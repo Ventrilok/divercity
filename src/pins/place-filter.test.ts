@@ -25,6 +25,7 @@ const base: Pin = {
   note: "",
   updatedAt: "2026-12-13T10:00:00+00:00",
   authorName: null,
+  createdBy: null,
 };
 const pin = (id: string, siteId: string): Pin => ({ ...base, id, siteId });
 const pins = [pin("a", "s1"), pin("b", "s2"), pin("c", "s3"), pin("d", "gone"), pin("e", "s4")];

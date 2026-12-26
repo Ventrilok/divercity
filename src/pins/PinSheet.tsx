@@ -31,6 +31,7 @@ export type PinSheetProps = {
   onClose: () => void;
   /** `null` for a visitor, who can neither edit, move nor delete, and while the session is unknown. */
   actions: PinSheetActions | null;
+  /** Its badge, for everyone, and « Je l'ai vue », for a diver who did not place it. */
   sighting: PinSighting;
   /** A visitor is invited to sign in; not while the session is unknown, so a diver never sees it flash by. */
   invite: boolean;
@@ -71,7 +72,7 @@ export function PinSheet(props: PinSheetProps) {
       <ShareStatus status={props.shareStatus} />
       <CardDepth depth={pin.depthM === null ? null : depthText(pin)} badge={props.sighting.badge} />
       {pin.note !== "" && <p className="pin-note">{pin.note}</p>}
-      <PinInfo pin={pin} site={site || null} />
+      <PinInfo pin={pin} site={site || null} seenAt={props.sighting.mineAt} />
       {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
       {props.actions && <PinRemove remove={props.actions.remove} />}
     </article>

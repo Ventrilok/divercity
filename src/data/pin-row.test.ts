@@ -10,6 +10,7 @@ const row: PinRow = {
   depth_m: 12.5,
   note: "Bouée jaune",
   updated_at: "2026-12-05T06:37:41.209274+00:00",
+  created_by: "d1",
   author: { display_name: "Marin" },
 };
 
@@ -24,6 +25,7 @@ describe("pinFromRow", () => {
       note: "Bouée jaune",
       updatedAt: "2026-12-05T06:37:41.209274+00:00",
       authorName: "Marin",
+      createdBy: "d1",
     });
     expect(pin?.point.lat).toBeCloseTo(46.952388, 6);
     expect(pin?.point.lon).toBeCloseTo(6.873768, 6);

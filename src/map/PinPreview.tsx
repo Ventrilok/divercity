@@ -2,7 +2,7 @@ import { text } from "../i18n/text";
 import { PIN_ICON_COLOR, PIN_ICON_PATHS, type PinIcon } from "../lib/pin-look";
 import { CardDepth } from "../ui/CardDepth";
 import { IconButton } from "../ui/IconButton";
-import type { PinSighting } from "../ui/pin-sighting";
+import { seenButton, type PinSighting } from "../ui/pin-sighting";
 import "../ui/sheet.css";
 import "../ui/summary.css";
 import "./pin-preview.css";
@@ -24,11 +24,12 @@ type Props = {
 
 /**
  * The pin's card, above it under the pointer or the keyboard: its type, name, site, depth, sightings, the
- * start of its description, and its icons: measure and link, with edit between them for a diver. A press elsewhere on the
- * card reaches the marker, which opens the whole sheet.
+ * start of its description, and its icons: measure and link, with edit and « Je l'ai vue » between them for a diver. A
+ * press elsewhere on the card reaches the marker, which opens the whole sheet.
  */
 export function PinPreview({ color, icon, name, kind, place, depth, ...rest }: Props) {
   const { note, sighting, onMeasure, onEdit, onShare } = rest;
+  const seen = seenButton(sighting);
   return (
     <span className="pin-marker-preview">
       <span className="pin-sheet-head" aria-hidden="true">
@@ -54,6 +55,7 @@ export function PinPreview({ color, icon, name, kind, place, depth, ...rest }: P
       <span className="pin-preview-actions">
         <IconButton icon="ruler" name={text.mapMenu.measureFrom} onPress={onMeasure} />
         {onEdit && <IconButton icon="edit" name={text.pins.edit} onPress={onEdit} />}
+        {seen && <IconButton {...seen} />}
         <IconButton icon="link" name={text.share.button} onPress={onShare} />
       </span>
     </span>

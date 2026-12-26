@@ -12,6 +12,7 @@ const pin = (name: string, updatedAt: string, depthM: number | null): Pin => ({
   note: "",
   updatedAt,
   authorName: null,
+  createdBy: null,
 });
 
 const PINS = [

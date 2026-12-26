@@ -22,6 +22,7 @@ const pin: Pin = {
   note: "Bouée",
   updatedAt: "2026-12-05T06:37:41.209274+00:00",
   authorName: null,
+  createdBy: null,
 };
 const theirs: Pin = { ...pin, note: "Version B", updatedAt: "2026-12-05T07:00:00+00:00" };
 

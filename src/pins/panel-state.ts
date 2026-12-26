@@ -55,7 +55,10 @@ export type Notice =
   | "limited"
   | "signed-out"
   | "failed"
-  | "missing";
+  | "missing"
+  /** « Je l'ai vue » refused: 30 pins in 24 hours, or a session that ended. */
+  | "sightingsLimited"
+  | "sightingSignedOut";
 export type PanelState = {
   view: PanelView;
   /** Unfolded: the panel holds the whole sheet; folded, the map shows the pin's short card. */
