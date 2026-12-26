@@ -1,5 +1,5 @@
 begin;
-select plan(24);
+select plan(25);
 
 -- The pins' own site, at the migrated Boudry entry: the owner may have moved Boudry plage locally, and every pin
 -- must lie within 1 km of its site's entry.
@@ -104,10 +104,22 @@ update public.pin_sightings set seen_at = clock_timestamp()
 where pin_id = (select id from public.pins where name = 'pgtap type');
 select is(pg_temp.divers('type'), 1::bigint, 'a sighting after the reset counts');
 
--- The query of docs/administration.md, with the pin's own id
+-- The query of docs/administration.md, only the id 123 replaced. The pin is reset by its type, seen, then reset by
+-- mistake: undoing the mistake brings back the second sighting and not the first.
 set local request.jwt.claims = '';
-update public.pins set sightings_reset_at = null where id = (select id from public.pins where name = 'pgtap far');
-select is(pg_temp.divers('far'), 1::bigint, 'the owner undoes a reset: the earlier sightings count again');
+insert into public.pin_sightings (pin_id, diver_id, seen_at)
+select id, '11111111-1111-1111-1111-111111111111', now() - interval '1 day' from public.pins where name = 'pgtap type';
+update public.pins set geom = pg_temp.east(5) where name = 'pgtap type';
+select is(pg_temp.divers('type'), 0::bigint, 'a second reset hides the sighting made after the first');
+update public.pins as pin
+set sightings_reset_at = (revision.snapshot ->> 'sightings_reset_at')::timestamptz
+from public.pin_revisions as revision
+where revision.id = (
+  select max(id) from public.pin_revisions
+  where snapshot ->> 'name' = 'pgtap type' and snapshot ->> 'type' = 'statue'
+    and id < (select max(id) from public.pin_revisions where snapshot ->> 'name' = 'pgtap type')
+) and pin.id = revision.pin_id;
+select is(pg_temp.divers('type'), 1::bigint, 'the owner undoes the last reset only');
 
 select * from finish();
 rollback;
