@@ -45,7 +45,7 @@ type MapViewProps = {
   follow: MapFollow | null;
   /** `null` for a visitor. The menu of a long press or right click offers to add a pin there. */
   onPlaceStart: ((point: Wgs84) => void) | null;
-  /** `null` for a visitor. What « Modifier » and « Supprimer » do in the menu of a pin. */
+  /** `null` for a visitor. What « Modifier », on a pin's card too, and « Supprimer » do in the menu of a pin. */
   pinMenu: PinMenu | null;
   /** « Partager » in the menu of a pin, for everyone. */
   onPinShare: (id: string) => void;
