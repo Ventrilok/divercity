@@ -66,12 +66,12 @@ export const fr = {
     remove: "Supprimer",
     signInToEdit: "Connectez-vous pour ajouter ou modifier des épingles.",
     finishEditing: "Enregistrez ou annulez d'abord la saisie en cours.",
-    modified: (day: string, author: string | null) =>
-      author ? `Modifiée le ${day} par ${author}` : `Modifiée le ${day}`,
+    modified: (day: string) => `Modifiée le ${day}`,
   },
   links: { missing: "Cette épingle n'existe pas ou a été supprimée." },
   // Under a sheet's icons on a touch screen, with « measure.start »: short, as five stand side by side.
   sheetWords: { edit: "Modifier", move: "Déplacer", link: "Lien", remove: "Supprimer" },
+  sheetTitles: { note: "Source et description", location: "Localisation" },
   share: {
     button: "Copier le lien",
     copied: "Lien copié.",

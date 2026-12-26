@@ -5,6 +5,8 @@ export const deSightings: typeof frSightings = {
     confirm: "Gesehen",
     // Under the icon: short, as five stand side by side.
     word: "Gesehen",
+    // Above the day alone, on the whole sheet.
+    last: "Zuletzt gesehen",
     // The badge, on two lines beside the depth.
     seen: (day: string) => `Gesehen am ${day}`,
     byDivers: (count: number) => `von ${count} Taucher${count === 1 ? "" : "n"}`,

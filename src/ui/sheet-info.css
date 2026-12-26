@@ -1,5 +1,4 @@
-/* A pin's whole sheet, laid out as P1: the head with its badge, the icons with their words, the depth, the
-   description, then its details one per line. */
+/* A pin's or a site's whole sheet: the head, the icons with their words, then its parts and their lines. */
 .pin-sheet {
   display: flex;
   flex-direction: column;
@@ -9,17 +8,6 @@
 .pin-sheet .pin-sheet-head {
   align-items: center;
   gap: 12px;
-}
-
-.pin-sheet .pin-sheet-head > .pin-badge {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-}
-
-.pin-sheet .pin-sheet-head > .pin-badge svg {
-  width: 24px;
-  height: 24px;
 }
 
 .pin-sheet .pin-sheet-title h3 {
@@ -56,10 +44,6 @@
   font-weight: 600;
 }
 
-.pin-sheet .card-depth .number {
-  font-size: 26px;
-}
-
 .pin-sheet .pin-note {
   margin: 0;
   font-size: 15px;
@@ -68,9 +52,12 @@
 
 .sheet-info {
   margin: 0;
-  padding: 4px 0 0;
-  border-top: 1px solid var(--line);
+  padding: 0;
   list-style: none;
+}
+
+.sheet-info > li + li {
+  border-top: 1px solid var(--line);
 }
 
 .sheet-info-row {
@@ -94,10 +81,32 @@
   color: var(--text-muted);
 }
 
+/* The icon in front of a line, in a small tinted square. */
+.sheet-info-row > .icon:first-child {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+/* On a second line, such as the number of pins of a site. */
+.sheet-info-detail {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
 .sheet-info-text {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* Its icon under the chevron of the line above. */
+.sheet-info-row .icon-button {
+  margin-right: -12px;
 }
 
 .sheet-info-row .icon-button-disc {
@@ -120,22 +129,17 @@
   outline-offset: 2px;
 }
 
-.sheet-info .pin-modified {
-  color: var(--text-muted);
-}
-
-/* Far from the everyday actions: a red-edged button with its icon and its word. */
+/* Far from the everyday actions: red, with its icon and its word, without a frame. */
 .pin-remove-link {
   display: inline-flex;
-  align-self: flex-start;
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
   min-height: var(--touch);
-  padding: 0 18px 0 14px;
-  border: 1px solid var(--danger);
-  border-radius: 999px;
-  background: var(--surface);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
   color: var(--danger);
   font: inherit;
   font-size: 14px;
@@ -144,6 +148,5 @@
 }
 
 .pin-remove-link:hover {
-  background: var(--danger);
-  color: var(--on-danger);
+  background: var(--danger-soft);
 }

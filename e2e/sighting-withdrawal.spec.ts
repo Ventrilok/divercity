@@ -13,7 +13,7 @@ const SEEN = { ...CONFIRM, pressed: true };
 const SIGHTINGS = /\/rest\/v1\/pin_sightings/;
 
 const today = (month: "long" | "short") => formatDay(new Date().toISOString(), "fr-CH", month);
-const seenBy = (divers: number) => [words.seen(today("short")), words.byDivers(divers)];
+const seenBy = (divers: number) => [today("short"), words.byDivers(divers)];
 
 test.beforeEach(async ({ request }) => {
   await expectSupabaseRunning(request);
@@ -36,8 +36,8 @@ test("withdraws the diver's own sighting, and no other, then lets them confirm a
     await confirmSightingAs(request, other.token, id);
     await openPinSheet(page, name);
     const sheet = sheetOf(page);
-    const lines = sheet.locator(".card-depth-badge .card-depth-aside > span");
-    const mine = sheet.getByRole("listitem").filter({ hasText: words.byYou(today("long")) });
+    const lines = sheet.locator(".sheet-tile-seen, .sheet-tile-detail");
+    const mine = sheet.locator(".sheet-mine").filter({ hasText: words.byYou(today("long")) });
     const seen = sheet.getByRole("button", CONFIRM);
     await expect(lines).toHaveText(seenBy(1));
     // Somebody else's sighting is not theirs to withdraw.
@@ -46,7 +46,7 @@ test("withdraws the diver's own sighting, and no other, then lets them confirm a
     await seen.click();
     await expect(lines).toHaveText(seenBy(2));
     await expect(seen).toHaveAttribute("aria-pressed", "true");
-    await expect(mine.locator("xpath=following-sibling::li")).toHaveClass(/pin-modified/);
+    await expect(mine.locator("xpath=following-sibling::*[1]")).toHaveClass("sheet-foot");
 
     await seen.focus();
     await page.keyboard.press("Enter");

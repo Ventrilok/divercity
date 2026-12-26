@@ -52,6 +52,7 @@ export const ICON_PATHS = {
   check: ["M4 10.5l4 4 8-9"],
   copy: ["M7 7h9v9H7z", "M4 13V4h9"],
   chevron: ["M8 5l5 5-5 5"],
+  external: ["M6 14l8-8", "M7.5 6H14v6.5"],
   edit: ["M4 16l1-4 8-8 3 3-8 8z"],
   move: ["M10 2v16M2 10h16", "M7 5l3-3 3 3M7 15l3 3 3-3M5 7l-3 3 3 3M15 7l3 3-3 3"],
   directions: ["M10 2l8 8-8 8-8-8z", "M7.5 12.5V10h5", "M10.8 8.2l1.8 1.8-1.8 1.8"],

@@ -218,9 +218,10 @@ test("edits a pin and shows the new version", async ({ browser, request, testPin
     await expect(sheet.getByRole("heading", { level: 3, name: renamed })).toBeFocused();
     await expect(sheet.getByText("Revue", { exact: true })).toBeVisible();
     const author = await pseudonymOf(request, diver.token);
-    await expect(
-      sheet.getByText(fr.pins.modified(formatDay(new Date().toISOString(), "fr-CH"), author)),
-    ).toBeVisible();
+    const modified = fr.pins.modified(formatDay(new Date().toISOString(), "fr-CH"));
+    await expect(sheet.locator(".pin-modified")).toHaveText(
+      `${modified} ${fr.pinsPage.by(author)}`,
+    );
   } finally {
     await diver.close();
     await preparer.close();

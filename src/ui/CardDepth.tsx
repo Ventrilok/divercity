@@ -2,7 +2,13 @@ import { text } from "../i18n/text";
 import { Icon } from "./Icon";
 
 /** A pin's sightings in two lines: last seen, or never; old after a year. */
-export type DepthBadge = { seen: boolean; old: boolean; lines: readonly [string, string] };
+export type DepthBadge = {
+  seen: boolean;
+  old: boolean;
+  lines: readonly [string, string];
+  /** The first line under « Dernière vue », on the whole sheet: the day alone, or never. */
+  value: string;
+};
 
 type Props = {
   /** Written out, or null when the pin has none. */

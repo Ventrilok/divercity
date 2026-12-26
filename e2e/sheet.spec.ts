@@ -40,8 +40,8 @@ test("opens a pin's sheet and gives the keyboard back to its marker", async ({
     const title = sheet.getByRole("heading", { level: 3, name });
     await expect(title).toBeFocused();
     await expect(sheet.getByText(fr.pinTypes.wreck, { exact: true })).toBeVisible();
-    // The test site's name, under the pin's.
-    await expect(sheet.locator(".pin-place")).toHaveText(/^Essais /);
+    // Its site shows under « Localisation », not under its name.
+    await expect(sheet.locator(".pin-place")).toHaveCount(0);
     await expect(sheet.getByText("13 m", { exact: true })).toBeVisible();
     await expect(sheet.getByText(fr.position.label, { exact: true })).toBeVisible();
     await expect(sheet.getByText(formatPosition(lv95ToWgs84(STACK), "wgs84"))).toBeVisible();
@@ -49,9 +49,10 @@ test("opens a pin's sheet and gives the keyboard back to its marker", async ({
     expect(
       await note.evaluate((element) => element instanceof HTMLElement && element.innerText),
     ).toBe("Ligne 1\nLigne 2");
-    await expect(
-      sheet.getByText(fr.pins.modified(formatDay(new Date().toISOString(), "fr-CH"), author)),
-    ).toBeVisible();
+    const modified = fr.pins.modified(formatDay(new Date().toISOString(), "fr-CH"));
+    await expect(sheet.locator(".pin-modified")).toHaveText(
+      `${modified} ${fr.pinsPage.by(author)}`,
+    );
 
     await sheet.getByRole("button", CLOSE_SHEET).click();
     await expect(sheet).toHaveCount(0);

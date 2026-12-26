@@ -5,7 +5,7 @@ import { lv95ToWgs84 } from "../src/lib/coords";
 import { directionsUrl } from "../src/lib/directions";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openPinSheet, sheetOf, showWholeSheet } from "./panel";
+import { expectNothingCutOff, openPinSheet, sheetOf, showWholeSheet } from "./panel";
 import { STACK_CLOSE_UP, stillBox, viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { STACK } from "./spots";
@@ -117,7 +117,7 @@ test("puts a pin's everyday actions in one row with their words, and « Supprime
     await expect(row.locator(".icon-button-word")).toHaveText([fr.measure.start, link, edit, move]);
     await expect(row.locator(".icon-button-word").first()).toBeVisible();
     const remove = sheet.locator(".pin-remove-link");
-    await expect(sheet.locator("> :last-child")).toHaveClass("pin-remove-link");
+    await expect(sheet.locator("> .sheet-foot > :last-child")).toHaveClass("pin-remove-link");
     await expect(remove).toHaveText(fr.pins.remove);
 
     // Its question takes its place, under the details; « Garder » gives it back.
@@ -202,27 +202,35 @@ test("puts a site's actions in one row: the way there first, alone for a visitor
   }
 });
 
-test("fits five words on a narrow phone, in French and in German", async ({
+test("fits five words, a long name and a long address on a narrow phone, in French and in German", async ({
   browser,
   testPins,
 }, testInfo) => {
   test.skip(sizeOf(testInfo) !== "phone", "Phone only");
-  const name = `Schmal ${Date.now()}`;
+  const name = `Donaudampfschifffahrtsgesellschaftskapitänswitwe ${Date.now()}`;
+  const note = `https://${"lange-adresse.".repeat(8)}example.ch/${"seite".repeat(20)}`;
   // Placed by another diver: « Je l'ai vue » joins the row.
   const author = await openAsDiver(browser, testInfo, "e");
   await author.close();
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
     const { page } = diver;
-    const id = await testPins.create(author.token, { name, type: "wreck", at: STACK });
-    await page.setViewportSize({ width: 320, height: 568 });
+    const id = await testPins.create(author.token, { name, type: "wreck", at: STACK, note });
     for (const texts of [fr, de]) {
       const { edit, move, link } = texts.sheetWords;
       const icons = rowOf(page).locator(".icon-button-word");
       await page.goto(`${STACK_CLOSE_UP}&pin=${id}`);
       await showWholeSheet(page, name);
       await expect(icons).toHaveText([texts.measure.start, link, texts.sightings.word, edit, move]);
-      await expectRoomForEach(rowOf(page));
+      await expect(sheetOf(page).getByRole("heading", { level: 4 })).toHaveText([
+        texts.sheetTitles.note,
+        texts.sheetTitles.location,
+      ]);
+      for (const width of [320, 360]) {
+        await page.setViewportSize({ width, height: 640 });
+        await expectRoomForEach(rowOf(page));
+        await expectNothingCutOff(page);
+      }
       await saveGermanHere(page);
     }
   } finally {

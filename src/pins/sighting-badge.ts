@@ -18,7 +18,9 @@ export function badgeOf(
   const day = (instant: string) => formatDay(instant, dateLocale(), "short");
   const words = text.sightings;
   const old = isOld(lastSeenAt ?? since, today);
-  return lastSeenAt === null
-    ? { seen: false, old, lines: [words.never, words.since(day(since))] }
-    : { seen: true, old, lines: [words.seen(day(lastSeenAt)), words.byDivers(divers)] };
+  if (lastSeenAt === null) {
+    return { seen: false, old, lines: [words.never, words.since(day(since))], value: words.never };
+  }
+  const value = day(lastSeenAt);
+  return { seen: true, old, lines: [words.seen(value), words.byDivers(divers)], value };
 }
