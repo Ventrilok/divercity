@@ -205,6 +205,65 @@ test("shows no badge while the counts cannot be read, never « Jamais revue »",
   await expect(page.getByText(words.never)).toHaveCount(0);
 });
 
+test("tells, sorts and filters the pins list by sightings", async ({
+  browser,
+  page,
+  request,
+  testPins,
+}, testInfo) => {
+  const stamp = `Colonne ${sizeOf(testInfo)} ${Date.now()}`;
+  const author = await openAsDiver(browser, testInfo, "f");
+  const diver = await openAsDiver(browser, testInfo, "a");
+  try {
+    const place = (letter: string) =>
+      testPins.create(author.token, { name: `${letter} ${stamp}`, type: "wreck", at: STACK });
+    await place("A");
+    await confirmSightingAs(request, diver.token, await place("B"));
+    const { pinsPage } = fr;
+    const rowsIn = (list: Page) => list.locator(".pins-table tbody tr").filter({ hasText: stamp });
+    const only = (list: Page, letters: string) =>
+      expect(rowsIn(list).locator("strong")).toHaveText(
+        [...letters].map((letter) => `${letter} ${stamp}`),
+      );
+    const filterIn = (list: Page) => list.getByLabel(pinsPage.seen);
+    const { page: mine } = diver;
+    for (const list of [mine, page, author.page]) await list.goto("/map/pins");
+
+    await only(mine, "BA");
+    const seenIn = (row: number) => rowsIn(mine).nth(row).locator(".pins-table-seen");
+    await expect(seenIn(0)).toHaveText(seenBy(1).join(""));
+    await expect(seenIn(1)).toHaveText(neverSeen().join(""));
+
+    const phone = sizeOf(testInfo) === "phone";
+    const press = () =>
+      phone
+        ? mine.getByRole("button", { name: pinsPage.reverse }).click()
+        : mine.getByRole("button", { name: pinsPage.columns.seen, exact: true }).click();
+    if (phone) await mine.getByLabel(pinsPage.sort).selectOption("seen");
+    else await press();
+    await only(mine, "BA");
+    // Never seen: last both ways.
+    await press();
+    await only(mine, "BA");
+
+    await filterIn(mine).selectOption("seen");
+    await only(mine, "B");
+    await filterIn(mine).selectOption("never");
+    await only(mine, "A");
+    await filterIn(mine).selectOption("mine");
+    await only(mine, "A");
+    // The author cannot confirm their own pins, and a visitor none.
+    await filterIn(author.page).selectOption("mine");
+    await only(author.page, "");
+    await filterIn(page).selectOption("seen");
+    await only(page, "B");
+    await expect(filterIn(page).locator("option")).toHaveCount(3);
+  } finally {
+    await diver.close();
+    await author.close();
+  }
+});
+
 test("starts again from zero once the pin is another one, for the diver who saw it too", async ({
   browser,
   request,

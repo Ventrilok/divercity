@@ -1,27 +1,32 @@
 import type { Pin } from "../data/pin-row";
 import { byName } from "./visible-pins";
 
-export type PinOrder = "updated" | "name" | "depth";
+export type PinOrder = "updated" | "name" | "depth" | "seen";
 export type PinSorting = { order: PinOrder; reversed: boolean };
 
-export const PIN_ORDERS: readonly PinOrder[] = ["updated", "name", "depth"];
+/** When a diver last saw the pin; `null` if never. */
+type SeenAt = (pin: Pin) => string | null;
 
-// The first direction of each: the latest change first; by name, as the list reads; shallow first.
-const COMPARE: Record<PinOrder, (a: Pin, b: Pin) => number> = {
+// The first direction of each: the latest change and the latest sighting first; by name, as the list reads; shallow
+// first.
+const comparisons = (seenAt: SeenAt): Record<PinOrder, (a: Pin, b: Pin) => number> => ({
   updated: (a, b) => b.updatedAt.localeCompare(a.updatedAt),
   name: byName,
   depth: (a, b) => (a.depthM ?? 0) - (b.depthM ?? 0),
-};
+  seen: (a, b) => (seenAt(b) ?? "").localeCompare(seenAt(a) ?? ""),
+});
 
-const withoutDepthLast = (a: Pin, b: Pin) => Number(a.depthM === null) - Number(b.depthM === null);
-
-/** Pins that tie stay in the order of their names, whichever the direction. */
-export function sortPins(pins: readonly Pin[], { order, reversed }: PinSorting): Pin[] {
+/** Pins that tie stay in the order of their names, and pins without the value sorted by come last, both ways. */
+export function sortPins(
+  pins: readonly Pin[],
+  { order, reversed }: PinSorting,
+  seenAt: SeenAt,
+): Pin[] {
   const sign = reversed ? -1 : 1;
-  return [...pins].sort(
-    (a, b) =>
-      (order === "depth" && withoutDepthLast(a, b)) || sign * COMPARE[order](a, b) || byName(a, b),
-  );
+  const compare = comparisons(seenAt)[order];
+  const lacks = (pin: Pin) =>
+    Number((order === "depth" && pin.depthM === null) || (order === "seen" && !seenAt(pin)));
+  return [...pins].sort((a, b) => lacks(a) - lacks(b) || sign * compare(a, b) || byName(a, b));
 }
 
 /** The order in use, pressed again, turns round; another one starts in its first direction. */
@@ -30,5 +35,5 @@ export function pressedOrder(current: PinSorting, order: PinOrder): PinSorting {
 }
 
 export function sortDirection({ order, reversed }: PinSorting): "ascending" | "descending" {
-  return (order === "updated") === reversed ? "ascending" : "descending";
+  return (order === "updated" || order === "seen") === reversed ? "ascending" : "descending";
 }

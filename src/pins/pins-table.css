@@ -78,7 +78,13 @@
   font-size: 12px;
 }
 
-/* Below 600 px a line becomes a small card: the name on top, the depth and the date side by side under it. */
+/* As on the pin's card: a year without a sighting. */
+.pins-table-seen[data-old="true"],
+.pins-table-seen[data-old="true"] .pins-table-detail {
+  color: var(--warning-text);
+}
+
+/* Below 600 px a line becomes a small card: the name on top, the rest two by two under it. */
 @media (max-width: 599px) {
   .pins-table thead {
     position: absolute;

@@ -6,6 +6,8 @@ import type { IconButtonProps } from "./IconButton";
 export type PinSighting = {
   /** `null` while the counts are not read: nothing is said rather than « Jamais revue ». */
   badge: DepthBadge | null;
+  /** When a diver last saw it; `null` if never, or while the counts are not read. */
+  lastSeenAt: string | null;
   /** When the signed-in diver last saw it; `null` if never. */
   mineAt: string | null;
   /** « Je l'ai vue », or takes it back; `null` for a visitor, for the pin's author, and while the session is unknown. */

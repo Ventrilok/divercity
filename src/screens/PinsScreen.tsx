@@ -37,6 +37,7 @@ export function PinsScreen({ board, lakes, sites }: Props) {
       load={load}
       visiblePins={visiblePins}
       filter={board.filter}
+      sightings={board.sightings}
       lakes={lakes}
       sites={sites}
       linkedSiteId={linkedSiteId}
