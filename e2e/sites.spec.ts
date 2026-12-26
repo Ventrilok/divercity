@@ -71,8 +71,8 @@ const sitePreviewOf = (page: Page, name: string) =>
     .locator(".pin-marker-preview");
 // A site's whole sheet and its form, in the panel beside or below the map.
 const siteSheetOf = (page: Page) => page.locator(".site-sheet");
-// The link to the site's pins, or the words that say there are none.
-const sitePinsOf = (sheet: Locator) => sheet.locator(".site-sheet-pins");
+// The number of the site's pins, a link to them, or the words that say there are none.
+const sitePinsOf = (sheet: Locator) => sheet.locator(".sheet-tile", { hasText: fr.pins.title });
 const siteFormOf = (page: Page) => page.locator(".site-form");
 // The ring at the centre of the map while a site's entry follows the map.
 const ringOf = (page: Page) => page.locator(".site-pick-centre");
@@ -137,14 +137,15 @@ test("names a site in the near view and shows its sheet to a visitor", async ({
 
   await page.goto(viewLink(viewAt(at, 16)));
   const sheet = await openSiteSheet(page, name);
-  await expect(sheet).toContainText(fr.sites.kind);
-  await expect(sheet).toContainText("Lac de Neuchâtel");
-  await expect(sheet).toContainText(fr.sites.maxDepthLabel);
-  await expect(sitePinsOf(sheet).getByRole("link")).toHaveText(fr.sites.seePins(1));
+  await expect(sheet.locator(".pin-type")).toHaveText(`${fr.sites.kind}, Lac de Neuchâtel`);
+  await expect(sheet.locator(".sheet-info-row").first()).toHaveText("Lac de Neuchâtel");
+  await expect(sheet).toContainText(fr.sites.deepestPin);
+  await expect(sitePinsOf(sheet).getByRole("link")).toHaveText("1");
   await expect(sheet).toContainText(/Modifié le /);
   await expect(sheet.getByText(fr.pins.signInToEdit)).toBeVisible();
-  await expect(sheet.getByRole("button", { name: fr.pins.edit })).toHaveCount(0);
-  await expect(sheet.getByRole("button", { name: fr.pins.remove })).toHaveCount(0);
+  for (const change of [fr.pins.edit, fr.pins.move, fr.pins.remove]) {
+    await expect(sheet.getByRole("button", { name: change })).toHaveCount(0);
+  }
 
   await sheet.getByRole("button", { name: fr.pins.close }).click();
   await expect(sheet).toHaveCount(0);
@@ -234,15 +235,16 @@ test("shows a site's deepest pin, its pins, its description and its last editor"
   }
   await page.goto(viewLink(viewAt(at, 15)));
   const sheet = await openSiteSheet(page, name);
-  await expect(sheet.locator(".pin-fact-depth")).toHaveText(formatDepthM(31.2));
-  await expect(sitePinsOf(sheet).getByRole("link")).toHaveText(fr.sites.seePins(2));
+  await expect(sheet.locator(".sheet-tile-depth")).toHaveText(formatDepthM(31.2));
+  await expect(sitePinsOf(sheet).getByRole("link")).toHaveAccessibleName(fr.sites.pinCount(2));
   // Shown as typed, its line break kept.
   const note = sheet.locator(".pin-note");
   expect(await note.evaluate((element) => element.textContent)).toBe(description);
   await expect(note).toHaveCSS("white-space", "pre-wrap");
   const pseudonym = await pseudonymOf(request, owner.token);
+  const modified = fr.sites.modified(formatDay(new Date().toISOString(), "fr-CH"));
   await expect(sheet.locator(".pin-modified")).toHaveText(
-    fr.sites.modified(formatDay(new Date().toISOString(), "fr-CH"), pseudonym),
+    `${modified} ${fr.pinsPage.by(pseudonym)}`,
   );
 });
 
@@ -269,10 +271,10 @@ test("says a site has neither pin nor depth, and offers no link", async ({
     await expect(siteCardOf(page).locator(".pin-summary-depth")).toHaveText(depth);
   await showWholeSheet(page, name);
   const sheet = siteSheetOf(page);
-  await expect(sheet.locator(".pin-fact-none")).toHaveText(fr.sites.noDepth);
-  await expect(sitePinsOf(sheet)).toHaveText(fr.sites.pinCount(0));
+  await expect(sheet.locator(".sheet-tile-depth")).toHaveText(fr.sites.noDepth);
+  await expect(sitePinsOf(sheet).locator(".sheet-tile-none")).toHaveText(fr.sites.pinCount(0));
   await expect(sitePinsOf(sheet).getByRole("link")).toHaveCount(0);
-  await expect(sheet.locator(".pin-note")).toHaveCount(0);
+  await expect(sheet.getByRole("heading", { level: 4 })).toHaveText([fr.sheetTitles.location]);
 });
 
 test("refuses to delete a site that has pins", async ({
@@ -301,7 +303,13 @@ test("refuses to delete a site that has pins", async ({
     await sheet.getByRole("button", { name: fr.pins.remove }).click();
     await expect(sheet.getByText(fr.sites.confirmRemove)).toBeFocused();
     await sheet.getByRole("button", { name: fr.deletion.remove }).click();
-    await expect(sheet.getByRole("alert")).toHaveText(fr.sites.inUse);
+    // At the foot, beside the question, which stays.
+    const refusal = sheet.locator(".sheet-foot").getByRole("alert");
+    await expect(refusal).toHaveText(fr.sites.inUse);
+    await expect(refusal).toBeInViewport();
+    await sheet.getByRole("button", { name: fr.deletion.keep }).click();
+    await expect(refusal).toHaveCount(0);
+    await expect(sheet.getByRole("button", { name: fr.pins.remove })).toBeFocused();
     await expect(siteMarker(diver.page, name)).toBeVisible();
   } finally {
     await diver.close();

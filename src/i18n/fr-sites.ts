@@ -14,17 +14,15 @@ export const frSites = {
     group: (sites: number) => `${sites} sites`,
     groupLabel: (sites: number, pins: number) =>
       `${sites} sites, ${pins === 0 ? "" : `${pins} épingle${pins > 1 ? "s" : ""}, `}agrandir`,
-    // The link from a site to its pins, at least one.
-    seePins: (count: number) => (count > 1 ? `Voir les ${count} épingles` : "Voir l'épingle"),
-    maxDepthLabel: "Profondeur max",
+    // On the cards and on the whole sheet.
+    deepestPin: "Épingle la plus profonde",
     // On the short card, right after the depth.
     // The way to the entry point, outside DiverCity: the name says where it leads.
     directions: "S'y rendre (Google Maps)",
     directionsWord: "S'y rendre",
     noDepth: "Aucune profondeur",
     // As a pin's line, with « site » in the masculine.
-    modified: (day: string, author: string | null) =>
-      author ? `Modifié le ${day} par ${author}` : `Modifié le ${day}`,
+    modified: (day: string) => `Modifié le ${day}`,
     name: "Nom du site",
     description: "Description",
     save: "Enregistrer",

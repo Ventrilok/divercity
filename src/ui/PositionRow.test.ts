@@ -2,13 +2,13 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { setCoordinateFormat } from "../i18n/coordinate-format";
-import { PositionFact } from "./PositionFact";
+import { PositionRow } from "./PositionRow";
 
 const BOUDRY = { lat: 46.952389, lon: 6.873774 };
 
-const drawn = () => renderToStaticMarkup(createElement(PositionFact, { point: BOUDRY }));
+const drawn = () => renderToStaticMarkup(createElement(PositionRow, { point: BOUDRY }));
 
-describe("PositionFact", () => {
+describe("PositionRow", () => {
   afterEach(() => setCoordinateFormat("wgs84"));
 
   it("shows WGS 84 decimal until a format is chosen", () => {

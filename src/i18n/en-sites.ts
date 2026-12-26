@@ -16,17 +16,15 @@ export const enSites: typeof frSites = {
     group: (sites: number) => `${sites} sites`,
     groupLabel: (sites: number, pins: number) =>
       `${sites} sites, ${pins === 0 ? "" : `${pins} pin${pins === 1 ? "" : "s"}, `}zoom in`,
-    // The link from a site to its pins, at least one.
-    seePins: (count: number) => (count > 1 ? `See the ${count} pins` : "See the pin"),
-    maxDepthLabel: "Max depth",
+    // On the cards and on the whole sheet.
+    deepestPin: "Deepest pin",
     // On the short card, right after the depth.
     // The way to the entry point, outside DiverCity: the name says where it leads.
     directions: "Directions (Google Maps)",
     directionsWord: "Directions",
     noDepth: "No depth",
     // As a pin's line.
-    modified: (day: string, author: string | null) =>
-      author ? `Edited on ${day} by ${author}` : `Edited on ${day}`,
+    modified: (day: string) => `Edited on ${day}`,
     name: "Site name",
     description: "Description",
     save: "Save",

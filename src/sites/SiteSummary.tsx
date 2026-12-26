@@ -23,7 +23,7 @@ export function SiteSummary(props: SiteSheetProps & { onOpen: () => void }) {
         none={text.sites.noDepth}
         aside={
           deepest
-            ? [text.sites.maxDepthLabel, text.sites.pinCount(pinCount)]
+            ? [text.sites.deepestPin, text.sites.pinCount(pinCount)]
             : [text.sites.pinCount(pinCount)]
         }
       />

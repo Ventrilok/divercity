@@ -24,8 +24,6 @@ describe("English plurals", () => {
     expect(en.sites.pinCount(0)).toBe("No pins");
     expect(en.sites.pinCount(1)).toBe("1 pin");
     expect(en.sites.pinCount(2)).toBe("2 pins");
-    expect(en.sites.seePins(1)).toBe("See the pin");
-    expect(en.sites.seePins(2)).toBe("See the 2 pins");
     expect(en.sites.group(3)).toBe("3 sites");
     expect(en.sites.groupLabel(3, 45)).toBe("3 sites, 45 pins, zoom in");
     expect(en.sites.groupLabel(3, 1)).toBe("3 sites, 1 pin, zoom in");

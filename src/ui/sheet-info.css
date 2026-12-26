@@ -6,12 +6,13 @@
 }
 
 .pin-sheet .pin-sheet-head {
-  align-items: center;
   gap: 12px;
 }
 
 .pin-sheet .pin-sheet-title h3 {
-  margin: 0;
+  margin: 8px 0 0;
+  font-size: 24px;
+  line-height: 1.2;
 }
 
 .pin-sheet .pin-sheet-title p {
@@ -25,8 +26,7 @@
   grid-auto-flow: column;
   justify-items: center;
   margin: 0;
-  padding: 0 6px 16px;
-  border-bottom: 1px solid var(--line);
+  padding: 0 6px;
 }
 
 /* Five words on the narrowest phones: columns as wide as their word, or the longest two would touch. */

@@ -1,14 +1,19 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Site } from "../data/site-row";
 import type { Failure } from "../data/write-result";
-import { dateLocale, text } from "../i18n/text";
-import { formatDay } from "../lib/format";
-import { depthText } from "../ui/depth-text";
-import { PositionFact } from "../ui/PositionFact";
-import type { RemoveControl } from "../ui/SheetActions";
+import { text } from "../i18n/text";
+import { Icon } from "../ui/Icon";
+import { NoteSection } from "../ui/NoteSection";
+import { PositionRow } from "../ui/PositionRow";
+import { SheetActions, type RemoveControl } from "../ui/SheetActions";
 import { SheetHead } from "../ui/SheetHead";
-import { SiteActions } from "./SiteActions";
+import { SheetSection } from "../ui/SheetSection";
+import { siteActionsOf } from "./site-actions";
+import { SiteFoot } from "./SiteFoot";
+import { SiteTiles } from "./SiteTiles";
 import "../ui/sheet.css";
+import "../ui/sheet-info.css";
+import "../ui/sheet-cards.css";
 import "./site-sheet.css";
 
 /** What a signed-in diver does from a site's sheet. « Déplacer » opens its form with its entry following the map. */
@@ -22,7 +27,7 @@ export type SiteSheetProps = {
   deepest: { depthM: number | null } | null;
   /** The site's live pins. */
   pinCount: number;
-  /** The link to the site's pins, on the pins page; `null` without any. */
+  /** The number of pins as a link to them, on the pins page; `null` without any. */
   pinsLink: ReactNode;
   /** `null` for a visitor, and while the session is unknown. */
   actions: SiteSheetActions | null;
@@ -33,9 +38,9 @@ export type SiteSheetProps = {
   onClose: () => void;
 };
 
-/** A site's sheet, laid out as a pin's: what it is, its lake, its deepest pin, its entry, its actions, its pins and its text. */
+/** A site's sheet, laid out as a pin's: what it is, its actions, its text, its key facts, its place, its last change. */
 export function SiteSheet(props: SiteSheetProps) {
-  const { site, deepest } = props;
+  const { site, lakeName } = props;
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -45,28 +50,38 @@ export function SiteSheet(props: SiteSheetProps) {
   return (
     <article className="pin-sheet site-sheet">
       <SheetHead
-        kind={text.sites.kind}
+        kind={
+          <>
+            <span className="pin-badge">
+              <Icon name="lake" />
+            </span>
+            {[text.sites.kind, lakeName].filter(Boolean).join(", ")}
+          </>
+        }
         name={site.name}
-        place={props.lakeName}
         titleRef={title}
         onClose={props.onClose}
       />
-      <div className="pin-facts">
-        <div className="pin-fact">
-          <span className="pin-label">{text.sites.maxDepthLabel}</span>
-          <span className={deepest ? "pin-fact-depth number" : "pin-fact-none"}>
-            {deepest ? depthText(deepest) : text.sites.noDepth}
-          </span>
-        </div>
-        <PositionFact point={site.entry} />
-      </div>
-      <SiteActions {...props} />
+      <SheetActions
+        actions={siteActionsOf(props)}
+        remove={null}
+        question={text.sites.confirmRemove}
+      />
+      <NoteSection title={text.sites.description} text={site.description} />
+      <SiteTiles {...props} />
+      <SheetSection title={text.sheetTitles.location}>
+        <ul className="sheet-info">
+          {lakeName && (
+            <li className="sheet-info-row">
+              <Icon name="lake" />
+              <span className="sheet-info-text">{lakeName}</span>
+            </li>
+          )}
+          <PositionRow point={site.entry} />
+        </ul>
+      </SheetSection>
+      <SiteFoot {...props} />
       {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
-      <p className="site-sheet-pins">{props.pinsLink ?? text.sites.pinCount(props.pinCount)}</p>
-      {site.description !== "" && <p className="pin-note">{site.description}</p>}
-      <p className="pin-modified">
-        {text.sites.modified(formatDay(site.updatedAt, dateLocale()), site.authorName)}
-      </p>
     </article>
   );
 }

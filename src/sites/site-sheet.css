@@ -1,28 +1,61 @@
-.site-sheet-pins {
-  font-size: 14px;
-  color: var(--text-muted);
+/* The waves on a disc, as the type of a pin. */
+.site-sheet .pin-badge {
+  background: var(--inverse);
+  color: var(--on-inverse);
 }
 
-.site-sheet-pins a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch);
+.site-sheet .pin-badge > .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* « S'y rendre », the only link of the row, is the main action. */
+.site-sheet .sheet-actions a.icon-button .icon-button-disc {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Both values on one line, under labels of one line or two. */
+.site-sheet .sheet-tile > :last-child {
+  margin-top: auto;
+}
+
+/* The link of the number covers the whole tile, its arrow in the corner. */
+.site-sheet .sheet-tile {
+  position: relative;
+}
+
+.sheet-tile-link {
   color: var(--text);
-  font-weight: 600;
+  text-decoration: none;
 }
 
-/* Drawn only: a screen reader hears a link. */
-.site-sheet-pins a::after {
-  content: "→" / "";
-  margin-left: 6px;
+.sheet-tile-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
 }
 
-.site-sheet-pins a:focus-visible {
+.sheet-tile-link:focus-visible {
+  outline: none;
+}
+
+.sheet-tile-link:focus-visible::after {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
-.site-sheet [role="alert"] {
+.sheet-tile-link > .icon {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: var(--text-muted);
+}
+
+.site-sheet .sheet-foot > [role="alert"] {
+  flex: 1 0 100%;
+  margin: 0;
   color: var(--danger);
   font-weight: 600;
 }

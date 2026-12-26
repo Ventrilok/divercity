@@ -1,0 +1,65 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { SiteSheet, type SiteSheetProps } from "./SiteSheet";
+
+const nothing = () => {};
+const remove = {
+  confirming: false,
+  removing: false,
+  onAsk: nothing,
+  onKeep: nothing,
+  onRemove: nothing,
+};
+const props: SiteSheetProps = {
+  site: {
+    id: "boudry",
+    name: "Boudry plage",
+    description: "",
+    lakeId: null,
+    entry: { lat: 46.94897, lon: 6.87079 },
+    updatedAt: "2026-12-20T10:00:00+00:00",
+    authorName: "Test-01",
+  },
+  lakeName: null,
+  deepest: null,
+  pinCount: 0,
+  pinsLink: null,
+  actions: { onEdit: nothing, onMove: nothing, remove },
+  invite: false,
+  failure: null,
+  onClose: nothing,
+};
+
+/** The words of the sheet, a bar between two elements. */
+const wordsOf = (changed: Partial<SiteSheetProps> = {}) =>
+  renderToStaticMarkup(createElement(SiteSheet, { ...props, ...changed }))
+    .replace(/<[^>]+>/g, "|")
+    .replace(/\s*\|[\s|]*/g, "|");
+
+describe("SiteSheet", () => {
+  it("names the site's water above its name and under « Localisation », or leaves it out", () => {
+    expect(wordsOf({ lakeName: "Lac de Neuchâtel" })).toMatch(
+      /^\|Site de plongée, Lac de Neuchâtel\|Boudry plage\|.*\|Localisation\|Lac de Neuchâtel\|/,
+    );
+    expect(wordsOf()).toMatch(/^\|Site de plongée\|Boudry plage\|.*\|Localisation\|Coordonnées\|/);
+  });
+
+  it("says there is no pin and no depth, without a link", () => {
+    expect(wordsOf()).toContain(
+      "|Épingle la plus profonde|Aucune profondeur|Épingles|Aucune épingle|Localisation|",
+    );
+  });
+
+  it("puts « Supprimer » at the foot, after the last change and its author", () => {
+    expect(wordsOf()).toMatch(/\|Modifié le 20 décembre 2026\|par Test-01\|Supprimer\|$/);
+    expect(wordsOf().match(/Supprimer/g)).toHaveLength(1);
+  });
+
+  it("says why a deletion was refused beside its question", () => {
+    const asked = { onEdit: nothing, onMove: nothing, remove: { ...remove, confirming: true } };
+    expect(wordsOf({ actions: asked, failure: { status: "in-use" } })).toMatch(
+      /\|par Test-01\|Ce site a encore des épingles [^|]+\|Supprimer ce site[^|]+\|Garder\|Supprimer\|$/,
+    );
+  });
+});
