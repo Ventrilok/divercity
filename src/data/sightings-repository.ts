@@ -41,3 +41,22 @@ export async function confirmSighting(pinId: string): Promise<WriteResult> {
     return { status: "failed" };
   }
 }
+
+/** « Retirer »: erases the sighting of the session's diver, the only one the database lets them erase. */
+export async function withdrawSighting(pinId: string): Promise<WriteResult> {
+  try {
+    const { data, error, status } = await supabase
+      .from("pin_sightings")
+      .delete()
+      .eq("pin_id", pinId)
+      .select("id:pin_id");
+    const result = writeResult({ error, status, rows: data });
+    if (result.status !== "conflict") return result;
+    // Nothing erased: it was already gone, or a deleted account's token, which gets no error, left it there.
+    const mine = await listMySightings();
+    if (!mine) return { status: "failed" };
+    return mine.has(pinId) ? { status: "signed-out" } : { status: "saved", row: { id: pinId } };
+  } catch {
+    return { status: "failed" };
+  }
+}

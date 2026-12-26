@@ -7,9 +7,8 @@ type Props = Pick<PinSheetProps, "actions" | "sighting" | "onMeasure" | "onShare
 
 function actionsOf({ actions, sighting, onMeasure, onShare }: Props): SheetAction[] {
   const { edit, move, link } = text.sheetWords;
-  const { word, wordAgain } = text.sightings;
   const button = seenButton(sighting);
-  const seen = button ? [{ ...button, word: sighting.mineAt === null ? word : wordAgain }] : [];
+  const seen = button ? [{ ...button, word: text.sightings.word }] : [];
   const measure: SheetAction = {
     icon: "ruler",
     name: text.mapMenu.measureFrom,

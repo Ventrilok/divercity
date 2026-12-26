@@ -1,8 +1,8 @@
 import { text } from "../i18n/text";
 import { Icon } from "./Icon";
 
-/** A pin's sightings in two lines: last seen, or never. */
-export type DepthBadge = { seen: boolean; lines: readonly [string, string] };
+/** A pin's sightings in two lines: last seen, or never; old after a year. */
+export type DepthBadge = { seen: boolean; old: boolean; lines: readonly [string, string] };
 
 type Props = {
   /** Written out, or null when the pin has none. */
@@ -20,7 +20,7 @@ export function CardDepth({ depth, aside, badge, none = text.pins.noDepth }: Pro
   return (
     <span className="card-depth">
       {badge && (
-        <span className="card-depth-badge" data-seen={badge.seen}>
+        <span className="card-depth-badge" data-seen={badge.seen} data-old={badge.old}>
           <Icon name={badge.seen ? "check" : "eye"} />
           <span className="card-depth-aside">
             {badge.lines.map((line) => (

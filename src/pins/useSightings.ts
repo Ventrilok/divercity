@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import type { Pin } from "../data/pin-row";
-import { confirmSighting, listMySightings, listSightings } from "../data/sightings-repository";
+import {
+  confirmSighting,
+  listMySightings,
+  listSightings,
+  withdrawSighting,
+} from "../data/sightings-repository";
 import { useLanguage } from "../i18n/text";
 import type { PinSighting } from "../ui/pin-sighting";
 import { writeStarted } from "./deletion-state";
@@ -18,17 +23,21 @@ type Read = {
 
 const UNREAD: Read = { userId: null, counts: null, mine: null };
 
-/** What each pin's card shows of its sightings, and « Je l'ai vue » for a signed-in diver on a pin of somebody else. */
+/**
+ * What each pin's card shows of its sightings, and « Je l'ai vue » for a signed-in diver on a pin of somebody else: a
+ * second press takes their sighting back.
+ */
 export function useSightings(
   userId: string | null | undefined,
   { load, reload }: Pick<ReturnType<typeof usePins>, "load" | "reload">,
   setState: Dispatch<SetStateAction<PanelState>>,
 ): (pin: Pick<Pin, "id" | "createdBy">) => PinSighting {
   const [{ counts, mine, ...read }, setRead] = useState(UNREAD);
-  const [confirmed, setConfirmed] = useState(0);
+  const [written, setWritten] = useState(0);
   const language = useLanguage();
 
-  // Read again with every change of the pins, as a new pin has its own count, and after each sighting.
+  // Read again with every change of the pins, as a new pin has its own count, and after each sighting made or
+  // withdrawn.
   useEffect(() => {
     if (userId === undefined || load.status !== "loaded") return;
     let current = true;
@@ -40,7 +49,7 @@ export function useSightings(
     return () => {
       current = false;
     };
-  }, [userId, load, confirmed]);
+  }, [userId, load, written]);
 
   // Written once per reading and language: the markers ask for every badge each time they are drawn.
   const badges = useMemo(
@@ -48,11 +57,11 @@ export function useSightings(
     [counts, language],
   );
 
-  async function confirm(pinId: string) {
+  async function write(pinId: string, send: typeof confirmSighting) {
     setState(writeStarted);
-    const { status } = await confirmSighting(pinId);
+    const { status } = await send(pinId);
     if (status === "saved") {
-      setConfirmed((count) => count + 1);
+      setWritten((count) => count + 1);
       return;
     }
     const pins = status === "in-use" ? await reload() : null;
@@ -64,9 +73,13 @@ export function useSightings(
     return seenAt && stillCounts(seenAt, counts?.get(id)) ? seenAt : null;
   }
 
-  return ({ id, createdBy }) => ({
-    badge: badges.get(id) ?? null,
-    mineAt: mineAt(id),
-    onSeen: userId && createdBy !== userId ? () => void confirm(id) : null,
-  });
+  return ({ id, createdBy }) => {
+    const seenAt = mineAt(id);
+    const send = seenAt === null ? confirmSighting : withdrawSighting;
+    return {
+      badge: badges.get(id) ?? null,
+      mineAt: seenAt,
+      onToggle: userId && createdBy !== userId ? () => void write(id, send) : null,
+    };
+  };
 }

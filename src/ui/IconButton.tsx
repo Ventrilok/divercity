@@ -11,7 +11,12 @@ export type IconButtonProps = {
   word?: string;
   tone?: "dark" | "danger";
 } & (
-  | { onPress: () => void; ref?: Ref<HTMLButtonElement> }
+  | {
+      onPress: () => void;
+      ref?: Ref<HTMLButtonElement>;
+      /** On or off, for a button that a second press undoes. */
+      pressed?: boolean;
+    }
   /** An address outside DiverCity: a link, which opens in a new tab. */
   | { href: string }
 );
@@ -21,10 +26,8 @@ const raise = (label: HTMLElement | null) => {
   label?.togglePopover(true);
 };
 
-/** A round button, or link, with its icon alone: its name shows in a small label, which Escape hides. */
-export function IconButton({ icon, name, word, tone, ...does }: IconButtonProps) {
-  const [labelled, setLabelled] = useState(false);
-
+/** Escape hides the label. */
+function useEscapeLabel(labelled: boolean, setLabelled: (labelled: boolean) => void) {
   useEffect(() => {
     if (!labelled) return;
     // On the document, as the mouse may show the label while the keyboard is elsewhere.
@@ -36,7 +39,13 @@ export function IconButton({ icon, name, word, tone, ...does }: IconButtonProps)
     };
     document.addEventListener("keydown", escape);
     return () => document.removeEventListener("keydown", escape);
-  }, [labelled]);
+  }, [labelled, setLabelled]);
+}
+
+/** A round button, or link, with its icon alone: its name shows in a small label, which Escape hides. */
+export function IconButton({ icon, name, word, tone, ...does }: IconButtonProps) {
+  const [labelled, setLabelled] = useState(false);
+  useEscapeLabel(labelled, setLabelled);
 
   const look = {
     className: "icon-button",
@@ -70,7 +79,13 @@ export function IconButton({ icon, name, word, tone, ...does }: IconButtonProps)
     );
   }
   return (
-    <button {...look} type="button" ref={does.ref} onClick={does.onPress}>
+    <button
+      {...look}
+      type="button"
+      ref={does.ref}
+      aria-pressed={does.pressed}
+      onClick={does.onPress}
+    >
       {content}
     </button>
   );
