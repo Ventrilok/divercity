@@ -11,7 +11,7 @@ import type { PinSighting } from "../ui/pin-sighting";
 import { writeStarted } from "./deletion-state";
 import type { PanelState } from "./panel-state";
 import { badgeOf } from "./sighting-badge";
-import { sightingRefused } from "./sighting-state";
+import { sightingRefused, stillCounts } from "./sighting-state";
 import type { usePins } from "./usePins";
 
 type Read = {
@@ -68,12 +68,17 @@ export function useSightings(
     setState((current) => sightingRefused(current, status, pins));
   }
 
+  function mineAt(id: string) {
+    const seenAt = read.userId === userId ? mine?.get(id) : undefined;
+    return seenAt && stillCounts(seenAt, counts?.get(id)) ? seenAt : null;
+  }
+
   return ({ id, createdBy }) => {
-    const mineAt = read.userId === userId ? (mine?.get(id) ?? null) : null;
-    const send = mineAt === null ? confirmSighting : withdrawSighting;
+    const seenAt = mineAt(id);
+    const send = seenAt === null ? confirmSighting : withdrawSighting;
     return {
       badge: badges.get(id) ?? null,
-      mineAt,
+      mineAt: seenAt,
       onToggle: userId && createdBy !== userId ? () => void write(id, send) : null,
     };
   };
