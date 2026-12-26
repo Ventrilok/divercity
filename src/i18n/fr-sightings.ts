@@ -1,10 +1,8 @@
 export const frSightings = {
   sightings: {
     confirm: "Je l'ai vue",
-    confirmAgain: "Je l'ai revue",
     // Under the icon: short, as five stand side by side.
     word: "Vue",
-    wordAgain: "Revue",
     // The badge, on two lines beside the depth.
     seen: (day: string) => `Vue le ${day}`,
     byDivers: (count: number) => `par ${count} plongeur${count > 1 ? "s" : ""}`,

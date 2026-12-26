@@ -211,9 +211,9 @@ Model details:
   It must exist from the first pin.
 - A sighting is not an edit: it changes neither the pin's last edit nor its history. `pin_sighting_counts()` gives, for
   each live pin, the number of divers, the latest date and the day the count starts. The sightings of a deleted pin are
-  kept and count again if it is restored. The site reads the counts again with the pins and after each sighting; when
-  it cannot, the cards show no badge rather than « Jamais revue ». The badge turns orange once the date it shows is more
-  than a year old.
+  kept and count again if it is restored. The site reads the counts again with the pins and after each sighting made or
+  withdrawn; when it cannot, the cards show no badge rather than « Jamais revue ». The badge turns orange once the date
+  it shows is more than a year old.
 - No history screen in the MVP. The administrator restores a version with an SQL query.
 
 Access rights (RLS), enabled on all tables:

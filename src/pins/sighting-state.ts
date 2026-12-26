@@ -9,8 +9,8 @@ const NOTICE_OF_FAILURE: Partial<Record<WriteFailure, Notice>> = {
 };
 
 /**
- * « Je l'ai vue » was refused. Pressed on a card on the map while a form is open, it is said too: the form stays as it
- * is. For a pin deleted meanwhile, `pins` is the list read again, or null when it cannot be read.
+ * « Je l'ai vue » or « Retirer » was refused. Pressed on a card on the map while a form is open, it is said too: the
+ * form stays as it is. For a pin deleted meanwhile, `pins` is the list read again, or null when it cannot be read.
  */
 export function sightingRefused(
   state: PanelState,

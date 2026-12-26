@@ -3,10 +3,8 @@ import type { frSightings } from "./fr-sightings";
 export const deSightings: typeof frSightings = {
   sightings: {
     confirm: "Gesehen",
-    confirmAgain: "Wieder gesehen",
     // Under the icon: short, as five stand side by side.
     word: "Gesehen",
-    wordAgain: "Wieder",
     // The badge, on two lines beside the depth.
     seen: (day: string) => `Gesehen am ${day}`,
     byDivers: (count: number) => `von ${count} Taucher${count === 1 ? "" : "n"}`,
