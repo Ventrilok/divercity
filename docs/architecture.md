@@ -187,7 +187,7 @@ Seven tables. A lake's map is shared by all divers; there is no notion of projec
 | `lakes` | `id`, `name`, `lake_level_m`, `bounds`, `tiles_url` | A lake, its reference level, its extent and its map files |
 | `sites` | `id`, `lake_id`, `name`, `entry`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | A dive site: a name and an entry point on a lake |
 | `site_revisions` | `id`, `site_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per site creation, edit or deletion |
-| `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `depth_source`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | A pin of the shared map |
+| `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | A pin of the shared map |
 | `pin_revisions` | `id`, `pin_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per creation, edit or deletion |
 | `pin_sightings` | `pin_id`, `diver_id`, `seen_at` | One row per diver and pin they confirmed having seen, with the latest date |
 | `profiles` | `id`, `display_name`, `locale`, `account_deleted` | Public nickname and language of each registered user; stays, renamed « divers-N », when the account is deleted |
@@ -206,15 +206,14 @@ Model details:
   from the depth tiles when the pin is placed or moved, and sends it: the database cannot check it. Screens and
   exports round it to the whole metre. A save waits for the read, 10 seconds at most; after that, or after a failed
   read, the pin has no depth.
-- `depth_source` is no longer read. The site still writes `model` with a depth, as a check ties the two, until the
-  column is dropped.
 - A deletion fills `deleted_at` instead of erasing the row.
 - A trigger writes the pin's full state (`snapshot`, as JSON) to `pin_revisions` on every change.
   It must exist from the first pin.
 - A sighting is not an edit: it changes neither the pin's last edit nor its history. `pin_sighting_counts()` gives, for
   each live pin, the number of divers, the latest date and the day the count starts. The sightings of a deleted pin are
   kept and count again if it is restored. The site reads the counts again with the pins and after each sighting made or
-  withdrawn; when it cannot, the cards show no badge rather than « Jamais revue ».
+  withdrawn; when it cannot, the cards show no badge rather than « Jamais revue ». The badge turns orange once the date
+  it shows is more than a year old.
 - No history screen in the MVP. The administrator restores a version with an SQL query.
 
 Access rights (RLS), enabled on all tables:

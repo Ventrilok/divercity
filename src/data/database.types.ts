@@ -91,14 +91,14 @@ isOneToOne: false
                   ]
                 },"pins": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"depth_m": number | null,"depth_source": Database["public"]['Enums']["depth_source"] | null,"geom": unknown,"id": string,"name": string,"note": string,"site_id": string,"type": Database["public"]['Enums']["pin_type"],"updated_at": string,"updated_by": string | null
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"depth_m": number | null,"geom": unknown,"id": string,"name": string,"note": string,"site_id": string,"type": Database["public"]['Enums']["pin_type"],"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"depth_m"?: number | null,"depth_source"?: Database["public"]['Enums']["depth_source"] | null,"geom": unknown,"id"?: string,"name": string,"note"?: string,"site_id": string,"type": Database["public"]['Enums']["pin_type"],"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"depth_m"?: number | null,"geom": unknown,"id"?: string,"name": string,"note"?: string,"site_id": string,"type": Database["public"]['Enums']["pin_type"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"depth_m"?: number | null,"depth_source"?: Database["public"]['Enums']["depth_source"] | null,"geom"?: unknown,"id"?: string,"name"?: string,"note"?: string,"site_id"?: string,"type"?: Database["public"]['Enums']["pin_type"],"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"depth_m"?: number | null,"geom"?: unknown,"id"?: string,"name"?: string,"note"?: string,"site_id"?: string,"type"?: Database["public"]['Enums']["pin_type"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -218,7 +218,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "depth_source": "model"|"measured","pin_type": "wreck"|"structure"|"statue"|"relief"|"fauna_flora"|"landmark"|"hazard"|"other","revision_action": "create"|"update"|"delete"
+            "pin_type": "wreck"|"structure"|"statue"|"relief"|"fauna_flora"|"landmark"|"hazard"|"other","revision_action": "create"|"update"|"delete"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -338,7 +338,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "depth_source": ["model", "measured"],"pin_type": ["wreck", "structure", "statue", "relief", "fauna_flora", "landmark", "hazard", "other"],"revision_action": ["create", "update", "delete"]
+            "pin_type": ["wreck", "structure", "statue", "relief", "fauna_flora", "landmark", "hazard", "other"],"revision_action": ["create", "update", "delete"]
           }
         }
 } as const

@@ -28,7 +28,8 @@ transaction have the same time: sorting by `id` keeps them in order.
 A diver puts back online a pin they deleted themselves, from « Mes suppressions » at the bottom of the
 pin list: the history then shows an `update` row in their name. The query below is for
 everything else: a pin deleted by another diver or by an account deleted since, or a return to an
-older version.
+older version. A version saved before every depth came from the map (26 December 2026) brings back the depth it had
+then: moving the pin on the site reads the map's depth again.
 
 Find in the history the row whose copy is the one to bring back, then replace `123` with its
 `id`. The pin then takes the content of that version, including its deletion if any:
@@ -36,7 +37,7 @@ Find in the history the row whose copy is the one to bring back, then replace `1
 ```sql
 update public.pins as pin
 set name = old.name, type = old.type, geom = old.geom, depth_m = old.depth_m,
-    depth_source = old.depth_source, note = old.note, deleted_at = old.deleted_at
+    note = old.note, deleted_at = old.deleted_at
 from public.pin_revisions as revision,
      jsonb_populate_record(null::public.pins, revision.snapshot) as old
 where revision.id = 123 and pin.id = revision.pin_id

@@ -39,8 +39,6 @@ export async function createPinAs(
       type: pin.type,
       geom: ewktPoint(lv95ToWgs84(pin.at)),
       depth_m: pin.depthM ?? null,
-      // The database still ties a source to a depth, though nothing reads it.
-      depth_source: pin.depthM === undefined ? null : "model",
       note: pin.note ?? "",
     },
   });
