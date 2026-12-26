@@ -35,7 +35,7 @@ set local request.jwt.claims = '';
 with restored as (
 update public.pins as pin
 set name = old.name, type = old.type, geom = old.geom, depth_m = old.depth_m,
-    depth_source = old.depth_source, note = old.note, deleted_at = old.deleted_at
+    note = old.note, deleted_at = old.deleted_at
 from public.pin_revisions as revision,
      jsonb_populate_record(null::public.pins, revision.snapshot) as old
 where revision.id = (select id from public.pin_revisions where action = 'create'

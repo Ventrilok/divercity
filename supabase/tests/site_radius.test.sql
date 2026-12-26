@@ -112,9 +112,9 @@ select is(
   (select lake_id from public.sites where name = 'pgtap Aare'), null::text, 'a site outside every lake has no lake'
 );
 select lives_ok(
-  $$insert into public.pins (site_id, name, type, geom, depth_m, depth_source)
-    select id, 'pgtap river', 'wreck', entry, 4.5, 'measured' from public.sites where name = 'pgtap Aare'$$,
-  'a pin on a site with no lake is accepted, with its typed depth'
+  $$insert into public.pins (site_id, name, type, geom, depth_m)
+    select id, 'pgtap river', 'wreck', entry, 4.5 from public.sites where name = 'pgtap Aare'$$,
+  'a pin on a site with no lake is accepted, with a depth'
 );
 select throws_ok(
   $$insert into public.sites (name, entry) values ('PGTAP aare', 'SRID=4326;POINT(6.1300 46.2040)')$$,

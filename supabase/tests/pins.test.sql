@@ -1,5 +1,5 @@
 begin;
-select plan(73);
+select plan(72);
 
 -- The pins' own site, at the migrated Boudry entry: the owner may have moved Boudry plage locally, and every pin
 -- must lie within 1 km of its site's entry.
@@ -13,9 +13,9 @@ insert into auth.users (id, email) values
 
 select columns_are(
   'public', 'pins',
-  array['id', 'site_id', 'name', 'type', 'geom', 'depth_m', 'depth_source', 'note',
+  array['id', 'site_id', 'name', 'type', 'geom', 'depth_m', 'note',
         'created_by', 'updated_by', 'created_at', 'updated_at', 'deleted_at'],
-  'pins has the 13 designed columns'
+  'pins has the 12 designed columns'
 );
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.pins'::regclass),
@@ -289,20 +289,11 @@ select throws_ok(
   '23514', null, 'a 2001-character note is refused'
 );
 select throws_ok(
-  $$insert into public.pins (site_id, name, type, geom, depth_m, depth_source)
-    values ('pgtap-home', 'pgtap depth', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 0, 'measured')$$,
+  $$insert into public.pins (site_id, name, type, geom, depth_m)
+    values ('pgtap-home', 'pgtap depth', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 0)$$,
   '23514', null, 'a zero depth is refused'
 );
-select throws_ok(
-  $$insert into public.pins (site_id, name, type, geom, depth_m)
-    values ('pgtap-home', 'pgtap depth', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 12)$$,
-  '23514', null, 'a depth without source is refused'
-);
-select throws_ok(
-  $$insert into public.pins (site_id, name, type, geom, depth_source)
-    values ('pgtap-home', 'pgtap depth', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 'model')$$,
-  '23514', null, 'a source without depth is refused'
-);
+select hasnt_type('public', 'depth_source', 'a depth has no source any more');
 select throws_ok(
   $$insert into public.pins (site_id, name, type, geom)
     values ('pgtap-home', 'pgtap type', 'unknown', 'SRID=4326;POINT(6.87 46.95)')$$,
@@ -313,8 +304,8 @@ select throws_ok(
     values ('nowhere', 'pgtap site', 'wreck', 'SRID=4326;POINT(6.87 46.95)')$$,
   '23503', null, 'an unknown site is refused'
 );
-insert into public.pins (site_id, name, type, geom, depth_m, depth_source)
-values ('pgtap-home', 'pgtap rounding', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 12.34, 'measured');
+insert into public.pins (site_id, name, type, geom, depth_m)
+values ('pgtap-home', 'pgtap rounding', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 12.34);
 select is(
   (select depth_m from public.pins where name = 'pgtap rounding'),
   12.3, 'a depth is stored with one decimal'
