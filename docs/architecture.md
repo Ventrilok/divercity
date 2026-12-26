@@ -213,8 +213,8 @@ Model details:
   each live pin, the number of divers, the latest date and the day the count starts. The sightings of a deleted pin are
   kept and count again if it is restored. The site reads the counts again with the pins and after each sighting made or
   withdrawn; when it cannot, the cards show no badge, and the whole sheet « — », rather than « Jamais revue ». The badge
-  turns orange once the date it shows is more than a year old. The pins page says the same in a
-  column, sorted and filtered in the browser.
+  turns orange once the date it shows is more than a year old. The pins page says the same in a column, sorted and
+  filtered in the browser.
 - A pin's sightings start again from zero when it lies more than 3 m from, or more than 1 m deeper or shallower than,
   where it was at the last reset; another type, name or note changes nothing. `stamp_pin` keeps that date, point and
   depth on the pin (`sightings_reset_*`), which divers cannot write. Earlier sightings are kept but no longer count, for
