@@ -24,7 +24,7 @@ export function PlaceFilters({ lakes, sites, lakeId, siteId, onLake, onSite }: P
               {lake.name}
             </option>
           ))}
-          {sites.some((site) => site.lakeId === null) && (
+          {(lakeId === NO_LAKE || sites.some((site) => site.lakeId === null)) && (
             <option value={NO_LAKE}>{text.pinsPage.noLake}</option>
           )}
         </select>

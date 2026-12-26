@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
-import { filterByPlace, linkedPlace, NO_LAKE, sitesOfLake, type PlaceSite } from "./place-filter";
+import {
+  filterByPlace,
+  linkedPlace,
+  NO_LAKE,
+  placesOfPins,
+  sitesOfLake,
+  type PlaceSite,
+} from "./place-filter";
 
 const sites: PlaceSite[] = [
   { id: "s1", lakeId: "l1", name: "Étoile" },
@@ -44,6 +51,25 @@ describe("linkedPlace", () => {
     expect(linkedPlace(sites, null)).toEqual(all);
     expect(linkedPlace(sites, "gone")).toEqual(all);
     expect(linkedPlace([], "s3")).toEqual(all);
+  });
+});
+
+describe("placesOfPins", () => {
+  const lakes = ["l1", "l2", "l3"].map((id) => ({ id, name: id }));
+  const idsOf = (some: Pin[], lakeId = "", siteId = "") => {
+    const places = placesOfPins(some, sites, lakes, { lakeId, siteId });
+    return [places.lakes, places.sites].map((list) => list.map(({ id }) => id));
+  };
+  it("keeps the places that hold a pin", () => {
+    expect(idsOf(pins)).toEqual([
+      ["l1", "l2"],
+      ["s1", "s2", "s3", "s4"],
+    ]);
+    expect(idsOf([pin("b", "s2")])).toEqual([["l1"], ["s2"]]);
+  });
+  it("keeps the chosen places, even without a pin left", () => {
+    expect(idsOf([], "l2", "s3")).toEqual([["l2"], ["s3"]]);
+    expect(idsOf([], "l3")).toEqual([["l3"], []]);
   });
 });
 

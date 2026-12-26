@@ -26,6 +26,19 @@ export function linkedPlace(sites: readonly PlaceSite[], siteId: string | null):
   return site ? { lakeId: lakeOf(site), siteId: site.id } : { lakeId: "", siteId: "" };
 }
 
+/** The sites and lakes that hold one of these pins. The chosen ones stay, so that a list always shows its choice. */
+export function placesOfPins(
+  pins: readonly Pin[],
+  sites: readonly PlaceSite[],
+  lakes: readonly PlaceLake[],
+  chosen: Place,
+): { sites: PlaceSite[]; lakes: PlaceLake[] } {
+  const held = new Set(pins.map((pin) => pin.siteId));
+  const kept = sites.filter(({ id }) => held.has(id) || id === chosen.siteId);
+  const lakeIds = new Set([chosen.lakeId, ...kept.map(lakeOf)]);
+  return { sites: kept, lakes: lakes.filter(({ id }) => lakeIds.has(id)) };
+}
+
 /** `""` means « all »: a pin belongs to the lake of its site. */
 export function filterByPlace(
   pins: readonly Pin[],
