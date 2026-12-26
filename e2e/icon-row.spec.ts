@@ -202,24 +202,34 @@ test("puts a site's actions in one row: the way there first, alone for a visitor
   }
 });
 
-test("fits four German words on a narrow phone", async ({ browser, testPins }, testInfo) => {
+test("fits five words on a narrow phone, in French and in German", async ({
+  browser,
+  testPins,
+}, testInfo) => {
   test.skip(sizeOf(testInfo) !== "phone", "Phone only");
   const name = `Schmal ${Date.now()}`;
+  // Placed by another diver: « Je l'ai vue » joins the row.
+  const author = await openAsDiver(browser, testInfo, "e");
+  await author.close();
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
     const { page } = diver;
-    const id = await testPins.create(diver.token, { name, type: "wreck", at: STACK });
+    const id = await testPins.create(author.token, { name, type: "wreck", at: STACK });
     await page.setViewportSize({ width: 320, height: 568 });
     for (const texts of [fr, de]) {
       const { edit, move, link } = texts.sheetWords;
+      const { confirm, confirmAgain, word, wordAgain } = texts.sightings;
+      const words = (seen: string) => [texts.measure.start, link, seen, edit, move];
+      const icons = rowOf(page).locator(".icon-button-word");
       await page.goto(`${STACK_CLOSE_UP}&pin=${id}`);
       await showWholeSheet(page, name);
-      await expect(rowOf(page).locator(".icon-button-word")).toHaveText([
-        texts.measure.start,
-        link,
-        edit,
-        move,
-      ]);
+      if (texts === fr) {
+        await expect(icons).toHaveText(words(word));
+        await expectRoomForEach(rowOf(page));
+        await rowOf(page).getByRole("button", { name: confirm, exact: true }).click();
+      }
+      await expect(icons).toHaveText(words(wordAgain));
+      await expect(rowOf(page).getByRole("button", { name: confirmAgain })).toBeVisible();
       await expectRoomForEach(rowOf(page));
       await saveGermanHere(page);
     }

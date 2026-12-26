@@ -41,6 +41,15 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* Five words on the narrowest phones: columns as wide as their word, or the longest two would touch. */
+@media (max-width: 359px) {
+  .pin-sheet .sheet-actions {
+    grid-auto-columns: auto;
+    justify-content: space-between;
+    padding-inline: 0;
+  }
+}
+
 .pin-sheet .sheet-actions .icon-button-word {
   display: block;
   font-size: 12px;

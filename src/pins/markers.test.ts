@@ -12,6 +12,7 @@ const wreck: Pin = {
   note: "",
   updatedAt: "2026-12-05T10:00:00+00:00",
   authorName: null,
+  createdBy: null,
 };
 const hazard: Pin = { ...wreck, id: "p2", name: "Filet", type: "hazard" };
 
@@ -29,6 +30,7 @@ describe("pinMarkers", () => {
         kind: "Épave",
         depth: null,
         note: "",
+        createdBy: null,
         selected: false,
       },
     ]);

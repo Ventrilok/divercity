@@ -11,6 +11,8 @@ const noticeText = (): Record<Notice, string> => ({
   "signed-out": text.editor.signedOut,
   failed: text.editor.failed,
   missing: text.links.missing,
+  sightingsLimited: text.sightings.limited,
+  sightingSignedOut: text.sightings.signedOut,
 });
 
 type Props = {

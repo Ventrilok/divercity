@@ -1,6 +1,6 @@
 import type { Section } from "./fr-about";
 
-const PRIVACY_UPDATED = "Mise à jour le 19\u00a0décembre 2026.";
+const PRIVACY_UPDATED = "Mise à jour le 25\u00a0décembre 2026.";
 const TERMS_UPDATED = "Mise à jour le 11\u00a0décembre 2026.";
 const CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/deed.fr";
 const PFPDT = "https://www.edoeb.admin.ch/fr";
@@ -45,6 +45,10 @@ const privacy: readonly Section[] = [
       [
         { strong: "Épingles" },
         "\u00a0: chaque version est gardée avec son auteur et sa date. Les épingles en ligne sont visibles par tous, leur historique et les épingles supprimées par les plongeurs inscrits.",
+      ],
+      [
+        { strong: "Épingles vues" },
+        "\u00a0: quand vous touchez «\u00a0Je l’ai vue\u00a0», DiverCity garde l’épingle, votre compte et la date\u00a0; seuls le nombre de plongeurs et la date la plus récente sont publics, et l’enregistrement reste sous votre nom «\u00a0divers-\u00a0» si vous supprimez votre compte.",
       ],
     ],
   },

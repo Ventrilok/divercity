@@ -12,6 +12,7 @@ const PIN: Pin = {
   note: "Ligne 1\nLigne 2",
   updatedAt: "2026-12-05T23:30:00+00:00",
   authorName: "Marin",
+  createdBy: null,
 };
 
 const HEADER =

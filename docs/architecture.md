@@ -57,7 +57,7 @@ A feature is in if it helps find a point underwater or trust a pin.
 | Route drawing: bearing, distance and depths per leg, total distance | Right after |
 | Pin, site and lake search by name | Built |
 | Reporting a pin | Right after |
-| « vu le… » confirmation | Later |
+| « Je l'ai vue » confirmation: on every pin, when it was last seen and by how many divers | Built |
 | History screen and restoration by contributors | Later |
 | Depth profile along a line | Later |
 | Photos on pins | Later |
@@ -211,7 +211,7 @@ Model details:
   It must exist from the first pin.
 - A sighting is not an edit: it changes neither the pin's last edit nor its history. `pin_sighting_counts()` gives, for
   each live pin, the number of divers, the latest date and the day the count starts. The sightings of a deleted pin are
-  kept and count again if it is restored. The site reads the counts again with the pins; when
+  kept and count again if it is restored. The site reads the counts again with the pins and after each sighting; when
   it cannot, the cards show no badge rather than « Jamais revue ».
 - No history screen in the MVP. The administrator restores a version with an SQL query.
 

@@ -20,6 +20,7 @@ const wreck: Pin = {
   note: "",
   updatedAt: "2026-12-05T10:00:00+00:00",
   authorName: null,
+  createdBy: null,
 };
 
 describe("pinMarkers after a language switch", () => {

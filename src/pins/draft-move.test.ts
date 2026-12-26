@@ -75,6 +75,7 @@ describe("restoredDraft", () => {
     note: "",
     updatedAt: "2026-12-05T06:37:41.209274+00:00",
     authorName: null,
+    createdBy: null,
   };
   const elsewhere = { lat: 46.96, lon: 6.88 };
   const moved = movedDraft(
