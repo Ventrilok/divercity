@@ -38,13 +38,6 @@ describe("de", () => {
     expect(untranslated).toEqual([]);
   });
 
-  it("names the author of a change when there is one", () => {
-    expect(de.sites.modified("5. Dezember 2026", "Marin")).toBe(
-      "Geändert am 5. Dezember 2026 von Marin",
-    );
-    expect(de.sites.modified("5. Dezember 2026", null)).toBe("Geändert am 5. Dezember 2026");
-  });
-
   it("names the changed fields in parentheses, or drops them", () => {
     expect(de.editor.changed("Name, Notiz")).toContain(
       "bearbeitet haben (Name, Notiz). Ihre Eingabe",
@@ -60,8 +53,6 @@ describe("de", () => {
     expect(de.sites.pinCount(0)).toBe("Keine Pins");
     expect(de.sites.pinCount(1)).toBe("1 Pin");
     expect(de.sites.pinCount(3)).toBe("3 Pins");
-    expect(de.sites.seePins(1)).toBe("Pin ansehen");
-    expect(de.sites.seePins(3)).toBe("3 Pins ansehen");
     expect(de.sites.group(3)).toBe("3 Tauchplätze");
     expect(de.sites.groupLabel(3, 45)).toBe("3 Tauchplätze, 45 Pins, vergrössern");
     expect(de.sites.groupLabel(3, 1)).toBe("3 Tauchplätze, 1 Pin, vergrössern");

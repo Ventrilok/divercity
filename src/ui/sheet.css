@@ -72,8 +72,7 @@
   text-transform: uppercase;
 }
 
-/* The site under a pin's name, the lake under a site's. */
-.pin-sheet .pin-place,
+/* On a card, the site under a pin's name, the lake under a site's. */
 .pin-summary .pin-place,
 .pin-marker-preview .pin-place {
   display: block;
@@ -96,46 +95,11 @@
   font-size: 12px;
 }
 
-.pin-facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 12px 0;
-}
-
-.pin-fact {
-  min-width: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--surface-soft);
-}
-
-.pin-fact-depth {
-  display: block;
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.pin-fact-none {
-  display: block;
-  font-size: 14px;
-}
-
 .pin-fact-position {
   display: block;
   font-size: 14px;
   line-height: 1.45;
   overflow-wrap: anywhere;
-}
-
-.pin-fact-source {
-  display: block;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.pin-fact-source::first-letter {
-  text-transform: uppercase;
 }
 
 .pin-note {

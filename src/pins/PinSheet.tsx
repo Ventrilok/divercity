@@ -57,7 +57,7 @@ export function PinSheet(props: PinSheetProps) {
   }, [pin.id]);
 
   return (
-    <article className="pin-sheet sheet-cards">
+    <article className="pin-sheet">
       <SheetHead
         kind={
           <>

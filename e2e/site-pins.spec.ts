@@ -109,9 +109,10 @@ test("marks the chosen site and leads to its pins, every type shown, then back t
 
   await label.press("Enter");
   await showWholeSheet(page, name);
+  // Anywhere on the tile, not on its number alone.
   await sheetOf(page)
-    .getByRole("link", { name: fr.sites.seePins(2) })
-    .click();
+    .locator(".sheet-tile", { hasText: fr.pins.title })
+    .click({ position: { x: 20, y: 12 } });
   await expect(page).toHaveURL(new RegExp(`/map/pins\\?site=${siteId}$`));
   const rows = page.locator(".pins-table tbody tr");
   await expect(rows).toHaveCount(2);
@@ -138,7 +139,7 @@ test("marks the chosen site and leads to its pins, every type shown, then back t
   // A pin chosen on the pins page takes its place.
   await showWholeSheet(page, name);
   await sheetOf(page)
-    .getByRole("link", { name: fr.sites.seePins(2) })
+    .getByRole("link", { name: fr.sites.pinCount(2) })
     .click();
   await rows
     .filter({ hasText: `Danger ${stamp}` })

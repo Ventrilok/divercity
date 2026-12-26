@@ -1,27 +1,12 @@
 /* A sheet on a grey ground, its lines grouped in white rounded cards. */
-.pins-panel:has(.sheet-cards) {
+.pins-panel:has(.pin-sheet) {
   background: var(--bg);
 }
 
-.sheet-cards .pin-sheet-head {
-  align-items: flex-start;
-}
-
-.sheet-cards .pin-sheet-title h3 {
-  margin-top: 8px;
-  font-size: 24px;
-  line-height: 1.2;
-}
-
-.sheet-cards .sheet-actions {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
 /* White on the ground, unless the button has a colour of its own. */
-.sheet-cards
+.pin-sheet
   > :is(.pin-sheet-head, .sheet-actions)
-  .icon-button:not([data-tone])
+  button.icon-button:not([data-tone])
   .icon-button-disc {
   background: var(--surface);
 }
@@ -66,7 +51,8 @@
   height: 16px;
 }
 
-.sheet-tile-depth {
+.sheet-tile-depth,
+.sheet-tile-link {
   font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -79,6 +65,7 @@
 
 .sheet-tile-none {
   font-size: 14px;
+  font-weight: 600;
   letter-spacing: normal;
 }
 
@@ -106,7 +93,7 @@
   text-transform: uppercase;
 }
 
-.sheet-cards .sheet-mine {
+.pin-sheet .sheet-mine {
   display: flex;
   align-items: center;
   gap: 8px;

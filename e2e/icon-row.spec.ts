@@ -167,11 +167,23 @@ test("puts a site's actions in one row: the way there first, alone for a visitor
       fr.sites.directions,
       fr.pins.edit,
       fr.pins.move,
-      fr.pins.remove,
     ]);
+    // The way there is the main action, in both themes.
+    const disc = rowOf(diver.page).getByRole("link").locator(".icon-button-disc");
+    for (const [theme, orange] of [
+      ["dark", "rgb(255, 138, 51)"],
+      ["light", "rgb(255, 122, 26)"],
+    ] as const) {
+      await diver.page.evaluate((chosen) => {
+        document.documentElement.dataset.theme = chosen;
+      }, theme);
+      await expect(disc).toHaveCSS("background-color", orange);
+    }
     await expectRoomForEach(rowOf(diver.page));
     await expectPlainEdit(rowOf(diver.page));
-    await expect(sheetOf(diver.page).locator("> :last-child")).toHaveText(/^Modifié le /);
+    const foot = sheetOf(diver.page).locator("> :last-child");
+    await expect(foot).toHaveText(/^Modifié le /);
+    await expect(foot.getByRole("button")).toHaveText(fr.pins.remove);
 
     // Google Maps itself is never opened: the browser answers in its place.
     const asked: string[] = [];

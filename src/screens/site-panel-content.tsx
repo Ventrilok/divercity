@@ -9,6 +9,7 @@ import { Link } from "../links/Link";
 import { SiteForm } from "../sites/SiteForm";
 import type { SiteSheetProps } from "../sites/SiteSheet";
 import type { SitePanel } from "../sites/useSitePanel";
+import { Icon } from "../ui/Icon";
 
 type FormContext = {
   /** The live pins: while an existing site's entry follows the map, those it would leave more than 1 km away. */
@@ -69,8 +70,14 @@ export function siteSheetOf(panel: SitePanel, context: SheetContext): SiteSheetP
   const pinCount = context.pins.filter(({ siteId }) => siteId === site.id).length;
   const pinsLink =
     pinCount > 0 ? (
-      <Link href={sitePinsAddress(site.id)} onNavigate={context.onSeePins}>
-        {text.sites.seePins(pinCount)}
+      <Link
+        className="sheet-tile-link number"
+        href={sitePinsAddress(site.id)}
+        onNavigate={context.onSeePins}
+        aria-label={text.sites.pinCount(pinCount)}
+      >
+        {pinCount}
+        <Icon name="chevron" />
       </Link>
     ) : null;
   return {

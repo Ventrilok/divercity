@@ -16,17 +16,16 @@ export const deSites: typeof frSites = {
     group: (sites: number) => `${sites} Tauchplätze`,
     groupLabel: (sites: number, pins: number) =>
       `${sites} Tauchplätze, ${pins === 0 ? "" : `${pins} Pin${pins === 1 ? "" : "s"}, `}vergrössern`,
-    // The link from a site to its pins, at least one.
-    seePins: (count: number) => (count > 1 ? `${count} Pins ansehen` : "Pin ansehen"),
+    // On the cards, then on the whole sheet.
     maxDepthLabel: "Max. Tiefe",
+    deepestPin: "Tiefster Pin",
     // On the short card, right after the depth.
     // The way to the entry point, outside DiverCity: the name says where it leads.
     directions: "Route (Google Maps)",
     directionsWord: "Route",
     noDepth: "Keine Tiefe",
     // As a pin's line; German needs no gender agreement here.
-    modified: (day: string, author: string | null) =>
-      author ? `Geändert am ${day} von ${author}` : `Geändert am ${day}`,
+    modified: (day: string) => `Geändert am ${day}`,
     name: "Name des Tauchplatzes",
     description: "Beschreibung",
     save: "Speichern",
