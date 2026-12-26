@@ -19,6 +19,8 @@ export type PinEditorProps = {
   sites: readonly Site[];
   saving: boolean;
   onChange: (draft: PinDraft) => void;
+  /** « Réessayer », once the depth could not be read. */
+  onRetryDepth: () => void;
   onSave: () => void;
   onCancel: () => void;
   position: PositionControl;
@@ -62,7 +64,7 @@ export function PinEditor(props: PinEditorProps) {
           />
         </label>
         <TypeField value={draft.type} onChange={(type) => onChange({ ...draft, type })} />
-        <DepthLine depthM={draft.depthM} />
+        <DepthLine depthM={draft.depthM} onRetry={props.onRetryDepth} />
         <NoteField value={draft.note} onChange={(note) => onChange({ ...draft, note })} />
         <PositionField point={draft.point} hint={text.editor.follow} {...props.position} />
       </div>

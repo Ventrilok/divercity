@@ -3,6 +3,7 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { openPinSheet, sheetOf } from "./panel";
+import { formDepth } from "./placement";
 import { STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
@@ -68,6 +69,8 @@ test("leaves an untouched pin's form without asking", async ({ browser, testPins
   const { page } = diver;
   try {
     await openForm(page, name);
+    // The pin has no depth: the one the map gives it is no edit of the diver's.
+    await expect(formDepth(page)).toHaveText(/^\d+ m$/);
     // A click in the page, so the browser would be allowed to ask: only the untouched form keeps it from asking.
     await page.getByLabel(fr.editor.note, { exact: true }).click();
 

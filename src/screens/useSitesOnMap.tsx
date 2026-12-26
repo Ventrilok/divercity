@@ -32,7 +32,7 @@ function followOf(board: PinsBoard, panel: SitePanel): MapFollow | null {
   const { onFollow, site, state } = panel;
   if (!onFollow) return null;
   const from = state.form?.isNew ? undefined : site?.entry;
-  return { mark: "entry", onMove: ({ point }) => onFollow(point), from };
+  return { mark: "entry", onMove: onFollow, from };
 }
 
 /** A pin shown, its sheet or its form, closes the site's sheet: the panel holds one or the other. */
