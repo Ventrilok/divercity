@@ -307,7 +307,6 @@ test("narrows the pins and the export to the chosen site", async ({
       at: STACK,
       siteId: hereId,
       depthM: 6,
-      depthSource: "measured",
     });
     await testPins.create(diver.token, {
       name: `Là ${stamp}`,
@@ -315,7 +314,6 @@ test("narrows the pins and the export to the chosen site", async ({
       at: OTHER_SITES[size],
       siteId,
       depthM: 30,
-      depthSource: "measured",
     });
     await page.goto("/map/pins");
     const here = rowsWith(page, `Ici ${stamp}`);
