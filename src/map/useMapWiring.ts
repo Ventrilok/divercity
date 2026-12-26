@@ -4,7 +4,7 @@ import type { Wgs84 } from "../lib/coords";
 import type { MapLayer } from "../lib/map-link";
 import type { MapMarker } from "./MapMarkers";
 import { useCentreReading, type MapFollow } from "./useCentreReading";
-import { useDepthReading } from "./useDepthReading";
+import { useDepthReading, type ReadingUse } from "./useDepthReading";
 import { useEscape } from "./useEscape";
 import { useMapClick } from "./useMapClick";
 import { useMapFocus, type MapFocus } from "./useMapFocus";
@@ -32,6 +32,12 @@ type Wiring = {
   footCard: ReactNode;
 };
 
+/** `chosen` once the point to read is settled: placing a pin, or a measure that has both its ends. */
+function readingUse(chosen: boolean, measuring: boolean): ReadingUse {
+  if (chosen) return "none";
+  return measuring ? "measure" : "label";
+}
+
 /** What the map does with a tap, a press, a point following it and a measure, and what it reads under the cursor. */
 /** `ready` once the map has loaded: before, it can neither move nor be read. */
 export function useMapWiring(
@@ -44,7 +50,8 @@ export function useMapWiring(
   const placing = follow !== null;
   const measure = useMeasure(placing || focus);
   useEscape(measure.active ? measure.finish : wiring.onEscape);
-  const { reading, readAt } = useDepthReading(placing || measure.active);
+  const chosen = placing || measure.measurement !== null;
+  const { reading, readAt } = useDepthReading(readingUse(chosen, measure.active));
   useCentreReading(mapRef, follow, ready);
   const footCard = Boolean(wiring.footCard);
   useShownPlace(mapRef, shown, { following: placing, ready });

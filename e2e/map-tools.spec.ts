@@ -105,7 +105,7 @@ test("keeps the map tools apart", async ({ browser }, testInfo) => {
     await page.getByRole("button", { name: fr.measure.start }).click();
     await tapInView(page, MEASURE.a, AT);
     await tapInView(page, MEASURE.b, AT);
-    await expect(page.locator(".measure-bar")).toContainText(fr.measure.again);
+    await expect(page.locator(".measure-bar")).toContainText(fr.measure.surface);
     await expectNoOverlap(page, "measuring");
 
     await page.getByRole("button", { name: fr.measure.start }).click();
