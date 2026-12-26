@@ -186,7 +186,7 @@
   white-space: nowrap;
 }
 
-/* A pin's sightings: green once seen, grey if never. */
+/* A pin's sightings: green once seen, grey if never, orange after a year either way. */
 .card-depth-badge {
   display: flex;
   align-items: center;
@@ -197,6 +197,10 @@
 
 .card-depth-badge[data-seen="true"] {
   color: var(--success);
+}
+
+.card-depth-badge[data-old="true"] {
+  color: var(--warning-text);
 }
 
 .card-depth-badge > .icon {
