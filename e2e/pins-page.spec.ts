@@ -151,6 +151,47 @@ test("says which way the pins are sorted, and sorts from the keyboard", async ({
   }
 });
 
+test("narrows the pins and the exports to a depth, with the other filters", async ({
+  browser,
+  page,
+  testPins,
+}, testInfo) => {
+  const stamp = `Limite ${sizeOf(testInfo)} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "f");
+  try {
+    await createThree(testPins, diver.token, stamp);
+    await page.goto("/map/pins");
+    const rows = rowsWith(page, stamp);
+    await expect(rows).toHaveCount(3);
+    const limit = page.getByLabel(fr.pinsPage.depth);
+    await limit.fill("20");
+    await expect(limit).toHaveAttribute("aria-valuetext", fr.pinsPage.upTo(20));
+    await expect(rows.locator("strong")).toHaveText([`B ${stamp}`]);
+
+    for (const name of [fr.export.csv, fr.export.geoJson]) {
+      const downloading = page.waitForEvent("download");
+      await page.getByRole("button", { name }).click();
+      const text = await readDownload(await downloading);
+      expect(text).toContain(`B ${stamp}`);
+      expect(text).not.toContain(`A ${stamp}`);
+      expect(text).not.toContain(`C ${stamp}`);
+    }
+
+    await page.getByRole("button", { name: new RegExp(`^${fr.filters.type}`) }).click();
+    const wrecks = page.getByRole("checkbox", { name: fr.pinTypes.wreck });
+    await wrecks.uncheck();
+    await expect(rows).toHaveCount(0);
+    await wrecks.check();
+    await page.keyboard.press("Escape");
+    // At the end of the slider there is no limit any more.
+    await limit.press("End");
+    await expect(limit).toHaveAttribute("aria-valuetext", fr.pinsPage.anyDepth);
+    await expect(rows).toHaveCount(3);
+  } finally {
+    await diver.close();
+  }
+});
+
 test("opens a pin on the map from its line", async ({ browser, page, testPins }, testInfo) => {
   const name = `Voir ${sizeOf(testInfo)} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "b");
@@ -265,12 +306,14 @@ test("narrows the pins and the export to the chosen site", async ({
       type: "wreck",
       at: STACK,
       siteId: hereId,
+      depthM: 6,
     });
     await testPins.create(diver.token, {
       name: `Là ${stamp}`,
       type: "wreck",
       at: OTHER_SITES[size],
       siteId,
+      depthM: 30,
     });
     await page.goto("/map/pins");
     const here = rowsWith(page, `Ici ${stamp}`);
@@ -283,6 +326,19 @@ test("narrows the pins and the export to the chosen site", async ({
     const site = page.locator("label", { hasText: fr.pinsPage.site }).locator("select");
     await expect(lake.locator("option").first()).toHaveText(fr.pinsPage.allLakes);
     await expect(site.locator("option").first()).toHaveText(fr.pinsPage.allSites);
+
+    // Each filter offers only what the others leave.
+    const offered = (label: string) => site.locator("option", { hasText: label });
+    const limit = page.getByLabel(fr.pinsPage.depth);
+    await limit.fill("20");
+    await expect(offered(otherSite)).toHaveCount(0);
+    await expect(offered(hereSite)).toHaveCount(1);
+    await limit.press("End");
+    await expect(offered(otherSite)).toHaveCount(1);
+    await site.selectOption(hereId);
+    await expect(limit).toHaveAttribute("max", "6");
+    await expect(page.locator(".pin-filter-count").filter({ hasText: /^1$/ })).toHaveCount(1);
+    await site.selectOption("");
 
     await site.selectOption({ label: hereSite });
     await expect(there).toHaveCount(0);

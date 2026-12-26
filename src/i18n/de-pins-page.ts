@@ -12,6 +12,9 @@ export const dePinsPage: typeof frPinsPage = {
     // The sites whose entry lies outside every lake, such as on a river.
     noLake: "Ausserhalb der Seen",
     allSites: "Alle Tauchplätze",
+    depth: "Tiefe:",
+    upTo: (depthM: number) => `bis ${depthM}\u00a0m`,
+    anyDepth: "alle",
     sort: "Sortieren:",
     reverse: "Reihenfolge umkehren",
     orders: { updated: "Zuletzt geändert", name: "Name", depth: "Tiefe" },

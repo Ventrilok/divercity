@@ -7,7 +7,7 @@ import "./type-filter.css";
 
 export type PinTypeFilterProps = {
   types: ReadonlySet<PinType>;
-  /** The pins of the site before filtering: each type shows how many there are. */
+  /** The pins before this filter: each type shows how many there are. */
   allPins: readonly Pin[];
   onChange: (types: ReadonlySet<PinType>) => void;
 };

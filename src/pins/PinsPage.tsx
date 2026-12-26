@@ -3,6 +3,7 @@ import type { Pin } from "../data/pin-row";
 import { text } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import { MyDeletions, type MyDeletionsProps } from "./MyDeletions";
+import { DepthFilter } from "./DepthFilter";
 import { PinExport } from "./PinExport";
 import { PinSort, type PinSortProps } from "./PinSort";
 import { PlaceFilters } from "./PlaceFilters";
@@ -11,7 +12,7 @@ import { PinsTable } from "./PinsTable";
 import { PinTypeFilter, type PinTypeFilterProps } from "./PinTypeFilter";
 import { pressedOrder, sortPins, type PinSorting } from "./sort-pins";
 import type { PinsLoad } from "./usePins";
-import { usePlaceFilter } from "./usePlaceFilter";
+import { useListFilters } from "./useListFilters";
 import "./pins-page.css";
 
 type Props = {
@@ -53,17 +54,16 @@ function PinsPageBody({ load, pins, sort, onRetry, seeOnMap }: BodyProps) {
   return <PinsTable pins={pins} sort={sort} seeOnMap={seeOnMap} />;
 }
 
-/** Every pin in a table, filtered by lake, site and type and sorted as the diver chooses. */
+/** Every pin in a table, filtered by type, lake, site and depth and sorted as the diver chooses. */
 export function PinsPage(props: Props) {
-  const { load, visiblePins, filter, lakes, sites, heading, onAdd, myDeletions, ...rest } = props;
-  const { linkedSiteId, ...body } = rest;
+  const { load, visiblePins, filter, heading, onAdd, myDeletions } = props;
   const [sorting, setSorting] = useState<PinSorting>({ order: "updated", reversed: false });
   const sort: PinSortProps = {
     sorting,
     onPress: (order) => setSorting(pressedOrder(sorting, order)),
   };
-  const { shown, filters: place } = usePlaceFilter(visiblePins, lakes, sites, linkedSiteId);
   const all = load.status === "loaded" ? load.pins : [];
+  const { shown, typed, place, depth } = useListFilters(all, visiblePins, props);
   return (
     <main className="pins-page">
       <div className="pins-page-head">
@@ -84,11 +84,12 @@ export function PinsPage(props: Props) {
         )}
       </div>
       <div className="pins-page-tools">
-        <PinTypeFilter {...filter} />
+        <PinTypeFilter {...filter} allPins={typed} />
         <PlaceFilters {...place} />
+        <DepthFilter {...depth} />
         <PinSort {...sort} />
       </div>
-      <PinsPageBody load={load} pins={sortPins(shown, sorting)} sort={sort} {...body} />
+      <PinsPageBody {...props} pins={sortPins(shown, sorting)} sort={sort} />
       {load.status === "loaded" && (
         <div className="pins-page-foot">
           <PinExport pins={shown} />
