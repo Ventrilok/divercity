@@ -214,10 +214,10 @@ Model details:
   kept and count again if it is restored. The site reads the counts again with the pins and after each sighting made or
   withdrawn; when it cannot, the cards show no badge rather than « Jamais revue ». The badge turns orange once the date
   it shows is more than a year old. The pins page says the same in a column, sorted and filtered in the browser.
-- A pin's sightings start again from zero when its type changes, or when it lies more than 3 m from, or more than 1 m
-  deeper or shallower than, where it was at the last reset. `stamp_pin` keeps that date, point and depth on the pin
-  (`sightings_reset_*`), which divers cannot write. Earlier sightings are kept but no longer count, for their own
-  diver either.
+- A pin's sightings start again from zero when it lies more than 3 m from, or more than 1 m deeper or shallower than,
+  where it was at the last reset; another type, name or note changes nothing. `stamp_pin` keeps that date, point and
+  depth on the pin (`sightings_reset_*`), which divers cannot write. Earlier sightings are kept but no longer count, for
+  their own diver either.
 - No history screen in the MVP. The administrator restores a version with an SQL query.
 
 Access rights (RLS), enabled on all tables:

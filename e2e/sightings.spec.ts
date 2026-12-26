@@ -264,7 +264,7 @@ test("tells, sorts and filters the pins list by sightings", async ({
   }
 });
 
-test("starts again from zero once the pin is another one, for the diver who saw it too", async ({
+test("starts again from zero once the depth changes, not the type, for the diver who saw it too", async ({
   browser,
   request,
   testPins,
@@ -275,14 +275,16 @@ test("starts again from zero once the pin is another one, for the diver who saw 
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
     const { page } = diver;
-    const id = await testPins.create(author.token, { name, type: "wreck", at: STACK });
+    const pin = { name, type: "wreck", at: STACK, depthM: 12.5 } as const;
+    const id = await testPins.create(author.token, pin);
     await confirmSightingAs(request, diver.token, id);
+    await updatePinAs(request, author.token, id, { type: "structure" });
     await openPinSheet(page, name);
     const sheet = sheetOf(page);
     await expect(linesIn(sheet)).toHaveText(seenBy(1));
     await expect(mineIn(sheet)).toBeVisible();
 
-    await updatePinAs(request, author.token, id, { type: "structure" });
+    await updatePinAs(request, author.token, id, { depth_m: 14 });
     await openPinSheet(page, name);
     await expect(linesIn(sheet)).toHaveText(neverSeen());
     await expect(mineIn(sheet)).toHaveCount(0);

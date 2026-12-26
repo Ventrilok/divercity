@@ -66,16 +66,18 @@ select is(pg_temp.divers('late depth'), 0::bigint, 'the next one is measured fro
 
 -- Type
 update public.pins set type = 'statue' where name = 'pgtap type';
-select is(pg_temp.divers('type'), 0::bigint, 'another type resets the count');
+select is(pg_temp.divers('type'), 1::bigint, 'another type resets nothing');
+
+-- What a reset leaves
 select results_eq(
   $$select last_seen_at, since from public.pin_sighting_counts()
-    where pin_id = (select id from public.pins where name = 'pgtap type')$$,
-  $$select null::timestamptz, sightings_reset_at from public.pins where name = 'pgtap type'$$,
+    where pin_id = (select id from public.pins where name = 'pgtap far')$$,
+  $$select null::timestamptz, sightings_reset_at from public.pins where name = 'pgtap far'$$,
   'a reset pin reads as never seen since the reset'
 );
 select ok(
   (select sightings_reset_at > (select seen_at from public.pin_sightings where pin_id = pins.id)
-   from public.pins where name = 'pgtap type'),
+   from public.pins where name = 'pgtap far'),
   'the reset is dated by the clock, after a sighting this edit may have waited for'
 );
 
@@ -85,11 +87,11 @@ update public.pins set deleted_at = null where name = 'pgtap deleted';
 select is(pg_temp.divers('deleted'), 1::bigint, 'a pin deleted then restored keeps its count');
 
 -- What a diver may write
-select throws_ok($$update public.pins set sightings_reset_at = null where name = 'pgtap type'$$,
+select throws_ok($$update public.pins set sightings_reset_at = null where name = 'pgtap far'$$,
   '42501', null, 'a diver cannot undo a reset');
-select throws_ok($$update public.pins set sightings_reset_geom = geom where name = 'pgtap type'$$,
+select throws_ok($$update public.pins set sightings_reset_geom = geom where name = 'pgtap far'$$,
   '42501', null, 'nor change the point it is measured from');
-select throws_ok($$update public.pins set sightings_reset_depth_m = 1 where name = 'pgtap type'$$,
+select throws_ok($$update public.pins set sightings_reset_depth_m = 1 where name = 'pgtap far'$$,
   '42501', null, 'nor the depth');
 reset role;
 
@@ -101,25 +103,25 @@ select is(
 );
 -- Seen again: moved past the reset by hand, as now() stands still in this transaction.
 update public.pin_sightings set seen_at = clock_timestamp()
-where pin_id = (select id from public.pins where name = 'pgtap type');
-select is(pg_temp.divers('type'), 1::bigint, 'a sighting after the reset counts');
+where pin_id = (select id from public.pins where name = 'pgtap far');
+select is(pg_temp.divers('far'), 1::bigint, 'a sighting after the reset counts');
 
--- The query of docs/administration.md, only the id 123 replaced. The pin is reset by its type, seen, then reset by
+-- The query of docs/administration.md, only the id 123 replaced. The pin is reset by a move, seen, then reset by
 -- mistake: undoing the mistake brings back the second sighting and not the first.
 set local request.jwt.claims = '';
 insert into public.pin_sightings (pin_id, diver_id, seen_at)
-select id, '11111111-1111-1111-1111-111111111111', now() - interval '1 day' from public.pins where name = 'pgtap type';
-update public.pins set geom = pg_temp.east(5) where name = 'pgtap type';
-select is(pg_temp.divers('type'), 0::bigint, 'a second reset hides the sighting made after the first');
+select id, '11111111-1111-1111-1111-111111111111', now() - interval '1 day' from public.pins where name = 'pgtap far';
+update public.pins set geom = pg_temp.east(8) where name = 'pgtap far';
+select is(pg_temp.divers('far'), 0::bigint, 'a second reset hides the sighting made after the first');
 update public.pins as pin
 set sightings_reset_at = (revision.snapshot ->> 'sightings_reset_at')::timestamptz
 from public.pin_revisions as revision
 where revision.id = (
   select max(id) from public.pin_revisions
-  where snapshot ->> 'name' = 'pgtap type' and snapshot ->> 'type' = 'statue'
-    and id < (select max(id) from public.pin_revisions where snapshot ->> 'name' = 'pgtap type')
+  where snapshot ->> 'name' = 'pgtap far'
+    and id < (select max(id) from public.pin_revisions where snapshot ->> 'name' = 'pgtap far')
 ) and pin.id = revision.pin_id;
-select is(pg_temp.divers('type'), 1::bigint, 'the owner undoes the last reset only');
+select is(pg_temp.divers('far'), 1::bigint, 'the owner undoes the last reset only');
 
 select * from finish();
 rollback;
