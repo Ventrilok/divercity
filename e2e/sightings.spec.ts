@@ -132,9 +132,10 @@ test("confirms a pin from the card under the mouse or the keyboard", async ({
       .locator(".pin-marker-wrap")
       .filter({ has: marker })
       .locator(".pin-marker-preview");
-    await marker.focus();
-    await page.keyboard.press("Shift+Tab");
+    // A key first: the browser then shows the focus that a script moves. Tabbing back and forth could stop on the
+    // icons of a neighbour's card.
     await page.keyboard.press("Tab");
+    await marker.focus();
     await expect(preview).toBeVisible();
     await expect(linesIn(preview)).toHaveText(neverSeen());
     for (const icon of [measureFrom, fr.pins.edit, words.confirm]) {
