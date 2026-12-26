@@ -89,4 +89,8 @@ describe("restoredDraft", () => {
   it("puts the pin's point and depth back and keeps what was typed", () => {
     expect(restoredDraft(moved, pin)).toEqual({ ...draftFromPin(pin), name: "Épave revue" });
   });
+
+  it("reads the depth again for a pin that has none", () => {
+    expect(restoredDraft(moved, { ...pin, depthM: null }).depthM).toBeUndefined();
+  });
 });

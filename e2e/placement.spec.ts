@@ -268,16 +268,21 @@ test("waits for the depth before it saves", async ({
   }
 });
 
-test("lets a pin be saved when its depth never comes", async ({ browser }, testInfo) => {
+test("says a depth that never comes is unread, then shows it if it comes late", async ({
+  browser,
+}, testInfo) => {
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
     await page.goto(viewLink(viewAt(SPOTS.depthTap[sizeOf(testInfo)], 16)));
     await page.waitForLoadState("networkidle");
-    await holdDepthTiles(page);
+    const tiles = await holdDepthTiles(page);
     await startPlacement(page);
     await expect(formDepth(page)).toHaveText(fr.editor.depthReading);
-    await expect(formDepth(page)).toHaveText(fr.editor.noDepthHere, { timeout: 15_000 });
+    await expect(formDepth(page)).toHaveText(fr.editor.depthUnread, { timeout: 15_000 });
+
+    await tiles.release();
+    await expect(formDepth(page)).toHaveText(/^\d+ m$/);
   } finally {
     await diver.close();
   }

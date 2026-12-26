@@ -69,6 +69,10 @@ describe("fieldsFromDraft", () => {
     expect(fieldsFromDraft(filled)?.depthM).toBeNull();
   });
 
+  it("keeps no depth after a failed read", () => {
+    expect(fieldsFromDraft({ ...filled, depthM: "failed" })).toMatchObject({ depthM: null });
+  });
+
   it("gives nothing while the depth is being read", () => {
     expect(fieldsFromDraft({ ...filled, depthM: undefined })).toBeNull();
   });
@@ -105,6 +109,10 @@ describe("draftFromPin", () => {
       depthM: 12.5,
       note: "Bouée",
     });
+  });
+
+  it("reads the depth of a pin that has none", () => {
+    expect(draftFromPin({ ...pin, depthM: null }).depthM).toBeUndefined();
   });
 
   it("keeps the pin's site", () => {
