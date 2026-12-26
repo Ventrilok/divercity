@@ -53,6 +53,23 @@ in general. But restoring, on a visible pin, a version where it was deleted dele
 again and adds a `delete` row. This query is tested word for word by
 `supabase/tests/administration.test.sql`.
 
+## Undoing a reset of the sightings
+
+A pin that is moved, or whose type changes, starts its sightings again from zero. The earlier ones are kept. To make them
+count again, first put the pin back as it was, then find in the history the last row before the mistaken change and
+replace `123` with its `id`:
+
+```sql
+update public.pins as pin
+set sightings_reset_at = (revision.snapshot ->> 'sightings_reset_at')::timestamptz
+from public.pin_revisions as revision
+where revision.id = 123 and pin.id = revision.pin_id
+returning pin.id, pin.name, pin.sightings_reset_at;
+```
+
+The count then runs from the reset before that one, or from the pin's creation if the date is empty. It is not an edit:
+the pin keeps its last author and its history.
+
 ## Blocking an account
 
 In the dashboard: Authentication, Users, then « Ban user » on the account. A session that is already

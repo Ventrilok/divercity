@@ -71,7 +71,7 @@ export async function updatePinAs(
   request: APIRequestContext,
   token: string,
   id: string,
-  patch: { name?: string; note?: string },
+  patch: { name?: string; note?: string; type?: TestPin["type"] },
 ): Promise<void> {
   const response = await request.patch(
     `${supabaseEnv().url}/rest/v1/pins?id=eq.${id}&deleted_at=is.null`,

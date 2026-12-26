@@ -1,4 +1,5 @@
 import type { Pin } from "../data/pin-row";
+import type { Sighting } from "../data/sightings-repository";
 import type { WriteFailure } from "../data/write-result";
 import { writeChanged } from "./deletion-state";
 import type { Notice, PanelState } from "./panel-state";
@@ -20,4 +21,9 @@ export function sightingRefused(
   // The sighting names a pin that no longer lives.
   if (failure === "in-use") return { ...writeChanged(state, pins), notice: "missing" };
   return { ...state, notice: NOTICE_OF_FAILURE[failure] ?? "failed" };
+}
+
+/** Whether the diver's own sighting came after the pin's count last started again: before, it was of another pin. */
+export function stillCounts(seenAt: string, sighting: Sighting | undefined): boolean {
+  return !sighting || Date.parse(seenAt) > Date.parse(sighting.since);
 }
