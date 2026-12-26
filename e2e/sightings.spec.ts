@@ -4,7 +4,7 @@ import { formatDay } from "../src/lib/format";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { focusedName, openPinSheet, sheetDepth, sheetOf, showWholeSheet } from "./panel";
-import { confirmSightingAs, removePinAs } from "./pins-api";
+import { confirmSightingAs, removePinAs, updatePinAs } from "./pins-api";
 import { STACK_CLOSE_UP } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { STACK } from "./spots";
@@ -213,4 +213,35 @@ test("shows no badge while the counts cannot be read, never « Jamais revue »",
   await expect(sheetDepth(page)).toHaveText("13 m");
   await expect(badgeIn(sheetOf(page))).toHaveCount(0);
   await expect(page.getByText(words.never)).toHaveCount(0);
+});
+
+test("starts again from zero once the pin is another one, for the diver who saw it too", async ({
+  browser,
+  request,
+  testPins,
+}, testInfo) => {
+  const name = `Remise ${sizeOf(testInfo)} ${Date.now()}`;
+  const author = await openAsDiver(browser, testInfo, "f");
+  await author.close();
+  const diver = await openAsDiver(browser, testInfo, "a");
+  try {
+    const { page } = diver;
+    const id = await testPins.create(author.token, { name, type: "wreck", at: STACK });
+    await confirmSightingAs(request, diver.token, id);
+    await openPinSheet(page, name);
+    const sheet = sheetOf(page);
+    await expect(linesIn(sheet)).toHaveText(seenBy(1));
+    await expect(mineIn(sheet)).toBeVisible();
+
+    await updatePinAs(request, author.token, id, { type: "structure" });
+    await openPinSheet(page, name);
+    await expect(linesIn(sheet)).toHaveText(neverSeen());
+    await expect(mineIn(sheet)).toHaveCount(0);
+
+    await sheet.getByRole("button", CONFIRM).click();
+    await expect(linesIn(sheet)).toHaveText(seenBy(1));
+    await expect(mineIn(sheet)).toBeVisible();
+  } finally {
+    await diver.close();
+  }
 });

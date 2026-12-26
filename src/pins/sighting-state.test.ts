@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
 import { INITIAL_PANEL, openEditor, selectPin } from "./panel-state";
-import { sightingRefused } from "./sighting-state";
+import { sightingRefused, stillCounts } from "./sighting-state";
 
 const pin: Pin = {
   id: "wreck",
@@ -40,5 +40,19 @@ describe("a sighting refused", () => {
       expect(sightingRefused(inForm, failure, []).view).toBe(inForm.view);
       expect(sightingRefused(inForm, failure, []).notice).not.toBeNull();
     }
+  });
+});
+
+describe("the diver's own sighting", () => {
+  const since = "2026-12-20T10:00:00+00:00";
+
+  it("counts only after the last reset", () => {
+    const sighting = { divers: 0, lastSeenAt: null, since };
+    expect(stillCounts("2026-12-20T10:00:01.5+00:00", sighting)).toBe(true);
+    expect(stillCounts("2026-12-20T09:59:59+00:00", sighting)).toBe(false);
+  });
+
+  it("counts while the pin's counts cannot be read", () => {
+    expect(stillCounts(since, undefined)).toBe(true);
   });
 });

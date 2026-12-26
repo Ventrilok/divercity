@@ -14,8 +14,9 @@ insert into auth.users (id, email) values
 select columns_are(
   'public', 'pins',
   array['id', 'site_id', 'name', 'type', 'geom', 'depth_m', 'note',
-        'created_by', 'updated_by', 'created_at', 'updated_at', 'deleted_at'],
-  'pins has the 12 designed columns'
+        'created_by', 'updated_by', 'created_at', 'updated_at', 'deleted_at',
+        'sightings_reset_at', 'sightings_reset_geom', 'sightings_reset_depth_m'],
+  'pins has the 15 designed columns'
 );
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.pins'::regclass),
