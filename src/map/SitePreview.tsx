@@ -34,7 +34,7 @@ export function SitePreview({ name, lake, depth, pinCount, ...does }: Props) {
         <CardDepth
           depth={depth}
           none={text.sites.noDepth}
-          aside={depth ? [text.sites.maxDepthLabel, count] : [count]}
+          aside={depth ? [text.sites.deepestPin, count] : [count]}
         />
       </span>
       <span className="pin-preview-actions">

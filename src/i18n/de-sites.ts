@@ -16,8 +16,7 @@ export const deSites: typeof frSites = {
     group: (sites: number) => `${sites} Tauchplätze`,
     groupLabel: (sites: number, pins: number) =>
       `${sites} Tauchplätze, ${pins === 0 ? "" : `${pins} Pin${pins === 1 ? "" : "s"}, `}vergrössern`,
-    // On the cards, then on the whole sheet.
-    maxDepthLabel: "Max. Tiefe",
+    // On the cards and on the whole sheet.
     deepestPin: "Tiefster Pin",
     // On the short card, right after the depth.
     // The way to the entry point, outside DiverCity: the name says where it leads.

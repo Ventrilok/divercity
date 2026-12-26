@@ -14,8 +14,7 @@ export const frSites = {
     group: (sites: number) => `${sites} sites`,
     groupLabel: (sites: number, pins: number) =>
       `${sites} sites, ${pins === 0 ? "" : `${pins} épingle${pins > 1 ? "s" : ""}, `}agrandir`,
-    // On the cards, then on the whole sheet.
-    maxDepthLabel: "Profondeur max",
+    // On the cards and on the whole sheet.
     deepestPin: "Épingle la plus profonde",
     // On the short card, right after the depth.
     // The way to the entry point, outside DiverCity: the name says where it leads.

@@ -16,8 +16,7 @@ export const enSites: typeof frSites = {
     group: (sites: number) => `${sites} sites`,
     groupLabel: (sites: number, pins: number) =>
       `${sites} sites, ${pins === 0 ? "" : `${pins} pin${pins === 1 ? "" : "s"}, `}zoom in`,
-    // On the cards, then on the whole sheet.
-    maxDepthLabel: "Max depth",
+    // On the cards and on the whole sheet.
     deepestPin: "Deepest pin",
     // On the short card, right after the depth.
     // The way to the entry point, outside DiverCity: the name says where it leads.

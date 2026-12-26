@@ -46,7 +46,7 @@ test("shows a site's card under the pointer, whose icons act without opening the
 
   await label.hover();
   await expect(card).toBeVisible({ timeout: 2_000 });
-  for (const text of [fr.sites.kind, name, "Lac de Neuchâtel", fr.sites.maxDepthLabel]) {
+  for (const text of [fr.sites.kind, name, "Lac de Neuchâtel", fr.sites.deepestPin]) {
     await expect(card).toContainText(text);
   }
   await expect(card.locator(".card-depth")).toContainText(fr.sites.pinCount(1));

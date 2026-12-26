@@ -96,7 +96,7 @@ test("marks the chosen site and leads to its pins, every type shown, then back t
   if (!panelBeside(size)) {
     const card = siteCardOf(page);
     await expect(card.locator(".pin-summary-depth")).toHaveText(
-      `${fr.sites.maxDepthLabel}${fr.sites.pinCount(2)}${formatDepthM(31.2)}`,
+      `${fr.sites.deepestPin}${fr.sites.pinCount(2)}${formatDepthM(31.2)}`,
     );
     await expect(card.getByRole("link")).toHaveAccessibleName(fr.sites.directions);
   }
