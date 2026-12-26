@@ -39,18 +39,18 @@ test.beforeEach(async ({ request }) => {
   await expectLakeTilesServed(request);
 });
 
-test("reads 121,4 m at the deep reference point", async ({ page }) => {
+test("reads 121 m at the deep reference point", async ({ page }) => {
   await openReadyMap(page);
   await pointAt(page, DEEP);
-  await expect(depthOf(page)).toHaveText("121,4 m");
+  await expect(depthOf(page)).toHaveText("121 m");
 });
 
-test("reads 2,1 m on the plateau", async ({ page }) => {
+test("reads 2 m on the plateau", async ({ page }) => {
   const at = viewAt(PLATEAU, 14);
   await page.goto(viewLink(at));
   await page.waitForLoadState("networkidle");
   await tapInView(page, PLATEAU, at);
-  await expect(depthOf(page)).toHaveText("2,1 m");
+  await expect(depthOf(page)).toHaveText("2 m");
 });
 
 // A point in the water off Vaumarcus, 5 km west of Boudry: only the lake's own tiles cover it.
@@ -60,7 +60,7 @@ test("reads the depth off Vaumarcus", async ({ page }) => {
   await page.goto(viewLink(at));
   await page.waitForLoadState("networkidle");
   await tapInView(page, vaumarcus, at);
-  await expect(depthOf(page)).toHaveText(/^\d+,\d m$/);
+  await expect(depthOf(page)).toHaveText(/^\d+ m$/);
 });
 
 test("shows no depth on land", async ({ page }) => {
@@ -157,15 +157,3 @@ for (const colorScheme of ["light", "dark"] as const) {
     );
   });
 }
-
-test("keeps the depth on the measure's bar, in its colours", async ({ page }) => {
-  test.skip(test.info().project.name !== "desktop", "Narrower, the measure takes its place");
-  await openReadyMap(page);
-  await page.getByRole("button", { name: fr.measure.start }).click();
-  const readout = readoutOf(page);
-  await expect(readout).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(readout).toHaveCSS("color", "rgb(17, 17, 17)");
-  const bar = await page.locator(".map-bar").boundingBox();
-  const box = await readout.boundingBox();
-  expect((box?.x ?? Infinity) - (bar?.x ?? 0)).toBeLessThan(20);
-});

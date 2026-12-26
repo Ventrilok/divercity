@@ -26,7 +26,7 @@ const failureText = (): Record<WriteFailure, string> => ({
 // The foot of the form, in sight while its fields scroll. While a save is under way both buttons are off: a cancel
 // then would race the answer.
 export function EditorActions({ editor, saving, onCancel }: Props) {
-  const { failure, conflict } = editor;
+  const { failure, conflict, saveAsked } = editor;
   // The pin is gone: there is nothing left to save over.
   const deleted = conflict?.kind === "deleted";
   return (
@@ -42,7 +42,11 @@ export function EditorActions({ editor, saving, onCancel }: Props) {
         >
           {text.editor.cancel}
         </button>
-        <button type="submit" className="pin-save button-primary" disabled={saving || deleted}>
+        <button
+          type="submit"
+          className="pin-save button-primary"
+          disabled={saving || saveAsked || deleted}
+        >
           {text.editor.save}
         </button>
       </div>

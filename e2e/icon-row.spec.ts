@@ -42,6 +42,24 @@ const iconsIn = (row: Locator) => row.locator(".icon-button");
 const namesIn = (row: Locator) =>
   iconsIn(row).evaluateAll((icons) => icons.map((icon) => icon.getAttribute("aria-label")));
 
+// « Modifier » is no main action: the same disc as « Déplacer », in both themes.
+async function expectPlainEdit(row: Locator): Promise<void> {
+  const look = (name: string) =>
+    row
+      .getByRole("button", { name, exact: true })
+      .locator(".icon-button-disc")
+      .evaluate((disc) => {
+        const { backgroundColor, color } = getComputedStyle(disc);
+        return { backgroundColor, color };
+      });
+  for (const theme of ["light", "dark"]) {
+    await row.page().evaluate((chosen) => {
+      document.documentElement.dataset.theme = chosen;
+    }, theme);
+    expect(await look(fr.pins.edit), theme).toEqual(await look(fr.pins.move));
+  }
+}
+
 // Each icon is at least 44 px wide and high, right of the one before, its word no wider than its column.
 async function expectRoomForEach(row: Locator): Promise<void> {
   const icons = await iconsIn(row).evaluateAll((buttons) =>
@@ -93,6 +111,7 @@ test("puts a pin's everyday actions in one row with their words, and « Supprime
     const all = [fr.mapMenu.measureFrom, fr.share.button, fr.pins.edit, fr.pins.move];
     expect(await namesIn(row)).toEqual(all);
     await expectRoomForEach(row);
+    await expectPlainEdit(row);
     const { edit, move, link } = fr.sheetWords;
     // Each icon says its word, on every screen.
     await expect(row.locator(".icon-button-word")).toHaveText([fr.measure.start, link, edit, move]);
@@ -151,6 +170,7 @@ test("puts a site's actions in one row: the way there first, alone for a visitor
       fr.pins.remove,
     ]);
     await expectRoomForEach(rowOf(diver.page));
+    await expectPlainEdit(rowOf(diver.page));
     await expect(sheetOf(diver.page).locator("> :last-child")).toHaveText(/^Modifié le /);
 
     // Google Maps itself is never opened: the browser answers in its place.

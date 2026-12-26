@@ -38,15 +38,13 @@ test("lists the site's pins in a table, filtered by type", async ({
       type: "wreck",
       at: STACK,
       depthM: 18.5,
-      depthSource: "measured",
     });
     await page.goto("/map/pins");
     await expect(page.getByRole("heading", { name: fr.screens.titles.pins })).toBeFocused();
     await expect(page.getByText(`${fr.map.title} · `)).toBeVisible();
     const row = rowsWith(page, stamp);
     await expect(row).toContainText(fr.pinTypes.wreck);
-    await expect(row).toContainText("18,5 m");
-    await expect(row).toContainText(fr.pinsPage.source.measured);
+    await expect(row).toContainText("19 m");
     await expect(row).toContainText(fr.pinsPage.by(`b-${sizeOf(testInfo)}`));
 
     await page.getByRole("button", { name: new RegExp(`^${fr.filters.type}`) }).click();
@@ -74,9 +72,8 @@ async function sortBy(page: Page, size: Size, order: "updated" | "name" | "depth
 // Three pins, made in this order: 6 m, 30 m, then one without a depth.
 async function createThree(testPins: TestPins, token: string, stamp: string) {
   const pin = { type: "wreck", at: STACK } as const;
-  const depthSource = "measured";
-  await testPins.create(token, { ...pin, name: `B ${stamp}`, depthM: 6, depthSource });
-  await testPins.create(token, { ...pin, name: `A ${stamp}`, depthM: 30, depthSource });
+  await testPins.create(token, { ...pin, name: `B ${stamp}`, depthM: 6 });
+  await testPins.create(token, { ...pin, name: `A ${stamp}`, depthM: 30 });
   await testPins.create(token, { ...pin, name: `C ${stamp}` });
 }
 

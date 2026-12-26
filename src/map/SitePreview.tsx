@@ -9,7 +9,6 @@ import "./pin-preview.css";
 export type SiteFacts = {
   lake: string | null;
   depth: string | null;
-  depthSource: keyof typeof text.depthSources | null;
   pinCount: number;
 };
 
@@ -19,7 +18,7 @@ type Props = SiteFacts & { name: string; directions: string; onShare: () => void
  * The site's card, above its label under the pointer or the keyboard, as a pin's: its name, lake, greatest depth and
  * number of pins, and two icons. A press elsewhere on the card reaches the label, which opens the whole sheet.
  */
-export function SitePreview({ name, lake, depth, depthSource, pinCount, ...does }: Props) {
+export function SitePreview({ name, lake, depth, pinCount, ...does }: Props) {
   const count = text.sites.pinCount(pinCount);
   return (
     <span className="pin-marker-preview">
@@ -34,7 +33,6 @@ export function SitePreview({ name, lake, depth, depthSource, pinCount, ...does 
       <span aria-hidden="true">
         <CardDepth
           depth={depth}
-          source={depthSource}
           none={text.sites.noDepth}
           aside={depth ? [text.sites.maxDepthLabel, count] : [count]}
         />

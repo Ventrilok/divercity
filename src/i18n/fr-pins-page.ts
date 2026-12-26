@@ -2,11 +2,7 @@ const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? "
 
 export const frPinsPage = {
   pinsPage: {
-    summary: (site: string, count: number, measured: number) =>
-      `${site} · ${plural(count, "épingle")}` +
-      (measured > 0
-        ? `, dont ${plural(measured, "profondeur")} ${measured > 1 ? "mesurées" : "mesurée"} en plongée`
-        : ""),
+    summary: (site: string, count: number) => `${site} · ${plural(count, "épingle")}`,
     lake: "Lac\u00a0:",
     site: "Site\u00a0:",
     allLakes: "Tous les lacs",
@@ -22,7 +18,6 @@ export const frPinsPage = {
     columns: { name: "Nom", depth: "Profondeur", updated: "Mise à jour", actions: "Actions" },
     seeOnMap: "Voir sur la carte",
     seeOnMapNamed: (name: string) => `Voir sur la carte\u00a0: ${name}`,
-    source: { measured: "mesurée", model: "estimée" },
     by: (name: string) => `par ${name}`,
   },
 };

@@ -10,7 +10,6 @@ const pin: Pin = {
   type: "wreck",
   point: { lat: 46.9, lon: 6.8 },
   depthM: 12.5,
-  depthSource: "measured",
   note: "Bouée",
   updatedAt: "2026-12-05T06:37:41.209274+00:00",
   authorName: null,
@@ -30,7 +29,7 @@ describe("editing an existing pin", () => {
         failure: null,
         conflict: null,
         siteChosen: false,
-        depthCleared: false,
+        saveAsked: false,
         fromSheet: false,
       },
     });

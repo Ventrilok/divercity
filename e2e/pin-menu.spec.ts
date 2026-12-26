@@ -181,8 +181,8 @@ test("measures from a pin", async ({ browser, testSites, testPins }, testInfo) =
     // 60 m north of the pin's tip, where it stands, and not of the drop the press was on.
     const { x, y } = screenPositionInView(north(spot, 60), await mapBox(page), viewAt(spot, ZOOM));
     await (testInfo.project.use.hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
-    await expect(bar).toContainText(fr.measure.again);
-    const flatM = Number(/(\d+) m à plat/.exec(await bar.innerText())?.[1]);
+    await expect(bar).toContainText(/\d+ m en surface/);
+    const flatM = Number(/(\d+) m en surface/.exec(await bar.innerText())?.[1]);
     expect(Math.abs(flatM - 60)).toBeLessThanOrEqual(2);
   } finally {
     await diver.close();
@@ -210,8 +210,7 @@ test("measures from the pin sheet", async ({ browser, page, testSites, testPins 
     await (testInfo.project.use.hasTouch
       ? page.touchscreen.tap(x + 150, y)
       : page.mouse.click(x + 150, y));
-    await expect(bar).toContainText(fr.measure.again);
-    await expect(bar).toContainText(/\d+ m à plat/);
+    await expect(bar).toContainText(/\d+ m en surface/);
   } finally {
     await diver.close();
   }

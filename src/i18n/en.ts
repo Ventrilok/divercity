@@ -3,6 +3,7 @@ import { enAbout } from "./en-about";
 import { enAuth } from "./en-auth";
 import { enContact } from "./en-contact";
 import { enLegal } from "./en-legal";
+import { enMeasure } from "./en-measure";
 import { enPinsPage } from "./en-pins-page";
 import { enPosition } from "./en-position";
 import { enScreens } from "./en-screens";
@@ -100,21 +101,7 @@ export const en: Texts<typeof fr> = {
     // The title handed to the system share sheet with the link of a place.
     shareTitle: "DiverCity",
   },
-  measure: {
-    start: "Measure",
-    label: "Measurement",
-    from: "Tap the starting point.",
-    to: "Tap the end point.",
-    again: "Tap the map to start again.",
-    finish: "Clear the measurement",
-    flat: (distance: string) => `${distance} horizontal`,
-    bearing: (out: string, back: string) => `Magnetic bearing ${out}, return ${back}`,
-    tooClose: "Points too close for a bearing.",
-    alongBottom: (distance: string) => `${distance} along the bottom`,
-    alongBottomReading: "Reading depths…",
-    alongBottomUnknown: "Length along the bottom unknown: part of the route is outside the data.",
-    depths: (from: string, to: string) => `From ${from} to ${to} deep`,
-  },
+  measure: enMeasure,
   editor: {
     newTitle: "New pin",
     editTitle: "Edit the pin",
@@ -127,11 +114,9 @@ export const en: Texts<typeof fr> = {
     type: "Type",
     chooseType: "Choose a type",
     typeMissing: "Choose a type.",
-    depth: "Depth (m)",
-    depthFormat: "From 0.1 to 999.9, to one decimal place.",
-    depthSource: "Depth source",
-    model: "Read from the map",
-    measured: "Measured while diving",
+    depth: "Depth",
+    depthReading: "Reading…",
+    noDepthHere: "No depth here",
     note: "Note",
     site: "Site",
     chooseSite: "Choose a site",
@@ -172,15 +157,8 @@ export const en: Texts<typeof fr> = {
   export: {
     csv: "Export as CSV",
     geoJson: "Export as GeoJSON",
-    modelSource: "Read from the map (swissBATHY3D, swisstopo)",
-    measuredSource: "Measured while diving",
-    attribution: "“model” depths: Source: Federal Office of Topography swisstopo (swissBATHY3D)",
+    attribution: "Depths: Source: Federal Office of Topography swisstopo (swissBATHY3D)",
   },
-  depthSources: {
-    model: "estimated",
-    measured: "measured while diving",
-  },
-  depthSourceWords: { model: "Estimated", measured: "Measured" },
   pinTypes: {
     wreck: "Wreck",
     structure: "Structure",

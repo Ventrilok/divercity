@@ -30,17 +30,17 @@ test("measures the distance and the bearing between two taps", async ({ page }) 
   await expect(bar).toContainText(fr.measure.to);
   await tapInView(page, MEASURE.b, AT);
 
-  await expect(bar).toContainText(fr.measure.again);
-  for (const sentence of ["à plat", "Cap magnétique"]) {
-    const family = await bar
-      .locator("p", { hasText: sentence })
-      .locator(".number")
-      .first()
-      .evaluate((element) => getComputedStyle(element).fontFamily);
-    expect(family, sentence).toContain("JetBrains Mono");
+  const labels = [fr.measure.surface, fr.measure.bottom, fr.measure.headingOut];
+  await expect(bar.locator(".measure-figures .measure-label")).toHaveText([
+    ...labels,
+    fr.measure.headingBack,
+  ]);
+  for (const number of await bar.locator(".measure-figures .number").all()) {
+    await expect(number).toHaveCSS("font-family", /JetBrains Mono/);
   }
+  await expect(bar).not.toContainText("Touchez");
   const text = await bar.innerText();
-  const distance = Number(/(\d+) m à plat/.exec(text)?.[1]);
+  const distance = Number(/(\d+) m en surface/.exec(text)?.[1]);
   expect(distance).toBeGreaterThanOrEqual(99);
   expect(distance).toBeLessThanOrEqual(101);
   // The declination model moves 0.13° a year: these values hold within 1° until about 2030.
@@ -80,17 +80,15 @@ test("starts again on a third tap", async ({ page }) => {
   const bar = await openMeasure(page);
   await tapInView(page, MEASURE.a, AT);
   await tapInView(page, MEASURE.b, AT);
-  await expect(bar).toContainText(fr.measure.again);
+  await expect(bar.locator(".measure-figures")).toBeVisible();
   await tapInView(page, MEASURE.a, AT);
   await expect(bar).toContainText(fr.measure.to);
 });
 
-test("ends with « Effacer la mesure » or Escape", async ({ page }, testInfo) => {
+test("ends with the cross or Escape", async ({ page }) => {
   const bar = await openMeasure(page);
   const readout = page.getByRole("region", { name: fr.readout.label });
-  // From 1024 px the readout stays beside the measure; narrower, the measure takes its place.
-  if (sizeOf(testInfo) === "desktop") await expect(readout).toBeVisible();
-  else await expect(readout).toBeHidden();
+  await expect(readout).toBeHidden();
   await bar.getByRole("button", { name: fr.measure.finish }).click();
   await expect(bar).toBeHidden();
   await expect(page.getByRole("button", { name: fr.measure.start })).toBeVisible();
@@ -159,13 +157,16 @@ test("measures along the bottom and gives the depths at both ends", async ({ pag
   await tapInView(page, MEASURE.a, AT);
   await tapInView(page, MEASURE.b, AT);
 
-  await expect(bar).toContainText(/\d+ m le long du fond/);
+  await expect(bar).toContainText(/\d+ m en suivant le fond/);
   const text = await bar.innerText();
-  const flat = Number(/(\d+) m à plat/.exec(text)?.[1]);
-  const along = Number(/(\d+) m le long du fond/.exec(text)?.[1]);
+  const flat = Number(/(\d+) m en surface/.exec(text)?.[1]);
+  const along = Number(/(\d+) m en suivant le fond/.exec(text)?.[1]);
   expect(along).toBeGreaterThanOrEqual(flat);
   expect(along).toBeLessThanOrEqual(flat + 30);
-  expect(text).toMatch(/De \d+,\d m à \d+,\d m de profondeur/);
+  const [from, to] = await bar.locator(".measure-end .number").allInnerTexts();
+  expect(from).toMatch(/^\d+ m$/);
+  expect(to).toMatch(/^\d+ m$/);
+  expect(text).toContain(fr.measure.depths(from ?? "", to ?? ""));
 });
 
 test("measures from one pin to another with the keyboard", async ({
@@ -199,10 +200,11 @@ test("measures from one pin to another with the keyboard", async ({
       await marker.focus();
       await page.keyboard.press("Enter");
     }
-    await expect(bar).toContainText("300 m à plat");
+    await expect(bar).toContainText("300 m en surface");
     const bearing = /Cap magnétique (\d+)°/.exec(await bar.innerText());
     expect(Math.abs(Number(bearing?.[1]) - 86)).toBeLessThanOrEqual(1);
     await expect(bar).toContainText(fr.measure.alongBottomUnknown);
+    await expect(bar.locator(".measure-figures")).toContainText(fr.measure.unknown);
   } finally {
     await diver.close();
   }

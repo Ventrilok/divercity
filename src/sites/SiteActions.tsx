@@ -11,7 +11,7 @@ function actionsOf({ site, actions }: Props): SheetAction[] {
   const { edit, move } = text.sheetWords;
   const changes: SheetAction[] = actions
     ? [
-        { icon: "edit", name: text.pins.edit, word: edit, tone: "dark", onPress: actions.onEdit },
+        { icon: "edit", name: text.pins.edit, word: edit, onPress: actions.onEdit },
         { icon: "move", name: text.pins.move, word: move, onPress: actions.onMove },
       ]
     : [];

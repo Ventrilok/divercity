@@ -2,14 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
 import type { Site } from "../data/site-row";
 import { lv95ToWgs84, wgs84ToLv95 } from "../lib/coords";
-import {
-  depthEdited,
-  draftFromPin,
-  followedDraft,
-  movedDraft,
-  newDraft,
-  restoredDraft,
-} from "./draft";
+import { draftFromPin, followedDraft, movedDraft, newDraft, restoredDraft } from "./draft";
 
 const point = { lat: 46.95, lon: 6.87 };
 const at = wgs84ToLv95(point);
@@ -27,31 +20,17 @@ describe("movedDraft", () => {
   const elsewhere = { lat: 46.96, lon: 6.88 };
   const typed = { ...newDraft({ point, depthM: 5 }, []), name: "Épave", type: "wreck" as const };
 
-  it("reads the model depth again at the new point", () => {
+  it("takes the depth of the new point", () => {
     const moved = movedDraft(typed, { point: elsewhere, depthM: 30.04 });
-    expect(moved).toEqual({ ...typed, point: elsewhere, depthText: "30,0", depthSource: "model" });
+    expect(moved).toEqual({ ...typed, point: elsewhere, depthM: 30 });
   });
 
-  it("leaves no depth when the model has none at the new point, but still follows the model", () => {
-    const moved = movedDraft(typed, { point: elsewhere, depthM: null });
-    expect(moved.depthText).toBe("");
-    // The saved pin has no source without a depth: see panel-state-move.test.ts.
-    expect(moved.depthSource).toBe("model");
+  it("has no depth where the map has none", () => {
+    expect(movedDraft(typed, { point: elsewhere, depthM: null }).depthM).toBeNull();
   });
 
-  it("keeps a measured depth and its source", () => {
-    const measured = depthEdited(typed, "12,5");
-    expect(movedDraft(measured, { point: elsewhere, depthM: 30 })).toEqual({
-      ...measured,
-      point: elsewhere,
-    });
-  });
-
-  it("keeps the depth while the new point's depth is still being read", () => {
-    expect(movedDraft(typed, { point: elsewhere, depthM: undefined })).toEqual({
-      ...typed,
-      point: elsewhere,
-    });
+  it("drops the old point's depth while the new one is being read", () => {
+    expect(movedDraft(typed, { point: elsewhere, depthM: undefined }).depthM).toBeUndefined();
   });
 
   it("leaves the site alone", () => {
@@ -66,12 +45,11 @@ describe("followedDraft", () => {
   const south = lv95ToWgs84({ e: at.e, n: at.n - 2900 });
   const typed = { ...newDraft({ point, depthM: 5 }, sites), name: "Épave", type: "wreck" as const };
 
-  it("moves the point, reads the model depth there and takes the nearest site", () => {
+  it("moves the point, takes the depth there and takes the nearest site", () => {
     expect(followedDraft(typed, { point: south, depthM: 30.04 }, sites)).toEqual({
       ...typed,
       point: south,
-      depthText: "30,0",
-      depthSource: "model",
+      depthM: 30,
       site: "south",
     });
   });
@@ -84,26 +62,6 @@ describe("followedDraft", () => {
   it("keeps the site the diver chose", () => {
     expect(followedDraft(typed, { point: south, depthM: 30 }, null).site).toBe("north");
   });
-
-  it("gives a depth to a pin that had none, as the model has one at the new point", () => {
-    const dry = newDraft({ point, depthM: null }, sites);
-    const moved = followedDraft(dry, { point: south, depthM: 12.3 }, sites);
-    expect(moved.depthText).toBe("12,3");
-    expect(moved.depthSource).toBe("model");
-  });
-
-  it("keeps a measured depth", () => {
-    const measured = depthEdited(typed, "12,5");
-    const moved = followedDraft(measured, { point: south, depthM: 30 }, sites);
-    expect(moved.depthText).toBe("12,5");
-    expect(moved.depthSource).toBe("measured");
-  });
-
-  it("keeps the depth while the new point's depth is still being read", () => {
-    const moved = followedDraft(typed, { point: south, depthM: undefined }, sites);
-    expect(moved.point).toEqual(south);
-    expect(moved.depthText).toBe("5,0");
-  });
 });
 
 describe("restoredDraft", () => {
@@ -114,7 +72,6 @@ describe("restoredDraft", () => {
     type: "wreck",
     point,
     depthM: 5,
-    depthSource: "model",
     note: "",
     updatedAt: "2026-12-05T06:37:41.209274+00:00",
     authorName: null,
@@ -128,12 +85,7 @@ describe("restoredDraft", () => {
     },
   );
 
-  it("puts the pin's point and model depth back and keeps what was typed", () => {
+  it("puts the pin's point and depth back and keeps what was typed", () => {
     expect(restoredDraft(moved, pin)).toEqual({ ...draftFromPin(pin), name: "Épave revue" });
-  });
-
-  it("keeps a depth typed during the move", () => {
-    const typed = depthEdited(moved, "12,5");
-    expect(restoredDraft(typed, pin)).toEqual({ ...typed, point });
   });
 });

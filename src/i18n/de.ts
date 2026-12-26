@@ -4,6 +4,7 @@ import { deAbout } from "./de-about";
 import { deAuth } from "./de-auth";
 import { deContact } from "./de-contact";
 import { deLegal } from "./de-legal";
+import { deMeasure } from "./de-measure";
 import { dePinsPage } from "./de-pins-page";
 import { dePosition } from "./de-position";
 import { deScreens } from "./de-screens";
@@ -102,22 +103,7 @@ export const de: Texts<typeof fr> = {
     // The title handed to the system share sheet with the link of a place.
     shareTitle: "DiverCity",
   },
-  measure: {
-    start: "Messen",
-    label: "Messung",
-    from: "Tippen Sie auf den Startpunkt.",
-    to: "Tippen Sie auf den Endpunkt.",
-    again: "Tippen Sie auf die Karte, um neu zu beginnen.",
-    finish: "Messung löschen",
-    flat: (distance: string) => `${distance} horizontal`,
-    bearing: (out: string, back: string) => `Magnetkurs ${out}, Rückkurs ${back}`,
-    tooClose: "Punkte zu nah für einen Kurs.",
-    alongBottom: (distance: string) => `${distance} entlang dem Grund`,
-    alongBottomReading: "Tiefen werden abgelesen…",
-    alongBottomUnknown:
-      "Länge entlang dem Grund unbekannt: Ein Teil der Strecke liegt ausserhalb der Daten.",
-    depths: (from: string, to: string) => `Von ${from} bis ${to} Tiefe`,
-  },
+  measure: deMeasure,
   editor: {
     newTitle: "Neuer Pin",
     editTitle: "Pin bearbeiten",
@@ -130,11 +116,9 @@ export const de: Texts<typeof fr> = {
     type: "Typ",
     chooseType: "Typ wählen",
     typeMissing: "Wählen Sie einen Typ.",
-    depth: "Tiefe (m)",
-    depthFormat: "Von 0,1 bis 999,9, auf eine Dezimalstelle.",
-    depthSource: "Herkunft der Tiefe",
-    model: "Von der Karte abgelesen",
-    measured: "Beim Tauchen gemessen",
+    depth: "Tiefe",
+    depthReading: "Wird abgelesen…",
+    noDepthHere: "Hier keine Tiefe",
     note: "Notiz",
     site: "Tauchplatz",
     chooseSite: "Tauchplatz wählen",
@@ -177,12 +161,8 @@ export const de: Texts<typeof fr> = {
   export: {
     csv: "Als CSV exportieren",
     geoJson: "Als GeoJSON exportieren",
-    modelSource: "Von der Karte abgelesen (swissBATHY3D, swisstopo)",
-    measuredSource: "Beim Tauchen gemessen",
-    attribution: "Tiefen «model»: Quelle: Bundesamt für Landestopografie swisstopo (swissBATHY3D)",
+    attribution: "Tiefen: Quelle: Bundesamt für Landestopografie swisstopo (swissBATHY3D)",
   },
-  depthSources: { model: "geschätzt", measured: "beim Tauchen gemessen" },
-  depthSourceWords: { model: "Geschätzt", measured: "Gemessen" },
   pinTypes: {
     wreck: "Wrack",
     structure: "Bauwerk",

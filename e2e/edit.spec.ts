@@ -6,7 +6,14 @@ import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { openPinSheet, sheetOf } from "./panel";
 import { pseudonymOf } from "./pins-api";
-import { distanceM, formPosition, mapReaches, placementForm, settledPosition } from "./placement";
+import {
+  distanceM,
+  formDepth,
+  formPosition,
+  mapReaches,
+  placementForm,
+  settledPosition,
+} from "./placement";
 import {
   dragMap,
   holdFinger,
@@ -242,7 +249,7 @@ test("shows the pin's own site when the list of sites lacks it", async ({
   }
 });
 
-test("moves a pin and reads its model depth again", async ({ browser, testPins }, testInfo) => {
+test("moves a pin and reads its depth again", async ({ browser, testPins }, testInfo) => {
   const size = sizeOf(testInfo);
   const spot = SPOTS.move[size];
   const name = `Déplacement ${size} ${Date.now()}`;
@@ -251,8 +258,7 @@ test("moves a pin and reads its model depth again", async ({ browser, testPins }
     name,
     type: "wreck",
     at: startOf(spot),
-    depthM: 5,
-    depthSource: "model",
+    depthM: 150,
   });
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
@@ -260,33 +266,35 @@ test("moves a pin and reads its model depth again", async ({ browser, testPins }
     await openForm(page, name);
     await moveTo(page, name, spot);
 
-    const depth = page.getByLabel(fr.editor.depth, { exact: true });
     expect(distanceM(await formPosition(page), spot)).toBeLessThanOrEqual(10);
-    await expect(depth).toHaveValue(/^\d+,\d$/);
-    await expect(depth).not.toHaveValue("5,0");
-    await expect(page.getByRole("radio", { name: fr.editor.model })).toBeChecked();
+    await expect(formDepth(page)).toHaveText(/^\d+ m$/);
+    await expect(formDepth(page)).not.toHaveText("150 m");
+    const depth = await formDepth(page).innerText();
 
     await page.getByRole("button", { name: fr.editor.save }).click();
     const sheet = page.locator(".pin-sheet");
     await expect(sheet.getByRole("heading", { level: 3, name })).toBeFocused();
     expect(distanceM(await sheetPosition(page), spot)).toBeLessThanOrEqual(10);
+    await expect(sheet.locator(".card-depth")).toHaveText(depth);
   } finally {
     await diver.close();
     await preparer.close();
   }
 });
 
-test("keeps a measured depth when moving", async ({ browser, testPins }, testInfo) => {
+test("leaves a pin where it was when its move is given up", async ({
+  browser,
+  testPins,
+}, testInfo) => {
   const size = sizeOf(testInfo);
   const spot = SPOTS.move[size];
-  const name = `Mesure ${size} ${Date.now()}`;
+  const name = `Abandon ${size} ${Date.now()}`;
   const preparer = await openAsDiver(browser, testInfo, "c");
   await testPins.create(preparer.token, {
     name,
     type: "wreck",
     at: startOf(spot),
     depthM: 12.5,
-    depthSource: "measured",
   });
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
@@ -294,13 +302,10 @@ test("keeps a measured depth when moving", async ({ browser, testPins }, testInf
     await openForm(page, name);
     await moveTo(page, name, spot);
 
-    await expect(page.getByLabel(fr.editor.depth, { exact: true })).toHaveValue("12,5");
-    await expect(page.getByRole("radio", { name: fr.editor.measured })).toBeChecked();
-
-    // « Annuler » leaves the pin where it was.
     await page.getByRole("button", { name: fr.editor.cancel, exact: true }).click();
     await expect(page.locator(".pin-sheet").getByRole("heading", { level: 3, name })).toBeFocused();
     expect(distanceM(await sheetPosition(page), startOf(spot))).toBeLessThanOrEqual(2);
+    await expect(page.locator(".pin-sheet .card-depth")).toHaveText("13 m");
   } finally {
     await diver.close();
     await preparer.close();
@@ -348,20 +353,19 @@ test("puts a moved pin back with « Annuler le déplacement »", async ({
       name,
       type: "wreck",
       at: startOf(spot),
-      depthM: 5,
-      depthSource: "model",
+      depthM: 150,
     });
     await openForm(page, name);
     await moveTo(page, name, spot);
-    const depth = page.getByLabel(fr.editor.depth, { exact: true });
-    await expect(depth).not.toHaveValue("5,0");
+    await expect(formDepth(page)).toHaveText(/^\d+ m$/);
+    await expect(formDepth(page)).not.toHaveText("150 m");
 
     await page.getByRole("button", { name: fr.editor.moveCancel }).click();
     await expect(page.getByRole("button", { name: fr.editor.move })).toBeFocused();
     await expect(page.locator(".placement-pin")).toHaveCount(0);
     await expect(page.getByText(fr.editor.follow)).toHaveCount(0);
     expect(distanceM(await formPosition(page), startOf(spot))).toBeLessThanOrEqual(2);
-    await expect(depth).toHaveValue("5,0");
+    await expect(formDepth(page)).toHaveText("150 m");
 
     // The map moves alone again.
     await dragMap(page, -80, 0, BESIDE_PIN);

@@ -1,24 +1,15 @@
 import { describe, expect, it } from "vitest";
-import {
-  formatBearingDeg,
-  formatApproxDepthM,
-  formatDay,
-  formatDepthM,
-  formatDistanceM,
-  zurichDay,
-} from "./format";
+import { formatBearingDeg, formatDay, formatDepthM, formatDistanceM, zurichDay } from "./format";
 
 describe("formatDepthM", () => {
-  it("writes depths to the decimetre with a decimal comma", () => {
-    expect(formatDepthM(121.4)).toBe("121,4 m");
-    expect(formatDepthM(3)).toBe("3,0 m");
+  it("rounds a depth to the whole metre, half up", () => {
+    expect(formatDepthM(23.4)).toBe("23 m");
+    expect(formatDepthM(23.5)).toBe("24 m");
+    expect(formatDepthM(0.4)).toBe("0 m");
   });
-});
 
-describe("formatApproxDepthM", () => {
-  it("rounds a depth read from the map to the metre, after an approximation sign and a no-break space", () => {
-    expect(formatApproxDepthM(12.4)).toBe("≈\u00a012 m");
-    expect(formatApproxDepthM(26.8)).toBe("≈\u00a027 m");
+  it("rounds a tile's 23.5 up, whatever its floating-point noise", () => {
+    expect(formatDepthM(23.499999999)).toBe("24 m");
   });
 });
 

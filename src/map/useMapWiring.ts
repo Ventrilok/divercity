@@ -44,7 +44,10 @@ export function useMapWiring(
   const placing = follow !== null;
   const measure = useMeasure(placing || focus);
   useEscape(measure.active ? measure.finish : wiring.onEscape);
-  const { reading, readAt } = useDepthReading(placing || measure.active);
+  const chosen = placing || measure.measurement !== null;
+  const { reading, readAt } = useDepthReading(
+    chosen ? "none" : measure.active ? "measure" : "label",
+  );
   useCentreReading(mapRef, follow, ready);
   const footCard = Boolean(wiring.footCard);
   useShownPlace(mapRef, shown, { following: placing, ready });
@@ -72,7 +75,13 @@ export function useMapWiring(
     mapClick(event);
   };
   // What a pin's marker and its card do.
-  const onMeasure = pointMenu.measureFrom;
-  const markerActions = { onSelect, inert: placing, onMeasure, onShare: pointMenu.sharePin };
+  const markerActions = {
+    onSelect,
+    inert: placing,
+    onMeasure: pointMenu.measureFrom,
+    // As in the pin's menu, so an open form is never lost.
+    onEdit: wiring.pinMenu?.onEdit ?? null,
+    onShare: pointMenu.sharePin,
+  };
   return { measure, reading, readAt, pointMenu, markerActions, onClick };
 }

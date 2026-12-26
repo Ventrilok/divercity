@@ -5,9 +5,7 @@ const counted = (count: number, one: string, many: string) =>
 
 export const dePinsPage: typeof frPinsPage = {
   pinsPage: {
-    summary: (site: string, count: number, measured: number) =>
-      `${site} · ${counted(count, "Pin", "Pins")}` +
-      (measured > 0 ? `, davon ${counted(measured, "Tiefe", "Tiefen")} beim Tauchen gemessen` : ""),
+    summary: (site: string, count: number) => `${site} · ${counted(count, "Pin", "Pins")}`,
     lake: "See:",
     site: "Tauchplatz:",
     allLakes: "Alle Seen",
@@ -23,7 +21,6 @@ export const dePinsPage: typeof frPinsPage = {
     columns: { name: "Name", depth: "Tiefe", updated: "Geändert", actions: "Aktionen" },
     seeOnMap: "Auf der Karte zeigen",
     seeOnMapNamed: (name: string) => `Auf der Karte zeigen: ${name}`,
-    source: { measured: "gemessen", model: "geschätzt" },
     by: (name: string) => `von ${name}`,
   },
 };

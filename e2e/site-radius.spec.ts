@@ -6,7 +6,7 @@ import { expect, test } from "./fixtures";
 import { formatLv95 } from "./lv95";
 import { sheetOf, showWholeSheet, chooseType } from "./panel";
 import { pinIdByName } from "./pins-api";
-import { addressCentre, distanceM, startPlacement } from "./placement";
+import { addressCentre, distanceM, formDepth, startPlacement } from "./placement";
 import { tapInView, viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { siteStateOf } from "./sites-api";
@@ -93,7 +93,7 @@ test("saves a pin only within 1 km of a site", async ({
   }
 });
 
-test("puts a pin on a site off every lake, with no model depth", async ({
+test("puts a pin on a site off every lake, with no depth", async ({
   browser,
   request,
   // Before the pins, so the site is removed after them.
@@ -114,16 +114,11 @@ test("puts a pin on a site off every lake, with no model depth", async ({
     await expectReadyAsDiver(page);
     await startPlacement(page);
     await expect(siteField(page).locator("option:checked")).toHaveText(site);
-    // No depth map here: the depth is left to the diver.
-    await expect(page.getByLabel(fr.editor.depth, { exact: true })).toHaveValue("");
-    await expect(page.getByRole("radio", { name: fr.editor.model })).not.toBeChecked();
+    await expect(formDepth(page)).toHaveText(fr.editor.noDepthHere);
     await fillPin(page, name);
-    await page.getByLabel(fr.editor.depth, { exact: true }).fill("3,5");
     await page.getByRole("button", { name: fr.editor.save }).click();
     await showWholeSheet(page, name);
-    await expect(
-      sheetOf(page).locator(".card-depth").getByText(fr.depthSourceWords.measured),
-    ).toBeVisible();
+    await expect(sheetOf(page).locator(".card-depth")).toHaveText(fr.pins.noDepth);
   } finally {
     await pinIdByName(request, diver.token, name).then(
       (id) => testPins.track(diver.token, id),

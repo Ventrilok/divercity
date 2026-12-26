@@ -64,15 +64,7 @@ export function MapOverlays({
       )}
       {follow && <CentreMark follow={follow} />}
       {measure.active && measure.points && <MeasureLine points={measure.points} />}
-      {measure.active && (
-        <MeasureBar
-          reading={reading}
-          points={measure.points}
-          measurement={measure.measurement}
-          bottom={measure.bottom}
-          onFinish={measure.finish}
-        />
-      )}
+      {measure.active && <MeasureBar reading={reading} measure={measure} />}
     </>
   );
 }
