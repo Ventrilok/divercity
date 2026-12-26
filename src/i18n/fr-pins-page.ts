@@ -10,6 +10,7 @@ export const frPinsPage = {
     noLake: "Hors lac",
     allSites: "Tous les sites",
     sort: "Trier\u00a0:",
+    reverse: "Inverser l'ordre",
     orders: { updated: "Dernière mise à jour", name: "Nom", depth: "Profondeur" },
     columns: { name: "Nom", depth: "Profondeur", updated: "Mise à jour", actions: "Actions" },
     seeOnMap: "Voir sur la carte",

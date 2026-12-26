@@ -1,25 +1,42 @@
 import { text } from "../i18n/text";
-import { PIN_ORDERS, type PinOrder } from "./sort-pins";
+import { Icon } from "../ui/Icon";
+import { PIN_ORDERS, sortDirection, type PinOrder, type PinSorting } from "./sort-pins";
 
-type Props = { order: PinOrder; onChange: (order: PinOrder) => void };
+export type PinSortProps = {
+  sorting: PinSorting;
+  /** The order in use, pressed again, turns round. */
+  onPress: (order: PinOrder) => void;
+};
 
-export function PinSort({ order, onChange }: Props) {
+/** On a phone, which hides the table's headers: the order, and a button that turns it round. */
+export function PinSort({ sorting, onPress }: PinSortProps) {
   return (
-    <label className="pins-sort">
-      {text.pinsPage.sort}
-      <select
-        value={order}
-        onChange={(event) => {
-          const chosen = PIN_ORDERS.find((one) => one === event.target.value);
-          if (chosen) onChange(chosen);
-        }}
+    <div className="pins-order">
+      <label className="pins-sort">
+        {text.pinsPage.sort}
+        <select
+          value={sorting.order}
+          onChange={(event) => {
+            const chosen = PIN_ORDERS.find((one) => one === event.target.value);
+            if (chosen) onPress(chosen);
+          }}
+        >
+          {PIN_ORDERS.map((one) => (
+            <option key={one} value={one}>
+              {text.pinsPage.orders[one]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        type="button"
+        className="pins-order-reverse"
+        aria-label={text.pinsPage.reverse}
+        aria-pressed={sorting.reversed}
+        onClick={() => onPress(sorting.order)}
       >
-        {PIN_ORDERS.map((one) => (
-          <option key={one} value={one}>
-            {text.pinsPage.orders[one]}
-          </option>
-        ))}
-      </select>
-    </label>
+        <Icon name={sortDirection(sorting)} />
+      </button>
+    </div>
   );
 }
