@@ -188,8 +188,8 @@ test("measures from one pin to another with the keyboard", async ({
       name: `Mesure ${size} ${stamp}`,
       at: { e: (p.e + q.e) / 2, n: p.n + 300 },
     });
-    await testPins.create(diver.token, { name: nameP, type: "wreck", at: p, siteId });
-    await testPins.create(diver.token, { name: nameQ, type: "wreck", at: q, siteId });
+    await testPins.create(diver.token, { name: nameP, type: "wreck", at: p, depthM: 4, siteId });
+    await testPins.create(diver.token, { name: nameQ, type: "wreck", at: q, depthM: 5, siteId });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: fr.measure.start }).click();
@@ -205,6 +205,16 @@ test("measures from one pin to another with the keyboard", async ({
     expect(Math.abs(Number(bearing?.[1]) - 86)).toBeLessThanOrEqual(1);
     await expect(bar).toContainText(fr.measure.alongBottomUnknown);
     await expect(bar.locator(".measure-figures")).toContainText(fr.measure.unknown);
+    // No lake is mapped there: the ends show the depths saved with the pins.
+    await expect(bar.locator(".measure-end .number")).toHaveText(["4 m", "5 m"]);
+    await expect(bar).toContainText(fr.measure.depths("4 m", "5 m"));
+
+    // The same from a pin's card, to a bare point of the water: only the pin has a depth.
+    await map.getByRole("button", { name: new RegExp(`^${nameP}`) }).focus();
+    await map.getByRole("button", { name: fr.mapMenu.measureFrom }).first().press("Enter");
+    const box = await mapBox(page);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 3);
+    await expect(bar.locator(".measure-end .number")).toHaveText(["4 m", fr.readout.noDepth]);
   } finally {
     await diver.close();
   }
