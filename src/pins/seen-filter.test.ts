@@ -10,6 +10,7 @@ const pin = (id: string): Pin => ({
   type: "wreck",
   point: { lat: 46.95, lon: 6.87 },
   depthM: null,
+  depthTyped: false,
   note: "",
   updatedAt: "2026-12-01T10:00:00+00:00",
   authorName: null,

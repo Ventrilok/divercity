@@ -66,7 +66,7 @@ export function usePinForm(
 
   async function save() {
     setState(saveStarted);
-    const fields = editor && fieldsFromDraft(editor.draft);
+    const fields = editor && fieldsFromDraft(editor.draft, editor.base);
     if (!fields) return;
     setSaving(true);
     await writePin(editor.base, fields);

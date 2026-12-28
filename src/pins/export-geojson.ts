@@ -17,6 +17,7 @@ function feature(pin: Pin) {
       name: pin.name,
       type: pin.type,
       depth_m: pin.depthM === null ? null : roundDepthM(pin.depthM),
+      depth_typed: pin.depthTyped,
       note: pin.note,
       lv95_e: Math.round(lv95.e),
       lv95_n: Math.round(lv95.n),

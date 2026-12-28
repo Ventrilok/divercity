@@ -63,6 +63,8 @@ export const en: Texts<typeof fr> = {
     loadFailed: "The pins could not be loaded.",
     retry: "Try again",
     noDepth: "Depth not given",
+    // Under a depth that is not the map's.
+    depthTyped: "Given by a diver",
     add: "Add a pin",
     edit: "Edit",
     remove: "Delete",
@@ -119,6 +121,10 @@ export const en: Texts<typeof fr> = {
     depth: "Depth",
     depthReading: "Reading…",
     noDepthHere: "No depth here",
+    // The field where the map has no depth.
+    depthOptional: "Depth (optional)",
+    inMetres: "in metres",
+    depthRefused: "Enter a depth between 0.1 and 400\u00a0m, or leave it empty.",
     // The read failed or took too long: the map may have a depth there.
     depthUnread: "Depth not read",
     note: "Note",

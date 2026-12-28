@@ -21,6 +21,7 @@ const pin: Pin = {
   type: "wreck",
   point: { lat: 46.9, lon: 6.8 },
   depthM: 12.5,
+  depthTyped: false,
   note: "Bouée",
   updatedAt: "2026-12-05T06:37:41.209274+00:00",
   authorName: null,
@@ -55,6 +56,14 @@ describe("an existing pin's form", () => {
     expect(formEdited(editorOf(editDraft(form, { ...draft, note: "Longue note" })))).toBe(true);
   });
 
+  it("is edited once its typed depth changes, not when it is read again", () => {
+    const opened = openEditor(INITIAL_PANEL, { ...pin, depthTyped: true });
+    const read = depthRead(opened, pin.point, null);
+    expect(formEdited(editorOf(read))).toBe(false);
+    const corrected = { ...editorOf(read).draft, typedDepth: "14" };
+    expect(formEdited(editorOf(editDraft(read, corrected)))).toBe(true);
+  });
+
   it("is edited once the pin is moved", () => {
     const moving = startPlacing(form, "move");
     const moved = placed(moving, { point: { lat: 46.91, lon: 6.8 }, depthM: undefined }, sites);
@@ -73,6 +82,11 @@ describe("a new pin's form", () => {
   it("stays untouched while its point follows the map", () => {
     const followed = placed(form, { point: { lat: 46.91, lon: 6.8 }, depthM: 9 }, sites);
     expect(formEdited(editorOf(followed))).toBe(false);
+  });
+
+  it("is edited once it has a typed depth", () => {
+    const typed = editDraft(form, { ...newDraft(place, sites), typedDepth: "8" });
+    expect(formEdited(editorOf(typed))).toBe(true);
   });
 
   it("is edited once it has a name", () => {

@@ -64,7 +64,12 @@ export function PinEditor(props: PinEditorProps) {
           />
         </label>
         <TypeField value={draft.type} onChange={(type) => onChange({ ...draft, type })} />
-        <DepthLine depthM={draft.depthM} onRetry={props.onRetryDepth} />
+        <DepthLine
+          depthM={draft.depthM}
+          typedDepth={draft.typedDepth}
+          onType={(typedDepth) => onChange({ ...draft, typedDepth })}
+          onRetry={props.onRetryDepth}
+        />
         <NoteField value={draft.note} onChange={(note) => onChange({ ...draft, note })} />
         <PositionField point={draft.point} hint={text.editor.follow} {...props.position} />
       </div>
