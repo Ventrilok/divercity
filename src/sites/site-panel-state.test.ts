@@ -9,7 +9,6 @@ import {
   closeSite,
   draftChanged,
   entryFollowed,
-  fieldsOf,
   fold,
   openSite,
   startEdit,
@@ -37,14 +36,17 @@ const open = toggleFold(card);
 const editing = startEdit(open, site);
 const moving = startMove(editing);
 const creating = startNew(open);
+const typed = { name: "Autre", description: "", entry: site.entry, lakeId: "neuchatel" };
 
 describe("startNew", () => {
   it("opens an empty form whose entry follows the map, and keeps the open site for « Annuler »", () => {
     expect(creating.form).toEqual({
-      draft: { name: "", description: "", entry: null },
+      draft: { name: "", description: "", entry: null, lakeId: undefined },
       isNew: true,
       following: true,
       fromSheet: true,
+      lakeChosen: false,
+      lakeFrom: null,
     });
     expect(cancelForm(entryFollowed(creating, point))).toEqual(open);
   });
@@ -57,17 +59,18 @@ describe("startNew", () => {
 describe("startEdit", () => {
   it("fills the form with the site, its entry staying put until « Déplacer »", () => {
     expect(editing.form).toEqual({
-      draft: { name: "Vaumarcus", description: "Entrée au port.", entry: site.entry },
+      draft: { ...typed, name: "Vaumarcus", description: "Entrée au port." },
       isNew: false,
       following: false,
       fromSheet: true,
+      lakeChosen: false,
+      lakeFrom: site.entry,
     });
     expect(entryFollowed(editing, point)).toBe(editing);
   });
 
   it("gives the sheet back on « Annuler », with the typed changes gone", () => {
-    const typed = draftChanged(editing, { name: "Autre", description: "", entry: site.entry });
-    expect(cancelForm(typed)).toEqual(open);
+    expect(cancelForm(draftChanged(editing, typed))).toEqual(open);
   });
 
   it("unfolds the panel, and gives the short card back on « Annuler » when that showed before", () => {
@@ -91,16 +94,10 @@ describe("startMove", () => {
 
   it("puts the entry back and stops it following on « Annuler le déplacement », keeping the typed name", () => {
     const renamed = draftChanged(entryFollowed(moving, point), {
-      name: "Autre",
-      description: "",
+      ...typed,
       entry: point,
     });
-    expect(cancelMove(renamed, site).form).toEqual({
-      draft: { name: "Autre", description: "", entry: site.entry },
-      isNew: false,
-      following: false,
-      fromSheet: true,
-    });
+    expect(cancelMove(renamed, site).form).toEqual({ ...editing.form, draft: typed });
   });
 
   it("keeps the point being saved", () => {
@@ -180,21 +177,6 @@ describe("withoutGone", () => {
   it("keeps a live site, and a new site's form", () => {
     expect(withoutGone(editing, [{ id: "s1" }])).toBe(editing);
     expect(withoutGone(creating, [])).toBe(creating);
-  });
-});
-
-describe("fieldsOf", () => {
-  it("trims the name and keeps the description as typed", () => {
-    const draft = { name: "  Port  ", description: " Ligne 1\nLigne 2 ", entry: point };
-    expect(fieldsOf(draft)).toEqual({
-      name: "Port",
-      description: " Ligne 1\nLigne 2 ",
-      entry: point,
-    });
-  });
-
-  it("has nothing to save before the map gives a new site's entry", () => {
-    expect(fieldsOf({ name: "Port", description: "", entry: null })).toBeNull();
   });
 });
 
