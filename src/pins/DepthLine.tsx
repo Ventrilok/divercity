@@ -1,18 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { text } from "../i18n/text";
 import { formatDepthM } from "../lib/format";
+import { DepthField } from "./DepthField";
 import type { PinDraft } from "./draft";
 
 const STILL_MS = 1_000;
 
-type Props = Pick<PinDraft, "depthM"> & { onRetry: () => void };
+type Props = Pick<PinDraft, "depthM" | "typedDepth"> & {
+  onType: (typedDepth: string) => void;
+  onRetry: () => void;
+};
 
-/** The map's depth at the form's point, to read: it follows the pin. */
-export function DepthLine({ depthM, onRetry }: Props) {
+/** The map's depth at the form's point, to read: it follows the pin. Where the map has none, a field. */
+export function DepthLine({ depthM, typedDepth, onType, onRetry }: Props) {
   const { depth, depthReading, depthUnread, noDepthHere } = text.editor;
   const box = useRef<HTMLDivElement>(null);
   const value = typeof depthM === "number" ? formatDepthM(depthM) : depthReading;
-  // What shows in place of « Profondeur » and its value.
+  // What is said in place of « Profondeur » and its value.
   const missing = depthM === "failed" ? depthUnread : depthM === null && noDepthHere;
   const line = missing || `${depth} ${value}`;
   // A screen reader hears the depth once it stays the same, not each one of a drag.
@@ -29,7 +33,9 @@ export function DepthLine({ depthM, onRetry }: Props) {
 
   return (
     <div ref={box} tabIndex={-1} className="card-depth">
-      {missing ? (
+      {depthM === null ? (
+        <DepthField value={typedDepth} onChange={onType} />
+      ) : missing ? (
         <span className="card-depth-none">{missing}</span>
       ) : (
         <>

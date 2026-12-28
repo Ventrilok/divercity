@@ -10,6 +10,7 @@ import {
   addButtonOf,
   addressCentre,
   distanceM,
+  depthField,
   formDepth,
   formPosition,
   settledPosition,
@@ -173,14 +174,15 @@ test("keeps the credit clear of the tools on a short phone", async ({ browser },
   }
 });
 
-test("shows no depth off the bathymetry", async ({ browser }, testInfo) => {
+test("offers a field for the depth off the bathymetry", async ({ browser }, testInfo) => {
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
     await page.goto(viewLink(viewAt(LAND, 16)));
     await startPlacement(page);
     await settledPosition(page);
-    await expect(formDepth(page)).toHaveText(fr.editor.noDepthHere);
+    await expect(depthField(page)).toHaveValue("");
+    await expect(formDepth(page)).toHaveCount(0);
   } finally {
     await diver.close();
   }

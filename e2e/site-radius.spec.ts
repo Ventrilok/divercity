@@ -6,7 +6,7 @@ import { expect, test } from "./fixtures";
 import { formatLv95 } from "./lv95";
 import { sheetDepth, showWholeSheet, chooseType } from "./panel";
 import { pinIdByName } from "./pins-api";
-import { addressCentre, distanceM, formDepth, startPlacement } from "./placement";
+import { addressCentre, depthField, distanceM, startPlacement } from "./placement";
 import { tapInView, viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { siteStateOf } from "./sites-api";
@@ -114,7 +114,7 @@ test("puts a pin on a site off every lake, with no depth", async ({
     await expectReadyAsDiver(page);
     await startPlacement(page);
     await expect(siteField(page).locator("option:checked")).toHaveText(site);
-    await expect(formDepth(page)).toHaveText(fr.editor.noDepthHere);
+    await expect(depthField(page)).toHaveValue("");
     await fillPin(page, name);
     await page.getByRole("button", { name: fr.editor.save }).click();
     await showWholeSheet(page, name);

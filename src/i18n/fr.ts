@@ -119,6 +119,10 @@ export const fr = {
     depth: "Profondeur",
     depthReading: "Lecture…",
     noDepthHere: "Aucune profondeur ici",
+    // The field where the map has no depth.
+    depthOptional: "Profondeur (facultatif)",
+    inMetres: "en mètres",
+    depthRefused: "Indiquez une profondeur entre 0,1 et 400\u00a0m, ou laissez vide.",
     // The read failed or took too long: the map may have a depth there.
     depthUnread: "Profondeur non lue",
     note: "Note",

@@ -5,6 +5,7 @@ import { expect, test, type TestPins } from "./fixtures";
 import { chooseType, editChosenPin, openPinSheet, openSavedCard, sheetDepth } from "./panel";
 import { pinIdByName } from "./pins-api";
 import {
+  depthField,
   distanceM,
   formDepth,
   formPosition,
@@ -116,10 +117,10 @@ test("ignores a water body without a depth map", async ({ browser }, testInfo) =
       if (request.url().includes(".pmtiles")) files.push(new URL(request.url()).pathname);
     });
     await page.route(LAKES, (route) => route.fulfill({ json }));
-    // Off every lake, a map that could not be read would say so in place of « no depth ».
+    // Off every lake, a map that could not be read would say so in place of the field.
     await page.goto(viewLink(viewAt(DEPTH_POINTS.north, 16)));
     await startPlacement(page);
-    await expect(formDepth(page)).toHaveText(fr.editor.noDepthHere);
+    await expect(depthField(page)).toBeVisible();
 
     await page.goto(viewLink(viewAt(DEPTH_POINTS.deep, 16)));
     await startPlacement(page);

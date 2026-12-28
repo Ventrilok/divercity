@@ -206,14 +206,17 @@ Model details:
   lake share a single namespace for all of Switzerland. Nicknames, pin names and site names follow the same
   character rules.
 - An online pin belongs to an online site: a site that has online pins cannot be deleted.
-- `depth_m` is the map's depth at the pin's point, to the tenth, or null where the map has none. The browser reads it
-  from the depth tiles when the pin is placed or moved, or when « Modifier » opens a pin that has none, and sends it:
-  the database cannot check it. Screens and exports round it to the whole metre. The read waits for the list of lakes,
-  and starts again by itself once the list arrives. A save waits for the read, 10 seconds at most; after that, or after
-  a failed read, the form says so, apart from a point where the map has no depth, offers to read again, and saves the
-  pin without a depth.
+- `depth_m` is the map's depth at the pin's point, to the tenth; where the map has none, the one a diver typed, or null.
+  The browser reads the map's from the depth tiles when the pin is placed or moved, or when « Modifier » opens a pin
+  that has none or a typed one, and sends it: the database cannot check it. Screens and exports round it to the whole
+  metre. The read waits for the list of lakes, and starts again by itself once the list arrives. A save waits for the
+  read, 10 seconds at most; after that, or after a failed read, the form says so, apart from a point where the map has
+  no depth, offers to read again, and saves the pin without the map's depth.
 - `depth_typed` says that a diver gave the depth, meant for a point where the map has none. The database accepts it only
-  with a depth from 0.1 to 400 m, and takes the mark off a pin that loses its depth. The site does not offer it yet.
+  with a depth from 0.1 to 400 m, and takes the mark off a pin that loses its depth. The form offers the field, optional,
+  only once the map is read and has no depth at the point. The site always sends the mark with the depth, so a pin moved
+  to a point with a map takes the map's depth and loses the mark. Moved to another point without a map, or while the
+  depth cannot be read, it keeps its typed depth and the mark.
 - A deletion fills `deleted_at` instead of erasing the row.
 - A trigger writes the pin's full state (`snapshot`, as JSON) to `pin_revisions` on every change.
   It must exist from the first pin.

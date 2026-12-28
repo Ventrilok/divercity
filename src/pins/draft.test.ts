@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
 import type { Site } from "../data/site-row";
 import { lv95ToWgs84, wgs84ToLv95 } from "../lib/coords";
-import { draftFromPin, fieldsFromDraft, newDraft } from "./draft";
+import { draftFromPin, fieldsFromDraft, movedDraft, newDraft } from "./draft";
 
 const point = { lat: 46.95, lon: 6.87 };
 const at = wgs84ToLv95(point);
@@ -24,6 +24,7 @@ describe("newDraft", () => {
       type: "",
       point,
       depthM: 12.3,
+      typedDepth: "",
       note: "",
     });
   });
@@ -73,6 +74,19 @@ describe("fieldsFromDraft", () => {
     expect(fieldsFromDraft({ ...filled, depthM: "failed" })).toMatchObject({ depthM: null });
   });
 
+  it("takes the typed depth where the map has none", () => {
+    const typed = { ...filled, typedDepth: "12,5" };
+    expect(fieldsFromDraft(typed)).toMatchObject({ depthM: 12.5, depthTyped: true });
+    expect(fieldsFromDraft(filled)).toMatchObject({ depthM: null, depthTyped: false });
+    expect(fieldsFromDraft({ ...filled, typedDepth: "500" })).toBeNull();
+  });
+
+  it("takes the map's depth over a typed one", () => {
+    const mapped = { ...filled, typedDepth: "12", depthM: 30 };
+    expect(fieldsFromDraft(mapped)).toMatchObject({ depthM: 30, depthTyped: false });
+    expect(fieldsFromDraft({ ...mapped, typedDepth: "abc" })).toMatchObject({ depthM: 30 });
+  });
+
   it("gives nothing while the depth is being read", () => {
     expect(fieldsFromDraft({ ...filled, depthM: undefined })).toBeNull();
   });
@@ -94,6 +108,7 @@ describe("draftFromPin", () => {
     type: "wreck",
     point,
     depthM: 12.5,
+    depthTyped: false,
     note: "Bouée",
     updatedAt: "2026-12-05T06:37:41.209274+00:00",
     authorName: null,
@@ -107,8 +122,25 @@ describe("draftFromPin", () => {
       type: "wreck",
       point,
       depthM: 12.5,
+      typedDepth: "",
       note: "Bouée",
     });
+  });
+
+  it("reads the map again for a typed depth, kept as text", () => {
+    const draft = draftFromPin({ ...pin, depthTyped: true });
+    expect(draft).toMatchObject({ depthM: undefined, typedDepth: "12.5" });
+  });
+
+  it("keeps a typed depth, moved or not, when the map cannot be read", () => {
+    const typedPin = { ...pin, depthTyped: true };
+    const kept = { depthM: 12.5, depthTyped: true };
+    const failed = { ...draftFromPin(typedPin), depthM: "failed" as const };
+    expect(fieldsFromDraft(failed, typedPin)).toMatchObject(kept);
+    const moved = movedDraft(failed, { point: { lat: 46.96, lon: 6.88 }, depthM: "failed" });
+    expect(fieldsFromDraft(moved, typedPin)).toMatchObject(kept);
+    expect(fieldsFromDraft({ ...moved, typedDepth: "abc" }, typedPin)).toMatchObject(kept);
+    expect(fieldsFromDraft({ ...moved, typedDepth: "abc" }, pin)).toMatchObject({ depthM: null });
   });
 
   it("reads the depth of a pin that has none", () => {

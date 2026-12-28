@@ -61,12 +61,15 @@ export async function formPosition(page: Page): Promise<Lv95> {
 export const formDepth = (page: Page) =>
   form(page).locator(".card-depth > :is(.number, .card-depth-none)");
 
+// The field that takes the depth's place where the map has none.
+export const depthField = (page: Page) => form(page).getByLabel(fr.editor.depthOptional);
+
 // The position the form shows, once the map and the depth reads have stopped changing it.
 export async function settledPosition(page: Page): Promise<Lv95> {
   let last = "";
   await expect
     .poll(async () => {
-      const text = `${await formPosition(page).then((at) => `${at.e} ${at.n}`)} ${await formDepth(page).innerText()}`;
+      const text = `${await formPosition(page).then((at) => `${at.e} ${at.n}`)} ${await form(page).locator(".card-depth").innerText()}`;
       const settled = text === last;
       last = text;
       return settled;
