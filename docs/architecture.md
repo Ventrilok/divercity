@@ -223,6 +223,10 @@ Model details:
   the position; then, under « Pour plonger ici », the level, whose definition shows on demand, the way into the water
   and the dangers. A fact not filled in does not show, nor does « Pour plonger ici » without any of its own. The texts
   show as plain text, as they were written.
+- Every site's sheet ends with « En cas d'accident », before its last change: 144 and Rega 1414 in Switzerland, 112
+  elsewhere, as links that call. They need nothing from the database. The browser works out the country from the entry
+  point and Switzerland's border, simplified from swisstopo's swissBOUNDARIES3D: within 100 m of the border, it can be
+  wrong.
 - An online pin belongs to an online site: a site that has online pins cannot be deleted.
 - `depth_m` is the map's depth at the pin's point, to the tenth, or null where the map has none. The browser reads it
   from the depth tiles when the pin is placed or moved, or when « Modifier » opens a pin that has none, and sends it:

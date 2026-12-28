@@ -72,6 +72,12 @@ describe("SiteSheet", () => {
     );
   });
 
+  it("ends with the emergency numbers before the foot, even with nothing filled in", () => {
+    expect(wordsOf()).toMatch(
+      /\|En cas d&#x27;accident\|144\|Ambulance\|1414\|Rega\|Modifié le [^|]+\|par Test-01\|/,
+    );
+  });
+
   it("puts « Supprimer » at the foot, after the last change and its author", () => {
     expect(wordsOf()).toMatch(/\|Modifié le 20 décembre 2026\|par Test-01\|Supprimer\|$/);
     expect(wordsOf().match(/Supprimer/g)).toHaveLength(1);

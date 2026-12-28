@@ -76,6 +76,11 @@ export const deSites: typeof frSites = {
       entryNote: "Wo man ins Wasser steigt",
       dangers: "Gefahren",
     },
+    // The last part of the sheet, always there: the numbers to call from the site, by country.
+    emergency: {
+      title: "Bei einem Unfall",
+      services: { "144": "Ambulanz", "1414": "Rega", "112": "Notruf" },
+    },
     save: "Speichern",
     cancel: "Abbrechen",
     movePrompt: "Ziehen Sie die Karte, bis der Kreis auf dem neuen Einstieg liegt.",

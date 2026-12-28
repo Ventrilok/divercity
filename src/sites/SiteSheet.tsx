@@ -10,6 +10,7 @@ import { SheetHead } from "../ui/SheetHead";
 import { siteActionsOf } from "./site-actions";
 import { SiteAccess } from "./SiteAccess";
 import { SiteDive } from "./SiteDive";
+import { SiteEmergency } from "./SiteEmergency";
 import { SiteFoot } from "./SiteFoot";
 import { SiteTiles } from "./SiteTiles";
 import "../ui/sheet.css";
@@ -40,8 +41,8 @@ export type SiteSheetProps = {
 };
 
 /**
- * A site's sheet, laid out as a pin's: what it is, its actions, its text, its key facts, how to get there and dive, its
- * last change.
+ * A site's sheet, laid out as a pin's: what it is, its actions, its text, its key facts, how to get there and dive, the
+ * emergency numbers, its last change.
  */
 export function SiteSheet(props: SiteSheetProps) {
   const { site, lake } = props;
@@ -75,6 +76,7 @@ export function SiteSheet(props: SiteSheetProps) {
       <SiteTiles {...props} />
       <SiteAccess site={site} lake={lake} />
       <SiteDive site={site} />
+      <SiteEmergency point={site.entry} />
       <SiteFoot {...props} />
       {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
     </article>

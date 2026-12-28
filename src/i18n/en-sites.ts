@@ -74,6 +74,11 @@ export const enSites: typeof frSites = {
       entryNote: "Where to get into the water",
       dangers: "Dangers",
     },
+    // The last part of the sheet, always there: the numbers to call from the site, by country.
+    emergency: {
+      title: "In case of an accident",
+      services: { "144": "Ambulance", "1414": "Rega", "112": "Emergency" },
+    },
     save: "Save",
     cancel: "Cancel",
     movePrompt: "Drag the map to bring the ring onto the new entry point.",

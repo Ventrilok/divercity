@@ -73,6 +73,11 @@ export const frSites = {
       entryNote: "Où entrer dans l'eau",
       dangers: "Dangers",
     },
+    // The last part of the sheet, always there: the numbers to call from the site, by country.
+    emergency: {
+      title: "En cas d'accident",
+      services: { "144": "Ambulance", "1414": "Rega", "112": "Urgences" },
+    },
     save: "Enregistrer",
     cancel: "Annuler",
     movePrompt: "Faites glisser la carte pour amener le rond sur le nouveau point d'entrée.",

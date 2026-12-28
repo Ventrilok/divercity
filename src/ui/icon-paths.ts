@@ -48,6 +48,9 @@ export const ICON_PATHS = {
   parking: ["M3 3h14v14H3z", "M8 14V6h2.5a2.5 2.5 0 0 1 0 5H8"],
   level: ["M4 16v-3M10 16V9M16 16V4"],
   steps: ["M3 5h4v4h4v4h4v4h2"],
+  phone: [
+    "M5 3h3l1.5 4-2 1.5a9 9 0 0 0 4 4l1.5-2 4 1.5v3a2 2 0 0 1-2 2A12 12 0 0 1 3 5a2 2 0 0 1 2-2z",
+  ],
   collapse: ["M12 5l-5 5 5 5", "M16 4v12"],
   expand: ["M8 5l5 5-5 5", "M4 4v12"],
   search: ["M14 8.5a5.5 5.5 0 1 1-11 0a5.5 5.5 0 1 1 11 0z", "M12.5 12.5 17 17"],

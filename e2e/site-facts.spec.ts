@@ -142,7 +142,7 @@ test("shows a visitor the facts of a site, a diver's text as typed, and nothing 
   const facts = sheetOf(page).locator(".site-fact");
   await page.goto(address);
   await showWholeSheet(page, name);
-  await expect(titles).toHaveText([fr.sites.gettingThere]);
+  await expect(titles).toHaveText([fr.sites.gettingThere, fr.sites.emergency.title]);
   await expect(facts).toHaveCount(0);
 
   const typed = `<script>document.title = "x"</script>\n<b>Filets</b> ${"très-long".repeat(20)}`;
@@ -158,7 +158,7 @@ test("shows a visitor the facts of a site, a diver's text as typed, and nothing 
   for (const { sites } of [fr, de]) {
     await page.goto(address);
     await showWholeSheet(page, name);
-    await expect(titles).toHaveText([sites.gettingThere, sites.divingHere]);
+    await expect(titles).toHaveText([sites.gettingThere, sites.divingHere, sites.emergency.title]);
     await expect(facts.locator(".pin-label")).toHaveText([
       sites.facts.accessNote,
       sites.facts.level,

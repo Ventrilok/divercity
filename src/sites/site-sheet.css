@@ -105,3 +105,42 @@
   margin: 10px 0 0;
   line-height: 1.5;
 }
+
+/* Large and red: pressed in a hurry, with wet hands. */
+.site-calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.site-call {
+  display: flex;
+  flex: 1 1 140px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: var(--danger);
+  color: var(--on-danger);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-call > .icon {
+  flex: none;
+}
+
+.site-call-number {
+  display: block;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.site-call:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
