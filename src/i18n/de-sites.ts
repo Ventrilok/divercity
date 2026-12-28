@@ -44,6 +44,9 @@ export const deSites: typeof frSites = {
       "Die Liste der Gewässer konnte nicht gelesen werden. Sie können den Tauchplatz trotzdem speichern.",
     unknownLake: "Dieses Gewässer gibt es nicht mehr. Wählen Sie ein anderes.",
     description: "Beschreibung",
+    // The two parts of the sheet that hold the practical facts.
+    gettingThere: "So kommen Sie hin",
+    divingHere: "Hier tauchen",
     facts: {
       wayIn: "Einstieg ins Wasser",
       fromShore: "Vom Ufer",
@@ -67,6 +70,8 @@ export const deSites: typeof frSites = {
         },
       },
       levelUnknown: "Weiss ich nicht",
+      // On the sheet, after the level: shows its definition.
+      why: "Warum?",
       accessNote: "Anfahrt und Parkplatz",
       entryNote: "Wo man ins Wasser steigt",
       dangers: "Gefahren",

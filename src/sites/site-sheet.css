@@ -59,3 +59,49 @@
   color: var(--danger);
   font-weight: 600;
 }
+
+/* The icon stays beside the first words of a long text. */
+.site-sheet .site-fact {
+  align-items: flex-start;
+  padding-block: 10px;
+}
+
+.site-fact-value {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* The whole line opens the definition, « Pourquoi ? » at its end: as tall as a finger needs, as close as the others. */
+.site-level > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 12px;
+  min-height: var(--touch);
+  margin-block: -10px;
+  border-radius: 10px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.site-level > summary::-webkit-details-marker {
+  display: none;
+}
+
+.site-level > summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.site-level-why {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.site-sheet .site-level > p {
+  margin: 10px 0 0;
+  line-height: 1.5;
+}

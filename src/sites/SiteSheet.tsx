@@ -5,11 +5,11 @@ import type { Failure } from "../data/write-result";
 import { text } from "../i18n/text";
 import { Icon } from "../ui/Icon";
 import { NoteSection } from "../ui/NoteSection";
-import { PositionRow } from "../ui/PositionRow";
 import { SheetActions, type RemoveControl } from "../ui/SheetActions";
 import { SheetHead } from "../ui/SheetHead";
-import { SheetSection } from "../ui/SheetSection";
 import { siteActionsOf } from "./site-actions";
+import { SiteAccess } from "./SiteAccess";
+import { SiteDive } from "./SiteDive";
 import { SiteFoot } from "./SiteFoot";
 import { SiteTiles } from "./SiteTiles";
 import "../ui/sheet.css";
@@ -39,20 +39,10 @@ export type SiteSheetProps = {
   onClose: () => void;
 };
 
-/** The site's water body: its kind says nothing more for a lake, only for a river or a pond. */
-function LakeRow({ lake: { name, kind, tilesUrl } }: { lake: Lake }) {
-  return (
-    <li className="sheet-info-row">
-      <Icon name="lake" />
-      <span className="sheet-info-text">
-        {kind === "lake" ? name : `${name} · ${text.sites.lakeKind[kind]}`}{" "}
-        {tilesUrl === null && <span className="sheet-info-detail">{text.sites.noDepthMap}</span>}
-      </span>
-    </li>
-  );
-}
-
-/** A site's sheet, laid out as a pin's: what it is, its actions, its text, its key facts, its place, its last change. */
+/**
+ * A site's sheet, laid out as a pin's: what it is, its actions, its text, its key facts, how to get there and dive, its
+ * last change.
+ */
 export function SiteSheet(props: SiteSheetProps) {
   const { site, lake } = props;
   const title = useRef<HTMLHeadingElement>(null);
@@ -83,12 +73,8 @@ export function SiteSheet(props: SiteSheetProps) {
       />
       <NoteSection title={text.sites.description} text={site.description} />
       <SiteTiles {...props} />
-      <SheetSection title={text.sheetTitles.location}>
-        <ul className="sheet-info">
-          {lake && <LakeRow lake={lake} />}
-          <PositionRow point={site.entry} />
-        </ul>
-      </SheetSection>
+      <SiteAccess site={site} lake={lake} />
+      <SiteDive site={site} />
       <SiteFoot {...props} />
       {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
     </article>

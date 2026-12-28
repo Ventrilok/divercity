@@ -49,16 +49,16 @@ const wordsOf = (changed: Partial<SiteSheetProps> = {}) =>
     .replace(/\s*\|[\s|]*/g, "|");
 
 describe("SiteSheet", () => {
-  it("names the site's water above its name and under « Localisation », or leaves it out", () => {
+  it("names the site's water above its name and under « Y aller », or leaves it out", () => {
     expect(wordsOf({ lake })).toMatch(
-      /^\|Site de plongée, Lac de Neuchâtel\|Boudry plage\|.*\|Localisation\|Lac de Neuchâtel\|Coordonnées\|/,
+      /^\|Site de plongée, Lac de Neuchâtel\|Boudry plage\|.*\|Y aller\|Lac de Neuchâtel\|Coordonnées\|/,
     );
-    expect(wordsOf()).toMatch(/^\|Site de plongée\|Boudry plage\|.*\|Localisation\|Coordonnées\|/);
+    expect(wordsOf()).toMatch(/^\|Site de plongée\|Boudry plage\|.*\|Y aller\|Coordonnées\|/);
   });
 
   it("says the kind of a river or a pond, and that a water body has no depth map", () => {
     const place = (changed: Partial<Lake>) =>
-      wordsOf({ lake: { ...lake, ...changed } }).match(/\|Localisation(\|.*\|)Coordonnées/)?.[1];
+      wordsOf({ lake: { ...lake, ...changed } }).match(/\|Y aller(\|.*\|)Coordonnées/)?.[1];
     expect(place({ name: "La Sarine", kind: "river", tilesUrl: null })).toBe(
       "|La Sarine · Rivière|Pas de carte des profondeurs|",
     );
@@ -68,7 +68,7 @@ describe("SiteSheet", () => {
 
   it("says there is no pin and no depth, without a link", () => {
     expect(wordsOf()).toContain(
-      "|Épingle la plus profonde|Aucune profondeur|Épingles|Aucune épingle|Localisation|",
+      "|Épingle la plus profonde|Aucune profondeur|Épingles|Aucune épingle|Y aller|",
     );
   });
 

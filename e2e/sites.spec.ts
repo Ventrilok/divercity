@@ -274,7 +274,7 @@ test("says a site has neither pin nor depth, and offers no link", async ({
   await expect(sheet.locator(".sheet-tile-depth")).toHaveText(fr.sites.noDepth);
   await expect(sitePinsOf(sheet).locator(".sheet-tile-none")).toHaveText(fr.sites.pinCount(0));
   await expect(sitePinsOf(sheet).getByRole("link")).toHaveCount(0);
-  await expect(sheet.getByRole("heading", { level: 4 })).toHaveText([fr.sheetTitles.location]);
+  await expect(sheet.getByRole("heading", { level: 4 })).toHaveText([fr.sites.gettingThere]);
 });
 
 test("refuses to delete a site that has pins", async ({

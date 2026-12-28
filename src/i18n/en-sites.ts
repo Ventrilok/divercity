@@ -43,6 +43,9 @@ export const enSites: typeof frSites = {
     lakesUnread: "The list of water bodies could not be read. You can still save the site.",
     unknownLake: "This water body no longer exists. Choose another one.",
     description: "Description",
+    // The two parts of the sheet that hold the practical facts.
+    gettingThere: "Getting there",
+    divingHere: "Diving here",
     facts: {
       wayIn: "Getting into the water",
       fromShore: "From the shore",
@@ -65,6 +68,8 @@ export const enSites: typeof frSites = {
         },
       },
       levelUnknown: "I don't know",
+      // On the sheet, after the level: shows its definition.
+      why: "Why?",
       accessNote: "Access and parking",
       entryNote: "Where to get into the water",
       dangers: "Dangers",

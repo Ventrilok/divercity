@@ -1,9 +1,10 @@
 import type { Page } from "@playwright/test";
+import { de } from "../src/i18n/de";
 import { fr } from "../src/i18n/fr";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openSavedCard, showWholeSheet } from "./panel";
+import { expectNothingCutOff, openSavedCard, sheetOf, showWholeSheet } from "./panel";
 import { chooseAdd } from "./placement";
 import { viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
@@ -122,5 +123,58 @@ test("saves one fact alone, and tells a diver whose site changed meanwhile", asy
   } finally {
     await diver.close();
     await other.close();
+  }
+});
+
+test("shows a visitor the facts of a site, a diver's text as typed, and nothing for a site with none", async ({
+  browser,
+  page,
+  request,
+  testSites,
+}, testInfo) => {
+  const size = sizeOf(testInfo);
+  const name = `Accès ${size} ${Date.now()}`;
+  const owner = await openAsDiver(browser, testInfo, "c");
+  await owner.close();
+  const id = await testSites.create(owner.token, { name, at: SPOTS[size] });
+  const address = `${viewLink(viewAt(SPOTS[size], 16))}&site=${id}`;
+  const titles = sheetOf(page).getByRole("heading", { level: 4 });
+  const facts = sheetOf(page).locator(".site-fact");
+  await page.goto(address);
+  await showWholeSheet(page, name);
+  await expect(titles).toHaveText([fr.sites.gettingThere]);
+  await expect(facts).toHaveCount(0);
+
+  const typed = `<script>document.title = "x"</script>\n<b>Filets</b> ${"très-long".repeat(20)}`;
+  await updateSiteAs(request, owner.token, id, {
+    from_shore: true,
+    by_boat: true,
+    level: "intermediate",
+    access_note: "Parking payant.",
+    entry_note: "À gauche du ponton.",
+    dangers: typed,
+  });
+  // In German on a small phone's width; the divers' texts stay in their language.
+  for (const { sites } of [fr, de]) {
+    await page.goto(address);
+    await showWholeSheet(page, name);
+    await expect(titles).toHaveText([sites.gettingThere, sites.divingHere]);
+    await expect(facts.locator(".pin-label")).toHaveText([
+      sites.facts.accessNote,
+      sites.facts.level,
+      sites.facts.wayIn,
+      sites.facts.dangers,
+    ]);
+    const { definition } = sites.facts.levels.intermediate;
+    await expect(sheetOf(page).getByText(definition)).toBeHidden();
+    await sheetOf(page).locator("summary").press("Enter");
+    await expect(sheetOf(page).getByText(definition)).toBeVisible();
+    const notes = facts.locator(".pin-note");
+    await expect(notes).toHaveText(["Parking payant.", "À gauche du ponton.", typed]);
+    expect(await notes.last().innerText()).toBe(typed);
+    await expect(notes.locator("b, script")).toHaveCount(0);
+    await expectNothingCutOff(page);
+    await page.addInitScript(() => localStorage.setItem("divercity.language", "de"));
+    if (size === "phone") await page.setViewportSize({ width: 360, height: 640 });
   }
 });
