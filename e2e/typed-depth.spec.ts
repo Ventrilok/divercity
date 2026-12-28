@@ -53,7 +53,7 @@ test("takes the depth a diver types where the map has none, and keeps it when th
   const size = sizeOf(testInfo);
   const name = `Profondeur tapée ${size} ${Date.now()}`;
   const river = RIVERS[size];
-  const diver = await openAsDiver(browser, testInfo, "a");
+  const diver = await openAsDiver(browser, testInfo, "b");
   const { page } = diver;
   try {
     await testSites.create(diver.token, { name, at: river });
@@ -108,11 +108,11 @@ async function openWithTypedPin(
   testPins: TestPins,
   name: string,
 ) {
-  const preparer = await openAsDiver(browser, testInfo, "f");
+  const preparer = await openAsDiver(browser, testInfo, "c");
   const pin = { name, type: "wreck", at: STACK, depthM: 12, depthTyped: true } as const;
   await testPins.create(preparer.token, pin);
   await preparer.close();
-  return openAsDiver(browser, testInfo, "a");
+  return openAsDiver(browser, testInfo, "b");
 }
 
 test("gives a pin with a typed depth the map's, once there is one", async ({

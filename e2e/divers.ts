@@ -2,8 +2,8 @@ import { request, type Browser, type Page, type TestInfo } from "@playwright/tes
 
 export type Size = "phone" | "tablet" | "desktop";
 // "a" does the gestures on screen. "b" to "f" create pins through the API: one account may write 60 times per
-// 10 minutes, and one size's run writes about three times that, so the spec files are split between them. "d" is full
-// (60 on a phone and a desktop): new scenarios take "f".
+// 10 minutes, and one size's run writes about five times that, so the spec files are split between them. "a", "d" and "f"
+// are nearly full: a new scenario that writes pins takes "b", "c" or "e".
 export type Role = "a" | "b" | "c" | "d" | "e" | "f";
 
 export const TEST_PASSWORD = "e2e-plongee-2026";
