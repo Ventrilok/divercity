@@ -1,7 +1,7 @@
 import type { Pin } from "../data/pin-row";
 import type { Site } from "../data/site-row";
 import { deepestPin } from "../lib/deepest-pin";
-import type { LakeTiles } from "../lib/lake-tiles";
+import type { NamedLake } from "../lib/lake-tiles";
 import type { MapSite } from "../map/SiteMarkers";
 import { depthText } from "../ui/depth-text";
 
@@ -9,7 +9,7 @@ import { depthText } from "../ui/depth-text";
 export function sitesWithFacts(
   sites: readonly Site[],
   pins: readonly Pin[],
-  lakes: readonly LakeTiles[],
+  lakes: readonly NamedLake[],
 ): MapSite[] {
   return sites.map((site) => {
     const deepest = deepestPin(pins, site.id);

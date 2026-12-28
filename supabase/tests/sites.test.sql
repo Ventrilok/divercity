@@ -156,10 +156,12 @@ reset role;
 -- A second lake whose rectangle overlaps the east end of Lake Neuchâtel: the smallest covering lake wins
 insert into public.lakes (id, name, lake_level_m, bounds, tiles_url)
 values (
-  'morat', 'Lac de Morat', 429.30,
+  'morat', 'pgtap Lac de Morat', 429.30,
   extensions.st_transform(extensions.st_makeenvelope(2566000, 1190000, 2580000, 1202000, 2056), 4326)::extensions.geography,
   '/tiles/morat'
 );
+-- No extent: it covers no entry and must not be picked.
+insert into public.lakes (id, name, kind) values ('pgtap-etang', 'pgtap Étang', 'pond');
 set local role authenticated;
 select lives_ok(
   $$update public.sites

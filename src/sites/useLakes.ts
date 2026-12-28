@@ -10,7 +10,7 @@ export type LakesState = LakesLoad & {
 
 const LOADING: LakesLoad = { status: "loading", lakes: [] };
 
-/** Every lake with its tiles, read once; until it arrives the map shows the basemap alone. */
+/** Every water body, with or without a depth map, read once; until it arrives the map shows the basemap alone. */
 export function useLakes(): LakesState {
   const [load, setLoad] = useState(LOADING);
   const read = useCallback(async () => {

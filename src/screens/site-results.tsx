@@ -1,5 +1,5 @@
 import type { Site } from "../data/site-row";
-import type { LakeTiles } from "../lib/lake-tiles";
+import type { NamedLake } from "../lib/lake-tiles";
 import { searchNames } from "../lib/search-names";
 import type { SearchResult } from "../search/SearchList";
 import { Icon } from "../ui/Icon";
@@ -8,7 +8,7 @@ import type { MapChoice } from "./pin-results";
 /** The sites whose name holds the text, each with its lake's name, if it lies in one. */
 export function siteResults(
   sites: readonly Site[],
-  lakes: readonly LakeTiles[],
+  lakes: readonly NamedLake[],
   query: string,
   choose: (choice: MapChoice) => void,
 ): SearchResult[] {

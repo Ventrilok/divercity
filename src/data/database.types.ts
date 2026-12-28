@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "lakes": {
                   Row: {
-                    "bounds": unknown,"id": string,"lake_level_m": number,"name": string,"tiles_url": string
+                    "bounds": unknown,"created_at": string | null,"id": string,"kind": Database["public"]['Enums']["water_body_kind"],"lake_level_m": number | null,"name": string,"tiles_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "bounds": unknown,"id": string,"lake_level_m": number,"name": string,"tiles_url": string
+                    "bounds"?: unknown,"created_at"?: string | null,"id": string,"kind"?: Database["public"]['Enums']["water_body_kind"],"lake_level_m"?: number | null,"name": string,"tiles_url"?: string | null
                   }
                   Update: {
-                    "bounds"?: unknown,"id"?: string,"lake_level_m"?: number,"name"?: string,"tiles_url"?: string
+                    "bounds"?: unknown,"created_at"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["water_body_kind"],"lake_level_m"?: number | null,"name"?: string,"tiles_url"?: string | null
                   }
                   Relationships: [
                     
@@ -218,7 +218,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "pin_type": "wreck"|"structure"|"statue"|"relief"|"fauna_flora"|"landmark"|"hazard"|"other","revision_action": "create"|"update"|"delete"
+            "pin_type": "wreck"|"structure"|"statue"|"relief"|"fauna_flora"|"landmark"|"hazard"|"other","revision_action": "create"|"update"|"delete","water_body_kind": "lake"|"river"|"pond"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -338,7 +338,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "pin_type": ["wreck", "structure", "statue", "relief", "fauna_flora", "landmark", "hazard", "other"],"revision_action": ["create", "update", "delete"]
+            "pin_type": ["wreck", "structure", "statue", "relief", "fauna_flora", "landmark", "hazard", "other"],"revision_action": ["create", "update", "delete"],"water_body_kind": ["lake", "river", "pond"]
           }
         }
 } as const

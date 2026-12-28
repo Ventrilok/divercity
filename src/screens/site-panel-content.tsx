@@ -3,7 +3,7 @@ import { text } from "../i18n/text";
 import type { Wgs84 } from "../lib/coords";
 import { deepestPin } from "../lib/deepest-pin";
 import { pinsOutOfReach } from "../lib/nearest-sites";
-import type { LakeTiles } from "../lib/lake-tiles";
+import type { NamedLake } from "../lib/lake-tiles";
 import { sitePinsAddress } from "../lib/routes";
 import { Link } from "../links/Link";
 import { SiteForm } from "../sites/SiteForm";
@@ -47,7 +47,7 @@ export function siteFormContent(panel: SitePanel, context: FormContext) {
 type SheetContext = {
   /** The live pins, for the open site's deepest pin and count. */
   pins: readonly Pin[];
-  lakes: readonly LakeTiles[];
+  lakes: readonly NamedLake[];
   /** `undefined` while the session is unknown. */
   signedIn: boolean | undefined;
   /** « Modifier »: the site's form, in the panel. */

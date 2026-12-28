@@ -184,7 +184,7 @@ Seven tables. A lake's map is shared by all divers; there is no notion of projec
 
 | Table | Main columns | Role |
 | --- | --- | --- |
-| `lakes` | `id`, `name`, `lake_level_m`, `bounds`, `tiles_url` | A lake, its reference level, its extent and its map files |
+| `lakes` | `id`, `name`, `kind`, `lake_level_m`, `bounds`, `tiles_url`, `created_at` | A water body (lake, river or pond) and, when it has a depth map, its reference level, its extent and its map files |
 | `sites` | `id`, `lake_id`, `name`, `entry`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | A dive site: a name and an entry point on a lake |
 | `site_revisions` | `id`, `site_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per site creation, edit or deletion |
 | `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `depth_typed`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at`, `sightings_reset_at`, `sightings_reset_geom`, `sightings_reset_depth_m` | A pin of the shared map |
@@ -196,6 +196,10 @@ Model details:
 
 - `geom` is a PostGIS point in WGS84 (`geography(Point, 4326)`).
 - `type` is an enumeration: wreck, structure, statue, relief, fauna or flora, landmark, hazard, other.
+- `lakes` holds every water body. The level, the extent and the map files are all there or all missing: without them, the
+  water body has no depth map. The name follows the same character rules as a site's and is unique, regardless of
+  capitals, accents, look-alike letters, apostrophe style or repeated spaces. `created_at` is empty for the lakes that
+  were there before the column.
 - A site's lake is computed by the database: the smallest lake whose extent covers the entry point. A site
   outside any lake (a river, for example) has no lake.
 - A site's name is unique on its lake, regardless of capitals, accents or look-alike letters. Sites outside any
