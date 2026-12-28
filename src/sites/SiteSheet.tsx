@@ -76,7 +76,7 @@ export function SiteSheet(props: SiteSheetProps) {
       />
       <NoteSection title={text.sites.description} text={site.description} />
       <SiteTiles {...props} />
-      <SiteAccess site={site} lake={lake} />
+      <SiteAccess site={site} lake={lake} places={nearby.places} />
       <SiteDive site={site} />
       <SiteEmergency point={site.entry} nearby={nearby} />
       <SiteFoot {...props} />

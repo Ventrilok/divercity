@@ -61,10 +61,11 @@ describe("SiteEmergency", () => {
     );
   });
 
-  it("keeps a defibrillator whose hours are unknown", () => {
+  it("keeps a defibrillator whose hours are unknown, and leaves the source to « Y aller »", () => {
     const unknown = { ...aed, name: "", openingHours: null };
-    expect(afterCalls(draw(BOUDRY, nearby("loaded", [unknown])))).toBe(
-      `|Défibrillateur|120 m|Horaires inconnus|${WAY}|${SOURCE}`,
+    const places = [unknown, { ...unknown, kind: "parking" as const }];
+    expect(afterCalls(draw(BOUDRY, nearby("loaded", places)))).toBe(
+      `|Défibrillateur|120 m|Horaires inconnus|${WAY}|`,
     );
   });
 

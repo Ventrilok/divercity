@@ -52,7 +52,8 @@ function PlacesUnread({ nearby }: { nearby: NearbyPlaces }) {
 
 /** « En cas d'accident »: the numbers to call, then the nearest defibrillator. */
 export function SiteEmergency({ point, nearby }: { point: Wgs84; nearby: NearbyPlaces }) {
-  const defibrillator = nearby.places.find(({ kind }) => kind === "defibrillator");
+  const { places } = nearby;
+  const defibrillator = places.find(({ kind }) => kind === "defibrillator");
   return (
     <section className="sheet-section">
       <h4>{text.sites.emergency.title}</h4>
@@ -62,7 +63,8 @@ export function SiteEmergency({ point, nearby }: { point: Wgs84; nearby: NearbyP
           <PlaceRow place={defibrillator} />
         </ul>
       )}
-      {defibrillator && <PlacesSource places={[defibrillator]} />}
+      {/* With another place, « Y aller » gives the source for all of them. */}
+      {defibrillator && places.length === 1 && <PlacesSource places={places} />}
       <PlacesUnread nearby={nearby} />
     </section>
   );
