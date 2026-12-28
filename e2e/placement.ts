@@ -138,7 +138,10 @@ export async function tabUntilFocused(
 export const siteField = (page: Page) =>
   page.getByRole("combobox", { name: fr.editor.site, exact: true });
 
-/** Gives the new pin the test's own site: the nearest may be another test's, removed before this pin is saved. */
+/**
+ * Gives the new pin the test's own site: the nearest may be another test's, removed before this pin is saved. Call it
+ * once the map no longer moves: chosen while it is already the nearest, the site still follows the map.
+ */
 export async function chooseOwnSite(page: Page, name: string): Promise<void> {
   await siteField(page).selectOption({ label: name });
 }

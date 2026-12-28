@@ -197,8 +197,10 @@ export function cancelMove(state: PanelState): PanelState {
   );
 }
 
-export function editDraft(state: PanelState, draft: PinDraft): PanelState {
+/** What the diver changed, and nothing else: a depth or a point the map gave since the form last showed stays. */
+export function editDraft(state: PanelState, change: Partial<PinDraft>): PanelState {
   return withEditor(state, (editor) => {
+    const draft = { ...editor.draft, ...change };
     const siteChosen = editor.siteChosen || draft.site !== editor.draft.site;
     return { ...editor, draft, failure: null, siteChosen };
   });
