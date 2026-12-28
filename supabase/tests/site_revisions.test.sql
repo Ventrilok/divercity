@@ -1,5 +1,5 @@
 begin;
-select plan(21);
+select plan(33);
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -88,6 +88,18 @@ select throws_ok(
 );
 reset role;
 
+-- Changes one column of the site below; returns the lines added with the new value, the author and the date
+create function pg_temp.lines_added(col text, val text) returns integer language plpgsql as $$
+declare
+  last_id bigint := (select max(id) from public.site_revisions);
+begin
+  execute format('update public.sites set %I = %L where id = %L', col, val, 'pgtap-filed');
+  return (select count(*) from public.site_revisions
+          where id > last_id and site_id = 'pgtap-filed' and action = 'update' and snapshot ->> col = val
+            and changed_by = (select auth.uid()) and changed_at = now());
+end;
+$$;
+
 -- B files a site on a water body
 insert into public.sites (id, name, entry) values ('pgtap-filed', 'pgtap filed', 'SRID=4326;POINT(6.7573 46.8788)');
 set local role authenticated;
@@ -99,6 +111,16 @@ select results_eq(
   $$values ('update'::text, 'neuchatel'::text, '22222222-2222-2222-2222-222222222222'::uuid, true)$$,
   'a changed water body alone adds one line, with its author and date'
 );
+
+-- B fills in the practical facts, one at a time
+create temporary table facts (col text, val text);
+insert into facts values
+  ('from_shore', 'true'), ('by_boat', 'true'), ('level', 'intermediate'),
+  ('access_note', 'pgtap access'), ('entry_note', 'pgtap entry'), ('dangers', 'pgtap dangers');
+select is(
+  pg_temp.lines_added(col, val), 1, format('a changed %s alone adds one line, with its author and date', col)
+)
+from facts;
 reset role;
 
 -- C makes 60 site writes: one creation then 59 renames
@@ -123,6 +145,11 @@ select throws_ok(
   $$update public.sites set lake_id = 'neuchatel' where name like 'pgtap limit %'$$,
   'PT429', null, 'a change of water body counts in the limit too'
 );
+select throws_ok(
+  format('update public.sites set %I = %L where name like %L', col, val, 'pgtap limit %'),
+  'PT429', null, format('a change of %s counts in the limit too', col)
+)
+from facts;
 -- Another diver has their own allowance
 set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222", "role": "authenticated"}';
 select lives_ok(
