@@ -21,7 +21,7 @@ export function useSearch(load: PinsLoad, sites: readonly Site[], lakes: readonl
   const source: SearchSource = {
     status: load.status,
     find: (query) => [
-      ...lakeResults(lakes, query, choose),
+      ...lakeResults(lakes, sites, query, choose),
       ...siteResults(sites, lakes, query, choose),
       ...(load.status === "loaded" ? pinResults(load.pins, sites, query, choose) : []),
     ],

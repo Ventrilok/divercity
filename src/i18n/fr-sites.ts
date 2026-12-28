@@ -26,6 +26,10 @@ export const frSites = {
     name: "Nom du site",
     lake: "Plan d'eau",
     lakeKinds: { lake: "Lacs", river: "Rivières", pond: "Étangs" },
+    // On the site's sheet and in the search.
+    lakeKind: { lake: "Lac", river: "Rivière", pond: "Étang" },
+    noDepthMap: "Pas de carte des profondeurs",
+    siteCount: (count: number) => `${count} site${count > 1 ? "s" : ""}`,
     lakeNotListed: "Mon plan d'eau n'est pas dans la liste",
     lakeToChoose: "À choisir",
     lakeReading: "Lecture…",
