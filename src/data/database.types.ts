@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "lakes": {
                   Row: {
-                    "bounds": unknown,"created_at": string | null,"id": string,"kind": Database["public"]['Enums']["water_body_kind"],"lake_level_m": number | null,"name": string,"tiles_url": string | null
+                    "bounds": unknown,"created_at": string | null,"id": string,"kind": Database["public"]['Enums']["water_body_kind"],"lake_level_m": number | null,"name": string,"name_de": string | null,"name_en": string | null,"tiles_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "bounds"?: unknown,"created_at"?: string | null,"id": string,"kind"?: Database["public"]['Enums']["water_body_kind"],"lake_level_m"?: number | null,"name": string,"tiles_url"?: string | null
+                    "bounds"?: unknown,"created_at"?: string | null,"id": string,"kind"?: Database["public"]['Enums']["water_body_kind"],"lake_level_m"?: number | null,"name": string,"name_de"?: string | null,"name_en"?: string | null,"tiles_url"?: string | null
                   }
                   Update: {
-                    "bounds"?: unknown,"created_at"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["water_body_kind"],"lake_level_m"?: number | null,"name"?: string,"tiles_url"?: string | null
+                    "bounds"?: unknown,"created_at"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["water_body_kind"],"lake_level_m"?: number | null,"name"?: string,"name_de"?: string | null,"name_en"?: string | null,"tiles_url"?: string | null
                   }
                   Relationships: [
                     
