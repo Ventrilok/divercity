@@ -10,6 +10,7 @@ export type TestPin = {
   type: PinType;
   at: Lv95;
   depthM?: number;
+  depthTyped?: boolean;
   note?: string;
   /** The `testPins` fixture defaults it to a test site of the test's own. */
   siteId?: string;
@@ -39,6 +40,7 @@ export async function createPinAs(
       type: pin.type,
       geom: ewktPoint(lv95ToWgs84(pin.at)),
       depth_m: pin.depthM ?? null,
+      depth_typed: pin.depthTyped ?? false,
       note: pin.note ?? "",
     },
   });

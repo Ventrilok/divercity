@@ -121,6 +121,11 @@ export const de: Texts<typeof fr> = {
     depth: "Tiefe",
     depthReading: "Wird abgelesen…",
     noDepthHere: "Hier keine Tiefe",
+    // The field where the map has no depth.
+    depthOptional: "Tiefe (optional)",
+    inMetres: "in Metern",
+    depthRefused:
+      "Geben Sie eine Tiefe zwischen 0,1 und 400\u00a0m an oder lassen Sie das Feld leer.",
     // The read failed or took too long: the map may have a depth there.
     depthUnread: "Tiefe nicht abgelesen",
     note: "Notiz",

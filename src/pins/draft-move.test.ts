@@ -25,6 +25,12 @@ describe("movedDraft", () => {
     expect(moved).toEqual({ ...typed, point: elsewhere, depthM: 30 });
   });
 
+  it("keeps a typed depth, and never makes the map's a typed one", () => {
+    const place = { point: elsewhere, depthM: null };
+    expect(movedDraft({ ...typed, typedDepth: "12" }, place).typedDepth).toBe("12");
+    expect(movedDraft(typed, place).typedDepth).toBe("");
+  });
+
   it("has no depth where the map has none", () => {
     expect(movedDraft(typed, { point: elsewhere, depthM: null }).depthM).toBeNull();
   });
@@ -72,6 +78,7 @@ describe("restoredDraft", () => {
     type: "wreck",
     point,
     depthM: 5,
+    depthTyped: false,
     note: "",
     updatedAt: "2026-12-05T06:37:41.209274+00:00",
     authorName: null,

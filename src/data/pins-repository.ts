@@ -17,6 +17,8 @@ function rowOf(fields: PinFields) {
     type: fields.type,
     geom: ewktPoint(fields.point),
     depth_m: fields.depthM,
+    // Always with the depth: the map's takes the mark off.
+    depth_typed: fields.depthTyped,
     note: fields.note,
   };
 }

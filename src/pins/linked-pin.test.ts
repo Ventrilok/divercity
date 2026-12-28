@@ -13,6 +13,7 @@ const pin: Pin = {
   type: "wreck",
   point: { lat: 46.95, lon: 6.87 },
   depthM: null,
+  depthTyped: false,
   note: "",
   updatedAt: "2026-12-05T06:37:41.209274+00:00",
   authorName: null,
