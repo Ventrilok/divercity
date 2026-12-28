@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { INITIAL_PANEL, placed, saveStarted, startPlacing, type PanelState } from "./panel-state";
+import {
+  editDraft,
+  INITIAL_PANEL,
+  placed,
+  saveStarted,
+  startPlacing,
+  type PanelState,
+} from "./panel-state";
 import { askSave, depthAsked, depthGivenUp, depthRead } from "./save-state";
 
 const point = { lat: 46.95, lon: 6.87 };
@@ -15,6 +22,11 @@ describe("the depth read at the form's point", () => {
     expect(editorOf(depthRead(reading, point, 101.04)).draft.depthM).toBe(101);
     expect(editorOf(depthRead(reading, point, null)).draft.depthM).toBeNull();
     expect(editorOf(depthRead(reading, point, "failed")).draft.depthM).toBe("failed");
+  });
+
+  it("stays when the diver types just as it comes, before the form shows it", () => {
+    const typed = editDraft(depthRead(reading, point, 101.04), { name: "Épave" });
+    expect(editorOf(typed).draft).toMatchObject({ name: "Épave", depthM: 101 });
   });
 
   it("is dropped once the point has moved on", () => {

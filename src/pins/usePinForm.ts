@@ -96,7 +96,7 @@ export function usePinForm(
     sites: sites.sites,
     saving,
     position: positionOf(state, editor.base, setState, sites),
-    onChange: (draft) => setState((current) => editDraft(current, draft)),
+    onChange: (change) => setState((current) => editDraft(current, change)),
     onRetryDepth,
     onSave: () => setState(askSave),
     onCancel: () => setState(cancelEditor),
