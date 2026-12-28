@@ -14,7 +14,14 @@ import {
   sheetOf,
 } from "./panel";
 import { pinIdByName } from "./pins-api";
-import { addressCentre, depthField, distanceM, formDepth, startPlacement } from "./placement";
+import {
+  addressCentre,
+  depthField,
+  distanceM,
+  formDepth,
+  mapReaches,
+  startPlacement,
+} from "./placement";
 import { viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { STACK } from "./spots";
@@ -73,6 +80,8 @@ test("takes the depth a diver types where the map has none, and keeps it when th
     await editChosenPin(page, name);
     await expect(depthField(page)).toHaveValue("12.5");
     await page.getByRole("button", { name: fr.editor.move }).click();
+    // The map first slides back to the pin: a position typed during the slide would be lost.
+    await mapReaches(page, river);
     const elsewhere = { e: river.e + 100, n: river.n };
     const position = page.getByLabel(fr.position.label, { exact: true });
     await position.fill(formatLv95(elsewhere));
