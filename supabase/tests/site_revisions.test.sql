@@ -1,5 +1,5 @@
 begin;
-select plan(19);
+select plan(21);
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -88,6 +88,19 @@ select throws_ok(
 );
 reset role;
 
+-- B files a site on a water body
+insert into public.sites (id, name, entry) values ('pgtap-filed', 'pgtap filed', 'SRID=4326;POINT(6.7573 46.8788)');
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222", "role": "authenticated"}';
+update public.sites set lake_id = 'neuchatel' where id = 'pgtap-filed';
+select results_eq(
+  $$select action::text, snapshot ->> 'lake_id', changed_by, changed_at = now() from public.site_revisions
+    where site_id = 'pgtap-filed' order by id offset 1$$,
+  $$values ('update'::text, 'neuchatel'::text, '22222222-2222-2222-2222-222222222222'::uuid, true)$$,
+  'a changed water body alone adds one line, with its author and date'
+);
+reset role;
+
 -- C makes 60 site writes: one creation then 59 renames
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "33333333-3333-3333-3333-333333333333", "role": "authenticated"}';
@@ -105,6 +118,10 @@ select lives_ok(
 select throws_ok(
   $$update public.sites set name = 'pgtap limit over' where name like 'pgtap limit %'$$,
   'PT429', 'Too many site changes, try again in a few minutes', 'the 61st site change in 10 minutes is refused'
+);
+select throws_ok(
+  $$update public.sites set lake_id = 'neuchatel' where name like 'pgtap limit %'$$,
+  'PT429', null, 'a change of water body counts in the limit too'
 );
 -- Another diver has their own allowance
 set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222", "role": "authenticated"}';

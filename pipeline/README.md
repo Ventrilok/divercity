@@ -124,17 +124,23 @@ row instead of adding one.
    where id = 'zug';
    ```
 
-4. Assign the sites concerned. A site takes the smallest mapped lake whose bounds cover its entry point, but only when
-   it is written: those already within the new bounds keep the lake they had, or none. Rewrite them so they move to the
-   new lake, in the SQL editor (as owner, with no session); each rewritten site also gets a history line.
+4. Assign the sites concerned: a site keeps the water body it has, or none, until someone changes it. In the SQL editor,
+   list those whose entry point is within the new bounds:
 
    ```sql
-   update public.sites set entry = entry
-   where deleted_at is null
-     and extensions.st_covers(
-       extensions.st_transform(extensions.st_makeenvelope(2676000, 1212000, 2683000, 1227000, 2056), 4326)::extensions.geography,
-       entry
-     );
+   select s.id, s.name, s.lake_id
+   from public.sites s
+   join public.lakes l on l.id = 'zug' and extensions.st_covers(l.bounds, s.entry)
+   where s.deleted_at is null and s.lake_id is distinct from l.id
+   order by s.name;
+   ```
+
+   The bounds are wider than the lake: a site listed may be on a river or on a neighbouring lake, as its diver chose.
+   Then assign those that are on the lake, by id. Each one gets a history line. If a name is already taken on the lake,
+   the database refuses the whole update: rename that site first.
+
+   ```sql
+   update public.sites set lake_id = 'zug' where id in ('<id>', '<id>');
    ```
 
 ### Reading the depth

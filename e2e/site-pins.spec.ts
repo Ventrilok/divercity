@@ -59,7 +59,7 @@ test("marks the chosen site and leads to its pins, every type shown, then back t
   const at = SITE_AT[size];
   const owner = await openAsDiver(browser, testInfo, "d");
   await owner.close();
-  const siteId = await testSites.create(owner.token, { name, at });
+  const siteId = await testSites.create(owner.token, { name, at, lakeId: "neuchatel" });
   const south = { e: at.e, n: at.n - PINS_SOUTH_M };
   await testPins.create(owner.token, {
     name: `Épave ${stamp}`,

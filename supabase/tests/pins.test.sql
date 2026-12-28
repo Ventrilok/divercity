@@ -1,5 +1,5 @@
 begin;
-select plan(72);
+select plan(84);
 
 -- The pins' own site, at the migrated Boudry entry: the owner may have moved Boudry plage locally, and every pin
 -- must lie within 1 km of its site's entry.
@@ -15,8 +15,8 @@ select columns_are(
   'public', 'pins',
   array['id', 'site_id', 'name', 'type', 'geom', 'depth_m', 'note',
         'created_by', 'updated_by', 'created_at', 'updated_at', 'deleted_at',
-        'sightings_reset_at', 'sightings_reset_geom', 'sightings_reset_depth_m'],
-  'pins has the 15 designed columns'
+        'sightings_reset_at', 'sightings_reset_geom', 'sightings_reset_depth_m', 'depth_typed'],
+  'pins has the 16 designed columns'
 );
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.pins'::regclass),
@@ -311,6 +311,52 @@ select is(
   (select depth_m from public.pins where name = 'pgtap rounding'),
   12.3, 'a depth is stored with one decimal'
 );
+
+-- A depth typed by a diver, from 0.1 to 400 m
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222", "role": "authenticated"}';
+select lives_ok(
+  format(
+    $$insert into public.pins (site_id, name, type, geom, depth_m, depth_typed)
+      values ('pgtap-home', 'pgtap typed %1$s', 'wreck', 'SRID=4326;POINT(6.87 46.95)', %1$s, true)$$, depth
+  ),
+  format('a diver types a depth of %s m', depth)
+)
+from unnest(array['0.1', '12', '400']) as depth;
+select throws_ok(
+  format(
+    $$insert into public.pins (site_id, name, type, geom, depth_m, depth_typed)
+      values ('pgtap-home', 'pgtap refused', 'wreck', 'SRID=4326;POINT(6.87 46.95)', %L, true)$$, depth
+  ),
+  '23514', null, format('a typed depth of %s is refused', coalesce(depth, 'nothing'))
+)
+from unnest(array[null, '0', '400.1', 'NaN']) as depth;
+select throws_ok(
+  $$update public.pins set depth_typed = true where name = 'pgtap shared'$$,
+  '23514', null, 'a pin without a depth cannot be marked as typed'
+);
+
+-- A page still open on the previous version sends the depth without depth_typed
+insert into public.pins (site_id, name, type, geom, depth_m)
+values ('pgtap-home', 'pgtap old page', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 500);
+select is(
+  (select depth_typed from public.pins where name = 'pgtap old page'),
+  false, 'its new pin is not marked as typed, and its depth is not limited to 400 m'
+);
+update public.pins set note = 'old page', depth_m = 12 where name = 'pgtap typed 12';
+select ok(
+  (select depth_typed and depth_m = 12 from public.pins where name = 'pgtap typed 12'),
+  'its edit of a note keeps a typed depth and its mark'
+);
+select lives_ok(
+  $$update public.pins set geom = 'SRID=4326;POINT(6.8701 46.95)', depth_m = null where name = 'pgtap typed 12'$$,
+  'its move of a typed pin to a point without a map is saved'
+);
+select is(
+  (select depth_typed from public.pins where name = 'pgtap typed 12'),
+  false, 'a pin that loses its depth is no longer marked as typed'
+);
+reset role;
 
 -- The trigger fires on exactly the columns a diver may edit
 select set_eq(

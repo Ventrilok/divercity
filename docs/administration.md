@@ -29,7 +29,8 @@ A diver puts back online a pin they deleted themselves, from « Mes suppressions
 pin list: the history then shows an `update` row in their name. The query below is for
 everything else: a pin deleted by another diver or by an account deleted since, or a return to an
 older version. A version saved before every depth came from the map (26 December 2026) brings back the depth it had
-then: moving the pin on the site reads the map's depth again.
+then: moving the pin on the site reads the map's depth again. A version saved before divers could type a depth comes
+back as not typed.
 
 Find in the history the row whose copy is the one to bring back, then replace `123` with its
 `id`. The pin then takes the content of that version, including its deletion if any:
@@ -37,7 +38,7 @@ Find in the history the row whose copy is the one to bring back, then replace `1
 ```sql
 update public.pins as pin
 set name = old.name, type = old.type, geom = old.geom, depth_m = old.depth_m,
-    note = old.note, deleted_at = old.deleted_at
+    depth_typed = coalesce(old.depth_typed, false), note = old.note, deleted_at = old.deleted_at
 from public.pin_revisions as revision,
      jsonb_populate_record(null::public.pins, revision.snapshot) as old
 where revision.id = 123 and pin.id = revision.pin_id
@@ -55,7 +56,7 @@ again and adds a `delete` row. This query is tested word for word by
 
 ## Undoing a reset of the sightings
 
-A pin moved more than 3 m, or whose depth changes by more than 1 m, starts its sightings again from zero. The
+A pin moved more than 3 m, or whose depth on the map changes by more than 1 m, starts its sightings again from zero. The
 earlier ones are kept. To make them count again, first put the pin back as it was, then find in the history the last row
 before the mistaken change and replace `123` with its `id`:
 

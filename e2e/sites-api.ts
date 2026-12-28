@@ -13,11 +13,11 @@ function firstRow(rows: unknown): Record<string, unknown> | null {
   return typeof first === "object" && first !== null ? { ...first } : null;
 }
 
-// The database works out the lake from the entry point, which must lie in one.
+// Without a `lakeId`, the site has no water body: the database does not work it out from the entry point.
 export async function createSiteAs(
   request: APIRequestContext,
   token: string,
-  site: { name: string; at: Lv95; description?: string },
+  site: { name: string; at: Lv95; description?: string; lakeId?: string },
 ): Promise<string> {
   const response = await request.post(`${supabaseEnv().url}/rest/v1/sites`, {
     headers: { ...headers(token), Prefer: "return=representation" },
@@ -25,6 +25,7 @@ export async function createSiteAs(
       name: site.name,
       description: site.description ?? "",
       entry: ewktPoint(lv95ToWgs84(site.at)),
+      lake_id: site.lakeId ?? null,
     },
   });
   if (!response.ok()) {

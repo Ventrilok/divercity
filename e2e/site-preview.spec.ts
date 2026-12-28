@@ -28,7 +28,7 @@ test("shows a site's card under the pointer, whose icons act without opening the
   const name = `Survol ${Date.now()}`;
   const owner = await openAsDiver(browser, testInfo, "e");
   await owner.close();
-  const siteId = await testSites.create(owner.token, { name, at: SITE_AT });
+  const siteId = await testSites.create(owner.token, { name, at: SITE_AT, lakeId: "neuchatel" });
   await testPins.create(owner.token, {
     name: `Sous ${name}`,
     type: "wreck",
