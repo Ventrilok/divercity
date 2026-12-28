@@ -180,7 +180,7 @@ two files.
 
 ## Supabase
 
-Seven tables. A lake's map is shared by all divers; there is no notion of project.
+Eight tables. A lake's map is shared by all divers; there is no notion of project.
 
 | Table | Main columns | Role |
 | --- | --- | --- |
@@ -190,6 +190,7 @@ Seven tables. A lake's map is shared by all divers; there is no notion of projec
 | `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at`, `sightings_reset_at`, `sightings_reset_geom`, `sightings_reset_depth_m` | A pin of the shared map |
 | `pin_revisions` | `id`, `pin_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per creation, edit or deletion |
 | `pin_sightings` | `pin_id`, `diver_id`, `seen_at` | One row per diver and pin they confirmed having seen, with the latest date |
+| `places` | `osm_id`, `kind`, `name`, `opening_hours`, `position`, `collected_on` | A useful place from OpenStreetMap: defibrillator, parking, toilets or public transport stop |
 | `profiles` | `id`, `display_name`, `locale`, `account_deleted` | Public nickname and language of each registered user; stays, renamed « divers-N », when the account is deleted |
 
 Model details:
@@ -221,11 +222,14 @@ Model details:
   where it was at the last reset; another type, name or note changes nothing. `stamp_pin` keeps that date, point and
   depth on the pin (`sightings_reset_*`), which divers cannot write. Earlier sightings are kept but no longer count, for
   their own diver either.
+- `nearest_places(site)` gives, for a live site, the nearest place of each kind as the crow flies: a defibrillator within
+  1 km, a stop within 600 m, toilets within 500 m, parking within 400 m. Nothing is copied per site, so a new site has its
+  places at once. The administrator loads and refreshes `places` outside the migrations (`docs/administration.md`).
 - No history screen in the MVP. The administrator restores a version with an SQL query.
 
 Access rights (RLS), enabled on all tables:
 
-- `lakes`: public read, write reserved for the administrator.
+- `lakes` and `places`: public read, write reserved for the administrator.
 - `sites`: public read of the non-deleted sites. Creation and editing for any signed-in user.
   No physical deletion; a deletion is final for divers, only the administrator can reverse it. A deleted
   account no longer writes anything.

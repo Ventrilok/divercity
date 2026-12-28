@@ -121,6 +121,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"places": {
+                  Row: {
+                    "collected_on": string,"kind": Database["public"]['Enums']["place_kind"],"name": string,"opening_hours": string | null,"osm_id": string,"position": unknown
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "collected_on": string,"kind": Database["public"]['Enums']["place_kind"],"name"?: string,"opening_hours"?: string | null,"osm_id": string,"position": unknown
+                  }
+                  Update: {
+                    "collected_on"?: string,"kind"?: Database["public"]['Enums']["place_kind"],"name"?: string,"opening_hours"?: string | null,"osm_id"?: string,"position"?: unknown
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"profiles": {
                   Row: {
                     "account_deleted": boolean,"display_name": string,"id": string,"locale": string
@@ -211,6 +225,11 @@ isOneToOne: false
 "is_clean_name":
 { Args: { "name": string }; Returns: boolean
                            },
+"nearest_places":
+{ Args: { "site": string }; Returns: {
+              "collected_on": string,"distance_m": number,"kind": Database["public"]['Enums']["place_kind"],"lat": number,"lon": number,"name": string,"opening_hours": string
+            }[]
+                           },
 "pin_sighting_counts":
 { Args: Record<PropertyKey, never>; Returns: {
               "divers": number,"last_seen_at": string,"pin_id": string,"since": string
@@ -218,7 +237,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "pin_type": "wreck"|"structure"|"statue"|"relief"|"fauna_flora"|"landmark"|"hazard"|"other","revision_action": "create"|"update"|"delete"
+            "pin_type": "wreck"|"structure"|"statue"|"relief"|"fauna_flora"|"landmark"|"hazard"|"other","place_kind": "defibrillator"|"parking"|"toilets"|"stop","revision_action": "create"|"update"|"delete"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -338,7 +357,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "pin_type": ["wreck", "structure", "statue", "relief", "fauna_flora", "landmark", "hazard", "other"],"revision_action": ["create", "update", "delete"]
+            "pin_type": ["wreck", "structure", "statue", "relief", "fauna_flora", "landmark", "hazard", "other"],"place_kind": ["defibrillator", "parking", "toilets", "stop"],"revision_action": ["create", "update", "delete"]
           }
         }
 } as const
