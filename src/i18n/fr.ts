@@ -61,6 +61,8 @@ export const fr = {
     loadFailed: "Les épingles n'ont pas pu être chargées.",
     retry: "Réessayer",
     noDepth: "Profondeur non renseignée",
+    // Under a depth that is not the map's.
+    depthTyped: "Indiquée par un plongeur",
     add: "Ajouter une épingle",
     edit: "Modifier",
     remove: "Supprimer",

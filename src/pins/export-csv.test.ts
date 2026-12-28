@@ -36,6 +36,11 @@ describe("pinsCsv", () => {
     expect(line).toContain(";Épave;;;2557001;");
   });
 
+  it("says when a diver gave the depth", () => {
+    const line = body(pinsCsv([{ ...PIN, depthTyped: true }]));
+    expect(line).toContain(";Épave;13;plongeur;2557001;");
+  });
+
   it("neutralises every formula start", () => {
     const start = (name: string) => body(pinsCsv([{ ...PIN, name }]));
     expect(start("+a")).toMatch(/^'\+a;/);
