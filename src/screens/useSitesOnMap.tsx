@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Pin } from "../data/pin-row";
 import { text } from "../i18n/text";
 import type { Bounds } from "../lib/bounds";
-import type { LakeTiles } from "../lib/lake-tiles";
+import type { NamedLake } from "../lib/lake-tiles";
 import { SiteMarkers, type MapSite } from "../map/SiteMarkers";
 import type { MapFollow } from "../map/useCentreReading";
 import type { FarView } from "../map/usePinGroups";
@@ -74,7 +74,7 @@ function mapPropsOf(
   board: PinsBoard,
   panel: SitePanel,
   view: SiteView,
-  { wide, lakes }: { wide: boolean; lakes: readonly LakeTiles[] },
+  { wide, lakes }: { wide: boolean; lakes: readonly NamedLake[] },
 ) {
   const formOpen = panel.state.form !== null;
   const chooseSite = (id: string) => {
@@ -130,7 +130,7 @@ export function useSitesOnMap(
   board: PinsBoard,
   panel: SitePanel,
   signedIn: boolean | undefined,
-  lakes: readonly LakeTiles[],
+  lakes: readonly NamedLake[],
 ) {
   const view = useSiteView(board, panel);
   const wide = useWideScreen();

@@ -13,7 +13,7 @@ import {
   startPlacement,
 } from "./placement";
 import { viewAt, viewLink } from "./pointer";
-import { SPOTS, STACK } from "./spots";
+import { DEPTH_POINTS, SPOTS, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 import { expectLakeTilesServed } from "./tiles";
 
@@ -102,6 +102,34 @@ for (const placing of ["new", "moved"] as const) {
     }
   });
 }
+
+test("ignores a water body without a depth map", async ({ browser }, testInfo) => {
+  const json = [
+    { id: "doubs", name: "Doubs", tiles_url: null, bounds: null },
+    { id: "neuchatel", name: "Lac de Neuchâtel", tiles_url: "/tiles/neuchatel", bounds: null },
+  ];
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    const files: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes(".pmtiles")) files.push(new URL(request.url()).pathname);
+    });
+    await page.route(LAKES, (route) => route.fulfill({ json }));
+    // Off every lake, a map that could not be read would say so in place of « no depth ».
+    await page.goto(viewLink(viewAt(DEPTH_POINTS.north, 16)));
+    await startPlacement(page);
+    await expect(formDepth(page)).toHaveText(fr.editor.noDepthHere);
+
+    await page.goto(viewLink(viewAt(DEPTH_POINTS.deep, 16)));
+    await startPlacement(page);
+    await expect(formDepth(page)).toHaveText(READ);
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.filter((path) => !path.startsWith("/tiles/neuchatel/"))).toEqual([]);
+  } finally {
+    await diver.close();
+  }
+});
 
 test("saves a pin without a depth after a failed read, then gives it one with « Modifier »", async ({
   browser,
