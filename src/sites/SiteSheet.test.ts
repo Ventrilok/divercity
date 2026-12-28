@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { NO_FACTS } from "../data/site-row";
 import { SiteSheet, type SiteSheetProps } from "./SiteSheet";
 
 const nothing = () => {};
@@ -17,6 +18,7 @@ const props: SiteSheetProps = {
     name: "Boudry plage",
     description: "",
     lakeId: null,
+    facts: NO_FACTS,
     entry: { lat: 46.94897, lon: 6.87079 },
     updatedAt: "2026-12-20T10:00:00+00:00",
     authorName: "Test-01",

@@ -34,9 +34,9 @@ export function lakeElsewhere(form: SiteForm, lakes: readonly Lake[]): Lake | nu
 
 /** What « Enregistrer » writes; nothing before the map gives a new site's entry. */
 export function fieldsOf(form: SiteForm, lakes: readonly Lake[]): SiteFields | null {
-  const { name, description, entry } = form.draft;
+  const { name, description, entry, facts } = form.draft;
   if (!entry) return null;
-  const fields = { name: name.trim(), description, entry };
+  const fields = { name: name.trim(), description, entry, facts };
   // An existing site keeps its water body, unless the diver chose one here.
   if (!form.isNew && !form.lakeChosen) return fields;
   return { ...fields, lakeId: shownLake(form, lakes) ?? null };

@@ -1,10 +1,11 @@
 import { expect, it, vi } from "vitest";
-import type { Site } from "../data/site-row";
+import { NO_FACTS, type Site } from "../data/site-row";
 import { siteResults } from "./site-results";
 
 const site = (name: string, lakeId: string | null): Site => ({
   id: name,
   lakeId,
+  facts: NO_FACTS,
   name,
   description: "",
   entry: { lat: 46.9, lon: 6.8 },
