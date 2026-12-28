@@ -38,3 +38,15 @@ export function boundsAround({ lat, lon }: Wgs84, radiusM: number): Bounds {
   const north = radiusM / perDegree.northM;
   return { west: lon - east, south: lat - north, east: lon + east, north: lat + north };
 }
+
+/** The smallest bounds that reach `radiusM` around each of the points; `null` without any. */
+export function boundsAroundAll(points: readonly Wgs84[], radiusM: number): Bounds | null {
+  if (points.length === 0) return null;
+  const around = points.map((point) => boundsAround(point, radiusM));
+  return {
+    west: Math.min(...around.map(({ west }) => west)),
+    south: Math.min(...around.map(({ south }) => south)),
+    east: Math.max(...around.map(({ east }) => east)),
+    north: Math.max(...around.map(({ north }) => north)),
+  };
+}
