@@ -17,7 +17,8 @@ const failureText = (): Record<WriteFailure, string> => ({
   taken: text.editor.failed,
   // The pin's site was deleted meanwhile: a live pin needs a live site.
   "in-use": text.editor.siteGone,
-  // Only a site's entry move is refused this way.
+  // Only a site is refused these ways.
+  "unknown-lake": text.editor.failed,
   stranded: text.editor.failed,
   "signed-out": text.editor.signedOut,
   failed: text.editor.failed,

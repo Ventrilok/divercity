@@ -1,4 +1,4 @@
-import type { Bounds } from "../lib/bounds";
+import { holds, type Bounds } from "../lib/bounds";
 import type { Wgs84 } from "../lib/coords";
 import type { DepthRead } from "../lib/depth-read";
 
@@ -9,9 +9,6 @@ export type CoveringLake = {
   archive: { getHeader: () => Promise<Header> };
   read: (point: Wgs84) => Promise<DepthRead>;
 };
-
-const holds = ({ west, east, south, north }: Bounds, { lat, lon }: Wgs84) =>
-  lon >= west && lon <= east && lat >= south && lat <= north;
 
 async function depthInLake(
   { bounds, archive, read }: CoveringLake,
