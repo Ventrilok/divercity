@@ -159,7 +159,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
           map={
             <MapScreen
               board={board}
-              lakes={lakes.lakes}
+              lakes={lakes}
               sites={sites}
               {...siteChoice}
               signedIn={diver.signedIn}

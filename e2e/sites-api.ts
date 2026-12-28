@@ -68,6 +68,7 @@ export type SiteState = {
   name: unknown;
   description: unknown;
   entry: Wgs84 | null;
+  lakeId: unknown;
   deleted: boolean;
 };
 
@@ -78,7 +79,7 @@ export async function siteStateOf(
 ): Promise<SiteState> {
   const response = await request.get(`${supabaseEnv().url}/rest/v1/sites`, {
     headers: headers(token),
-    params: { id: `eq.${id}`, select: "name,description,entry,deleted_at" },
+    params: { id: `eq.${id}`, select: "name,description,entry,lake_id,deleted_at" },
   });
   if (!response.ok()) throw new Error(`Site read failed: ${response.status()}`);
   const row = firstRow(await response.json());
@@ -88,6 +89,7 @@ export async function siteStateOf(
     name: row["name"],
     description: row["description"],
     entry: typeof entry === "string" ? pointFromEwkb(entry) : null,
+    lakeId: row["lake_id"],
     deleted: row["deleted_at"] !== null,
   };
 }
