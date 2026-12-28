@@ -208,7 +208,9 @@ Model details:
   until the diver chooses. A choice stays: when the entry comes onto another mapped lake, a line says so. The diver must
   choose a water body or « Mon plan d'eau n'est pas dans la liste », which saves none. The form of an existing site
   suggests nothing and sends the water body only when the diver chose one. When the list cannot be read within 10
-  seconds, the form says so, offers to read it again, and the site can still be saved.
+  seconds, the form says so, offers to read it again, and the site can still be saved. What the diver types in that field,
+  as in the water body filter of the pins page, shortens its list to the names that hold it, in any language and
+  whatever the accents or capitals. Only an entry of the list can be chosen.
 - A site's sheet names its water body, with its kind for a river or a pond, and says when it has no depth map; the small
   cards keep the name alone. The search finds a mapped lake and shows it whole. It finds a water body without a depth
   map only once it has a live site, and shows all its sites with 1 km around them. It looks in the names of the three

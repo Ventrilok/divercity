@@ -102,6 +102,8 @@ test("finds a water body by any of its names, and shows the one of the chosen la
   await lakeList(fr.pinsPage.lake).press("Escape");
   await openLanguages(page);
   await page.getByRole("button", { name: "Deutsch" }).click();
+  // On a phone the menu stays open over the page.
+  await page.keyboard.press("Escape");
   await lakeList(de.pinsPage.lake).click();
   await expect(offered(de.pinsPage.lake)).toHaveText(["Neuenburgersee", "Saane"]);
 

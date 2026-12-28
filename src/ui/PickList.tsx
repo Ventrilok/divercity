@@ -79,12 +79,16 @@ function Offered({ id, label, value, pick, onChoose }: OfferedProps) {
   const { offered, active } = pick;
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const show = () => box.current?.scrollIntoView({ block: "nearest" });
+    const show = () => {
+      box.current?.scrollIntoView({ block: "nearest" });
+      // What the diver types comes first, where there is no room for both.
+      document.getElementById(id)?.scrollIntoView({ block: "nearest" });
+    };
     show();
     // The on-screen keyboard comes after the list, and takes its room.
     window.visualViewport?.addEventListener("resize", show);
     return () => window.visualViewport?.removeEventListener("resize", show);
-  }, []);
+  }, [id]);
   useEffect(() => {
     document.getElementById(`${id}-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [id, active]);
