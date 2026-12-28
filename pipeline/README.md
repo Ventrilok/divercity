@@ -1,7 +1,7 @@
 # Data pipeline
 
-Builds the map data of a lake from swissBATHY3D (swisstopo).
-It runs on a workstation, on demand. The website never calls it.
+Builds the map data of a lake from swissBATHY3D (swisstopo), and collects the useful places around the dive sites from
+OpenStreetMap. It runs on a workstation, on demand. The website never calls it.
 
 ## Status
 
@@ -112,6 +112,32 @@ The `lakes` table and site entry points used in steps 3 and 4 come with the lake
 Each pixel of `depth.pmtiles` encodes a height relative to the lake level (Mapbox terrain-RGB):
 `h = -10000 + (R × 65536 + G × 256 + B) × 0.1`, in metres. Under water `h` is negative and the depth is `-h`.
 A height of 0 means "no depth": land, outside the bounds or missing data.
+
+## Useful places
+
+`places.py` collects defibrillators, parking, toilets and public transport stops from OpenStreetMap, for the `places`
+table. Run it again to refresh them, or after many new sites: defibrillators and toilets cover the whole country, but
+parking and stops are only collected within 2 km of a site.
+
+1. Export the sites as `data/places/sites.csv`: run this in the Supabase SQL editor with the row limit set to
+   « No limit », then download the result as CSV.
+
+   ```sql
+   select id, extensions.st_y(entry::extensions.geometry) as lat, extensions.st_x(entry::extensions.geometry) as lon
+   from public.sites
+   where deleted_at is null;
+   ```
+
+2. Collect the places. `data/places/places.csv` is replaced only once every answer is complete. If the server is
+   overloaded, the script stops: run it again later.
+
+   ```bash
+   .venv/bin/python pipeline/places.py --sites data/places/sites.csv --out data/places
+   ```
+
+3. Load the file: see « Loading or refreshing the useful places » in `docs/administration.md`.
+
+Private and closed places are left out, as are sites and places far from Switzerland.
 
 ## Tests
 
