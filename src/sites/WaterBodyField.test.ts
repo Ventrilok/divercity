@@ -10,6 +10,7 @@ import { WaterBodyField } from "./WaterBodyField";
 const body = (name: string, kind: Lake["kind"]): Lake => ({
   id: name,
   name,
+  names: { fr: name, de: null, en: null },
   kind,
   tilesUrl: null,
   bounds: null,

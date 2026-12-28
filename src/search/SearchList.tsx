@@ -4,7 +4,7 @@ import { text } from "../i18n/text";
 export type SearchResult = {
   id: string;
   name: string;
-  /** What tells it apart from another of the same name; `null` when nothing does. */
+  /** The other name it was found by, and what tells it apart from another of the same name; `null` with neither. */
   detail: string | null;
   icon: ReactNode;
   /** Asks for the result; `settle` then says whether it opened, or was refused as a form is in progress. */

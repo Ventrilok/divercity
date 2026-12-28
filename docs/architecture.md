@@ -199,8 +199,9 @@ Model details:
 - `lakes` holds every water body. The level, the extent and the map files are all there or all missing: without them, the
   water body has no depth map. The name follows the same character rules as a site's and is unique, regardless of
   capitals, accents, look-alike letters, apostrophe style or repeated spaces. `name` is the French one; `name_de`
-  and `name_en` are optional and follow the same rules, each language on its own. `created_at` is empty for the lakes
-  that were there before the column.
+  and `name_en` are optional and follow the same rules, each language on its own. The site shows the name in the chosen
+  language, or the French one when it is missing, and sorts its lists by the names shown. `created_at` is empty for the
+  lakes that were there before the column.
 - A site's water body (`lake_id`) is the one a diver sends, never worked out from the entry point: an edit that does not
   name it, such as an entry move, keeps it. A site sent without one has none. The form of a
   new site suggests the smallest mapped lake whose rectangle holds the entry point, and the suggestion follows the map
@@ -210,8 +211,9 @@ Model details:
   seconds, the form says so, offers to read it again, and the site can still be saved.
 - A site's sheet names its water body, with its kind for a river or a pond, and says when it has no depth map; the small
   cards keep the name alone. The search finds a mapped lake and shows it whole. It finds a water body without a depth
-  map only once it has a live site, and shows all its sites with 1 km around them. In a pin's form, two sites within
-  reach that share a name each show their water body after it.
+  map only once it has a live site, and shows all its sites with 1 km around them. It looks in the names of the three
+  languages: a water body found by another name than the one shown says that name under it. In a pin's form, two sites
+  within reach that share a name each show their water body after it.
 - A site's name is unique on its water body, regardless of capitals, accents or look-alike letters. Sites without a
   water body share a single namespace for all of Switzerland. Nicknames, pin names and site names follow the same
   character rules.
