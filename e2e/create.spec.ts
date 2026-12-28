@@ -10,10 +10,12 @@ import {
   addButtonOf,
   addressCentre,
   chooseAdd,
+  chooseOwnSite,
   distanceM,
   formDepth,
   placementForm,
   settledPosition,
+  siteField,
   slideMap,
   startPlacement,
   stillCentre,
@@ -41,7 +43,7 @@ async function placePin(page: Page, size: Size): Promise<void> {
 }
 
 // The test site of a pin placed on the spot of its size: south of it, out of the way of the pin and of the map's
-// moves, and nearer than any other site, so the pin goes there.
+// moves.
 const BESIDE_SOUTH_M = 150;
 
 async function siteBeside(testSites: TestSites, token: string, size: Size): Promise<string> {
@@ -57,8 +59,6 @@ const NORTH_SITE_M = 400;
 // where the first is still within 1 km.
 const SOUTH_SITE_M = 900;
 const SOUTH_M = 300;
-
-const siteField = (page: Page) => page.getByRole("combobox", { name: fr.editor.site, exact: true });
 
 test("creates a pin with the depth read on the map", async ({
   browser,
@@ -83,8 +83,7 @@ test("creates a pin with the depth read on the map", async ({
     await expect.poll(() => distanceM(addressCentre(page), placed)).toBeLessThanOrEqual(3);
 
     const panel = page.locator(".pin-sheet");
-    // The test site is the nearest to the spot: the pin goes there unless the diver says otherwise.
-    await expect(siteField(page).locator("option:checked")).toHaveText(site);
+    await chooseOwnSite(page, site);
     await expect(formDepth(page)).toHaveText(/^\d+ m$/);
     const depth = await formDepth(page).innerText();
     await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
@@ -127,8 +126,9 @@ test("shows the saved pin even when the pins cannot be read again", async ({
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
-    await siteBeside(testSites, diver.token, size);
+    const site = await siteBeside(testSites, diver.token, size);
     await placePin(page, size);
+    await chooseOwnSite(page, site);
     await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
     await chooseType(page, fr.pinTypes.statue);
     // The write goes through; every read of the pins after it fails at once (a 500 is not retried).
@@ -239,14 +239,19 @@ test("says to make a site on the map first when there is none to choose", async 
   }
 });
 
-test("refuses an invisible character and keeps the input", async ({ browser }, testInfo) => {
+test("refuses an invisible character and keeps the input", async ({
+  browser,
+  testSites,
+}, testInfo) => {
   const size = sizeOf(testInfo);
   const name = `Épave\u200b ${size} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
+    const site = await siteBeside(testSites, diver.token, size);
     await page.goto("/");
     await placePin(page, size);
+    await chooseOwnSite(page, site);
     const field = page.getByLabel(fr.editor.name, { exact: true });
     await field.fill(name);
     await chooseType(page, fr.pinTypes.other);
@@ -271,7 +276,7 @@ test("lets a diver add a pin with the keyboard alone", async ({
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
-    await siteBeside(testSites, diver.token, size);
+    const site = await siteBeside(testSites, diver.token, size);
     await page.goto(viewLink(viewAt(SPOTS.create[size], 16)));
     await addButtonOf(page).focus();
     await page.keyboard.press("Enter");
@@ -279,6 +284,7 @@ test("lets a diver add a pin with the keyboard alone", async ({
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toBeFocused();
     await placementForm(page);
+    await chooseOwnSite(page, site);
     // A new pin has no old spot to mark.
     await expect(page.locator(".origin-marker")).toHaveCount(0);
     const start = await stillCentre(page);
