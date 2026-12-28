@@ -188,3 +188,29 @@ test("says while a site's entry moves how many pins it would leave beyond 1 km, 
     await diver.close();
   }
 });
+
+test("tells two sites of the same name apart by their water body", async ({
+  browser,
+  testSites,
+}, testInfo) => {
+  const size = sizeOf(testInfo);
+  const name = `Homonyme ${size} ${Date.now()}`;
+  // North of the first test's site, out of its reach.
+  const at = north(SPOTS[size], 3000);
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    // One on the lake, nearer, and one whose water body nobody has said.
+    await testSites.create(diver.token, { name, at, lakeId: "neuchatel" });
+    await testSites.create(diver.token, { name, at: north(at, 300) });
+    await page.goto(viewLink(viewAt(at, 15)));
+    await expectReadyAsDiver(page);
+    await startPlacement(page);
+    await expect(siteField(page).locator("option", { hasText: name })).toHaveText([
+      `${name} · Lac de Neuchâtel`,
+      name,
+    ]);
+  } finally {
+    await diver.close();
+  }
+});

@@ -11,7 +11,7 @@ export type PlaceFiltersProps = {
   onSite: (siteId: string) => void;
 };
 
-/** Two lists on the pins page: the lake, then the sites of that lake. Sites off every lake come last, « Hors lac ». */
+/** Two lists on the pins page: the water body, then its sites. Those without one come last, « Non précisé ». */
 export function PlaceFilters({ lakes, sites, lakeId, siteId, onLake, onSite }: PlaceFiltersProps) {
   return (
     <>

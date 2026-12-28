@@ -36,7 +36,7 @@ describe("sitesOfLake", () => {
     expect(sitesOfLake(sites, "").map((s) => s.name)).toEqual(["Aar", "Alpha", "Bouée", "Étoile"]);
   });
 
-  it("groups the sites off every lake under their own choice", () => {
+  it("groups the sites without a water body under their own choice", () => {
     expect(sitesOfLake(sites, NO_LAKE).map((s) => s.name)).toEqual(["Aar"]);
   });
 });
@@ -83,7 +83,7 @@ describe("filterByPlace", () => {
   it("keeps the pins of the lake", () => {
     expect(ids("l1", "")).toEqual(["a", "b"]);
   });
-  it("keeps the pins of the sites off every lake", () => {
+  it("keeps the pins of the sites without a water body", () => {
     expect(ids(NO_LAKE, "")).toEqual(["e"]);
   });
   it("keeps the pins of the site", () => {
