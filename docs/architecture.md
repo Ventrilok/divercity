@@ -213,7 +213,8 @@ Model details:
 - A site's practical facts are all optional: from the shore, by boat or both, a level (beginner, intermediate, advanced)
   and three texts of 500 characters at most: access and parking, where to get into the water, dangers. The level is
   about the site in good conditions, not the diver's certification; null means that nobody knows. An edit that does not
-  name a fact keeps it. The site's form and panel do not show them yet.
+  name a fact keeps it. The site's form offers them all after the entry point and
+  writes them together with the name; the panel does not show them yet.
 - An online pin belongs to an online site: a site that has online pins cannot be deleted.
 - `depth_m` is the map's depth at the pin's point, to the tenth, or null where the map has none. The browser reads it
   from the depth tiles when the pin is placed or moved, or when « Modifier » opens a pin that has none, and sends it:

@@ -5,6 +5,7 @@ import type { Wgs84 } from "../lib/coords";
 import { PositionField } from "../ui/PositionField";
 import type { SiteDraft, SiteForm as Form } from "./site-panel-state";
 import { siteFailureText } from "./site-failures";
+import { SiteFactsFields } from "./SiteFactsFields";
 import { SiteTextFields } from "./SiteTextFields";
 import type { LakesState } from "./useLakes";
 import { WaterBodyField } from "./WaterBodyField";
@@ -30,7 +31,7 @@ export type SiteFormProps = {
   onPoint: (point: Wgs84) => void;
 };
 
-/** A site's form, laid out as a pin's: its name, its water body, its description and its entry point. */
+/** A site's form, laid out as a pin's: its name, its water body, its description, its entry point and its facts. */
 export function SiteForm(props: SiteFormProps) {
   const { form, onChange, onSave } = props;
   const { draft, isNew, following } = form;
@@ -66,6 +67,7 @@ export function SiteForm(props: SiteFormProps) {
             problem={props.strandedPins > 0 ? text.sites.stranded(props.strandedPins) : null}
           />
         )}
+        <SiteFactsFields facts={draft.facts} onChange={(facts) => onChange({ ...draft, facts })} />
       </div>
       <SiteFormFoot {...props} />
     </form>
