@@ -250,6 +250,10 @@ Model details:
 - `nearest_places(site)` gives, for a live site, the nearest place of each kind as the crow flies: a defibrillator within
   1 km, a stop within 600 m, toilets within 500 m, parking within 400 m. Nothing is copied per site, so a new site has its
   places at once. The administrator loads and refreshes `places` outside the migrations (`docs/administration.md`).
+- A site's whole sheet asks for these places when it opens. The defibrillator shows under the emergency numbers with its
+  written location and its hours, or « Horaires inconnus », as a link to Google Maps directions. The hours are those
+  written in OpenStreetMap, with the days and months in the chosen language. When the places cannot be read within 10
+  seconds, the sheet says so and offers to read them again.
 - No history screen in the MVP. The administrator restores a version with an SQL query.
 
 Access rights (RLS), enabled on all tables:

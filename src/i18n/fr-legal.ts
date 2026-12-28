@@ -1,6 +1,6 @@
 import type { Section } from "./fr-about";
 
-const PRIVACY_UPDATED = "Mise à jour le 25\u00a0décembre 2026.";
+const PRIVACY_UPDATED = "Mise à jour le 28\u00a0décembre 2026.";
 const TERMS_UPDATED = "Mise à jour le 11\u00a0décembre 2026.";
 const CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/deed.fr";
 const PFPDT = "https://www.edoeb.admin.ch/fr";
@@ -86,7 +86,7 @@ const privacy: readonly Section[] = [
       ],
       [
         { strong: "Google Maps" },
-        "\u00a0: s’ouvre hors de DiverCity, seulement quand vous touchez «\u00a0S’y rendre\u00a0» sur un site de plongée. DiverCity ne lui transmet que les coordonnées du site. Cette entreprise américaine voit alors votre adresse IP et applique ses propres règles.",
+        "\u00a0: s’ouvre hors de DiverCity, seulement quand vous touchez «\u00a0S’y rendre\u00a0» ou un lieu proche (parking, défibrillateur…) sur un site de plongée. DiverCity ne lui transmet que les coordonnées du site ou du lieu. Cette entreprise américaine voit alors votre adresse IP et applique ses propres règles.",
       ],
     ],
   },

@@ -80,6 +80,13 @@ export const frSites = {
     },
     // The nearest useful places, from OpenStreetMap.
     places: {
+      kinds: {
+        defibrillator: "Défibrillateur",
+        parking: "Parking",
+        toilets: "Toilettes",
+        // A bus or tram stop, or a station.
+        stop: "Transports publics",
+      },
       // Written in OpenStreetMap; the days and the months come from the browser.
       hours: {
         always: "Jour et nuit",
@@ -88,6 +95,10 @@ export const frSites = {
         holidays: "jours fériés",
         schoolHolidays: "vacances scolaires",
       },
+      // Before « OpenStreetMap », a link, and the month.
+      source: "Distances à vol d'oiseau. Source\u00a0:",
+      unread:
+        "Les lieux proches (défibrillateur, parking, toilettes, transports publics) n'ont pas pu être lus.",
     },
     save: "Enregistrer",
     cancel: "Annuler",

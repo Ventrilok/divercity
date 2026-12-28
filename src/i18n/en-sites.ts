@@ -81,6 +81,13 @@ export const enSites: typeof frSites = {
     },
     // The nearest useful places, from OpenStreetMap.
     places: {
+      kinds: {
+        defibrillator: "Defibrillator",
+        parking: "Car park",
+        toilets: "Toilets",
+        // A bus or tram stop, or a station.
+        stop: "Public transport",
+      },
       // Written in OpenStreetMap; the days and the months come from the browser.
       hours: {
         always: "Day and night",
@@ -89,6 +96,10 @@ export const enSites: typeof frSites = {
         holidays: "public holidays",
         schoolHolidays: "school holidays",
       },
+      // Before « OpenStreetMap », a link, and the month.
+      source: "Distances as the crow flies. Source:",
+      unread:
+        "The places nearby (defibrillator, car park, toilets, public transport) could not be read.",
     },
     save: "Save",
     cancel: "Cancel",

@@ -1,9 +1,14 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Lake } from "../data/lake-row";
 import { NO_FACTS } from "../data/site-row";
 import { SiteSheet, type SiteSheetProps } from "./SiteSheet";
+
+// Reads the database, which a test does not have.
+vi.mock("./useNearbyPlaces", () => ({
+  useNearbyPlaces: () => ({ status: "loading", places: [], retry: () => {} }),
+}));
 
 const nothing = () => {};
 const remove = {

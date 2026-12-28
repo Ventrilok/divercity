@@ -1,7 +1,7 @@
 import type { Section } from "./fr-about";
 import type { frLegal } from "./fr-legal";
 
-const PRIVACY_UPDATED = "Updated on 25 December 2026.";
+const PRIVACY_UPDATED = "Updated on 28 December 2026.";
 const TERMS_UPDATED = "Updated on 11 December 2026.";
 const CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/deed.en";
 const FDPIC = "https://www.edoeb.admin.ch/en";
@@ -84,7 +84,7 @@ const privacy: readonly Section[] = [
       ],
       [
         { strong: "Google Maps" },
-        ": opens outside DiverCity, only when you press “Directions” on a dive site. DiverCity passes it nothing but the site’s coordinates. This American company then sees your IP address and applies its own rules.",
+        ": opens outside DiverCity, only when you press “Directions” or a nearby place (car park, defibrillator…) on a dive site. DiverCity passes it nothing but the coordinates of the site or the place. This American company then sees your IP address and applies its own rules.",
       ],
     ],
   },

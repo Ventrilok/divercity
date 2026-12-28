@@ -83,6 +83,13 @@ export const deSites: typeof frSites = {
     },
     // The nearest useful places, from OpenStreetMap.
     places: {
+      kinds: {
+        defibrillator: "Defibrillator",
+        parking: "Parkplatz",
+        toilets: "Toiletten",
+        // A bus or tram stop, or a station.
+        stop: "Haltestelle",
+      },
       // Written in OpenStreetMap; the days and the months come from the browser.
       hours: {
         always: "Tag und Nacht",
@@ -91,6 +98,10 @@ export const deSites: typeof frSites = {
         holidays: "Feiertage",
         schoolHolidays: "Schulferien",
       },
+      // Before « OpenStreetMap », a link, and the month.
+      source: "Entfernungen in Luftlinie. Quelle:",
+      unread:
+        "Die Orte in der Nähe (Defibrillator, Parkplatz, Toiletten, Haltestelle) konnten nicht gelesen werden.",
     },
     save: "Speichern",
     cancel: "Abbrechen",

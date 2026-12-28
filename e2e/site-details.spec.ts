@@ -4,6 +4,7 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { expectNothingCutOff, sheetOf, showWholeSheet } from "./panel";
+import { servePlaces } from "./places";
 import { viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { expectSupabaseRunning } from "./supabase";
@@ -52,6 +53,7 @@ test("lays out a site's sheet as a pin's, every control in reach of the keyboard
     const pin = { name: `Au fond ${stamp}`, type: "wreck", at, depthM: 31.2 } as const;
     await testPins.create(diver.token, { ...pin, siteId });
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await servePlaces(page, () => []);
     await page.goto(address);
     await expectReadyAsDiver(page);
     await showWholeSheet(page, name);

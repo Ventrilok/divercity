@@ -13,6 +13,7 @@ import { SiteDive } from "./SiteDive";
 import { SiteEmergency } from "./SiteEmergency";
 import { SiteFoot } from "./SiteFoot";
 import { SiteTiles } from "./SiteTiles";
+import { useNearbyPlaces } from "./useNearbyPlaces";
 import "../ui/sheet.css";
 import "../ui/sheet-info.css";
 import "../ui/sheet-cards.css";
@@ -46,6 +47,7 @@ export type SiteSheetProps = {
  */
 export function SiteSheet(props: SiteSheetProps) {
   const { site, lake } = props;
+  const nearby = useNearbyPlaces(site.id);
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -76,7 +78,7 @@ export function SiteSheet(props: SiteSheetProps) {
       <SiteTiles {...props} />
       <SiteAccess site={site} lake={lake} />
       <SiteDive site={site} />
-      <SiteEmergency point={site.entry} />
+      <SiteEmergency point={site.entry} nearby={nearby} />
       <SiteFoot {...props} />
       {props.invite && <p className="pin-invite">{text.pins.signInToEdit}</p>}
     </article>
