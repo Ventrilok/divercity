@@ -51,6 +51,20 @@ export async function siteIdByName(
   return id;
 }
 
+/** Changes some columns of a site as another diver would, whoever changed it last. */
+export async function updateSiteAs(
+  request: APIRequestContext,
+  token: string,
+  id: string,
+  change: Record<string, unknown>,
+): Promise<void> {
+  const response = await request.patch(`${supabaseEnv().url}/rest/v1/sites?id=eq.${id}`, {
+    headers: headers(token),
+    data: change,
+  });
+  if (!response.ok()) throw new Error(`Site change failed: ${response.status()}`);
+}
+
 // Soft delete, filtered on deleted_at so a site already deleted is left alone.
 export async function removeSiteAs(
   request: APIRequestContext,

@@ -3,11 +3,11 @@ import { fr } from "../src/i18n/fr";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
-import { openSavedCard } from "./panel";
+import { openSavedCard, showWholeSheet } from "./panel";
 import { chooseAdd } from "./placement";
 import { viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
-import { siteIdByName, siteStateOf } from "./sites-api";
+import { siteIdByName, siteStateOf, updateSiteAs } from "./sites-api";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
@@ -84,5 +84,43 @@ test("fills in a new site's facts with the keyboard alone, none being required",
       () => undefined,
     );
     await diver.close();
+  }
+});
+
+test("saves one fact alone, and tells a diver whose site changed meanwhile", async ({
+  browser,
+  request,
+  testSites,
+}, testInfo) => {
+  const size = sizeOf(testInfo);
+  const name = `Dangers ${size} ${Date.now()}`;
+  const other = await openAsDiver(browser, testInfo, "c");
+  const id = await testSites.create(other.token, { name, at: SPOTS[size], lakeId: "neuchatel" });
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  const edit = page.locator(".site-sheet").getByRole("button", { name: fr.pins.edit });
+  const dangers = async () => (await siteStateOf(request, diver.token, id)).facts["dangers"];
+  try {
+    await page.goto(viewLink(viewAt(SPOTS[size], 15)));
+    await expectReadyAsDiver(page);
+    // The keyboard opens the site, as another label may cover its own.
+    await page.locator(".map-area").getByRole("button", { name, exact: true }).press("Enter");
+    await showWholeSheet(page, name);
+    await edit.click();
+    await noteOf(page, words.dangers).fill("Passage de bateaux.");
+    await save(page);
+    await expect(edit).toBeVisible();
+    expect(await dangers()).toBe("Passage de bateaux.");
+
+    await edit.click();
+    await updateSiteAs(request, other.token, id, { dangers: "Filets." });
+    await levelOf(page, words.levels.beginner.name).check();
+    await save(page);
+    await expect(formOf(page).getByRole("alert")).toHaveText(fr.sites.conflict);
+    await expect(levelOf(page, words.levels.beginner.name)).toBeChecked();
+    expect(await dangers()).toBe("Filets.");
+  } finally {
+    await diver.close();
+    await other.close();
   }
 });
