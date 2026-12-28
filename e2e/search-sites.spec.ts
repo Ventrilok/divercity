@@ -77,7 +77,11 @@ test("finds a site before the pins, with its lake, and shows the 1 km around its
   const diver = await openAsDiver(browser, testInfo, "e");
   await diver.close();
   const { token } = diver;
-  const siteId = await testSites.create(token, { name: inLake, at: LAKE_SITES[size] });
+  const siteId = await testSites.create(token, {
+    name: inLake,
+    at: LAKE_SITES[size],
+    lakeId: "neuchatel",
+  });
   const landId = await testSites.create(token, { name: onLand, at: LAND_SITES[size] });
   await testPins.create(token, { name: pin, type: "wreck", at: LAKE_SITES[size], siteId });
 
