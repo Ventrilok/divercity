@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import type { Lake } from "../data/lake-row";
 import { NO_FACTS } from "../data/site-row";
 import { SiteSheet, type SiteSheetProps } from "./SiteSheet";
 
@@ -23,7 +24,7 @@ const props: SiteSheetProps = {
     updatedAt: "2026-12-20T10:00:00+00:00",
     authorName: "Test-01",
   },
-  lakeName: null,
+  lake: null,
   deepest: null,
   pinCount: 0,
   pinsLink: null,
@@ -31,6 +32,14 @@ const props: SiteSheetProps = {
   invite: false,
   failure: null,
   onClose: nothing,
+};
+
+const lake: Lake = {
+  id: "neuchatel",
+  name: "Lac de Neuchâtel",
+  kind: "lake",
+  tilesUrl: "/tiles/neuchatel",
+  bounds: null,
 };
 
 /** The words of the sheet, a bar between two elements. */
@@ -41,10 +50,20 @@ const wordsOf = (changed: Partial<SiteSheetProps> = {}) =>
 
 describe("SiteSheet", () => {
   it("names the site's water above its name and under « Localisation », or leaves it out", () => {
-    expect(wordsOf({ lakeName: "Lac de Neuchâtel" })).toMatch(
-      /^\|Site de plongée, Lac de Neuchâtel\|Boudry plage\|.*\|Localisation\|Lac de Neuchâtel\|/,
+    expect(wordsOf({ lake })).toMatch(
+      /^\|Site de plongée, Lac de Neuchâtel\|Boudry plage\|.*\|Localisation\|Lac de Neuchâtel\|Coordonnées\|/,
     );
     expect(wordsOf()).toMatch(/^\|Site de plongée\|Boudry plage\|.*\|Localisation\|Coordonnées\|/);
+  });
+
+  it("says the kind of a river or a pond, and that a water body has no depth map", () => {
+    const place = (changed: Partial<Lake>) =>
+      wordsOf({ lake: { ...lake, ...changed } }).match(/\|Localisation(\|.*\|)Coordonnées/)?.[1];
+    expect(place({ name: "La Sarine", kind: "river", tilesUrl: null })).toBe(
+      "|La Sarine · Rivière|Pas de carte des profondeurs|",
+    );
+    expect(place({ name: "Gravière", kind: "pond" })).toBe("|Gravière · Étang|");
+    expect(place({ tilesUrl: null })).toBe("|Lac de Neuchâtel|Pas de carte des profondeurs|");
   });
 
   it("says there is no pin and no depth, without a link", () => {

@@ -1,6 +1,8 @@
 import type { Site } from "../data/site-row";
 import type { Wgs84 } from "../lib/coords";
+import type { NamedLake } from "../lib/lake-tiles";
 import { sitesInReach } from "../lib/nearest-sites";
+import { byPlaceName } from "./place-filter";
 
 export type SiteChoice = {
   /** The sites a pin at the point may go to: within 1 km, the nearest first. */
@@ -25,4 +27,15 @@ export function siteChoice(site: string | null, sites: readonly Site[], point: W
     unlisted: site !== null && chosen === null,
     problem: none ? "none" : tooFar ? "too-far" : null,
   };
+}
+
+/** The site's name in the list, with its water body once known when another site listed has the same name. */
+export function siteLabel(
+  site: Site,
+  listed: readonly Site[],
+  lakes: readonly NamedLake[],
+): string {
+  const twin = listed.some((other) => other.id !== site.id && byPlaceName(other, site) === 0);
+  const lake = twin && lakes.find(({ id }) => id === site.lakeId);
+  return lake ? `${site.name} · ${lake.name}` : site.name;
 }

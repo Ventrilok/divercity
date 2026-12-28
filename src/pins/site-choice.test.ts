@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NO_FACTS, type Site } from "../data/site-row";
 import { lv95ToWgs84 } from "../lib/coords";
-import { siteChoice } from "./site-choice";
+import { siteChoice, siteLabel } from "./site-choice";
 
 const at = { e: 2_557_000, n: 1_200_000 };
 const point = lv95ToWgs84(at);
@@ -52,5 +52,29 @@ describe("siteChoice", () => {
       unlisted: true,
       problem: null,
     });
+  });
+});
+
+describe("siteLabel", () => {
+  const lakes = [
+    { id: "neuchatel", name: "Lac de Neuchâtel" },
+    { id: "morat", name: "Lac de Morat" },
+  ];
+  const plage = { ...near, name: "Plage" };
+  const twin = { ...edge, name: "plage", lakeId: "morat" };
+
+  it("adds its water body to each of two sites of the same name, whatever the capitals", () => {
+    const listed = [plage, far, twin];
+    expect(listed.map((site) => siteLabel(site, listed, lakes))).toEqual([
+      "Plage · Lac de Neuchâtel",
+      "far",
+      "plage · Lac de Morat",
+    ]);
+  });
+
+  it("keeps the name alone while nobody has said the water body, or the list is unread", () => {
+    const unsaid = { ...twin, lakeId: null };
+    expect(siteLabel(unsaid, [plage, unsaid], lakes)).toBe("plage");
+    expect(siteLabel(plage, [plage, twin], [])).toBe("Plage");
   });
 });

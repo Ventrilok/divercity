@@ -135,7 +135,7 @@ export function App({ linkExpired, passwordRecovery }: AppProps) {
   const { link, siteChoice } = useArrival(screen);
   const sites = useSites();
   const lakes = useLakes();
-  const board = usePinsPanel(link.pinId, { sites, depths: useDepthSource(lakes) });
+  const board = usePinsPanel(link.pinId, { sites, lakes, depths: useDepthSource(lakes) });
   const search = useSearch(board.load, sites.sites, lakes.lakes);
   const [view, setView] = useState<LinkedView | null>(null);
   const pinCount = board.load.status === "loaded" ? board.load.pins.length : null;

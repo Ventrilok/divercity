@@ -321,11 +321,18 @@ test("narrows the pins and the export to the chosen site", async ({
     await expect(here).toHaveCount(1);
     await expect(there).toHaveCount(1);
 
-    // The lakes come first; the site list holds every site until a lake is chosen.
+    // The water bodies come first; the site list holds every site until one is chosen.
     const lake = page.locator("label", { hasText: fr.pinsPage.lake }).locator("select");
     const site = page.locator("label", { hasText: fr.pinsPage.site }).locator("select");
     await expect(lake.locator("option").first()).toHaveText(fr.pinsPage.allLakes);
     await expect(site.locator("option").first()).toHaveText(fr.pinsPage.allSites);
+
+    // Both sites were saved without a water body: « Non précisé », last, holds them.
+    await expect(lake.locator("option").last()).toHaveText(fr.pinsPage.noLake);
+    await lake.selectOption({ label: fr.pinsPage.noLake });
+    await expect(here).toHaveCount(1);
+    await expect(there).toHaveCount(1);
+    await lake.selectOption({ label: fr.pinsPage.allLakes });
 
     // Each filter offers only what the others leave.
     const offered = (label: string) => site.locator("option", { hasText: label });

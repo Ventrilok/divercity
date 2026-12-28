@@ -28,6 +28,10 @@ export const deSites: typeof frSites = {
     name: "Name des Tauchplatzes",
     lake: "Gewässer",
     lakeKinds: { lake: "Seen", river: "Flüsse", pond: "Weiher" },
+    // On the site's sheet and in the search.
+    lakeKind: { lake: "See", river: "Fluss", pond: "Weiher" },
+    noDepthMap: "Keine Tiefenkarte",
+    siteCount: (count: number) => `${count} ${count === 1 ? "Tauchplatz" : "Tauchplätze"}`,
     lakeNotListed: "Mein Gewässer ist nicht in der Liste",
     lakeToChoose: "Bitte wählen",
     lakeReading: "Wird geladen…",

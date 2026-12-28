@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import type { Lake } from "../data/lake-row";
 import type { Site } from "../data/site-row";
 import type { Failure } from "../data/write-result";
 import { text } from "../i18n/text";
@@ -21,8 +22,8 @@ export type SiteSheetActions = { onEdit: () => void; onMove: () => void; remove:
 
 export type SiteSheetProps = {
   site: Site;
-  /** The name of the site's lake, once the lakes are read. */
-  lakeName: string | null;
+  /** The site's water body, once the list is read; `null` too while nobody has said which. */
+  lake: Lake | null;
   /** The deepest of the site's live pins that have a depth. */
   deepest: { depthM: number | null } | null;
   /** The site's live pins. */
@@ -38,9 +39,22 @@ export type SiteSheetProps = {
   onClose: () => void;
 };
 
+/** The site's water body: its kind says nothing more for a lake, only for a river or a pond. */
+function LakeRow({ lake: { name, kind, tilesUrl } }: { lake: Lake }) {
+  return (
+    <li className="sheet-info-row">
+      <Icon name="lake" />
+      <span className="sheet-info-text">
+        {kind === "lake" ? name : `${name} · ${text.sites.lakeKind[kind]}`}{" "}
+        {tilesUrl === null && <span className="sheet-info-detail">{text.sites.noDepthMap}</span>}
+      </span>
+    </li>
+  );
+}
+
 /** A site's sheet, laid out as a pin's: what it is, its actions, its text, its key facts, its place, its last change. */
 export function SiteSheet(props: SiteSheetProps) {
-  const { site, lakeName } = props;
+  const { site, lake } = props;
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -55,7 +69,7 @@ export function SiteSheet(props: SiteSheetProps) {
             <span className="pin-badge">
               <Icon name="lake" />
             </span>
-            {[text.sites.kind, lakeName].filter(Boolean).join(", ")}
+            {[text.sites.kind, lake?.name].filter(Boolean).join(", ")}
           </>
         }
         name={site.name}
@@ -71,12 +85,7 @@ export function SiteSheet(props: SiteSheetProps) {
       <SiteTiles {...props} />
       <SheetSection title={text.sheetTitles.location}>
         <ul className="sheet-info">
-          {lakeName && (
-            <li className="sheet-info-row">
-              <Icon name="lake" />
-              <span className="sheet-info-text">{lakeName}</span>
-            </li>
-          )}
+          {lake && <LakeRow lake={lake} />}
           <PositionRow point={site.entry} />
         </ul>
       </SheetSection>
