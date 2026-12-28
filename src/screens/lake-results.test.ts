@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import type { Lake } from "../data/lake-row";
-import type { Site } from "../data/site-row";
+import { NO_FACTS, type Site } from "../data/site-row";
 import { lakeResults } from "./lake-results";
 
 const bounds = { west: 6.12, south: 46.2, east: 6.93, north: 46.53 };
@@ -24,6 +24,7 @@ const siteAt = (lat: number, lon: number, lakeId = "sarine"): Site => ({
   lakeId,
   name: "Pont",
   description: "",
+  facts: NO_FACTS,
   entry: { lat, lon },
   updatedAt: "2026-12-05T06:37:41.209274+00:00",
   authorName: null,
