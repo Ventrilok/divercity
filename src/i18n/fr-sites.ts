@@ -78,6 +78,17 @@ export const frSites = {
       title: "En cas d'accident",
       services: { "144": "Ambulance", "1414": "Rega", "112": "Urgences" },
     },
+    // The nearest useful places, from OpenStreetMap.
+    places: {
+      // Written in OpenStreetMap; the days and the months come from the browser.
+      hours: {
+        always: "Jour et nuit",
+        unknown: "Horaires inconnus",
+        closed: "fermé",
+        holidays: "jours fériés",
+        schoolHolidays: "vacances scolaires",
+      },
+    },
     save: "Enregistrer",
     cancel: "Annuler",
     movePrompt: "Faites glisser la carte pour amener le rond sur le nouveau point d'entrée.",

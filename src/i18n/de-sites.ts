@@ -81,6 +81,17 @@ export const deSites: typeof frSites = {
       title: "Bei einem Unfall",
       services: { "144": "Ambulanz", "1414": "Rega", "112": "Notruf" },
     },
+    // The nearest useful places, from OpenStreetMap.
+    places: {
+      // Written in OpenStreetMap; the days and the months come from the browser.
+      hours: {
+        always: "Tag und Nacht",
+        unknown: "Öffnungszeiten unbekannt",
+        closed: "geschlossen",
+        holidays: "Feiertage",
+        schoolHolidays: "Schulferien",
+      },
+    },
     save: "Speichern",
     cancel: "Abbrechen",
     movePrompt: "Ziehen Sie die Karte, bis der Kreis auf dem neuen Einstieg liegt.",

@@ -79,6 +79,17 @@ export const enSites: typeof frSites = {
       title: "In case of an accident",
       services: { "144": "Ambulance", "1414": "Rega", "112": "Emergency" },
     },
+    // The nearest useful places, from OpenStreetMap.
+    places: {
+      // Written in OpenStreetMap; the days and the months come from the browser.
+      hours: {
+        always: "Day and night",
+        unknown: "Opening hours unknown",
+        closed: "closed",
+        holidays: "public holidays",
+        schoolHolidays: "school holidays",
+      },
+    },
     save: "Save",
     cancel: "Cancel",
     movePrompt: "Drag the map to bring the ring onto the new entry point.",

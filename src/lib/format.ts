@@ -37,6 +37,15 @@ export function formatDay(
   });
 }
 
+/** The month of a day written YYYY-MM-DD, in the locale given, such as « décembre 2026 ». */
+export function formatMonth(day: string, locale: string): string {
+  return new Date(day).toLocaleDateString(locale, {
+    timeZone: "UTC",
+    month: "long",
+    year: "numeric",
+  });
+}
+
 // The Swedish locale writes dates as YYYY-MM-DD.
 const isoDayFormat = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zurich" });
 
