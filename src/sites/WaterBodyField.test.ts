@@ -5,7 +5,7 @@ import type { Lake } from "../data/lake-row";
 import { fr } from "../i18n/fr";
 import { CLOSED, startNew } from "./site-panel-state";
 import type { LakesState } from "./useLakes";
-import { WaterBodyField } from "./WaterBodyField";
+import { optionsOf, WaterBodyField } from "./WaterBodyField";
 
 const body = (name: string, kind: Lake["kind"]): Lake => ({
   id: name,
@@ -36,23 +36,18 @@ const drawn = (status: LakesState["status"]) => {
   );
 };
 
-it("groups the water bodies by kind and sorts them by name, « not in the list » last", () => {
-  const labels = [...drawn("loaded").matchAll(/<optgroup label="([^"]+)"|<option[^>]*>([^<]+)/g)];
-  expect(labels.map(([, group, option]) => group ?? option?.replaceAll("&#x27;", "'"))).toEqual([
-    fr.sites.lakeToChoose,
-    "Lacs",
-    "Égelsee",
-    "Morat",
-    "Rivières",
-    "Orbe",
-    "Sarine",
-    fr.sites.lakeNotListed,
+it("groups the water bodies by kind and sorts them by name", () => {
+  expect(optionsOf(lakes).map(({ group, name }) => `${group} ${name}`)).toEqual([
+    "Lacs Égelsee",
+    "Lacs Morat",
+    "Rivières Orbe",
+    "Rivières Sarine",
   ]);
 });
 
 it("says that the list is being read, or that it cannot be and offers to try again", () => {
-  expect(drawn("loading")).toContain(fr.sites.lakeReading);
+  expect(drawn("loading")).toContain(`placeholder="${fr.sites.lakeReading}"`);
   expect(drawn("loading")).not.toContain(fr.pins.retry);
   expect(drawn("failed")).toContain(fr.pins.retry);
-  expect(drawn("failed")).not.toContain("<select");
+  expect(drawn("failed")).not.toContain("<input");
 });

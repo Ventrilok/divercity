@@ -4,6 +4,7 @@ import { fr } from "../src/i18n/fr";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test } from "./fixtures";
+import { optionsOf } from "./pick-list";
 import { openLanguages } from "./menu";
 import { showWholeSheet, sheetOf } from "./panel";
 import { viewAt, viewLink } from "./pointer";
@@ -90,14 +91,19 @@ test("finds a water body by any of its names, and shows the one of the chosen la
   await field.press("Escape");
 
   // Without a reload, the names change and the list is sorted again.
-  const offered = page
-    .locator(".pins-sort select")
-    .filter({ has: page.locator('option[value="neuchatel"]') })
-    .locator('option[value="neuchatel"], option[value="sarine"]');
-  await expect(offered).toHaveText(["La Sarine", "Lac de Neuchâtel"]);
+  const lakeList = (label: string) => page.getByRole("combobox", { name: label });
+  const both = /^(La Sarine|Lac de Neuchâtel|Neuenburgersee|Saane)$/;
+  const offered = (label: string) => optionsOf(lakeList(label)).filter({ hasText: both });
+  await lakeList(fr.pinsPage.lake).click();
+  await expect(offered(fr.pinsPage.lake)).toHaveText(["La Sarine", "Lac de Neuchâtel"]);
+  // Found by its other name too.
+  await lakeList(fr.pinsPage.lake).fill("saan");
+  await expect(offered(fr.pinsPage.lake)).toHaveText(["La Sarine"]);
+  await lakeList(fr.pinsPage.lake).press("Escape");
   await openLanguages(page);
   await page.getByRole("button", { name: "Deutsch" }).click();
-  await expect(offered).toHaveText(["Neuenburgersee", "Saane"]);
+  await lakeList(de.pinsPage.lake).click();
+  await expect(offered(de.pinsPage.lake)).toHaveText(["Neuenburgersee", "Saane"]);
 
   await page.goto(`${viewLink(viewAt(river, 16))}&site=${riverSite}`);
   await showWholeSheet(page, `Rivière ${stamp}`);

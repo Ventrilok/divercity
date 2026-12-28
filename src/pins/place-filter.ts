@@ -1,7 +1,8 @@
 import type { Pin } from "../data/pin-row";
+import type { LakeNames } from "../lib/lake-name";
 
 export type PlaceSite = { id: string; lakeId: string | null; name: string };
-export type PlaceLake = { id: string; name: string };
+export type PlaceLake = { id: string; name: string; names: LakeNames };
 /** `""` is « all ». */
 export type Place = { lakeId: string; siteId: string };
 

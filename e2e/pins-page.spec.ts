@@ -3,6 +3,7 @@ import { fr } from "../src/i18n/fr";
 import type { Lv95 } from "../src/lib/coords";
 import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test, type TestPins } from "./fixtures";
+import { optionsOf, pickIn } from "./pick-list";
 import { placementForm, settledPosition } from "./placement";
 import { mapBox, viewAt, viewLink } from "./pointer";
 import { MEASURE, STACK, TEST_SITE } from "./spots";
@@ -322,17 +323,19 @@ test("narrows the pins and the export to the chosen site", async ({
     await expect(there).toHaveCount(1);
 
     // The water bodies come first; the site list holds every site until one is chosen.
-    const lake = page.locator("label", { hasText: fr.pinsPage.lake }).locator("select");
+    const lake = page.getByRole("combobox", { name: fr.pinsPage.lake });
     const site = page.locator("label", { hasText: fr.pinsPage.site }).locator("select");
-    await expect(lake.locator("option").first()).toHaveText(fr.pinsPage.allLakes);
+    await expect(lake).toHaveValue(fr.pinsPage.allLakes);
+    await lake.click();
+    await expect(optionsOf(lake).first()).toHaveText(fr.pinsPage.allLakes);
     await expect(site.locator("option").first()).toHaveText(fr.pinsPage.allSites);
 
     // Both sites were saved without a water body: « Non précisé », last, holds them.
-    await expect(lake.locator("option").last()).toHaveText(fr.pinsPage.noLake);
-    await lake.selectOption({ label: fr.pinsPage.noLake });
+    await expect(optionsOf(lake).last()).toHaveText(fr.pinsPage.noLake);
+    await pickIn(lake, fr.pinsPage.noLake);
     await expect(here).toHaveCount(1);
     await expect(there).toHaveCount(1);
-    await lake.selectOption({ label: fr.pinsPage.allLakes });
+    await pickIn(lake, fr.pinsPage.allLakes);
 
     // Each filter offers only what the others leave.
     const offered = (label: string) => site.locator("option", { hasText: label });
@@ -358,7 +361,9 @@ test("narrows the pins and the export to the chosen site", async ({
     expect(text).not.toContain(`Là ${stamp}`);
 
     // Another lake would hide every pin of this site: choosing a lake brings « Tous les sites » back.
-    await lake.selectOption({ index: 1 });
+    await lake.fill("neuch");
+    await lake.press("Enter");
+    await expect(lake).toHaveValue("Lac de Neuchâtel");
     await expect(site).toHaveValue("");
   } finally {
     await diver.close();

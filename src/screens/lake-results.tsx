@@ -2,13 +2,14 @@ import type { Lake } from "../data/lake-row";
 import type { Site } from "../data/site-row";
 import { text } from "../i18n/text";
 import { boundsAroundAll } from "../lib/geodesy";
+import { allNames } from "../lib/lake-name";
 import { SITE_RADIUS_M } from "../lib/nearest-sites";
 import { searchNames } from "../lib/search-names";
 import type { SearchResult } from "../search/SearchList";
 import { Icon } from "../ui/Icon";
 import type { MapChoice } from "./pin-results";
 
-const namesOf = ({ names }: Lake) => Object.values(names).flatMap((name) => name ?? []);
+const namesOf = ({ names }: Lake) => allNames(names);
 
 /** The name that holds the text when the one shown does not; else `null`. */
 function otherNameFound(lake: Lake, query: string): string | null {
