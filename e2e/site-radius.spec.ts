@@ -108,7 +108,6 @@ test("puts a pin on a site off every lake, with no depth", async ({
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
-    // The database gives the site no lake rather than refusing it.
     await testSites.create(diver.token, { name: site, at });
     await page.goto(viewLink(viewAt(north(at, 50), 16)));
     await expectReadyAsDiver(page);

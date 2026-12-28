@@ -185,7 +185,7 @@ Seven tables. A lake's map is shared by all divers; there is no notion of projec
 | Table | Main columns | Role |
 | --- | --- | --- |
 | `lakes` | `id`, `name`, `kind`, `lake_level_m`, `bounds`, `tiles_url`, `created_at` | A water body (lake, river or pond) and, when it has a depth map, its reference level, its extent and its map files |
-| `sites` | `id`, `lake_id`, `name`, `entry`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | A dive site: a name and an entry point on a lake |
+| `sites` | `id`, `lake_id`, `name`, `entry`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | A dive site: a name, an entry point and, when known, its water body |
 | `site_revisions` | `id`, `site_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per site creation, edit or deletion |
 | `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at`, `sightings_reset_at`, `sightings_reset_geom`, `sightings_reset_depth_m` | A pin of the shared map |
 | `pin_revisions` | `id`, `pin_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per creation, edit or deletion |
@@ -200,10 +200,10 @@ Model details:
   water body has no depth map. The name follows the same character rules as a site's and is unique, regardless of
   capitals, accents, look-alike letters, apostrophe style or repeated spaces. `created_at` is empty for the lakes that
   were there before the column.
-- A site's lake is computed by the database: the smallest lake whose extent covers the entry point. A site
-  outside any lake (a river, for example) has no lake.
-- A site's name is unique on its lake, regardless of capitals, accents or look-alike letters. Sites outside any
-  lake share a single namespace for all of Switzerland. Nicknames, pin names and site names follow the same
+- A site's water body (`lake_id`) is the one a diver sends, never worked out from the entry point: an edit that does not
+  name it, such as an entry move, keeps it. A site sent without one has none. The site's form does not offer it yet.
+- A site's name is unique on its water body, regardless of capitals, accents or look-alike letters. Sites without a
+  water body share a single namespace for all of Switzerland. Nicknames, pin names and site names follow the same
   character rules.
 - An online pin belongs to an online site: a site that has online pins cannot be deleted.
 - `depth_m` is the map's depth at the pin's point, to the tenth, or null where the map has none. The browser reads it

@@ -1,5 +1,5 @@
 begin;
-select plan(16);
+select plan(15);
 
 -- Own sites and pins only: the owner's local data never decides a result here.
 insert into auth.users (id, email) values ('11111111-1111-1111-1111-111111111111', 'a@example.test');
@@ -103,13 +103,10 @@ select throws_ok(
   '23514', null, 'a deleted pin now more than 1 km from its site''s entry cannot be restored'
 );
 
--- A site off every lake, on the Aare in Bern
+-- A site without a water body, on the Aare in Bern
 select lives_ok(
   $$insert into public.sites (name, entry) values ('pgtap Aare', 'SRID=4326;POINT(7.4600 46.9480)')$$,
   'a site whose entry is outside every lake is created'
-);
-select is(
-  (select lake_id from public.sites where name = 'pgtap Aare'), null::text, 'a site outside every lake has no lake'
 );
 select lives_ok(
   $$insert into public.pins (site_id, name, type, geom, depth_m)
@@ -121,7 +118,8 @@ select throws_ok(
   '23505', null, 'two sites with no lake cannot share a live name'
 );
 select lives_ok(
-  $$insert into public.sites (name, entry) values ('pgtap Aare', 'SRID=4326;POINT(6.7700 46.8900)')$$,
+  $$insert into public.sites (name, entry, lake_id)
+    values ('pgtap Aare', 'SRID=4326;POINT(6.7700 46.8900)', 'neuchatel')$$,
   'a site on a lake may take the name of a site with no lake'
 );
 reset role;

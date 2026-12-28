@@ -18,7 +18,7 @@ function rowOf({ name, description, entry }: SiteFields) {
   return { name, description, entry: ewktPoint(entry) };
 }
 
-/** Creates a site; the database works out its lake from the entry point. Saved, it gives the new site's id. */
+/** Creates a site, without a water body as none is sent. Saved, it gives the new site's id. */
 export async function createSite(fields: SiteFields): Promise<WriteResult> {
   try {
     const { data, error, status } = await supabase.from("sites").insert(rowOf(fields)).select("id");

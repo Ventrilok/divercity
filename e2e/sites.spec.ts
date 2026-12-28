@@ -124,7 +124,7 @@ test("names a site in the near view and shows its sheet to a visitor", async ({
   const at = TEST_SITES[size];
   const owner = await openAsDiver(browser, testInfo, "b");
   await owner.close();
-  const siteId = await testSites.create(owner.token, { name, at });
+  const siteId = await testSites.create(owner.token, { name, at, lakeId: "neuchatel" });
   await testPins.create(owner.token, {
     name: `Sur le site ${size} ${stamp}`,
     type: "wreck",
@@ -163,7 +163,7 @@ test("shows a chosen site's short card below the map, or its whole sheet at once
   const at = TEST_SITES[size];
   const owner = await openAsDiver(browser, testInfo, "b");
   await owner.close();
-  await testSites.create(owner.token, { name, at });
+  await testSites.create(owner.token, { name, at, lakeId: "neuchatel" });
   await page.goto(viewLink(viewAt({ e: at.e + BESIDE_EAST_M, n: at.n }, 15)));
   const dot = siteMarker(page, name).locator(".site-marker-dot");
   const start = await stillBox(dot);
@@ -420,8 +420,12 @@ test("keeps the typed name when it is already taken on the lake", async ({
   const other = `Site voisin ${size} ${stamp}`;
   const at = TEST_SITES[size];
   const owner = await openAsDiver(browser, testInfo, "b");
-  await testSites.create(owner.token, { name, at });
-  await testSites.create(owner.token, { name: other, at: { e: at.e, n: at.n + TAKEN_NORTH_M } });
+  await testSites.create(owner.token, { name, at, lakeId: "neuchatel" });
+  await testSites.create(owner.token, {
+    name: other,
+    at: { e: at.e, n: at.n + TAKEN_NORTH_M },
+    lakeId: "neuchatel",
+  });
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
     const { page } = diver;
@@ -678,7 +682,7 @@ test("keeps the new site's form and its name when the name is taken", async ({
     const taken = `Pris ${size} ${Date.now()}`;
     await testSites.create(diver.token, { name: taken, at: { e: at.e, n: at.n + TAKEN_NORTH_M } });
     const form = await startNewSite(diver.page, at);
-    // The other site is on the same lake; capitals do not make another name.
+    // Neither site has a water body, so both share one name space; capitals do not make another name.
     const typed = taken.toUpperCase();
     await form.getByLabel(fr.sites.name).fill(typed);
     await form.getByRole("button", { name: fr.sites.save }).click();
