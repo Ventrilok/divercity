@@ -14,15 +14,20 @@ export async function listSites(): Promise<Site[] | null> {
   return data.flatMap((row) => siteFromRow(row) ?? []);
 }
 
-function rowOf({ name, description, entry }: SiteFields) {
-  return { name, description, entry: ewktPoint(entry) };
+// Left undefined, `lake_id` is not sent.
+function rowOf({ name, description, entry, lakeId }: SiteFields) {
+  return { name, description, entry: ewktPoint(entry), lake_id: lakeId };
 }
 
-/** Creates a site, without a water body as none is sent. Saved, it gives the new site's id. */
+// The same database code refuses to delete a site that has pins and to save one on a water body that is gone.
+const saveResult = (result: WriteResult): WriteResult =>
+  result.status === "in-use" ? { status: "unknown-lake" } : result;
+
+/** Creates a site. Saved, it gives the new site's id. */
 export async function createSite(fields: SiteFields): Promise<WriteResult> {
   try {
     const { data, error, status } = await supabase.from("sites").insert(rowOf(fields)).select("id");
-    return writeResult({ error, status, rows: data });
+    return saveResult(writeResult({ error, status, rows: data }));
   } catch {
     return { status: "failed" };
   }
@@ -45,9 +50,9 @@ async function guardedUpdate(site: Site, change: SiteChange): Promise<WriteResul
   }
 }
 
-/** Writes the name, the description and the entry in one request. */
-export function updateSite(site: Site, fields: SiteFields): Promise<WriteResult> {
-  return guardedUpdate(site, rowOf(fields));
+/** Writes the name, the description, the entry and, when given, the water body in one request. */
+export async function updateSite(site: Site, fields: SiteFields): Promise<WriteResult> {
+  return saveResult(await guardedUpdate(site, rowOf(fields)));
 }
 
 /** Takes a site offline for good: divers cannot bring it back. The trigger stamps the real deletion time. */

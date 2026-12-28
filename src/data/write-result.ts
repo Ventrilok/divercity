@@ -1,5 +1,14 @@
 export type WriteFailure =
-  "conflict" | "refused" | "limited" | "taken" | "in-use" | "stranded" | "signed-out" | "failed";
+  | "conflict"
+  | "refused"
+  | "limited"
+  | "taken"
+  | "in-use"
+  /** A site's chosen water body was removed meanwhile. */
+  | "unknown-lake"
+  | "stranded"
+  | "signed-out"
+  | "failed";
 export type Failure =
   | { status: Exclude<WriteFailure, "stranded"> }
   /** A site's new entry would leave this many of its pins more than 1 km away. */
