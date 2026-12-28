@@ -1,5 +1,5 @@
 begin;
-select plan(8);
+select plan(9);
 
 -- The pins' own site, at the migrated Boudry entry: the owner may have moved Boudry plage locally, and every pin
 -- must lie within 1 km of its site's entry.
@@ -14,13 +14,17 @@ insert into auth.users (id, email) values
 -- A creates, B renames, A soft-deletes
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
-insert into public.pins (site_id, name, type, geom)
-values ('pgtap-home', 'pgtap admin origin', 'wreck', 'SRID=4326;POINT(6.873768 46.952388)');
+insert into public.pins (site_id, name, type, geom, depth_m)
+values ('pgtap-home', 'pgtap admin origin', 'wreck', 'SRID=4326;POINT(6.873768 46.952388)', 12);
 set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222", "role": "authenticated"}';
-update public.pins set name = 'pgtap admin renamed' where name = 'pgtap admin origin';
+update public.pins set name = 'pgtap admin renamed', depth_m = 30, depth_typed = true
+where name = 'pgtap admin origin';
 set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
 update public.pins set deleted_at = now() where name = 'pgtap admin renamed';
 reset role;
+-- The first version as saved before divers could type a depth: its copy has no depth_typed.
+update public.pin_revisions set snapshot = snapshot - 'depth_typed'
+where action = 'create' and snapshot ->> 'name' = 'pgtap admin origin';
 
 select is(
   (select count(*) from public.pin_revisions
@@ -35,7 +39,7 @@ set local request.jwt.claims = '';
 with restored as (
 update public.pins as pin
 set name = old.name, type = old.type, geom = old.geom, depth_m = old.depth_m,
-    note = old.note, deleted_at = old.deleted_at
+    depth_typed = coalesce(old.depth_typed, false), note = old.note, deleted_at = old.deleted_at
 from public.pin_revisions as revision,
      jsonb_populate_record(null::public.pins, revision.snapshot) as old
 where revision.id = (select id from public.pin_revisions where action = 'create'
@@ -54,6 +58,10 @@ select is(
 select is(
   (select deleted_at from public.pins where name = 'pgtap admin origin'),
   null, 'the pin is no longer deleted'
+);
+select ok(
+  (select depth_m = 12 and not depth_typed from public.pins where name = 'pgtap admin origin'),
+  'the pin found its first depth again, no longer marked as typed'
 );
 select is(
   (select count(*) from public.pin_revisions

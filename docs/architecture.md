@@ -187,7 +187,7 @@ Seven tables. A lake's map is shared by all divers; there is no notion of projec
 | `lakes` | `id`, `name`, `lake_level_m`, `bounds`, `tiles_url` | A lake, its reference level, its extent and its map files |
 | `sites` | `id`, `lake_id`, `name`, `entry`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | A dive site: a name and an entry point on a lake |
 | `site_revisions` | `id`, `site_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per site creation, edit or deletion |
-| `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at`, `sightings_reset_at`, `sightings_reset_geom`, `sightings_reset_depth_m` | A pin of the shared map |
+| `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `depth_typed`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at`, `sightings_reset_at`, `sightings_reset_geom`, `sightings_reset_depth_m` | A pin of the shared map |
 | `pin_revisions` | `id`, `pin_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per creation, edit or deletion |
 | `pin_sightings` | `pin_id`, `diver_id`, `seen_at` | One row per diver and pin they confirmed having seen, with the latest date |
 | `profiles` | `id`, `display_name`, `locale`, `account_deleted` | Public nickname and language of each registered user; stays, renamed « divers-N », when the account is deleted |
@@ -208,6 +208,8 @@ Model details:
   and starts again by itself once the list arrives. A save waits for the read, 10 seconds at most; after that, or after
   a failed read, the form says so, apart from a point where the map has no depth, offers to read again, and saves the
   pin without a depth.
+- `depth_typed` says that a diver gave the depth, meant for a point where the map has none. The database accepts it only
+  with a depth from 0.1 to 400 m, and takes the mark off a pin that loses its depth. The site does not offer it yet.
 - A deletion fills `deleted_at` instead of erasing the row.
 - A trigger writes the pin's full state (`snapshot`, as JSON) to `pin_revisions` on every change.
   It must exist from the first pin.
@@ -218,9 +220,9 @@ Model details:
   turns orange once the date it shows is more than a year old. The pins page says the same in a column, sorted and
   filtered in the browser.
 - A pin's sightings start again from zero when it lies more than 3 m from, or more than 1 m deeper or shallower than,
-  where it was at the last reset; another type, name or note changes nothing. `stamp_pin` keeps that date, point and
-  depth on the pin (`sightings_reset_*`), which divers cannot write. Earlier sightings are kept but no longer count, for
-  their own diver either.
+  where it was at the last reset; another type, name or note changes nothing, nor does a depth typed by a diver, before
+  or after the edit. `stamp_pin` keeps that date, point and depth on the pin (`sightings_reset_*`), which divers cannot
+  write. Earlier sightings are kept but no longer count, for their own diver either.
 - No history screen in the MVP. The administrator restores a version with an SQL query.
 
 Access rights (RLS), enabled on all tables:
