@@ -131,3 +131,11 @@ export async function tabUntilFocused(
   }
   throw new Error(`${key} did not reach the element`);
 }
+
+export const siteField = (page: Page) =>
+  page.getByRole("combobox", { name: fr.editor.site, exact: true });
+
+/** Gives the new pin the test's own site: the nearest may be another test's, removed before this pin is saved. */
+export async function chooseOwnSite(page: Page, name: string): Promise<void> {
+  await siteField(page).selectOption({ label: name });
+}

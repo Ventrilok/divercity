@@ -14,6 +14,7 @@ import {
   formPosition,
   settledPosition,
   startPlacement,
+  chooseOwnSite,
 } from "./placement";
 import { dragMap, mapBox, tapInView, viewAt, viewLink } from "./pointer";
 import { SPOTS } from "./spots";
@@ -232,11 +233,12 @@ test("waits for the depth before it saves", async ({
   const size = sizeOf(testInfo);
   const spot = SPOTS.create[size];
   const name = `Attente ${size} ${Date.now()}`;
+  const site = `Site attente ${size} ${Date.now()}`;
   const diver = await openAsDiver(browser, testInfo, "a");
   const { page } = diver;
   try {
     await testSites.create(diver.token, {
-      name: `Site attente ${size} ${Date.now()}`,
+      name: site,
       at: { e: spot.e, n: spot.n - 150 },
     });
     await page.goto(viewLink(viewAt(spot, 16)));
@@ -247,6 +249,7 @@ test("waits for the depth before it saves", async ({
       if (sent.method() === "POST" && sent.url().includes("/rest/v1/pins")) written += 1;
     });
     await startPlacement(page);
+    await chooseOwnSite(page, site);
     await expect.poll(() => tiles.held.length).toBeGreaterThan(0);
     await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
     await chooseType(page, fr.pinTypes.wreck);

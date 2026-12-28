@@ -11,6 +11,7 @@ import {
   placementForm,
   settledPosition,
   startPlacement,
+  chooseOwnSite,
 } from "./placement";
 import { viewAt, viewLink } from "./pointer";
 import { DEPTH_POINTS, SPOTS, STACK } from "./spots";
@@ -140,9 +141,10 @@ test("saves a pin without a depth after a failed read, then gives it one with «
   const size = sizeOf(testInfo);
   const spot = SPOTS.create[size];
   const name = `Sans profondeur ${size} ${Date.now()}`;
+  const site = `Site sans profondeur ${size} ${Date.now()}`;
   const preparer = await openAsDiver(browser, testInfo, "f");
   await testSites.create(preparer.token, {
-    name: `Site sans profondeur ${size} ${Date.now()}`,
+    name: site,
     at: { e: spot.e, n: spot.n - 150 },
   });
   await preparer.close();
@@ -152,6 +154,7 @@ test("saves a pin without a depth after a failed read, then gives it one with «
     await page.route(LAKES, (route) => route.abort());
     await page.goto(viewLink(viewAt(spot, 16)));
     await startPlacement(page);
+    await chooseOwnSite(page, site);
     await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
     await chooseType(page, fr.pinTypes.wreck);
     await expect(formDepth(page)).toHaveText(fr.editor.depthUnread, FAILED);
