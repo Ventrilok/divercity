@@ -1,11 +1,12 @@
 import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
-import type { Lv95 } from "../src/lib/coords";
+import { wgs84ToLv95, type Lv95 } from "../src/lib/coords";
+import { parsePosition } from "../src/lib/parse-position";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { openSavedCard, showWholeSheet } from "./panel";
-import { chooseAdd } from "./placement";
 import { optionsOf, pickIn } from "./pick-list";
+import { chooseAdd, mapReaches } from "./placement";
 import { viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { siteIdByName, siteStateOf } from "./sites-api";
@@ -62,10 +63,14 @@ const expectToChoose = async (page: Page) => {
 };
 const save = (page: Page) => formOf(page).getByRole("button", { name: fr.sites.save }).click();
 
+// The map jumps to the position, which empties the field of anything typed before it gets there.
 async function typePosition(page: Page, position: string) {
+  const at = parsePosition(position);
+  if (!at) throw new Error(`Not a position: ${position}`);
   const field = formOf(page).getByLabel(fr.position.label, { exact: true });
   await field.fill(position);
   await field.press("Enter");
+  await mapReaches(page, wgs84ToLv95(at));
 }
 
 async function startNewSite(page: Page, at: Lv95, name: string) {
