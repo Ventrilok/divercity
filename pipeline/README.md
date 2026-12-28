@@ -136,12 +136,8 @@ row instead of adding one.
    ```
 
    The bounds are wider than the lake: a site listed may be on a river or on a neighbouring lake, as its diver chose.
-   Then assign those that are on the lake, by id. Each one gets a history line. If a name is already taken on the lake,
-   the database refuses the whole update: rename that site first.
-
-   ```sql
-   update public.sites set lake_id = 'zug' where id in ('<id>', '<id>');
-   ```
+   Then assign those that are on the lake, as in
+   [Assigning sites to water bodies](../docs/administration.md#assigning-sites-to-water-bodies).
 
 ### Reading the depth
 
