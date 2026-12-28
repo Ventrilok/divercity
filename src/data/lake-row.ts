@@ -1,11 +1,14 @@
 import type { Bounds } from "../lib/bounds";
 import { boundsFromEwkb } from "../lib/ewkb";
-import type { LakeTiles } from "../lib/lake-tiles";
+import type { NamedLake } from "../lib/lake-tiles";
 
-/** `bounds` is `null` when it cannot be read: the lake still draws, only the search leaves it out. */
-export type Lake = LakeTiles & { bounds: Bounds | null };
+/**
+ * A water body. `tilesUrl` is `null` without a depth map: it only has a name. `bounds` is `null` then, or when it cannot
+ * be read: a lake with a map still draws, only the search leaves it out.
+ */
+export type Lake = NamedLake & { tilesUrl: string | null; bounds: Bounds | null };
 
-type LakeRow = { id: string; name: string; tiles_url: string; bounds: unknown };
+type LakeRow = { id: string; name: string; tiles_url: string | null; bounds: unknown };
 
 export function lakeFromRow({ id, name, tiles_url, bounds }: LakeRow): Lake {
   return {
