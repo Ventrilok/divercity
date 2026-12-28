@@ -1,10 +1,16 @@
+import type { ReactNode } from "react";
 import { text } from "../i18n/text";
 import type { SiteDraft } from "./site-panel-state";
 
-type Props = { draft: SiteDraft; onChange: (draft: SiteDraft) => void };
+type Props = {
+  draft: SiteDraft;
+  onChange: (draft: SiteDraft) => void;
+  /** Between the two. */
+  children: ReactNode;
+};
 
 /** A site's name and description, as a pin's name and note. */
-export function SiteTextFields({ draft, onChange }: Props) {
+export function SiteTextFields({ draft, onChange, children }: Props) {
   return (
     <>
       <label className="pin-field">
@@ -17,6 +23,7 @@ export function SiteTextFields({ draft, onChange }: Props) {
           onChange={(event) => onChange({ ...draft, name: event.target.value })}
         />
       </label>
+      {children}
       <label className="pin-field">
         <span className="pin-label">{text.sites.description}</span>
         <textarea

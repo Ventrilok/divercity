@@ -33,7 +33,9 @@ export function siteFormContent(panel: SitePanel, context: FormContext) {
       busy={state.busy}
       failure={state.failure}
       strandedPins={moving ? pinsOutOfReach(context.pins, site.id, entry) : 0}
+      lakes={panel.lakes}
       onChange={panel.change}
+      onChooseLake={panel.chooseLake}
       onSave={panel.save}
       onCancel={context.onCancel}
       onStartMove={panel.startMove}

@@ -201,7 +201,12 @@ Model details:
   capitals, accents, look-alike letters, apostrophe style or repeated spaces. `created_at` is empty for the lakes that
   were there before the column.
 - A site's water body (`lake_id`) is the one a diver sends, never worked out from the entry point: an edit that does not
-  name it, such as an entry move, keeps it. A site sent without one has none. The site's form does not offer it yet.
+  name it, such as an entry move, keeps it. A site sent without one has none. The form of a
+  new site suggests the smallest mapped lake whose rectangle holds the entry point, and the suggestion follows the map
+  until the diver chooses. A choice stays: when the entry comes onto another mapped lake, a line says so. The diver must
+  choose a water body or « Mon plan d'eau n'est pas dans la liste », which saves none. The form of an existing site
+  suggests nothing and sends the water body only when the diver chose one. When the list cannot be read within 10
+  seconds, the form says so, offers to read it again, and the site can still be saved.
 - A site's name is unique on its water body, regardless of capitals, accents or look-alike letters. Sites without a
   water body share a single namespace for all of Switzerland. Nicknames, pin names and site names follow the same
   character rules.

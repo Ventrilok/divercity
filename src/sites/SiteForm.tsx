@@ -6,6 +6,8 @@ import { PositionField } from "../ui/PositionField";
 import type { SiteDraft, SiteForm as Form } from "./site-panel-state";
 import { siteFailureText } from "./site-failures";
 import { SiteTextFields } from "./SiteTextFields";
+import type { LakesState } from "./useLakes";
+import { WaterBodyField } from "./WaterBodyField";
 import "../ui/editor.css";
 import "../ui/sheet.css";
 
@@ -16,7 +18,9 @@ export type SiteFormProps = {
   failure: Failure | null;
   /** The site's live pins that would lie more than 1 km from the entry under the mark: the save is blocked. */
   strandedPins: number;
+  lakes: LakesState;
   onChange: (draft: SiteDraft) => void;
+  onChooseLake: (lakeId: string | null) => void;
   onSave: () => void;
   onCancel: () => void;
   /** For an existing site: « Déplacer » and « Annuler le déplacement ». */
@@ -26,7 +30,7 @@ export type SiteFormProps = {
   onPoint: (point: Wgs84) => void;
 };
 
-/** A site's form, laid out as a pin's: its name, its description and its entry point. */
+/** A site's form, laid out as a pin's: its name, its water body, its description and its entry point. */
 export function SiteForm(props: SiteFormProps) {
   const { form, onChange, onSave } = props;
   const { draft, isNew, following } = form;
@@ -49,7 +53,9 @@ export function SiteForm(props: SiteFormProps) {
         <h3 ref={title} tabIndex={-1}>
           {isNew ? text.sites.newTitle : text.sites.editTitle}
         </h3>
-        <SiteTextFields draft={draft} onChange={onChange} />
+        <SiteTextFields draft={draft} onChange={onChange}>
+          <WaterBodyField form={form} lakes={props.lakes} onChange={props.onChooseLake} />
+        </SiteTextFields>
         {draft.entry && (
           <PositionField
             point={draft.entry}
