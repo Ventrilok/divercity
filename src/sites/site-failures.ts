@@ -8,6 +8,7 @@ export const siteFailures = (): Record<Exclude<WriteFailure, "stranded">, string
   limited: text.sites.limited,
   taken: text.sites.taken,
   "in-use": text.sites.inUse,
+  "unknown-lake": text.sites.unknownLake,
   "signed-out": text.sites.signedOut,
   failed: text.sites.failed,
 });
