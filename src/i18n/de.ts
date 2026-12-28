@@ -64,6 +64,8 @@ export const de: Texts<typeof fr> = {
     loadFailed: "Die Pins konnten nicht geladen werden.",
     retry: "Erneut versuchen",
     noDepth: "Tiefe nicht angegeben",
+    // Under a depth that is not the map's.
+    depthTyped: "Von einem Taucher angegeben",
     add: "Pin hinzufügen",
     edit: "Bearbeiten",
     remove: "Löschen",

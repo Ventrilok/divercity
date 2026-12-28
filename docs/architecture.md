@@ -212,7 +212,8 @@ Model details:
   with a depth from 0.1 to 400 m, and takes the mark off a pin that loses its depth. The form offers the field, optional,
   only once the map is read and has no depth at the point. The site always sends the mark with the depth, so a pin moved
   to a point with a map takes the map's depth and loses the mark. Moved to another point without a map, or while the
-  depth cannot be read, it keeps its typed depth and the mark.
+  depth cannot be read, it keeps its typed depth and the mark. The pin's whole sheet says « Indiquée par un plongeur »,
+  the CSV export « plongeur » as the depth's source, and the GeoJSON export has `depth_typed`.
 - A deletion fills `deleted_at` instead of erasing the row.
 - A trigger writes the pin's full state (`snapshot`, as JSON) to `pin_revisions` on every change.
   It must exist from the first pin.
