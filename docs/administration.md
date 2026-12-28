@@ -70,6 +70,24 @@ returning pin.id, pin.name, pin.sightings_reset_at;
 The count then runs from the reset before that one, or from the pin's creation if the date is empty. It is not an edit:
 the pin keeps its last author and its history.
 
+## Loading or refreshing the useful places
+
+Defibrillators, parking, toilets and stops come from OpenStreetMap, as a `places.csv` file with the columns of the
+`places` table. The position is written `SRID=4326;POINT(6.8738 46.9524)`: longitude first, then latitude. The file
+replaces the whole table, so empty it first in the SQL editor:
+
+```sql
+truncate public.places;
+```
+
+Then, in the Table Editor, open `places` and choose « Insert », « Import data from CSV ». Until the import ends, the sites
+show no place or only some. If it stops on an error, part of the file may already be in the table: empty it again before
+the next try. Then check the number of rows against the file, and the date:
+
+```sql
+select kind, count(*), min(collected_on), max(collected_on) from public.places group by kind;
+```
+
 ## Blocking an account
 
 In the dashboard: Authentication, Users, then « Ban user » on the account. A session that is already
