@@ -301,7 +301,11 @@ test("narrows the pins and the export to the chosen site", async ({
     const hereSite = `Sur place ${stamp}`;
     const hereId = await testSites.create(diver.token, { name: hereSite, at: TEST_SITE });
     const otherSite = `Autre ${stamp}`;
-    const siteId = await testSites.create(diver.token, { name: otherSite, at: OTHER_SITES[size] });
+    const siteId = await testSites.create(diver.token, {
+      name: otherSite,
+      at: OTHER_SITES[size],
+      lakeId: "neuchatel",
+    });
     await testPins.create(diver.token, {
       name: `Ici ${stamp}`,
       type: "wreck",
@@ -330,11 +334,11 @@ test("narrows the pins and the export to the chosen site", async ({
     await expect(optionsOf(lake).first()).toHaveText(fr.pinsPage.allLakes);
     await expect(site.locator("option").first()).toHaveText(fr.pinsPage.allSites);
 
-    // Both sites were saved without a water body: « Non précisé », last, holds them.
+    // This site was saved without a water body: « Non précisé », last, holds it.
     await expect(optionsOf(lake).last()).toHaveText(fr.pinsPage.noLake);
     await pickIn(lake, fr.pinsPage.noLake);
     await expect(here).toHaveCount(1);
-    await expect(there).toHaveCount(1);
+    await expect(there).toHaveCount(0);
     await pickIn(lake, fr.pinsPage.allLakes);
 
     // Each filter offers only what the others leave.
@@ -365,6 +369,8 @@ test("narrows the pins and the export to the chosen site", async ({
     await lake.press("Enter");
     await expect(lake).toHaveValue("Lac de Neuchâtel");
     await expect(site).toHaveValue("");
+    await expect(there).toHaveCount(1);
+    await expect(here).toHaveCount(0);
   } finally {
     await diver.close();
   }
