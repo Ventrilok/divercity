@@ -149,3 +149,7 @@
   margin: -8px 0 12px;
   color: var(--text-muted);
 }
+
+.pin-follow:empty {
+  margin: 0;
+}

@@ -3,11 +3,11 @@ const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? "
 export const frPinsPage = {
   pinsPage: {
     summary: (site: string, count: number) => `${site} · ${plural(count, "épingle")}`,
-    lake: "Lac\u00a0:",
+    lake: "Plan d'eau\u00a0:",
     site: "Site\u00a0:",
-    allLakes: "Tous les lacs",
-    // The sites whose entry lies outside every lake, such as on a river.
-    noLake: "Hors lac",
+    allLakes: "Tous",
+    // The sites without a water body: nobody has said which.
+    noLake: "Non précisé",
     allSites: "Tous les sites",
     depth: "Profondeur\u00a0:",
     upTo: (depthM: number) => `jusqu'à ${depthM}\u00a0m`,

@@ -2,6 +2,7 @@ import { useState, type Dispatch, type SetStateAction } from "react";
 import type { Pin, PinFields } from "../data/pin-row";
 import { createPin, updatePin } from "../data/pins-repository";
 import type { Site } from "../data/site-row";
+import type { NamedLake } from "../lib/lake-tiles";
 import { conflictReloaded } from "./conflict-state";
 import { fieldsFromDraft } from "./draft";
 import { formEdited } from "./form-edited";
@@ -25,7 +26,12 @@ import { useSaveOnceRead } from "./useSaveOnceRead";
 /** Every live site, and how to read them again once the pin's site turns out deleted. */
 export type FormSites = { sites: readonly Site[]; reload: () => Promise<Site[] | null> };
 /** What the form reads besides the pins. */
-export type FormSources = { sites: FormSites; depths: DepthSource };
+export type FormSources = {
+  sites: FormSites;
+  /** Every water body, once read. */
+  lakes: { lakes: readonly NamedLake[] };
+  depths: DepthSource;
+};
 /** How to read the pins again, and to show a pin just written before they are. */
 export type FormPins = { reload: () => Promise<Pin[] | null>; put: (pin: Pin) => void };
 
@@ -50,7 +56,7 @@ export function usePinForm(
   state: PanelState,
   pins: FormPins,
   setState: SetPanel,
-  { sites, depths }: FormSources,
+  { sites, lakes, depths }: FormSources,
 ): PinEditorProps | null {
   const [saving, setSaving] = useState(false);
   const editor = state.view.kind === "editor" ? state.view.editor : null;
@@ -94,6 +100,7 @@ export function usePinForm(
   return {
     editor,
     sites: sites.sites,
+    lakes: lakes.lakes,
     saving,
     position: positionOf(state, editor.base, setState, sites),
     onChange: (change) => setState((current) => editDraft(current, change)),

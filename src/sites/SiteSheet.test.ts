@@ -35,6 +35,7 @@ const props: SiteSheetProps = {
 const lake: Lake = {
   id: "neuchatel",
   name: "Lac de Neuchâtel",
+  names: { fr: "Lac de Neuchâtel", de: null, en: null },
   kind: "lake",
   tilesUrl: "/tiles/neuchatel",
   bounds: null,
