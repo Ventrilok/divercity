@@ -206,6 +206,7 @@ describe("siteFailures", () => {
       limited: fr.sites.limited,
       taken: fr.sites.taken,
       "in-use": fr.sites.inUse,
+      "unknown-lake": fr.sites.unknownLake,
       "signed-out": fr.sites.signedOut,
       failed: fr.sites.failed,
     });

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Pin } from "../data/pin-row";
 import type { Site } from "../data/site-row";
 import { text } from "../i18n/text";
-import type { LakeTiles } from "../lib/lake-tiles";
+import type { NamedLake } from "../lib/lake-tiles";
 import { SCREEN_PATHS, siteIdIn } from "../lib/routes";
 import { Link } from "../links/Link";
 import { navigate } from "../links/useScreen";
@@ -11,7 +11,7 @@ import type { PinsBoard } from "../pins/usePinsPanel";
 import { Icon } from "../ui/Icon";
 import { useScreenTitle } from "./useScreenTitle";
 
-type Props = { board: PinsBoard; lakes: readonly LakeTiles[]; sites: readonly Site[] };
+type Props = { board: PinsBoard; lakes: readonly NamedLake[]; sites: readonly Site[] };
 
 export function PinsScreen({ board, lakes, sites }: Props) {
   useScreenTitle(text.screens.titles.pins);

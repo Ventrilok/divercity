@@ -91,7 +91,10 @@ test("leaves without asking once the form is saved", async ({ browser, testPins 
     await openForm(page, name);
     await page.getByLabel(fr.editor.note, { exact: true }).fill("Enregistrée");
     await page.getByRole("button", { name: fr.editor.save }).click();
-    await expect(sheetOf(page).getByRole("heading", { level: 3, name })).toBeFocused();
+    // The save first waits for the depth the map gives the pin, up to 10 seconds.
+    await expect(sheetOf(page).getByRole("heading", { level: 3, name })).toBeFocused({
+      timeout: 15_000,
+    });
 
     expect(await dialogsOnClose(page)).toEqual([]);
   } finally {

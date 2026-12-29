@@ -1,5 +1,5 @@
 begin;
-select plan(25);
+select plan(33);
 
 -- The pins' own site, at the migrated Boudry entry: the owner may have moved Boudry plage locally, and every pin
 -- must lie within 1 km of its site's entry.
@@ -19,6 +19,10 @@ select 'pgtap-home', 'pgtap ' || name, 'wreck', 'SRID=4326;POINT(6.87 46.95)', 2
 from unnest(array['text', 'steps', 'far', 'one metre', 'deeper', 'shallower', 'type', 'no depth', 'deleted']) as name;
 insert into public.pins (site_id, name, type, geom) values
   ('pgtap-home', 'pgtap late depth', 'wreck', 'SRID=4326;POINT(6.87 46.95)');
+insert into public.pins (site_id, name, type, geom, depth_m, depth_typed) values
+  ('pgtap-home', 'pgtap typed', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 12, true),
+  ('pgtap-home', 'pgtap typed moved', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 12, true),
+  ('pgtap-home', 'pgtap typed cleared', 'wreck', 'SRID=4326;POINT(6.87 46.95)', 12, true);
 set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222", "role": "authenticated"}';
 select count(public.confirm_sighting(id)) from public.pins where site_id = 'pgtap-home';
 
@@ -64,6 +68,25 @@ select is(pg_temp.divers('late depth'), 1::bigint, 'nor does the first depth of 
 update public.pins set depth_m = 21.1 where name = 'pgtap late depth';
 select is(pg_temp.divers('late depth'), 0::bigint, 'the next one is measured from it');
 
+-- Depth typed by a diver
+update public.pins set depth_m = 30 where name = 'pgtap typed';
+select is(pg_temp.divers('typed'), 1::bigint, 'a typed depth corrected from 12 to 30 m resets nothing');
+update public.pins set depth_m = 20, depth_typed = false where name = 'pgtap typed';
+select is(pg_temp.divers('typed'), 1::bigint, 'nor does the map''s depth replacing a typed one');
+update public.pins set depth_m = 21 where name = 'pgtap typed';
+select is(pg_temp.divers('typed'), 1::bigint, 'the map''s depth is then measured from itself: 1 m resets nothing');
+update public.pins set depth_m = 30, depth_typed = true where name = 'pgtap typed';
+select is(pg_temp.divers('typed'), 1::bigint, 'nor does a typed depth replacing the map''s');
+update public.pins set depth_m = 20, depth_typed = false where name = 'pgtap typed';
+update public.pins set depth_m = 22 where name = 'pgtap typed';
+select is(pg_temp.divers('typed'), 0::bigint, 'the map''s depth going from 20 to 22 m still resets the count');
+update public.pins set geom = pg_temp.east(4) where name = 'pgtap typed moved';
+select is(pg_temp.divers('typed moved'), 0::bigint, 'a typed pin moved 4 m resets the count');
+update public.pins set depth_m = null, depth_typed = false where name = 'pgtap typed cleared';
+select is(pg_temp.divers('typed cleared'), 1::bigint, 'a typed depth taken away resets nothing');
+update public.pins set depth_m = 20 where name = 'pgtap typed cleared';
+select is(pg_temp.divers('typed cleared'), 1::bigint, 'nor does the map''s depth that comes later');
+
 -- Type
 update public.pins set type = 'statue' where name = 'pgtap type';
 select is(pg_temp.divers('type'), 1::bigint, 'another type resets nothing');
@@ -99,7 +122,7 @@ reset role;
 select is(
   (select count(*) from public.pin_sightings
    where pin_id in (select id from public.pins where site_id = 'pgtap-home')),
-  10::bigint, 'a reset erases no sighting'
+  13::bigint, 'a reset erases no sighting'
 );
 -- Seen again: moved past the reset by hand, as now() stands still in this transaction.
 update public.pin_sightings set seen_at = clock_timestamp()

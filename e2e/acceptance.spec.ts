@@ -29,7 +29,7 @@ test("keeps the previous version when a second diver edits a pin", async ({
     await openPinSheet(page, name);
     const panel = page.locator(".pin-sheet");
     await panel.getByRole("button", { name: fr.pins.edit }).click();
-    await page.getByLabel(fr.editor.note).fill("Version B");
+    await page.getByRole("textbox", { name: fr.editor.note }).fill("Version B");
     await page.getByRole("button", { name: fr.editor.save }).click();
     // The note of the sheet, not the form: React keeps the text of a textarea in step with what is typed.
     await expect(panel.locator(".pin-note")).toHaveText("Version B");

@@ -3,7 +3,7 @@ import { pointFromEwkb } from "../lib/ewkb";
 
 export type Site = {
   id: string;
-  /** `null` for a site whose entry lies outside every lake, such as on a river. */
+  /** `null` while no diver has given its water body. */
   lakeId: string | null;
   name: string;
   description: string;
@@ -15,7 +15,13 @@ export type Site = {
 };
 
 /** What a diver writes on a site. */
-export type SiteFields = { name: string; description: string; entry: Wgs84 };
+export type SiteFields = {
+  name: string;
+  description: string;
+  entry: Wgs84;
+  /** `null` without a water body; absent, it is not written and the site keeps its own. */
+  lakeId?: string | null;
+};
 
 export const SITE_SELECT =
   "id, lake_id, name, description, entry, updated_at, author:profiles!sites_updated_by_fkey(display_name)";

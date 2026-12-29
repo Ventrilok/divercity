@@ -26,13 +26,30 @@ export const deSites: typeof frSites = {
     // As a pin's line; German needs no gender agreement here.
     modified: (day: string) => `Geändert am ${day}`,
     name: "Name des Tauchplatzes",
+    lake: "Gewässer",
+    lakeKinds: { lake: "Seen", river: "Flüsse", pond: "Weiher" },
+    // On the site's sheet and in the search.
+    lakeKind: { lake: "See", river: "Fluss", pond: "Weiher" },
+    noDepthMap: "Keine Tiefenkarte",
+    siteCount: (count: number) => `${count} ${count === 1 ? "Tauchplatz" : "Tauchplätze"}`,
+    lakeNotListed: "Mein Gewässer ist nicht in der Liste",
+    lakeToChoose: "Bitte wählen",
+    lakeReading: "Wird geladen…",
+    lakeSuggested: "Anhand der Karte vorgeschlagen, bitte prüfen.",
+    lakeMissing: "Wählen Sie ein Gewässer oder die letzte Zeile der Liste, falls es fehlt.",
+    // The entry point came onto another mapped lake than the chosen one, which stays.
+    lakeElsewhere: (name: string) =>
+      `Laut Karte liegt der Einstieg jetzt hier: ${name}. Prüfen Sie das gewählte Gewässer.`,
+    lakesUnread:
+      "Die Liste der Gewässer konnte nicht gelesen werden. Sie können den Tauchplatz trotzdem speichern.",
+    unknownLake: "Dieses Gewässer gibt es nicht mehr. Wählen Sie ein anderes.",
     description: "Beschreibung",
     save: "Speichern",
     cancel: "Abbrechen",
     movePrompt: "Ziehen Sie die Karte, bis der Kreis auf dem neuen Einstieg liegt.",
     confirmRemove: "Diesen Tauchplatz löschen? Er kann nicht wiederhergestellt werden.",
     taken:
-      "Ein anderer Tauchplatz in diesem See oder ausserhalb der Seen trägt bereits diesen Namen.",
+      "Ein anderer Tauchplatz trägt bereits diesen Namen in diesem Gewässer oder unter den Tauchplätzen ohne Gewässer.",
     // The new entry would leave pins of the site more than 1 km away.
     stranded: (count: number) =>
       count > 1

@@ -16,7 +16,7 @@ test.beforeEach(async ({ request }) => {
 async function editNote(page: Page, name: string, note: string): Promise<void> {
   await openPinSheet(page, name);
   await page.locator(".pin-sheet").getByRole("button", { name: fr.pins.edit }).click();
-  await page.getByLabel(fr.editor.note).fill(note);
+  await page.getByRole("textbox", { name: fr.editor.note }).fill(note);
 }
 
 test("warns about a change made meanwhile and keeps the input", async ({
@@ -37,7 +37,7 @@ test("warns about a change made meanwhile and keeps the input", async ({
     const notice = page.getByRole("alert").filter({ hasText: "Quelqu'un a modifié" });
     await expect(notice).toContainText(`(${fr.editor.fieldNames.note})`);
     await expect(notice).toBeInViewport();
-    await expect(page.getByLabel(fr.editor.note)).toHaveValue("Version A");
+    await expect(page.getByRole("textbox", { name: fr.editor.note })).toHaveValue("Version A");
 
     await page.getByRole("button", { name: fr.editor.save }).click();
     const sheet = page.locator(".pin-sheet");
@@ -66,7 +66,7 @@ test("keeps the input of a pin deleted meanwhile", async ({
     await page.getByRole("button", { name: fr.editor.save }).click();
     await expect(page.getByText(fr.editor.deletedMeanwhile)).toBeVisible();
     await expect(page.getByText(fr.editor.deletedMeanwhile)).toBeInViewport();
-    await expect(page.getByLabel(fr.editor.note)).toHaveValue("Version A");
+    await expect(page.getByRole("textbox", { name: fr.editor.note })).toHaveValue("Version A");
     await expect(page.getByRole("button", { name: fr.editor.save })).toBeDisabled();
 
     await page.getByRole("button", { name: fr.editor.cancel }).click();

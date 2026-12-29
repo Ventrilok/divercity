@@ -26,12 +26,28 @@ export const enSites: typeof frSites = {
     // As a pin's line.
     modified: (day: string) => `Edited on ${day}`,
     name: "Site name",
+    lake: "Water body",
+    lakeKinds: { lake: "Lakes", river: "Rivers", pond: "Ponds" },
+    // On the site's sheet and in the search.
+    lakeKind: { lake: "Lake", river: "River", pond: "Pond" },
+    noDepthMap: "No depth map",
+    siteCount: (count: number) => `${count} site${count === 1 ? "" : "s"}`,
+    lakeNotListed: "My water body is not in the list",
+    lakeToChoose: "To choose",
+    lakeReading: "Loading…",
+    lakeSuggested: "Suggested from the map, please check.",
+    lakeMissing: "Choose a water body, or the last line of the list if it is not there.",
+    // The entry point came onto another mapped lake than the chosen one, which stays.
+    lakeElsewhere: (name: string) =>
+      `According to the map, the entry point is now here: ${name}. Check the chosen water body.`,
+    lakesUnread: "The list of water bodies could not be read. You can still save the site.",
+    unknownLake: "This water body no longer exists. Choose another one.",
     description: "Description",
     save: "Save",
     cancel: "Cancel",
     movePrompt: "Drag the map to bring the ring onto the new entry point.",
     confirmRemove: "Delete this site? It cannot be put back online.",
-    taken: "Another site on this lake, or outside any lake, already has this name.",
+    taken: "Another site already has this name on this water body, or among the sites without one.",
     // The new entry would leave pins of the site more than 1 km away.
     stranded: (count: number) =>
       count > 1

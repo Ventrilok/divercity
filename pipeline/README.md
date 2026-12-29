@@ -68,9 +68,31 @@ From the repository root, for Boudry:
 
 Measured peak memory: about 13.6 GB. Measured time: about 13 minutes.
 
-### Adding a lake
+### Adding a water body
 
-The `lakes` table and site entry points used in steps 3 and 4 come with the lakes-and-sites database changes.
+The `lakes` table holds every water body: lakes, rivers and ponds. `kind` is `lake`, `river` or `pond`, and `lake` when
+left out. A name has 1 to 80 characters, and two names that differ only by capitals, accents, apostrophe style or
+spaces are refused. The id holds only lowercase letters, digits and hyphens.
+
+`name` is the French name. `name_de` and `name_en` are optional and follow the same rules, each language on its own.
+Fill in only names really in use: the French name stands in for a missing one.
+
+**Without a depth map**, one row in the Supabase SQL editor is enough. Leave out the level, the bounds and the tiles
+address: the database accepts all three or none. Wait until the version of the site that knows water bodies without a
+map is online: the previous one would ask for tiles that do not exist.
+
+```sql
+insert into public.lakes (id, name, name_de, name_en, kind) values ('aare', 'Aar', 'Aare', 'Aare', 'river');
+```
+
+To add names to a water body that already exists:
+
+```sql
+update public.lakes set name_de = 'Zugersee', name_en = 'Lake Zug' where id = 'zug';
+```
+
+**With a depth map**, follow the four steps below. For a water body that already exists without a map, step 3 updates its
+row instead of adding one.
 
 1. Build the tiles. The bounds can be read from the swissBATHY3D tile names, which give the south-west corner in
    kilometres (`swissBATHY3D_CHLV95_LN02_2676_1224.asc`: E 2,676 km, N 1,224 km). West and south: the smallest
@@ -81,31 +103,41 @@ The `lakes` table and site entry points used in steps 3 and 4 come with the lake
      --bounds 2676000 1212000 2683000 1227000 --lake-level 413.6 --out public/tiles/zug
    ```
 
-   The lake id (`zug`) holds only lowercase letters, digits and hyphens.
 2. Upload `depth.pmtiles` and `isobaths.pmtiles` by hand to the host, in `/tiles/<id>/` (here `/tiles/zug/`).
 3. Declare the lake in the database, in the Supabase SQL editor, with the same bounds. `tiles_url` is
-   `/tiles/<id>`, with no trailing slash: the database refuses any other form.
+   `/tiles/<id>`, with no trailing slash: the database refuses any other form. For a new water body:
 
    ```sql
-   insert into public.lakes (id, name, lake_level_m, bounds, tiles_url) values
-     ('zug', 'Lac de Zoug', 413.60,
+   insert into public.lakes (id, name, name_de, name_en, lake_level_m, bounds, tiles_url) values
+     ('zug', 'Lac de Zoug', 'Zugersee', 'Lake Zug', 413.60,
       extensions.st_transform(extensions.st_makeenvelope(2676000, 1212000, 2683000, 1227000, 2056), 4326)::extensions.geography,
       '/tiles/zug');
    ```
 
-4. If the new lake lies inside the bounds of a larger lake already declared (for example Lake Morat inside Lake
-   Neuchâtel's bounds): a site takes the smallest lake covering its entry point, but only when it is written.
-   Rewrite the sites within the new bounds so they move to the new lake, in the SQL editor (as owner, with no
-   session); each rewritten site also gets a history line.
+   For one that already exists without a map:
 
    ```sql
-   update public.sites set entry = entry
-   where deleted_at is null
-     and extensions.st_covers(
-       extensions.st_transform(extensions.st_makeenvelope(2676000, 1212000, 2683000, 1227000, 2056), 4326)::extensions.geography,
-       entry
-     );
+   update public.lakes
+   set lake_level_m = 413.60,
+       bounds = extensions.st_transform(extensions.st_makeenvelope(2676000, 1212000, 2683000, 1227000, 2056), 4326)::extensions.geography,
+       tiles_url = '/tiles/zug'
+   where id = 'zug';
    ```
+
+4. Assign the sites concerned: a site keeps the water body it has, or none, until someone changes it. In the SQL editor,
+   list those whose entry point is within the new bounds:
+
+   ```sql
+   select s.id, s.name, s.lake_id
+   from public.sites s
+   join public.lakes l on l.id = 'zug' and extensions.st_covers(l.bounds, s.entry)
+   where s.deleted_at is null and s.lake_id is distinct from l.id
+   order by s.name;
+   ```
+
+   The bounds are wider than the lake: a site listed may be on a river or on a neighbouring lake, as its diver chose.
+   Then assign those that are on the lake, as in
+   [Assigning sites to water bodies](../docs/administration.md#assigning-sites-to-water-bodies).
 
 ### Reading the depth
 

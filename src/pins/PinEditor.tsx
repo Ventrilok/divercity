@@ -18,7 +18,7 @@ export type PinEditorProps = {
   /** Every live site, to choose the pin's from. */
   sites: readonly Site[];
   saving: boolean;
-  onChange: (draft: PinDraft) => void;
+  onChange: (change: Partial<PinDraft>) => void;
   /** « Réessayer », once the depth could not be read. */
   onRetryDepth: () => void;
   onSave: () => void;
@@ -51,7 +51,7 @@ export function PinEditor(props: PinEditorProps) {
           site={draft.site}
           sites={sites}
           point={draft.point}
-          onChange={(site) => onChange({ ...draft, site })}
+          onChange={(site) => onChange({ site })}
         />
         <label className="pin-field">
           <span className="pin-label">{text.editor.name}</span>
@@ -60,12 +60,17 @@ export function PinEditor(props: PinEditorProps) {
             required
             maxLength={80}
             value={draft.name}
-            onChange={(event) => onChange({ ...draft, name: event.target.value })}
+            onChange={(event) => onChange({ name: event.target.value })}
           />
         </label>
-        <TypeField value={draft.type} onChange={(type) => onChange({ ...draft, type })} />
-        <DepthLine depthM={draft.depthM} onRetry={props.onRetryDepth} />
-        <NoteField value={draft.note} onChange={(note) => onChange({ ...draft, note })} />
+        <TypeField value={draft.type} onChange={(type) => onChange({ type })} />
+        <DepthLine
+          depthM={draft.depthM}
+          typedDepth={draft.typedDepth}
+          onType={(typedDepth) => onChange({ typedDepth })}
+          onRetry={props.onRetryDepth}
+        />
+        <NoteField value={draft.note} onChange={(note) => onChange({ note })} />
         <PositionField point={draft.point} hint={text.editor.follow} {...props.position} />
       </div>
       <EditorActions editor={editor} saving={saving} onCancel={onCancel} />

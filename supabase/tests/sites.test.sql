@@ -1,5 +1,5 @@
 begin;
-select plan(43);
+select plan(52);
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -62,27 +62,32 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}';
 select lives_ok(
-  $$insert into public.sites (name, entry) values ('pgtap Vaumarcus', 'SRID=4326;POINT(6.7573 46.8788)')$$,
-  'a diver creates a site'
+  $$insert into public.sites (name, entry, lake_id) values ('pgtap Vaumarcus', 'SRID=4326;POINT(6.7573 46.8788)', 'neuchatel')$$,
+  'a diver creates a site and chooses its water body'
 );
 select results_eq(
   $$select lake_id, created_by, updated_by, created_at = now(), deleted_at is null
     from public.sites where name = 'pgtap Vaumarcus'$$,
   $$values ('neuchatel'::text, '11111111-1111-1111-1111-111111111111'::uuid,
             '11111111-1111-1111-1111-111111111111'::uuid, true, true)$$,
-  'the site lands on Lake Neuchâtel without a lake sent, signed by its creator'
+  'the site is on the chosen water body, signed by its creator'
 );
 select throws_ok(
-  $$insert into public.sites (name, entry) values ('PGTAP vaumarcus', 'SRID=4326;POINT(6.7573 46.8788)')$$,
+  $$insert into public.sites (name, entry, lake_id) values ('PGTAP vaumarcus', 'SRID=4326;POINT(6.7573 46.8788)', 'neuchatel')$$,
   '23505', null, 'a name taken on the lake in other capitals is refused'
 );
 select throws_ok(
-  $$insert into public.sites (name, entry) values ('pgtap Vaumârcus', 'SRID=4326;POINT(6.7573 46.8788)')$$,
+  $$insert into public.sites (name, entry, lake_id) values ('pgtap Vaumârcus', 'SRID=4326;POINT(6.7573 46.8788)', 'neuchatel')$$,
   '23505', null, 'a name taken on the lake with other accents is refused'
 );
+-- As from a page still open on the previous version of the site, which knows no water body.
 select lives_ok(
-  $$insert into public.sites (name, entry) values ('pgtap Zurich', 'SRID=4326;POINT(8.54 47.37)')$$,
-  'an entry outside every lake is accepted, as on a river'
+  $$insert into public.sites (name, entry) values ('pgtap unfiled', 'SRID=4326;POINT(6.7573 46.8788)')$$,
+  'a site sent without a water body is accepted'
+);
+select is(
+  (select lake_id from public.sites where name = 'pgtap unfiled'), null::text,
+  'it has none, even with its entry within a mapped lake'
 );
 select throws_ok(
   $$insert into public.sites (name, entry) values ('', 'SRID=4326;POINT(6.7573 46.8788)')$$,
@@ -102,12 +107,12 @@ select throws_ok(
 );
 select throws_ok(
   $$insert into public.sites (name, entry, lake_id)
-    values ('pgtap forged', 'SRID=4326;POINT(6.7573 46.8788)', 'neuchatel')$$,
-  '42501', null, 'a diver cannot choose the lake of a new site'
+    values ('pgtap forged', 'SRID=4326;POINT(6.7573 46.8788)', 'pgtap-unknown')$$,
+  '23503', null, 'a new site on an unknown water body is refused'
 );
 select throws_ok(
-  $$update public.sites set lake_id = 'neuchatel' where name = 'pgtap Vaumarcus'$$,
-  '42501', null, 'a diver cannot change the lake of a site'
+  $$update public.sites set lake_id = 'pgtap-unknown' where name = 'pgtap Vaumarcus'$$,
+  '23503', null, 'an unknown water body is refused on an existing site'
 );
 select throws_ok(
   $$insert into public.sites (name, entry, created_by)
@@ -153,29 +158,52 @@ select results_eq(
 );
 reset role;
 
--- A second lake whose rectangle overlaps the east end of Lake Neuchâtel: the smallest covering lake wins
+-- A second lake, smaller, whose rectangle overlaps the east end of Lake Neuchâtel
 insert into public.lakes (id, name, lake_level_m, bounds, tiles_url)
 values (
-  'morat', 'Lac de Morat', 429.30,
+  'morat', 'pgtap Lac de Morat', 429.30,
   extensions.st_transform(extensions.st_makeenvelope(2566000, 1190000, 2580000, 1202000, 2056), 4326)::extensions.geography,
   '/tiles/morat'
 );
+-- A water body without a map
+insert into public.lakes (id, name, kind) values ('pgtap-etang', 'pgtap Étang', 'pond');
 set local role authenticated;
 select lives_ok(
   $$update public.sites
     set entry = extensions.st_transform(extensions.st_setsrid(extensions.st_point(2569000, 1196000), 2056), 4326)
     where name = 'pgtap Vaumarcus port'$$,
-  'a diver moves an entry where both lake rectangles overlap'
+  'a diver moves an entry onto another mapped lake'
 );
 select is(
-  (select lake_id from public.sites where name = 'pgtap Vaumarcus port'), 'morat',
-  'the site moves to the smallest lake covering its new entry'
+  (select lake_id from public.sites where name = 'pgtap Vaumarcus port'), 'neuchatel',
+  'an entry move keeps the water body'
+);
+select lives_ok(
+  $$update public.sites set lake_id = 'morat' where name = 'pgtap Vaumarcus port'$$,
+  'another diver changes the water body of a live site'
+);
+select results_eq(
+  $$select lake_id, created_by, updated_by from public.sites where name = 'pgtap Vaumarcus port'$$,
+  $$values ('morat'::text, '11111111-1111-1111-1111-111111111111'::uuid,
+            '22222222-2222-2222-2222-222222222222'::uuid)$$,
+  'the choice is kept, though the entry lies in two lake rectangles, and signed by the editor'
 );
 select lives_ok(
   $$insert into public.sites (name, entry)
-    values ('Boudry plage',
-            extensions.st_transform(extensions.st_setsrid(extensions.st_point(2575000, 1196000), 2056), 4326))$$,
-  'a name taken on one lake is free on another'
+    values ('pgtap Vaumarcus port', 'SRID=4326;POINT(6.7573 46.8788)')$$,
+  'a name taken on a water body is free on a site without one'
+);
+select throws_ok(
+  $$update public.sites set lake_id = 'morat' where name = 'pgtap Vaumarcus port' and lake_id is null$$,
+  '23505', null, 'a site cannot join a water body where its name is taken'
+);
+select lives_ok(
+  $$update public.sites set lake_id = 'pgtap-etang' where name = 'pgtap Vaumarcus port' and lake_id is null$$,
+  'it can join another one, even without a map'
+);
+select lives_ok(
+  $$update public.sites set name = 'pgtap pond', lake_id = null where lake_id = 'pgtap-etang'$$,
+  'a diver takes a site off its water body'
 );
 
 -- Deleting
@@ -209,9 +237,9 @@ select throws_ok(
 );
 set local role authenticated;
 select lives_ok(
-  $$insert into public.sites (name, entry)
+  $$insert into public.sites (name, entry, lake_id)
     values ('pgtap Vaumarcus port',
-            extensions.st_transform(extensions.st_setsrid(extensions.st_point(2569000, 1196000), 2056), 4326))$$,
+            extensions.st_transform(extensions.st_setsrid(extensions.st_point(2569000, 1196000), 2056), 4326), 'morat')$$,
   'the name of a deleted site is free again'
 );
 reset role;
@@ -228,7 +256,24 @@ select throws_ok(
   $$update public.sites set name = 'pgtap late' where name = 'pgtap pinned'$$,
   '42501', null, 'a deleted account cannot rename a site'
 );
+select throws_ok(
+  $$update public.sites set lake_id = 'neuchatel' where name = 'pgtap pinned'$$,
+  '42501', null, 'a deleted account cannot change the water body of a site'
+);
 reset role;
+
+-- The owner's own SQL, with no session
+set local request.jwt.claims = '';
+select lives_ok(
+  $$update public.sites set lake_id = 'neuchatel' where name = 'pgtap pinned'$$,
+  'the owner assigns a water body without a session'
+);
+update public.sites set entry = 'SRID=4326;POINT(6.7701 46.8900)' where name = 'pgtap pinned';
+select results_eq(
+  $$select lake_id, updated_by from public.sites where name = 'pgtap pinned'$$,
+  $$values ('neuchatel'::text, null::uuid)$$,
+  'it stays when the owner moves the entry, and the edit has no author'
+);
 
 select * from finish();
 rollback;

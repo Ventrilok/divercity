@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Lake } from "../data/lake-row";
 import { text } from "../i18n/text";
-import type { LakeTiles } from "../lib/lake-tiles";
+import { mappedLakes } from "../lib/lake-tiles";
 import type { LinkedView, MapLayer, MapLink } from "../lib/map-link";
 import { useAddressBar } from "../links/useAddressBar";
 import { MapView } from "../map/MapView";
@@ -20,7 +21,7 @@ import { useWideScreen } from "./useWideScreen";
 
 type MapScreenProps = {
   board: PinsBoard;
-  lakes: readonly LakeTiles[];
+  lakes: readonly Lake[];
   sites: SitesState;
   /** The site chosen on the map, kept while another screen is open; on arrival, the one the link names. */
   chosenSiteId: string | null;
@@ -62,6 +63,8 @@ export function MapScreen(props: MapScreenProps) {
   const wide = useWideScreen();
   const onMap = useSitesOnMap(board, useChosenSite(props), props.signedIn, lakes);
   const place = sheetPlace(board.panel, wide, onMap.chooseSite);
+  // A new list at each render would make the map recompute its style.
+  const drawnLakes = useMemo(() => mappedLakes(lakes), [lakes]);
   const heading = useRef<HTMLHeadingElement>(null);
   useMapChoice(props, board, onMap, heading);
   // Arriving by a link of the page just left, the keyboard lands on the map's title rather than nowhere; a sheet
@@ -96,7 +99,7 @@ export function MapScreen(props: MapScreenProps) {
           {...onMap.mapProps}
           measureFrom={board.measureFrom}
           onMeasuredFrom={board.measured}
-          lakes={lakes}
+          lakes={drawnLakes}
           initialCamera={start.camera}
           initialLayer={start.layer}
           savedLayer={props.savedLayer}

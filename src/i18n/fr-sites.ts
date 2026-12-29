@@ -24,12 +24,29 @@ export const frSites = {
     // As a pin's line, with « site » in the masculine.
     modified: (day: string) => `Modifié le ${day}`,
     name: "Nom du site",
+    lake: "Plan d'eau",
+    lakeKinds: { lake: "Lacs", river: "Rivières", pond: "Étangs" },
+    // On the site's sheet and in the search.
+    lakeKind: { lake: "Lac", river: "Rivière", pond: "Étang" },
+    noDepthMap: "Pas de carte des profondeurs",
+    siteCount: (count: number) => `${count} site${count > 1 ? "s" : ""}`,
+    lakeNotListed: "Mon plan d'eau n'est pas dans la liste",
+    lakeToChoose: "À choisir",
+    lakeReading: "Lecture…",
+    lakeSuggested: "Proposé d'après la carte, à vérifier.",
+    lakeMissing: "Choisissez un plan d'eau, ou la dernière ligne de la liste s'il n'y est pas.",
+    // The entry point came onto another mapped lake than the chosen one, which stays.
+    lakeElsewhere: (name: string) =>
+      `D'après la carte, le point d'entrée est maintenant ici\u00a0: ${name}. Vérifiez le plan d'eau choisi.`,
+    lakesUnread:
+      "La liste des plans d'eau n'a pas pu être lue. Vous pouvez quand même enregistrer le site.",
+    unknownLake: "Ce plan d'eau n'existe plus. Choisissez-en un autre.",
     description: "Description",
     save: "Enregistrer",
     cancel: "Annuler",
     movePrompt: "Faites glisser la carte pour amener le rond sur le nouveau point d'entrée.",
     confirmRemove: "Supprimer ce site\u00a0? Il ne pourra pas être remis en ligne.",
-    taken: "Un autre site de ce lac, ou hors lac, porte déjà ce nom.",
+    taken: "Un autre site porte déjà ce nom sur ce plan d'eau, ou parmi les sites sans plan d'eau.",
     // The new entry would leave pins of the site more than 1 km away.
     stranded: (count: number) =>
       count > 1
