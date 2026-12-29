@@ -141,3 +141,12 @@ it("drops a refused save's message once another water body is chosen", () => {
   expect(refused.form?.draft.name).toBe("Vaumarcus");
   expect(lakeChosen(refused, "orbe").failure).toBeNull();
 });
+
+it("keeps the entry and the water body that change just as the diver types, before the form shows them", () => {
+  const chosen = lakeChosen(entryFollowed(newAt(onNeuchatel), onMorat), "orbe");
+  expect(draftChanged(chosen, { name: "Pont" }).form?.draft).toMatchObject({
+    name: "Pont",
+    entry: onMorat,
+    lakeId: "orbe",
+  });
+});

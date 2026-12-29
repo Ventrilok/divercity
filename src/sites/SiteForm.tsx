@@ -19,7 +19,7 @@ export type SiteFormProps = {
   /** The site's live pins that would lie more than 1 km from the entry under the mark: the save is blocked. */
   strandedPins: number;
   lakes: LakesState;
-  onChange: (draft: SiteDraft) => void;
+  onChange: (change: Partial<SiteDraft>) => void;
   onChooseLake: (lakeId: string | null) => void;
   onSave: () => void;
   onCancel: () => void;
