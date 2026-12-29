@@ -15,7 +15,7 @@ const boudry = site("Boudry plage", "neuchatel");
 const river = site("Vieille plage", null);
 const lakes = [{ id: "neuchatel", name: "Lac de Neuchâtel", tilesUrl: "/tiles/neuchatel" }];
 
-it("names the lake of each site found, and none outside a lake", () => {
+it("names the lake of each site found, and none without one", () => {
   const found = (query: string, read = lakes) =>
     siteResults([river, boudry], read, query, () => {}).map(({ name, detail }) => [name, detail]);
   expect(found("PLAGE")).toEqual([

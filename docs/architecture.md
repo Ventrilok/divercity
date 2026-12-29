@@ -55,7 +55,7 @@ A feature is in if it helps find a point underwater or trust a pin.
 | My position on the map | MVP |
 | Multilingual interface | Right after |
 | Route drawing: bearing, distance and depths per leg, total distance | Right after |
-| Pin, site and lake search by name | Built |
+| Pin, site and water body search by name | Built |
 | Reporting a pin | Right after |
 | « Je l'ai vue » confirmation: on every pin, when it was last seen and by how many divers | Built |
 | History screen and restoration by contributors | Later |
@@ -203,6 +203,9 @@ Model details:
   that were there before the column.
 - A site's water body (`lake_id`) is the one a diver sends, never worked out from the entry point: an edit that does not
   name it, such as an entry move, keeps it. A site sent without one has none. The site's form does not offer it yet.
+- A site's sheet names its water body, with its kind for a river or a pond, and says when it has no depth map; the small
+  cards keep the name alone. The search finds a mapped lake and shows it whole. It finds a water body without a depth
+  map only once it has a live site, and shows all its sites with 1 km around them.
 - A site's name is unique on its water body, regardless of capitals, accents or look-alike letters. Sites without a
   water body share a single namespace for all of Switzerland. Nicknames, pin names and site names follow the same
   character rules.

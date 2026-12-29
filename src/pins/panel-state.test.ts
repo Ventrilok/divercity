@@ -144,7 +144,7 @@ describe("panel state", () => {
       const draft = { ...newDraft(place, []), name: "Épave" };
       const state = editDraft(saveFailed(form, "refused"), draft);
       expect(editorOf(state)?.failure).toBeNull();
-      expect(editorOf(state)?.draft).toBe(draft);
+      expect(editorOf(state)?.draft).toEqual(draft);
     });
 
     it("ignores a failure or an edit when no form is open", () => {

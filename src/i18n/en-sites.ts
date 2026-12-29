@@ -28,6 +28,10 @@ export const enSites: typeof frSites = {
     name: "Site name",
     lake: "Water body",
     lakeKinds: { lake: "Lakes", river: "Rivers", pond: "Ponds" },
+    // On the site's sheet and in the search.
+    lakeKind: { lake: "Lake", river: "River", pond: "Pond" },
+    noDepthMap: "No depth map",
+    siteCount: (count: number) => `${count} site${count === 1 ? "" : "s"}`,
     lakeNotListed: "My water body is not in the list",
     lakeToChoose: "To choose",
     lakeReading: "Loading…",

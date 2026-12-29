@@ -71,6 +71,36 @@ returning pin.id, pin.name, pin.sightings_reset_at;
 The count then runs from the reset before that one, or from the pin's creation if the date is empty. It is not an edit:
 the pin keeps its last author and its history.
 
+## Assigning sites to water bodies
+
+The database never requires a water body, and a diver can file a site under the wrong one. This query changes nothing:
+it lists the live sites without a water body, and those whose entry point is outside the rectangle of the mapped lake
+they are filed under.
+
+```sql
+select s.id, s.name, s.lake_id,
+       extensions.st_y(s.entry::extensions.geometry) as latitude,
+       extensions.st_x(s.entry::extensions.geometry) as longitude
+from public.sites s
+left join public.lakes l on l.id = s.lake_id
+where s.deleted_at is null
+  and (s.lake_id is null or not extensions.st_covers(l.bounds, s.entry))
+order by s.lake_id nulls first, s.name;
+```
+
+A listed site is not necessarily wrong: it may have no obvious water body. The reverse also holds: a mistake is not
+listed when the point is inside the rectangle too, or when the water body has no depth map, hence no rectangle.
+
+To assign sites, find the identifier of the water body (`select id, kind, name from public.lakes order by name;`), then
+replace `zug` and each `<id>`, one `update` per water body:
+
+```sql
+update public.sites set lake_id = 'zug' where id in ('<id>', '<id>');
+```
+
+Each site gets one history line, and its last change is then signed by nobody. If a name is already taken on the water
+body, the database refuses the whole update: rename that site first. An unknown water body is refused too.
+
 ## Blocking an account
 
 In the dashboard: Authentication, Users, then « Ban user » on the account. A session that is already

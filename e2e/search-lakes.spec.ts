@@ -1,10 +1,13 @@
 import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
-import { wgs84ToLv95 } from "../src/lib/coords";
+import type { Bounds } from "../src/lib/bounds";
+import { lv95ToWgs84, wgs84ToLv95, type Lv95 } from "../src/lib/coords";
 import { boundsFromEwkb } from "../src/lib/ewkb";
-import { openAsDiver, sizeOf } from "./divers";
+import { boundsAroundAll } from "../src/lib/geodesy";
+import { SITE_RADIUS_M } from "../src/lib/nearest-sites";
+import { openAsDiver, sizeOf, type Size } from "./divers";
 import { expect, test } from "./fixtures";
-import { chosenPinOf, focusedName } from "./panel";
+import { chosenPinOf, focusedName, sheetOf, showWholeSheet } from "./panel";
 import { chooseAdd, stillCentre } from "./placement";
 import { mapBox, screenPositionInView } from "./pointer";
 import { expectReadyAsDiver } from "./session";
@@ -18,14 +21,44 @@ const LEMAN =
 const ROTSEE =
   "0103000020E610000001000000050000009D398FC09C962040576720CB258747401D84A730D5962040854669FB998A474072A469E40EAB20407873E31D908A4740A9B2EED8D3AA2040BCBEDCEE1B8747409D398FC09C962040576720CB25874740";
 
+// Rivers near Fribourg, two sites per screen size as the sizes run at the same time.
+const RIVER_SITES = {
+  phone: [
+    { e: 2_575_000, n: 1_175_000 },
+    { e: 2_577_000, n: 1_178_000 },
+  ],
+  tablet: [
+    { e: 2_576_000, n: 1_181_000 },
+    { e: 2_578_500, n: 1_184_000 },
+  ],
+  desktop: [
+    { e: 2_580_000, n: 1_187_000 },
+    { e: 2_581_500, n: 1_190_000 },
+  ],
+} satisfies Record<Size, [Lv95, Lv95]>;
+
 async function serveLakes(page: Page) {
   const tiles_url = "/tiles/neuchatel";
   const json = [
     { id: "lacleman", name: "Léman", tiles_url, bounds: LEMAN },
     { id: "rotsee", name: "Rotsee", tiles_url, bounds: ROTSEE },
     { id: "illisible", name: "Lac illisible", tiles_url, bounds: null },
+    { id: "sarine", name: "La Sarine", kind: "river", tiles_url: null, bounds: null },
+    { id: "vide", name: "Rivière sans site", kind: "river", tiles_url: null, bounds: null },
   ];
   await page.route(/\/rest\/v1\/lakes\?/, (route) => route.fulfill({ json }));
+}
+
+// The database does not have that river: the sites are put on it in the browser's list alone.
+async function putOnSarine(page: Page, stamp: string) {
+  await page.route(/\/rest\/v1\/sites\?/, async (route) => {
+    const response = await route.fetch();
+    const read = (await response.json()) as { name: string }[];
+    const json = read.map((site) =>
+      site.name.endsWith(stamp) ? { ...site, lake_id: "sarine" } : site,
+    );
+    await route.fulfill({ json });
+  });
 }
 
 test.beforeEach(async ({ page, request }) => {
@@ -43,8 +76,8 @@ const messageOf = (page: Page, text: string) =>
 const search = (page: Page, query: string) => fieldOf(page).fill(query);
 
 /** Whether the map shows the whole extent, which fills at least half of its width or height. */
-async function fits(page: Page, extent: string): Promise<boolean> {
-  const bounds = boundsFromEwkb(extent);
+async function fits(page: Page, extent: string | Bounds): Promise<boolean> {
+  const bounds = typeof extent === "string" ? boundsFromEwkb(extent) : extent;
   if (!bounds) throw new Error("Unreadable extent");
   const params = new URL(page.url()).searchParams;
   const at = {
@@ -141,4 +174,42 @@ test("moves nothing while a pin's or a site's form is open", async ({ browser },
   } finally {
     await diver.close();
   }
+});
+
+test("finds a river by its sites, and says on their sheet that it has no depth map", async ({
+  browser,
+  page,
+  testSites,
+}, testInfo) => {
+  const size = sizeOf(testInfo);
+  const stamp = `${size} ${Date.now()}`;
+  const diver = await openAsDiver(browser, testInfo, "e");
+  await diver.close();
+  const [upstream, downstream] = RIVER_SITES[size];
+  const site = `Amont ${stamp}`;
+  await testSites.create(diver.token, { name: site, at: upstream });
+  await testSites.create(diver.token, { name: `Aval ${stamp}`, at: downstream });
+  await putOnSarine(page, stamp);
+  await page.goto("/map");
+
+  await search(page, "sarine");
+  const river = resultsOf(page).filter({ hasText: "La Sarine" });
+  await expect(river).toHaveText(`La Sarine${fr.sites.lakeKind.river} · ${fr.sites.siteCount(2)}`);
+  await river.click();
+  const around = boundsAroundAll([upstream, downstream].map(lv95ToWgs84), SITE_RADIUS_M);
+  if (!around) throw new Error("No site to frame");
+  await expect.poll(() => fits(page, around)).toBe(true);
+
+  // Without a site either, a water body has nothing to show.
+  await search(page, "riviere sans site");
+  await expect(resultsOf(page).filter({ hasText: "Rivière sans site" })).toHaveCount(0);
+
+  await search(page, site);
+  const found = resultsOf(page).filter({ hasText: site });
+  await expect(found).toHaveText(`${site}La Sarine`);
+  await found.click();
+  await showWholeSheet(page, site);
+  await expect(sheetOf(page).locator(".sheet-info-row").first()).toHaveText(
+    `La Sarine · ${fr.sites.lakeKind.river} ${fr.sites.noDepthMap}`,
+  );
 });

@@ -5,15 +5,15 @@ import { SummaryCard } from "../ui/SummaryCard";
 import { SiteActions } from "./SiteActions";
 import type { SiteSheetProps } from "./SiteSheet";
 
-/** The chosen site's card, as a pin's: its name, its lake, its greatest depth, its number of pins and its actions. */
+/** The chosen site's card, as a pin's: its name, its water body, its greatest depth, its number of pins and its actions. */
 export function SiteSummary(props: SiteSheetProps & { onOpen: () => void }) {
-  const { site, lakeName, deepest, pinCount, onOpen, onClose } = props;
+  const { site, lake, deepest, pinCount, onOpen, onClose } = props;
   return (
     <SummaryCard
       badge={<span className="pin-badge site-badge" aria-hidden="true" />}
       kind={text.sites.kind}
       name={site.name}
-      place={lakeName}
+      place={lake?.name ?? null}
       onOpen={onOpen}
       onClose={onClose}
       actions={<SiteActions {...props} />}

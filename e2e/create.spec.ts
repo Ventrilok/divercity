@@ -284,7 +284,6 @@ test("lets a diver add a pin with the keyboard alone", async ({
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { name: fr.editor.newTitle })).toBeFocused();
     await placementForm(page);
-    await chooseOwnSite(page, site);
     // A new pin has no old spot to mark.
     await expect(page.locator(".origin-marker")).toHaveCount(0);
     const start = await stillCentre(page);
@@ -293,6 +292,7 @@ test("lets a diver add a pin with the keyboard alone", async ({
     await tabUntilFocused(page, page.locator(".maplibregl-canvas"), "Shift+Tab");
     const centre = await slideMap(page, "ArrowLeft", 2);
     expect(distanceM(centre, start)).toBeGreaterThan(50);
+    await chooseOwnSite(page, site);
     const nameField = page.getByLabel(fr.editor.name, { exact: true });
     await tabUntilFocused(page, nameField, "Tab");
     await page.keyboard.type(name);
