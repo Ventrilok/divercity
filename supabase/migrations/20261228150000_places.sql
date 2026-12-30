@@ -8,7 +8,8 @@ create table public.places (
   osm_id text primary key,
   kind public.place_kind not null,
   -- The described location for a defibrillator, the name for a stop; empty when OpenStreetMap has none.
-  name text not null default '',
+  -- An empty cell of the imported file can arrive as null: nearest_places reads both alike.
+  name text,
   -- As written in OpenStreetMap; null when unknown.
   opening_hours text,
   position extensions.geography(Point, 4326) not null,
@@ -50,8 +51,8 @@ as $$
   -- One row per kind: the first in the order below, so the nearest.
   select distinct on (places.kind)
     places.kind,
-    places.name,
-    places.opening_hours,
+    coalesce(places.name, ''),
+    nullif(places.opening_hours, ''),
     extensions.st_y(places.position::extensions.geometry),
     extensions.st_x(places.position::extensions.geometry),
     extensions.st_distance(places.position, sites.entry),

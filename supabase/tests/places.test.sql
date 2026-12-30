@@ -1,5 +1,5 @@
 begin;
-select plan(29);
+select plan(30);
 
 insert into auth.users (id, email)
 values ('11111111-1111-1111-1111-111111111111', 'a@example.test');
@@ -62,6 +62,8 @@ insert into public.places (osm_id, kind, position, collected_on) values
   ('test/b', 'stop', 'SRID=4326;POINT(3.001 0)', '2026-12-28'),
   ('test/a', 'stop', 'SRID=4326;POINT(2.999 0)', '2026-12-28');
 update public.places set name = osm_id where osm_id in ('test/a', 'test/b');
+-- The two ways an empty cell of the file can arrive.
+update public.places set name = null, opening_hours = '' where osm_id = 'test/defibrillatorplaces-inside999';
 
 -- Visitor
 set local role anon;
@@ -71,6 +73,11 @@ select results_eq(
   $$values ('defibrillator', 'Réception de l''hôtel', '24/7', 0.002::float8, 0.001::float8, 248::float8,
             '2026-12-28'::date)$$,
   'a visitor reads the nearest of two places, with its position and distance'
+);
+select results_eq(
+  $$select name, opening_hours from public.nearest_places('places-inside') where kind = 'defibrillator'$$,
+  $$values (''::text, null::text)$$,
+  'an empty name or empty opening hours read the same, however the import wrote them'
 );
 select results_eq(
   $$select kind::text, round(distance_m) from public.nearest_places('places-inside') order by 2$$,

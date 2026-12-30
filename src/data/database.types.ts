@@ -123,14 +123,14 @@ isOneToOne: false
                   ]
                 },"places": {
                   Row: {
-                    "collected_on": string,"kind": Database["public"]['Enums']["place_kind"],"name": string,"opening_hours": string | null,"osm_id": string,"position": unknown
+                    "collected_on": string,"kind": Database["public"]['Enums']["place_kind"],"name": string | null,"opening_hours": string | null,"osm_id": string,"position": unknown
                   }
                   ComputedFields: never
                   Insert: {
-                    "collected_on": string,"kind": Database["public"]['Enums']["place_kind"],"name"?: string,"opening_hours"?: string | null,"osm_id": string,"position": unknown
+                    "collected_on": string,"kind": Database["public"]['Enums']["place_kind"],"name"?: string | null,"opening_hours"?: string | null,"osm_id": string,"position": unknown
                   }
                   Update: {
-                    "collected_on"?: string,"kind"?: Database["public"]['Enums']["place_kind"],"name"?: string,"opening_hours"?: string | null,"osm_id"?: string,"position"?: unknown
+                    "collected_on"?: string,"kind"?: Database["public"]['Enums']["place_kind"],"name"?: string | null,"opening_hours"?: string | null,"osm_id"?: string,"position"?: unknown
                   }
                   Relationships: [
                     
