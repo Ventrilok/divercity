@@ -6,6 +6,7 @@ import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { expectNothingCutOff, openSavedCard, sheetOf, showWholeSheet } from "./panel";
 import { chooseAdd } from "./placement";
+import { servePlaces } from "./places";
 import { viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { siteIdByName, siteStateOf, updateSiteAs } from "./sites-api";
@@ -149,9 +150,10 @@ test("shows a visitor the facts of a site, a diver's text as typed, and nothing 
   const address = `${viewLink(viewAt(SPOTS[size], 16))}&site=${id}`;
   const titles = sheetOf(page).getByRole("heading", { level: 4 });
   const facts = sheetOf(page).locator(".site-fact");
+  await servePlaces(page, () => []);
   await page.goto(address);
   await showWholeSheet(page, name);
-  await expect(titles).toHaveText([fr.sites.gettingThere]);
+  await expect(titles).toHaveText([fr.sites.gettingThere, fr.sites.emergency.title]);
   await expect(facts).toHaveCount(0);
 
   const typed = `<script>document.title = "x"</script>\n<b>Filets</b> ${"très-long".repeat(20)}`;
@@ -167,7 +169,7 @@ test("shows a visitor the facts of a site, a diver's text as typed, and nothing 
   for (const { sites } of [fr, de]) {
     await page.goto(address);
     await showWholeSheet(page, name);
-    await expect(titles).toHaveText([sites.gettingThere, sites.divingHere]);
+    await expect(titles).toHaveText([sites.gettingThere, sites.divingHere, sites.emergency.title]);
     await expect(facts.locator(".pin-label")).toHaveText([
       sites.facts.accessNote,
       sites.facts.level,

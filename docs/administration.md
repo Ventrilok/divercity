@@ -101,6 +101,25 @@ update public.sites set lake_id = 'zug' where id in ('<id>', '<id>');
 Each site gets one history line, and its last change is then signed by nobody. If a name is already taken on the water
 body, the database refuses the whole update: rename that site first. An unknown water body is refused too.
 
+## Loading or refreshing the useful places
+
+Defibrillators, parking, toilets and stops come from OpenStreetMap, as a `places.csv` file with the columns of the
+`places` table. Prepare it as described in `pipeline/README.md`, « Useful places ». The position is written
+`SRID=4326;POINT(6.8738 46.9524)`: longitude first, then latitude. The file replaces the whole table, so empty it first
+in the SQL editor:
+
+```sql
+truncate public.places;
+```
+
+Then, in the Table Editor, open `places` and choose « Insert », « Import data from CSV ». Until the import ends, the sites
+show no place or only some. If it stops on an error, part of the file may already be in the table: empty it again before
+the next try. Then check the number of rows against the file, and the date:
+
+```sql
+select kind, count(*), min(collected_on), max(collected_on) from public.places group by kind;
+```
+
 ## Blocking an account
 
 In the dashboard: Authentication, Users, then « Ban user » on the account. A session that is already

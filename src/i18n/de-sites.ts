@@ -76,6 +76,33 @@ export const deSites: typeof frSites = {
       entryNote: "Wo man ins Wasser steigt",
       dangers: "Gefahren",
     },
+    // The last part of the sheet, always there: the numbers to call from the site, by country.
+    emergency: {
+      title: "Bei einem Unfall",
+      services: { "144": "Ambulanz", "1414": "Rega", "112": "Notruf" },
+    },
+    // The nearest useful places, from OpenStreetMap.
+    places: {
+      kinds: {
+        defibrillator: "Defibrillator",
+        parking: "Parkplatz",
+        toilets: "Toiletten",
+        // A bus or tram stop, or a station.
+        stop: "Haltestelle",
+      },
+      // Written in OpenStreetMap; the days and the months come from the browser.
+      hours: {
+        always: "Tag und Nacht",
+        unknown: "Öffnungszeiten unbekannt",
+        closed: "geschlossen",
+        holidays: "Feiertage",
+        schoolHolidays: "Schulferien",
+      },
+      // Before « OpenStreetMap », a link, and the month.
+      source: "Entfernungen in Luftlinie. Quelle:",
+      unread:
+        "Die Orte in der Nähe (Defibrillator, Parkplatz, Toiletten, Haltestelle) konnten nicht gelesen werden.",
+    },
     save: "Speichern",
     cancel: "Abbrechen",
     movePrompt: "Ziehen Sie die Karte, bis der Kreis auf dem neuen Einstieg liegt.",

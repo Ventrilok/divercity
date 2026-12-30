@@ -1,7 +1,7 @@
 import type { Section } from "./fr-about";
 import type { frLegal } from "./fr-legal";
 
-const PRIVACY_UPDATED = "Aktualisiert am 25.\u00a0Dezember 2026.";
+const PRIVACY_UPDATED = "Aktualisiert am 28.\u00a0Dezember 2026.";
 const TERMS_UPDATED = "Aktualisiert am 11.\u00a0Dezember 2026.";
 const CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/deed.de";
 const EDOEB = "https://www.edoeb.admin.ch/de";
@@ -87,7 +87,7 @@ const privacy: readonly Section[] = [
       ],
       [
         { strong: "Google Maps" },
-        ": öffnet sich ausserhalb von DiverCity, nur wenn Sie bei einem Tauchplatz auf «Route» tippen. DiverCity übermittelt nur die Koordinaten des Tauchplatzes. Dieses US-amerikanische Unternehmen sieht dann Ihre IP-Adresse und wendet seine eigenen Regeln an.",
+        ": öffnet sich ausserhalb von DiverCity, nur wenn Sie bei einem Tauchplatz auf «Route» oder auf einen Ort in der Nähe (Parkplatz, Defibrillator…) tippen. DiverCity übermittelt nur die Koordinaten des Tauchplatzes oder des Ortes. Dieses US-amerikanische Unternehmen sieht dann Ihre IP-Adresse und wendet seine eigenen Regeln an.",
       ],
     ],
   },

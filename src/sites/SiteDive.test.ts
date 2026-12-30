@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { NO_FACTS, type Site, type SiteFacts } from "../data/site-row";
 import { fr } from "../i18n/fr";
-import { SiteAccess } from "./SiteAccess";
 import { SiteDive } from "./SiteDive";
 
 const words = fr.sites.facts;
@@ -19,8 +18,6 @@ const siteWith = (facts: Partial<SiteFacts>): Site => ({
 });
 const dive = (facts: Partial<SiteFacts>, slot?: string) =>
   renderToStaticMarkup(createElement(SiteDive, { site: siteWith(facts) }, slot));
-const access = (facts: Partial<SiteFacts>, slot?: string) =>
-  renderToStaticMarkup(createElement(SiteAccess, { site: siteWith(facts), lake: null }, slot));
 /** The words drawn, a bar between two elements. */
 const wordsOf = (html: string) =>
   html
@@ -55,14 +52,5 @@ describe("SiteDive", () => {
   it("keeps a diver's text as text", () => {
     const html = dive({ dangers: "<script>alert(1)</script>\n<b>Filets</b>" });
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;\n&lt;b&gt;Filets&lt;/b&gt;");
-  });
-});
-
-describe("SiteAccess", () => {
-  it("puts the text on access and parking after the position, or leaves it out", () => {
-    expect(wordsOf(access({ accessNote: "Parking payant." }, "Arrêt"))).toMatch(
-      /^\|Y aller\|Coordonnées\|[^|]+\|Accès et parking\|Parking payant\.\|Arrêt\|$/,
-    );
-    expect(wordsOf(access({ accessNote: " " }))).not.toContain(words.accessNote);
   });
 });

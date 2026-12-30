@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatBearingDeg, formatDay, formatDepthM, formatDistanceM, zurichDay } from "./format";
+import {
+  formatBearingDeg,
+  formatDay,
+  formatDepthM,
+  formatDistanceM,
+  formatMonth,
+  zurichDay,
+} from "./format";
 
 describe("formatDepthM", () => {
   it("rounds a depth to the whole metre, half up", () => {
@@ -29,6 +36,13 @@ describe("formatDay", () => {
   it("writes the day in the language given", () => {
     expect(formatDay("2026-12-05T06:37:41Z", "de-CH")).toBe("5. Dezember 2026");
     expect(formatDay("2026-12-05T06:37:41Z", "en-GB")).toBe("5 December 2026");
+  });
+});
+
+describe("formatMonth", () => {
+  it("writes the month in the language given", () => {
+    expect(formatMonth("2026-12-01", "fr-CH")).toBe("décembre 2026");
+    expect(formatMonth("2026-12-31", "de-CH")).toBe("Dezember 2026");
   });
 });
 

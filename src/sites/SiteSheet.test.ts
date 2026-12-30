@@ -1,9 +1,14 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Lake } from "../data/lake-row";
 import { NO_FACTS } from "../data/site-row";
 import { SiteSheet, type SiteSheetProps } from "./SiteSheet";
+
+// Reads the database, which a test does not have.
+vi.mock("./useNearbyPlaces", () => ({
+  useNearbyPlaces: () => ({ status: "loading", places: [], retry: () => {} }),
+}));
 
 const nothing = () => {};
 const remove = {
@@ -70,6 +75,12 @@ describe("SiteSheet", () => {
   it("says there is no pin and no depth, without a link", () => {
     expect(wordsOf()).toContain(
       "|Épingle la plus profonde|Aucune profondeur|Épingles|Aucune épingle|Y aller|",
+    );
+  });
+
+  it("ends with the emergency numbers before the foot, even with nothing filled in", () => {
+    expect(wordsOf()).toMatch(
+      /\|En cas d&#x27;accident\|144\|Ambulance\|1414\|Rega\|Modifié le [^|]+\|par Test-01\|/,
     );
   });
 

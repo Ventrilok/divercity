@@ -4,6 +4,7 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { expectNothingCutOff, sheetOf, showWholeSheet } from "./panel";
+import { servePlaces } from "./places";
 import { viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { expectSupabaseRunning } from "./supabase";
@@ -22,6 +23,7 @@ const PARTS = [
   ".pin-note",
   ".sheet-tile-depth",
   "ul.sheet-info:has(.pin-fact-position)",
+  ".site-calls",
   ".pin-remove-link",
 ];
 
@@ -51,6 +53,7 @@ test("lays out a site's sheet as a pin's, every control in reach of the keyboard
     const pin = { name: `Au fond ${stamp}`, type: "wreck", at, depthM: 31.2 } as const;
     await testPins.create(diver.token, { ...pin, siteId });
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await servePlaces(page, () => []);
     await page.goto(address);
     await expectReadyAsDiver(page);
     await showWholeSheet(page, name);
@@ -61,7 +64,11 @@ test("lays out a site's sheet as a pin's, every control in reach of the keyboard
     );
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
     expect(tops).not.toContain(NaN);
-    await expect(titlesIn(page)).toHaveText([fr.sites.description, fr.sites.gettingThere]);
+    await expect(titlesIn(page)).toHaveText([
+      fr.sites.description,
+      fr.sites.gettingThere,
+      fr.sites.emergency.title,
+    ]);
     await expect(sheet.locator(".sheet-tile-label")).toHaveText([
       fr.sites.deepestPin,
       fr.pins.title,
@@ -82,6 +89,8 @@ test("lays out a site's sheet as a pin's, every control in reach of the keyboard
       link(long),
       link(fr.sites.pinCount(1)),
       button(fr.position.copy),
+      link(`144 ${fr.sites.emergency.services["144"]}`),
+      link(`1414 ${fr.sites.emergency.services["1414"]}`),
       button(fr.pins.remove),
     ]) {
       await page.keyboard.press("Tab");
@@ -98,7 +107,11 @@ test("lays out a site's sheet as a pin's, every control in reach of the keyboard
     if (size === "phone") await visitor.setViewportSize({ width: 360, height: 640 });
     await visitor.goto(address);
     await showWholeSheet(visitor, name);
-    await expect(titlesIn(visitor)).toHaveText([de.sites.description, de.sites.gettingThere]);
+    await expect(titlesIn(visitor)).toHaveText([
+      de.sites.description,
+      de.sites.gettingThere,
+      de.sites.emergency.title,
+    ]);
     await expect(sheetOf(visitor).getByText(de.pins.signInToEdit)).toBeVisible();
     await expectNothingCutOff(visitor);
   } finally {

@@ -73,6 +73,33 @@ export const frSites = {
       entryNote: "Où entrer dans l'eau",
       dangers: "Dangers",
     },
+    // The last part of the sheet, always there: the numbers to call from the site, by country.
+    emergency: {
+      title: "En cas d'accident",
+      services: { "144": "Ambulance", "1414": "Rega", "112": "Urgences" },
+    },
+    // The nearest useful places, from OpenStreetMap.
+    places: {
+      kinds: {
+        defibrillator: "Défibrillateur",
+        parking: "Parking",
+        toilets: "Toilettes",
+        // A bus or tram stop, or a station.
+        stop: "Transports publics",
+      },
+      // Written in OpenStreetMap; the days and the months come from the browser.
+      hours: {
+        always: "Jour et nuit",
+        unknown: "Horaires inconnus",
+        closed: "fermé",
+        holidays: "jours fériés",
+        schoolHolidays: "vacances scolaires",
+      },
+      // Before « OpenStreetMap », a link, and the month.
+      source: "Distances à vol d'oiseau. Source\u00a0:",
+      unread:
+        "Les lieux proches (défibrillateur, parking, toilettes, transports publics) n'ont pas pu être lus.",
+    },
     save: "Enregistrer",
     cancel: "Annuler",
     movePrompt: "Faites glisser la carte pour amener le rond sur le nouveau point d'entrée.",

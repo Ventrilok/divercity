@@ -105,3 +105,117 @@
   margin: 10px 0 0;
   line-height: 1.5;
 }
+
+/* Large and red: pressed in a hurry, with wet hands. */
+.site-calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.site-call {
+  display: flex;
+  flex: 1 1 140px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: var(--danger);
+  color: var(--on-danger);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-call > .icon {
+  flex: none;
+}
+
+.site-call-number {
+  display: block;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.site-call:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The whole line opens the way there, its first words level with the icon. */
+.site-place {
+  display: block;
+  margin-block: -10px;
+  padding-block: 10px;
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.site-place:hover {
+  background: var(--surface-soft);
+}
+
+.site-place:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.site-place-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.site-place-kind {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.site-place-head > .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+}
+
+/* Some defibrillators are described on several lines. */
+.site-place-name {
+  display: block;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.site-defibrillator {
+  margin-top: 10px;
+}
+
+.pin-sheet .site-places-source {
+  margin: -8px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sheet-section > .site-places-source {
+  margin-top: 8px;
+}
+
+.site-places-source a {
+  color: inherit;
+}
+
+.site-places-unread > p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.site-places-unread > p:empty {
+  margin: 0;
+}

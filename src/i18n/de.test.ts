@@ -13,6 +13,7 @@ const SAME_IN_BOTH = new Set([
   "locate/dismiss",
   "position/format/lv95",
   "position/format/lv03",
+  "sites/emergency/services/1414",
 ]);
 // The long pages have their own test.
 const LONG_PAGES = new Set(["about", "contact", "privacy", "terms"]);
