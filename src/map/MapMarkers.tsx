@@ -17,6 +17,8 @@ export type MapMarker = {
   label: string;
   kind: string;
   depth: string | null;
+  /** The same as a number, for a measure from or to the pin. */
+  depthM: number | null;
   /** The name of the pin's site; `null` until the sites are read. */
   place: string | null;
   note: string;

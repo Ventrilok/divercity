@@ -4,6 +4,7 @@ import { alongBottomM, samplePoints } from "../lib/along-bottom";
 import { measureBetween, type Measurement } from "../lib/measure";
 import { readDepth } from "./lake-depth";
 import { addMeasurePoint, type MeasurePoints } from "./measure-points";
+import { pinDepthAt, type PinDepth } from "./pin-depth";
 
 export type BottomReading =
   | { status: "reading" }
@@ -14,15 +15,22 @@ export type BottomReading =
       toDepthM: number | null;
     };
 
-/** The depths under both ends and the length along the bottom between them. */
-async function bottomBetween(from: Wgs84, to: Wgs84): Promise<BottomReading> {
+/**
+ * The depths under both ends and the length along the bottom between them. Where the map has no depth, an end on a pin
+ * takes the pin's; the length stays unknown, as the bottom between two pins is.
+ */
+async function bottomBetween(
+  from: Wgs84,
+  to: Wgs84,
+  pins: readonly PinDepth[],
+): Promise<BottomReading> {
   const sampled = samplePoints(from, to);
   const depthsM = await Promise.all(sampled.map(readDepth));
   return {
     status: "done",
     alongBottomM: alongBottomM(sampled, depthsM),
-    fromDepthM: depthsM[0] ?? null,
-    toDepthM: depthsM[depthsM.length - 1] ?? null,
+    fromDepthM: depthsM[0] ?? pinDepthAt(pins, from),
+    toDepthM: depthsM[depthsM.length - 1] ?? pinDepthAt(pins, to),
   };
 }
 
@@ -30,7 +38,7 @@ async function bottomBetween(from: Wgs84, to: Wgs84): Promise<BottomReading> {
  * Measure mode of the map: the points tapped and what they measure. A pin's placement, or a request to move the map
  * to a pin or a site, takes the map over: `taker` is what holds it, and a measure under way ends with each new one.
  */
-export function useMeasure(taker: unknown) {
+export function useMeasure(taker: unknown, pins: readonly PinDepth[]) {
   const [active, setActive] = useState(false);
   const [points, setPoints] = useState<MeasurePoints | null>(null);
   const [measurement, setMeasurement] = useState<Measurement | null>(null);
@@ -67,7 +75,7 @@ export function useMeasure(taker: unknown) {
   const readBottom = (from: Wgs84, to: Wgs84) => {
     const mine = request.current;
     setBottom({ status: "reading" });
-    void bottomBetween(from, to).then((reading) => {
+    void bottomBetween(from, to, pins).then((reading) => {
       if (request.current === mine) setBottom(reading);
     });
   };
