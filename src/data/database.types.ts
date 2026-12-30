@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "lakes": {
                   Row: {
-                    "bounds": unknown,"created_at": string | null,"id": string,"kind": Database["public"]['Enums']["water_body_kind"],"lake_level_m": number | null,"name": string,"tiles_url": string | null
+                    "bounds": unknown,"created_at": string | null,"id": string,"kind": Database["public"]['Enums']["water_body_kind"],"lake_level_m": number | null,"name": string,"name_de": string | null,"name_en": string | null,"tiles_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "bounds"?: unknown,"created_at"?: string | null,"id": string,"kind"?: Database["public"]['Enums']["water_body_kind"],"lake_level_m"?: number | null,"name": string,"tiles_url"?: string | null
+                    "bounds"?: unknown,"created_at"?: string | null,"id": string,"kind"?: Database["public"]['Enums']["water_body_kind"],"lake_level_m"?: number | null,"name": string,"name_de"?: string | null,"name_en"?: string | null,"tiles_url"?: string | null
                   }
                   Update: {
-                    "bounds"?: unknown,"created_at"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["water_body_kind"],"lake_level_m"?: number | null,"name"?: string,"tiles_url"?: string | null
+                    "bounds"?: unknown,"created_at"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["water_body_kind"],"lake_level_m"?: number | null,"name"?: string,"name_de"?: string | null,"name_en"?: string | null,"tiles_url"?: string | null
                   }
                   Relationships: [
                     
@@ -91,14 +91,14 @@ isOneToOne: false
                   ]
                 },"pins": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"depth_m": number | null,"geom": unknown,"id": string,"name": string,"note": string,"sightings_reset_at": string | null,"sightings_reset_depth_m": number | null,"sightings_reset_geom": unknown,"site_id": string,"type": Database["public"]['Enums']["pin_type"],"updated_at": string,"updated_by": string | null
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"depth_m": number | null,"depth_typed": boolean,"geom": unknown,"id": string,"name": string,"note": string,"sightings_reset_at": string | null,"sightings_reset_depth_m": number | null,"sightings_reset_geom": unknown,"site_id": string,"type": Database["public"]['Enums']["pin_type"],"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"depth_m"?: number | null,"geom": unknown,"id"?: string,"name": string,"note"?: string,"sightings_reset_at"?: string | null,"sightings_reset_depth_m"?: number | null,"sightings_reset_geom"?: unknown,"site_id": string,"type": Database["public"]['Enums']["pin_type"],"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"depth_m"?: number | null,"depth_typed"?: boolean,"geom": unknown,"id"?: string,"name": string,"note"?: string,"sightings_reset_at"?: string | null,"sightings_reset_depth_m"?: number | null,"sightings_reset_geom"?: unknown,"site_id": string,"type": Database["public"]['Enums']["pin_type"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"depth_m"?: number | null,"geom"?: unknown,"id"?: string,"name"?: string,"note"?: string,"sightings_reset_at"?: string | null,"sightings_reset_depth_m"?: number | null,"sightings_reset_geom"?: unknown,"site_id"?: string,"type"?: Database["public"]['Enums']["pin_type"],"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"depth_m"?: number | null,"depth_typed"?: boolean,"geom"?: unknown,"id"?: string,"name"?: string,"note"?: string,"sightings_reset_at"?: string | null,"sightings_reset_depth_m"?: number | null,"sightings_reset_geom"?: unknown,"site_id"?: string,"type"?: Database["public"]['Enums']["pin_type"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {

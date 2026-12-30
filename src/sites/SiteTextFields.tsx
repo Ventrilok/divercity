@@ -4,7 +4,7 @@ import type { SiteDraft } from "./site-panel-state";
 
 type Props = {
   draft: SiteDraft;
-  onChange: (draft: SiteDraft) => void;
+  onChange: (change: Partial<SiteDraft>) => void;
   /** Between the two. */
   children: ReactNode;
 };
@@ -20,7 +20,7 @@ export function SiteTextFields({ draft, onChange, children }: Props) {
           required
           maxLength={80}
           value={draft.name}
-          onChange={(event) => onChange({ ...draft, name: event.target.value })}
+          onChange={(event) => onChange({ name: event.target.value })}
         />
       </label>
       {children}
@@ -30,7 +30,7 @@ export function SiteTextFields({ draft, onChange, children }: Props) {
           rows={3}
           maxLength={2000}
           value={draft.description}
-          onChange={(event) => onChange({ ...draft, description: event.target.value })}
+          onChange={(event) => onChange({ description: event.target.value })}
         />
       </label>
     </>

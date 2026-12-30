@@ -72,7 +72,7 @@ export function usePinForm(
 
   async function save() {
     setState(saveStarted);
-    const fields = editor && fieldsFromDraft(editor.draft);
+    const fields = editor && fieldsFromDraft(editor.draft, editor.base);
     if (!fields) return;
     setSaving(true);
     await writePin(editor.base, fields);
@@ -103,7 +103,7 @@ export function usePinForm(
     lakes: lakes.lakes,
     saving,
     position: positionOf(state, editor.base, setState, sites),
-    onChange: (draft) => setState((current) => editDraft(current, draft)),
+    onChange: (change) => setState((current) => editDraft(current, change)),
     onRetryDepth,
     onSave: () => setState(askSave),
     onCancel: () => setState(cancelEditor),

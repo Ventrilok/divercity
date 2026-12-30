@@ -13,7 +13,7 @@ export function depthRead(state: PanelState, point: Wgs84, depthM: DepthRead): P
   return draftOf(state)?.point === point ? withDepth(state, depthToTenth(depthM)) : state;
 }
 
-/** The depth could not be read in time: the pin can be saved without one, unless it still comes. */
+/** The depth could not be read in time: the pin can be saved without the map's, unless it still comes. */
 export function depthGivenUp(state: PanelState): PanelState {
   return draftOf(state)?.depthM === undefined ? withDepth(state, "failed") : state;
 }

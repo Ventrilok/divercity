@@ -35,4 +35,15 @@ describe("searchNames", () => {
   it("keeps every item of the same name", () => {
     expect(found(["Barque", "Barque", "Barque", "Barque"], "barque")).toHaveLength(4);
   });
+
+  it("finds an item by any of its names, those that start with the text first", () => {
+    const morat = { name: "Lac de Morat", names: ["Lac de Morat", "Murtensee"] };
+    const leman = { name: "Léman", names: ["Léman", "Genfersee", "Lake Geneva"] };
+    const foundBy = (query: string) => searchNames([morat, leman], query, ({ names }) => names);
+    expect(foundBy("genf")).toEqual([leman]);
+    expect(foundBy("see")).toEqual([morat, leman]);
+    expect(foundBy("la")).toEqual([morat, leman]);
+    expect(foundBy("lem")).toEqual([leman]);
+    expect(foundBy("m")).toEqual([morat, leman]);
+  });
 });

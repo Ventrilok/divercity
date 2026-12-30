@@ -84,6 +84,27 @@
   margin: 12px 0;
 }
 
+/* Where the map has no depth: its field, in the line's own height. */
+.pin-editor .card-depth:has(> .depth-entry) {
+  padding-block: 3px;
+}
+
+.depth-entry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pin-editor .depth-entry input {
+  width: 88px;
+  text-align: right;
+}
+
+.depth-refused {
+  flex-basis: 100%;
+  margin: 0 0 5px;
+}
+
 .pin-editor input:focus-visible,
 .pin-editor select:focus-visible,
 .pin-editor textarea:focus-visible {

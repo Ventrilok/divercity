@@ -215,7 +215,10 @@ test("edits a pin and shows the new version", async ({ browser, request, testPin
 
     // Saved, the pin shows its whole sheet in the form's place.
     const sheet = sheetOf(page);
-    await expect(sheet.getByRole("heading", { level: 3, name: renamed })).toBeFocused();
+    // The save first waits for the depth the map gives the pin, up to 10 seconds.
+    await expect(sheet.getByRole("heading", { level: 3, name: renamed })).toBeFocused({
+      timeout: 15_000,
+    });
     await expect(sheet.getByText("Revue", { exact: true })).toBeVisible();
     const author = await pseudonymOf(request, diver.token);
     const modified = fr.pins.modified(formatDay(new Date().toISOString(), "fr-CH"));

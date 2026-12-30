@@ -11,6 +11,7 @@ const wreck: Pin = {
   type: "wreck",
   point,
   depthM: 12.3,
+  depthTyped: false,
   note: "",
   updatedAt: "2026-12-05T06:37:41.209274+00:00",
   authorName: null,

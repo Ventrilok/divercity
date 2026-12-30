@@ -61,6 +61,8 @@ export const fr = {
     loadFailed: "Les épingles n'ont pas pu être chargées.",
     retry: "Réessayer",
     noDepth: "Profondeur non renseignée",
+    // Under a depth that is not the map's.
+    depthTyped: "Indiquée par un plongeur",
     add: "Ajouter une épingle",
     edit: "Modifier",
     remove: "Supprimer",
@@ -119,6 +121,10 @@ export const fr = {
     depth: "Profondeur",
     depthReading: "Lecture…",
     noDepthHere: "Aucune profondeur ici",
+    // The field where the map has no depth.
+    depthOptional: "Profondeur (facultatif)",
+    inMetres: "en mètres",
+    depthRefused: "Indiquez une profondeur entre 0,1 et 400\u00a0m, ou laissez vide.",
     // The read failed or took too long: the map may have a depth there.
     depthUnread: "Profondeur non lue",
     note: "Note",

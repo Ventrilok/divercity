@@ -71,7 +71,7 @@ export function useSitePanel(
     edit: () => site && update((current) => startEdit(current, site)),
     /** « Déplacer » on the sheet: the form, its entry following the map at once. */
     move: () => site && update((current) => startMove(startEdit(current, site))),
-    change: (draft: SiteDraft) => update((current) => draftChanged(current, draft)),
+    change: (change: Partial<SiteDraft>) => update((current) => draftChanged(current, change)),
     chooseLake: (lakeId: string | null) => update((current) => lakeChosen(current, lakeId)),
     save,
     cancel: () => update(cancelForm),

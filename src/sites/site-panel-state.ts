@@ -126,8 +126,10 @@ export function entryFollowed(state: SitePanelState, point: Wgs84): SitePanelSta
   return { ...moved, failure: null };
 }
 
-export function draftChanged(state: SitePanelState, draft: SiteDraft): SitePanelState {
-  return { ...withForm(state, (form) => ({ ...form, draft })), failure: null };
+/** Only what the diver changed: the entry may have moved since the form was last shown. */
+export function draftChanged(state: SitePanelState, change: Partial<SiteDraft>): SitePanelState {
+  const changed = withForm(state, (form) => ({ ...form, draft: { ...form.draft, ...change } }));
+  return { ...changed, failure: null };
 }
 
 /** The diver chose a water body, or that theirs is not in the list. */

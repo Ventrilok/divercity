@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Lake } from "../data/lake-row";
 import { listLakes } from "../data/lakes-repository";
+import { useLanguage } from "../i18n/text";
+import { namedIn } from "../lib/lake-name";
 
 const LAKES_WAIT_MS = 10_000;
 
@@ -15,7 +17,10 @@ export type LakesState = LakesLoad & {
 const LOADING: LakesLoad = { status: "loading", lakes: [] };
 const FAILED: LakesLoad = { status: "failed", lakes: [] };
 
-/** Every water body, with or without a depth map, read once; until it arrives the map shows the basemap alone. */
+/**
+ * Every water body, with or without a depth map, named in the chosen language and read once; until it arrives the map
+ * shows the basemap alone.
+ */
 export function useLakes(): LakesState {
   const [load, setLoad] = useState(LOADING);
   const reload = useCallback(async () => {
@@ -36,5 +41,8 @@ export function useLakes(): LakesState {
     setLoad(LOADING);
     void reload();
   };
-  return { ...load, retry, reload };
+  const language = useLanguage();
+  // A new list at each render would make the map recompute its style; a new language already does, for its credit.
+  const lakes = useMemo(() => namedIn(load.lakes, language), [load.lakes, language]);
+  return { ...load, lakes, retry, reload };
 }
