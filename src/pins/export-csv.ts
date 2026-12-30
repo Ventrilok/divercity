@@ -5,7 +5,8 @@ import { wgs84ToLv95 } from "../lib/coords";
 import { roundDepthM, zurichDay } from "../lib/format";
 
 const BOM = "\uFEFF";
-const DEPTH_SOURCE = "swissBATHY3D, swisstopo";
+const MAP_SOURCE = "swissBATHY3D, swisstopo";
+const DIVER_SOURCE = "plongeur";
 const HEADER = [
   "nom",
   "type",
@@ -32,7 +33,8 @@ function decimal(value: number, digits: number): string {
 }
 
 function depthFields(pin: Pin): string[] {
-  return pin.depthM === null ? ["", ""] : [String(roundDepthM(pin.depthM)), DEPTH_SOURCE];
+  if (pin.depthM === null) return ["", ""];
+  return [String(roundDepthM(pin.depthM)), pin.depthTyped ? DIVER_SOURCE : MAP_SOURCE];
 }
 
 function pinRow(pin: Pin): string {

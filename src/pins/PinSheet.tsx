@@ -45,6 +45,17 @@ export type PinSheetProps = {
   shareStatus: Status;
 };
 
+function PinDepthTile({ depthM, depthTyped }: Pin) {
+  return (
+    <DepthTile
+      label={text.pins.depthLabel}
+      depthM={depthM}
+      none={text.pins.noDepth}
+      detail={depthTyped ? text.pins.depthTyped : null}
+    />
+  );
+}
+
 export function PinSheet(props: PinSheetProps) {
   const { pin, siteName, onClose } = props;
   const title = useRef<HTMLHeadingElement>(null);
@@ -73,7 +84,7 @@ export function PinSheet(props: PinSheetProps) {
       <ShareStatus status={props.shareStatus} />
       <NoteSection title={text.sheetTitles.note} text={pin.note} />
       <div className="sheet-tiles">
-        <DepthTile label={text.pins.depthLabel} depthM={pin.depthM} none={text.pins.noDepth} />
+        <PinDepthTile {...pin} />
         <SeenTile badge={props.sighting.badge} />
       </div>
       <SheetSection title={text.sheetTitles.location}>

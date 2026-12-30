@@ -20,11 +20,12 @@ import type { LakesState } from "./useLakes";
 const mapped = (id: string, west: number): Lake => ({
   id,
   name: id,
+  names: { fr: id, de: null, en: null },
   kind: "lake",
   tilesUrl: `/tiles/${id}`,
   bounds: { west, east: west + 1, south: 46, north: 47 },
 });
-const orbe: Lake = { id: "orbe", name: "L'Orbe", kind: "river", tilesUrl: null, bounds: null };
+const orbe: Lake = { ...mapped("orbe", 0), kind: "river", tilesUrl: null, bounds: null };
 const lakes = [mapped("morat", 7), mapped("neuchatel", 6), orbe];
 const onNeuchatel = { lat: 46.5, lon: 6.5 };
 const onMorat = { lat: 46.5, lon: 7.5 };
@@ -141,4 +142,13 @@ it("drops a refused save's message once another water body is chosen", () => {
   const refused = writeEnded(lakeChosen(editing, "gone"), { status: "unknown-lake" });
   expect(refused.form?.draft.name).toBe("Vaumarcus");
   expect(lakeChosen(refused, "orbe").failure).toBeNull();
+});
+
+it("keeps the entry and the water body that change just as the diver types, before the form shows them", () => {
+  const chosen = lakeChosen(entryFollowed(newAt(onNeuchatel), onMorat), "orbe");
+  expect(draftChanged(chosen, { name: "Pont" }).form?.draft).toMatchObject({
+    name: "Pont",
+    entry: onMorat,
+    lakeId: "orbe",
+  });
 });

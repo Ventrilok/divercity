@@ -9,6 +9,7 @@ const pin: Pin = {
   type: "wreck",
   point: { lat: 46.9, lon: 6.8 },
   depthM: 12.5,
+  depthTyped: false,
   note: "Bouée",
   updatedAt: "2026-12-05T06:37:41.209274+00:00",
   authorName: null,
@@ -38,5 +39,6 @@ describe("changedFields", () => {
 
   it("sees the depth change", () => {
     expect(changedFields(pin, { ...pin, depthM: 13 })).toEqual(["depth"]);
+    expect(changedFields(pin, { ...pin, depthTyped: true })).toEqual(["depth"]);
   });
 });

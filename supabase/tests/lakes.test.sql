@@ -1,12 +1,13 @@
 begin;
-select plan(35);
+select plan(47);
 
 insert into auth.users (id, email)
 values ('11111111-1111-1111-1111-111111111111', 'a@example.test');
 
 select columns_are(
-  'public', 'lakes', array['id', 'name', 'lake_level_m', 'bounds', 'tiles_url', 'kind', 'created_at'],
-  'lakes has the 7 designed columns'
+  'public', 'lakes',
+  array['id', 'name', 'lake_level_m', 'bounds', 'tiles_url', 'kind', 'created_at', 'name_de', 'name_en'],
+  'lakes has the 9 designed columns'
 );
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.lakes'::regclass),
@@ -150,6 +151,42 @@ select throws_ok(
 select throws_ok(
   $$insert into public.lakes (id, name) values ('pgtap-x', 'pgtap  L''Étang')$$,
   '23505', null, 'a name taken with a repeated space is refused'
+);
+
+-- German and English names
+select lives_ok(
+  $$insert into public.lakes (id, name) values ('pgtap-y', 'pgtap Y'), ('pgtap-z', 'pgtap Z')$$,
+  'several water bodies without a German or English name are accepted'
+);
+select lives_ok(
+  $$update public.lakes set name_de = 'pgtap L''Étang', name_en = 'pgtap L''Étang' where id = 'pgtap-etang'$$,
+  'a water body may have the same name in the three languages'
+);
+set local role anon;
+select results_eq(
+  $$select name_de, name_en from public.lakes where id = 'pgtap-etang'$$,
+  $$values ('pgtap L''Étang'::text, 'pgtap L''Étang'::text)$$,
+  'a visitor reads the German and English names'
+);
+reset role;
+select throws_ok(
+  format('update public.lakes set %I = %L where id = %L', col, value, 'pgtap-y'), code, null, col || ': ' || label
+)
+from unnest(array['name_de', 'name_en']) as col
+cross join (values
+  ('', '23514', 'an empty name is refused'),
+  (repeat('x', 81), '23514', 'a name of 81 characters is refused'),
+  ('pgtap Y ', '23514', 'a name ending with a space is refused'),
+  (U&'PGTAP  \FF2C\2019Etang', '23505', 'a name taken, written another way, is refused')
+) as refused (value, code, label);
+-- The folding is written once per index: this keeps the three alike.
+select is(
+  (select array_agg(distinct replace(pg_get_expr(indexprs, indrelid), attname, 'name'))
+   from pg_index join pg_attribute on attrelid = indrelid and attname in ('name', 'name_de', 'name_en')
+   where indexrelid = ('public.lakes_' || attname || '_unique')::regclass and indisunique),
+  (select array[pg_get_expr(indexprs, indrelid)] from pg_index
+   where indexrelid = 'public.lakes_name_unique'::regclass),
+  'the three names are compared the same way'
 );
 
 select * from finish();

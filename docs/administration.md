@@ -29,7 +29,8 @@ A diver puts back online a pin they deleted themselves, from « Mes suppressions
 pin list: the history then shows an `update` row in their name. The query below is for
 everything else: a pin deleted by another diver or by an account deleted since, or a return to an
 older version. A version saved before every depth came from the map (26 December 2026) brings back the depth it had
-then: moving the pin on the site reads the map's depth again.
+then: moving the pin on the site reads the map's depth again. A version saved before divers could type a depth comes
+back as not typed.
 
 Find in the history the row whose copy is the one to bring back, then replace `123` with its
 `id`. The pin then takes the content of that version, including its deletion if any:
@@ -37,7 +38,7 @@ Find in the history the row whose copy is the one to bring back, then replace `1
 ```sql
 update public.pins as pin
 set name = old.name, type = old.type, geom = old.geom, depth_m = old.depth_m,
-    note = old.note, deleted_at = old.deleted_at
+    depth_typed = coalesce(old.depth_typed, false), note = old.note, deleted_at = old.deleted_at
 from public.pin_revisions as revision,
      jsonb_populate_record(null::public.pins, revision.snapshot) as old
 where revision.id = 123 and pin.id = revision.pin_id
@@ -55,7 +56,7 @@ again and adds a `delete` row. This query is tested word for word by
 
 ## Undoing a reset of the sightings
 
-A pin moved more than 3 m, or whose depth changes by more than 1 m, starts its sightings again from zero. The
+A pin moved more than 3 m, or whose depth on the map changes by more than 1 m, starts its sightings again from zero. The
 earlier ones are kept. To make them count again, first put the pin back as it was, then find in the history the last row
 before the mistaken change and replace `123` with its `id`:
 
@@ -69,6 +70,36 @@ returning pin.id, pin.name, pin.sightings_reset_at;
 
 The count then runs from the reset before that one, or from the pin's creation if the date is empty. It is not an edit:
 the pin keeps its last author and its history.
+
+## Assigning sites to water bodies
+
+The database never requires a water body, and a diver can file a site under the wrong one. This query changes nothing:
+it lists the live sites without a water body, and those whose entry point is outside the rectangle of the mapped lake
+they are filed under.
+
+```sql
+select s.id, s.name, s.lake_id,
+       extensions.st_y(s.entry::extensions.geometry) as latitude,
+       extensions.st_x(s.entry::extensions.geometry) as longitude
+from public.sites s
+left join public.lakes l on l.id = s.lake_id
+where s.deleted_at is null
+  and (s.lake_id is null or not extensions.st_covers(l.bounds, s.entry))
+order by s.lake_id nulls first, s.name;
+```
+
+A listed site is not necessarily wrong: it may have no obvious water body. The reverse also holds: a mistake is not
+listed when the point is inside the rectangle too, or when the water body has no depth map, hence no rectangle.
+
+To assign sites, find the identifier of the water body (`select id, kind, name from public.lakes order by name;`), then
+replace `zug` and each `<id>`, one `update` per water body:
+
+```sql
+update public.sites set lake_id = 'zug' where id in ('<id>', '<id>');
+```
+
+Each site gets one history line, and its last change is then signed by nobody. If a name is already taken on the water
+body, the database refuses the whole update: rename that site first. An unknown water body is refused too.
 
 ## Loading or refreshing the useful places
 

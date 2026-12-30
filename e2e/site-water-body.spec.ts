@@ -1,10 +1,12 @@
 import type { Page } from "@playwright/test";
 import { fr } from "../src/i18n/fr";
-import type { Lv95 } from "../src/lib/coords";
+import { wgs84ToLv95, type Lv95 } from "../src/lib/coords";
+import { parsePosition } from "../src/lib/parse-position";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { openSavedCard, showWholeSheet } from "./panel";
-import { chooseAdd } from "./placement";
+import { optionsOf, pickIn } from "./pick-list";
+import { chooseAdd, mapReaches } from "./placement";
 import { viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
 import { siteIdByName, siteStateOf } from "./sites-api";
@@ -54,14 +56,21 @@ async function serveLakes(page: Page) {
 const formOf = (page: Page) => page.locator(".site-form");
 const fieldOf = (page: Page) =>
   formOf(page).getByRole("combobox", { name: fr.sites.lake, exact: true });
-const shownIn = (page: Page) => fieldOf(page).locator("option:checked");
 const adviceOf = (page: Page) => formOf(page).getByRole("status");
+const expectToChoose = async (page: Page) => {
+  await expect(fieldOf(page)).toHaveValue("");
+  await expect(fieldOf(page)).toHaveAttribute("placeholder", fr.sites.lakeToChoose);
+};
 const save = (page: Page) => formOf(page).getByRole("button", { name: fr.sites.save }).click();
 
+// The map jumps to the position, which empties the field of anything typed before it gets there.
 async function typePosition(page: Page, position: string) {
+  const at = parsePosition(position);
+  if (!at) throw new Error(`Not a position: ${position}`);
   const field = formOf(page).getByLabel(fr.position.label, { exact: true });
   await field.fill(position);
   await field.press("Enter");
+  await mapReaches(page, wgs84ToLv95(at));
 }
 
 async function startNewSite(page: Page, at: Lv95, name: string) {
@@ -92,26 +101,25 @@ test("suggests a new site's water body as the map moves, until the diver chooses
   try {
     await serveLakes(page);
     await startNewSite(page, SPOTS[size], name);
-    await expect(shownIn(page)).toHaveText("Lac de Neuchâtel");
+    await expect(fieldOf(page)).toHaveValue("Lac de Neuchâtel");
     await expect(adviceOf(page)).toHaveText(fr.sites.lakeSuggested);
-    await expect(fieldOf(page).locator("optgroup")).toHaveCount(2);
 
     await typePosition(page, ROTSEE_AT);
-    await expect(shownIn(page)).toHaveText("Rotsee");
+    await expect(fieldOf(page)).toHaveValue("Rotsee");
     // Off every mapped lake, « Enregistrer » sends nothing until the diver chooses.
     await typePosition(page, BERN);
-    await expect(shownIn(page)).toHaveText(fr.sites.lakeToChoose);
+    await expectToChoose(page);
     await expect(adviceOf(page)).toHaveText(fr.sites.lakeMissing);
     await save(page);
     await expect(fieldOf(page)).toBeFocused();
     await expect(formOf(page)).toBeVisible();
 
     // Chosen, it stays; a line says that the entry has come onto another lake.
-    await fieldOf(page).selectOption({ label: fr.sites.lakeNotListed });
+    await pickIn(fieldOf(page), fr.sites.lakeNotListed);
     await expect(adviceOf(page)).toBeEmpty();
     await typePosition(page, ROTSEE_AT);
     await expect(adviceOf(page)).toHaveText(fr.sites.lakeElsewhere("Rotsee"));
-    await expect(shownIn(page)).toHaveText(fr.sites.lakeNotListed);
+    await expect(fieldOf(page)).toHaveValue(fr.sites.lakeNotListed);
     await save(page);
     await openSavedCard(page, name);
     const id = await siteIdByName(request, diver.token, name);
@@ -121,6 +129,56 @@ test("suggests a new site's water body as the map moves, until the diver chooses
       (id) => testSites.track(diver.token, id),
       () => undefined,
     );
+    await diver.close();
+  }
+});
+
+test("finds a water body by typing, and only lets the diver choose one of the list", async ({
+  browser,
+}, testInfo) => {
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  const field = fieldOf(page);
+  const offered = optionsOf(field);
+  const { lakeNotListed } = fr.sites;
+  try {
+    await serveLakes(page);
+    await startNewSite(page, SPOTS[sizeOf(testInfo)], "Recherche");
+    await expect(field).toHaveValue("Lac de Neuchâtel");
+    await field.click();
+    await expect(offered).toHaveText(["Lac de Neuchâtel", "Rotsee", "L'Orbe", lakeNotListed]);
+    await expect(page.locator(".pick-list-group")).toHaveText(["Lacs", "Rivières"]);
+
+    // The list is whole on the screen, above the form's buttons.
+    await expect(formOf(page).locator(".pick-list-drop")).toBeInViewport({ ratio: 1 });
+
+    // Typed without choosing, then left: the water body stays as it was.
+    await page.keyboard.type("zzz");
+    await expect(offered).toHaveText([lakeNotListed]);
+    await field.press("Enter");
+    await expect(formOf(page)).toBeVisible();
+    await field.press("Tab");
+    await expect(field).toHaveValue("Lac de Neuchâtel");
+    await expect(offered).toHaveCount(0);
+
+    // Accents and capitals do not matter; Enter takes the first found, and does not save the site.
+    await field.fill("ROTS");
+    await expect(offered).toHaveText(["Rotsee", lakeNotListed]);
+    await field.press("Enter");
+    await expect(field).toHaveValue("Rotsee");
+    await expect(field).toBeFocused();
+    await expect(adviceOf(page)).toBeEmpty();
+
+    // The arrows, then Escape, which closes the list and not the form.
+    await field.press("ArrowDown");
+    await field.press("ArrowDown");
+    await field.press("Enter");
+    await expect(field).toHaveValue("L'Orbe");
+    await field.press("ArrowDown");
+    await field.press("Escape");
+    await expect(offered).toHaveCount(0);
+    await expect(formOf(page)).toBeVisible();
+  } finally {
     await diver.close();
   }
 });
@@ -135,12 +193,12 @@ test("asks for another water body when the chosen one is gone, and keeps what wa
   try {
     await serveLakes(page);
     await startNewSite(page, SPOTS[size], name);
-    await fieldOf(page).selectOption({ label: "L'Orbe" });
+    await pickIn(fieldOf(page), "L'Orbe");
     // From now on the list comes from the database, which does not have that river.
     await page.unroute(LAKES);
     await save(page);
     await expect(formOf(page).getByRole("alert")).toHaveText(fr.sites.unknownLake);
-    await expect(shownIn(page)).toHaveText(fr.sites.lakeToChoose);
+    await expectToChoose(page);
     await expect(formOf(page).getByLabel(fr.sites.name)).toHaveValue(name);
   } finally {
     await diver.close();
@@ -167,13 +225,13 @@ test("keeps an existing site's water body, none or the one chosen, the list read
     const id = await testSites.create(diver.token, { name, at });
     const lakeId = async () => (await siteStateOf(request, diver.token, id)).lakeId;
     await editSite(page, at, name);
-    await expect(shownIn(page)).toHaveText(fr.sites.lakeToChoose);
+    await expectToChoose(page);
     await expect(adviceOf(page)).toBeEmpty();
     await describe("Ponton.");
     expect(await lakeId()).toBeNull();
 
     await sheet.getByRole("button", { name: fr.pins.edit }).click();
-    await fieldOf(page).selectOption("neuchatel");
+    await pickIn(fieldOf(page), "Lac de Neuchâtel");
     await save(page);
     await expect(sheet.locator(".pin-type")).toHaveText(`${fr.sites.kind}, Lac de Neuchâtel`);
     expect(await lakeId()).toBe("neuchatel");
@@ -186,7 +244,7 @@ test("keeps an existing site's water body, none or the one chosen, the list read
     await sheet.getByRole("button", { name: fr.pins.edit }).click();
     await page.unroute(LAKES);
     await formOf(page).getByRole("button", { name: fr.pins.retry }).click();
-    await expect(shownIn(page)).toHaveText("Lac de Neuchâtel");
+    await expect(fieldOf(page)).toHaveValue("Lac de Neuchâtel");
   } finally {
     await diver.close();
   }

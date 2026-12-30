@@ -1,6 +1,8 @@
-import { useId, useLayoutEffect, useRef } from "react";
+import { useId, useRef } from "react";
 import type { Lake, WaterBodyKind } from "../data/lake-row";
 import { text } from "../i18n/text";
+import { allNames } from "../lib/lake-name";
+import { PickList } from "../ui/PickList";
 import type { SiteForm } from "./site-panel-state";
 import { lakeElsewhere, mustChooseLake, shownLake } from "./site-water-body";
 import type { LakesState } from "./useLakes";
@@ -58,56 +60,39 @@ export function WaterBodyField({ form, lakes, onChange }: Props) {
 }
 
 function LakeSelect({ form, lakes, adviceId, onChange }: Props & { adviceId: string }) {
-  const field = useRef<HTMLSelectElement>(null);
   const { lake, lakeMissing, lakeNotListed, lakeReading, lakeToChoose } = text.sites;
   const reading = lakes.status === "loading";
   const shown = reading ? undefined : shownLake(form, lakes.lakes);
   const mustChoose = mustChooseLake(form, lakes);
-  const problem = mustChoose ? (reading ? lakeReading : lakeMissing) : "";
-  // As a pin without a site: the field is invalid for its form, so « Enregistrer » sends nothing.
-  useLayoutEffect(() => {
-    field.current?.setCustomValidity(problem);
-  }, [problem]);
   return (
-    <label className="pin-field">
-      <span className="pin-label">{lake}</span>
-      <select
-        ref={field}
-        value={shown === null ? NOT_LISTED : (shown ?? "")}
-        aria-invalid={mustChoose && !reading}
-        aria-describedby={adviceId}
-        onChange={({ target: { value } }) => onChange(value === NOT_LISTED ? null : value)}
-      >
-        {shown === undefined && (
-          <option value="" disabled={!reading}>
-            {reading ? lakeReading : lakeToChoose}
-          </option>
-        )}
-        {!reading && (
-          <>
-            {KINDS.map((kind) => (
-              <LakeGroup key={kind} kind={kind} lakes={lakes.lakes} />
-            ))}
-            <option value={NOT_LISTED}>{lakeNotListed}</option>
-          </>
-        )}
-      </select>
-    </label>
+    <PickList
+      className="pin-field"
+      label={lake}
+      list={{
+        options: optionsOf(lakes.lakes),
+        last: reading ? undefined : { value: NOT_LISTED, name: lakeNotListed },
+      }}
+      value={shown === null ? NOT_LISTED : shown}
+      onPick={(value) => onChange(value === NOT_LISTED ? null : value)}
+      placeholder={reading ? lakeReading : lakeToChoose}
+      // As a pin without a site: the field is invalid for its form, so « Enregistrer » sends nothing.
+      problem={mustChoose ? (reading ? lakeReading : lakeMissing) : ""}
+      invalid={mustChoose && !reading}
+      describedBy={adviceId}
+    />
   );
 }
 
-function LakeGroup({ kind, lakes }: { kind: WaterBodyKind; lakes: readonly Lake[] }) {
-  const ofKind = lakes
-    .filter((lake) => lake.kind === kind)
-    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
-  if (ofKind.length === 0) return null;
-  return (
-    <optgroup label={text.sites.lakeKinds[kind]}>
-      {ofKind.map(({ id, name }) => (
-        <option key={id} value={id}>
-          {name}
-        </option>
-      ))}
-    </optgroup>
+/** By kind, then by name. */
+export const optionsOf = (lakes: readonly Lake[]) =>
+  KINDS.flatMap((kind) =>
+    lakes
+      .filter((lake) => lake.kind === kind)
+      .sort((a, b) => a.name.localeCompare(b.name, "fr"))
+      .map(({ id, name, names }) => ({
+        value: id,
+        name,
+        names: allNames(names),
+        group: text.sites.lakeKinds[kind],
+      })),
   );
-}

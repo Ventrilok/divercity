@@ -16,6 +16,8 @@ export type MarkerSpec = {
   /** What the preview shows, as the pin's sheet writes it: the type and the depth. */
   kind: string;
   depth: string | null;
+  /** The same as a number, for a measure from or to the pin. */
+  depthM: number | null;
   /** The pin's description, or empty: its start shows on the card. */
   note: string;
   createdBy: string | null;
@@ -51,6 +53,7 @@ export function pinMarkers(
       label: `${pin.name}, ${text.pinTypes[pin.type]}`,
       kind: text.pinTypes[pin.type],
       depth: pin.depthM === null ? null : depthText(pin),
+      depthM: pin.depthM,
       note: pin.note.trim(),
       createdBy: pin.createdBy,
       selected: edited || pin.id === selectedId,

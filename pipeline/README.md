@@ -74,12 +74,21 @@ The `lakes` table holds every water body: lakes, rivers and ponds. `kind` is `la
 left out. A name has 1 to 80 characters, and two names that differ only by capitals, accents, apostrophe style or
 spaces are refused. The id holds only lowercase letters, digits and hyphens.
 
+`name` is the French name. `name_de` and `name_en` are optional and follow the same rules, each language on its own.
+Fill in only names really in use: the French name stands in for a missing one.
+
 **Without a depth map**, one row in the Supabase SQL editor is enough. Leave out the level, the bounds and the tiles
 address: the database accepts all three or none. Wait until the version of the site that knows water bodies without a
 map is online: the previous one would ask for tiles that do not exist.
 
 ```sql
-insert into public.lakes (id, name, kind) values ('aare', 'Aar', 'river');
+insert into public.lakes (id, name, name_de, name_en, kind) values ('aare', 'Aar', 'Aare', 'Aare', 'river');
+```
+
+To add names to a water body that already exists:
+
+```sql
+update public.lakes set name_de = 'Zugersee', name_en = 'Lake Zug' where id = 'zug';
 ```
 
 **With a depth map**, follow the four steps below. For a water body that already exists without a map, step 3 updates its
@@ -99,8 +108,8 @@ row instead of adding one.
    `/tiles/<id>`, with no trailing slash: the database refuses any other form. For a new water body:
 
    ```sql
-   insert into public.lakes (id, name, lake_level_m, bounds, tiles_url) values
-     ('zug', 'Lac de Zoug', 413.60,
+   insert into public.lakes (id, name, name_de, name_en, lake_level_m, bounds, tiles_url) values
+     ('zug', 'Lac de Zoug', 'Zugersee', 'Lake Zug', 413.60,
       extensions.st_transform(extensions.st_makeenvelope(2676000, 1212000, 2683000, 1227000, 2056), 4326)::extensions.geography,
       '/tiles/zug');
    ```
@@ -127,12 +136,8 @@ row instead of adding one.
    ```
 
    The bounds are wider than the lake: a site listed may be on a river or on a neighbouring lake, as its diver chose.
-   Then assign those that are on the lake, by id. Each one gets a history line. If a name is already taken on the lake,
-   the database refuses the whole update: rename that site first.
-
-   ```sql
-   update public.sites set lake_id = 'zug' where id in ('<id>', '<id>');
-   ```
+   Then assign those that are on the lake, as in
+   [Assigning sites to water bodies](../docs/administration.md#assigning-sites-to-water-bodies).
 
 ### Reading the depth
 

@@ -184,10 +184,10 @@ Eight tables. A lake's map is shared by all divers; there is no notion of projec
 
 | Table | Main columns | Role |
 | --- | --- | --- |
-| `lakes` | `id`, `name`, `kind`, `lake_level_m`, `bounds`, `tiles_url`, `created_at` | A water body (lake, river or pond) and, when it has a depth map, its reference level, its extent and its map files |
+| `lakes` | `id`, `name`, `name_de`, `name_en`, `kind`, `lake_level_m`, `bounds`, `tiles_url`, `created_at` | A water body (lake, river or pond) and, when it has a depth map, its reference level, its extent and its map files |
 | `sites` | `id`, `lake_id`, `name`, `entry`, `from_shore`, `by_boat`, `level`, `access_note`, `entry_note`, `dangers`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | A dive site: a name, an entry point and, when known, its water body and practical facts |
 | `site_revisions` | `id`, `site_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per site creation, edit or deletion |
-| `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at`, `sightings_reset_at`, `sightings_reset_geom`, `sightings_reset_depth_m` | A pin of the shared map |
+| `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `depth_typed`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at`, `sightings_reset_at`, `sightings_reset_geom`, `sightings_reset_depth_m` | A pin of the shared map |
 | `pin_revisions` | `id`, `pin_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per creation, edit or deletion |
 | `pin_sightings` | `pin_id`, `diver_id`, `seen_at` | One row per diver and pin they confirmed having seen, with the latest date |
 | `places` | `osm_id`, `kind`, `name`, `opening_hours`, `position`, `collected_on` | A useful place from OpenStreetMap: defibrillator, parking, toilets or public transport stop |
@@ -199,19 +199,24 @@ Model details:
 - `type` is an enumeration: wreck, structure, statue, relief, fauna or flora, landmark, hazard, other.
 - `lakes` holds every water body. The level, the extent and the map files are all there or all missing: without them, the
   water body has no depth map. The name follows the same character rules as a site's and is unique, regardless of
-  capitals, accents, look-alike letters, apostrophe style or repeated spaces. `created_at` is empty for the lakes that
-  were there before the column.
+  capitals, accents, look-alike letters, apostrophe style or repeated spaces. `name` is the French one; `name_de`
+  and `name_en` are optional and follow the same rules, each language on its own. The site shows the name in the chosen
+  language, or the French one when it is missing, and sorts its lists by the names shown. `created_at` is empty for the
+  lakes that were there before the column.
 - A site's water body (`lake_id`) is the one a diver sends, never worked out from the entry point: an edit that does not
   name it, such as an entry move, keeps it. A site sent without one has none. The form of a
   new site suggests the smallest mapped lake whose rectangle holds the entry point, and the suggestion follows the map
   until the diver chooses. A choice stays: when the entry comes onto another mapped lake, a line says so. The diver must
   choose a water body or « Mon plan d'eau n'est pas dans la liste », which saves none. The form of an existing site
   suggests nothing and sends the water body only when the diver chose one. When the list cannot be read within 10
-  seconds, the form says so, offers to read it again, and the site can still be saved.
+  seconds, the form says so, offers to read it again, and the site can still be saved. What the diver types in that field,
+  as in the water body filter of the pins page, shortens its list to the names that hold it, in any language and
+  whatever the accents or capitals. Only an entry of the list can be chosen.
 - A site's sheet names its water body, with its kind for a river or a pond, and says when it has no depth map; the small
   cards keep the name alone. The search finds a mapped lake and shows it whole. It finds a water body without a depth
-  map only once it has a live site, and shows all its sites with 1 km around them. In a pin's form, two sites within
-  reach that share a name each show their water body after it.
+  map only once it has a live site, and shows all its sites with 1 km around them. It looks in the names of the three
+  languages: a water body found by another name than the one shown says that name under it. In a pin's form, two sites
+  within reach that share a name each show their water body after it.
 - A site's name is unique on its water body, regardless of capitals, accents or look-alike letters. Sites without a
   water body share a single namespace for all of Switzerland. Nicknames, pin names and site names follow the same
   character rules.
@@ -228,12 +233,18 @@ Model details:
   point and Switzerland's border, simplified from swisstopo's swissBOUNDARIES3D: within 100 m of the border, it can be
   wrong.
 - An online pin belongs to an online site: a site that has online pins cannot be deleted.
-- `depth_m` is the map's depth at the pin's point, to the tenth, or null where the map has none. The browser reads it
-  from the depth tiles when the pin is placed or moved, or when « Modifier » opens a pin that has none, and sends it:
-  the database cannot check it. Screens and exports round it to the whole metre. The read waits for the list of lakes,
-  and starts again by itself once the list arrives. A save waits for the read, 10 seconds at most; after that, or after
-  a failed read, the form says so, apart from a point where the map has no depth, offers to read again, and saves the
-  pin without a depth.
+- `depth_m` is the map's depth at the pin's point, to the tenth; where the map has none, the one a diver typed, or null.
+  The browser reads the map's from the depth tiles when the pin is placed or moved, or when « Modifier » opens a pin
+  that has none or a typed one, and sends it: the database cannot check it. Screens and exports round it to the whole
+  metre. The read waits for the list of lakes, and starts again by itself once the list arrives. A save waits for the
+  read, 10 seconds at most; after that, or after a failed read, the form says so, apart from a point where the map has
+  no depth, offers to read again, and saves the pin without the map's depth.
+- `depth_typed` says that a diver gave the depth, meant for a point where the map has none. The database accepts it only
+  with a depth from 0.1 to 400 m, and takes the mark off a pin that loses its depth. The form offers the field, optional,
+  only once the map is read and has no depth at the point. The site always sends the mark with the depth, so a pin moved
+  to a point with a map takes the map's depth and loses the mark. Moved to another point without a map, or while the
+  depth cannot be read, it keeps its typed depth and the mark. The pin's whole sheet says « Indiquée par un plongeur »,
+  the CSV export « plongeur » as the depth's source, and the GeoJSON export has `depth_typed`.
 - A deletion fills `deleted_at` instead of erasing the row.
 - A trigger writes the pin's full state (`snapshot`, as JSON) to `pin_revisions` on every change.
   It must exist from the first pin.
@@ -244,9 +255,9 @@ Model details:
   turns orange once the date it shows is more than a year old. The pins page says the same in a column, sorted and
   filtered in the browser.
 - A pin's sightings start again from zero when it lies more than 3 m from, or more than 1 m deeper or shallower than,
-  where it was at the last reset; another type, name or note changes nothing. `stamp_pin` keeps that date, point and
-  depth on the pin (`sightings_reset_*`), which divers cannot write. Earlier sightings are kept but no longer count, for
-  their own diver either.
+  where it was at the last reset; another type, name or note changes nothing, nor does a depth typed by a diver, before
+  or after the edit. `stamp_pin` keeps that date, point and depth on the pin (`sightings_reset_*`), which divers cannot
+  write. Earlier sightings are kept but no longer count, for their own diver either.
 - `nearest_places(site)` gives, for a live site, the nearest place of each kind as the crow flies: a defibrillator within
   1 km, a stop within 600 m, toilets within 500 m, parking within 400 m. Nothing is copied per site, so a new site has its
   places at once. The administrator loads and refreshes `places` outside the migrations (`docs/administration.md`).

@@ -3,6 +3,7 @@ import type { Site } from "../data/site-row";
 import type { Wgs84 } from "../lib/coords";
 import type { DepthRead } from "../lib/depth-read";
 import { sitesInReach } from "../lib/nearest-sites";
+import { parseDepthM } from "../lib/parse-depth";
 
 /** A point chosen on the map, with the depth the model gives there: `undefined` while it is being read. */
 export type Place = { point: Wgs84; depthM: DepthRead | undefined };
@@ -15,6 +16,8 @@ export type PinDraft = {
   point: Wgs84;
   /** The map's depth at the point; `undefined` while it is being read. */
   depthM: DepthRead | undefined;
+  /** What the diver typed as the depth, kept while the point moves; it counts only where the map gives none. */
+  typedDepth: string;
   note: string;
 };
 
@@ -34,12 +37,16 @@ export function newDraft(place: Place, sites: readonly Site[]): PinDraft {
     type: "",
     point: place.point,
     depthM: depthToTenth(place.depthM),
+    typedDepth: "",
     note: "",
   };
 }
 
-// A pin saved without a depth gets the map's: it is read as at a new point.
-const depthOf = (pin: Pin) => pin.depthM ?? undefined;
+// A pin saved without a depth, or with a typed one, gets the map's if there is one: it is read as at a new point.
+const depthOf = (pin: Pin) => ({
+  depthM: pin.depthTyped ? undefined : (pin.depthM ?? undefined),
+  typedDepth: pin.depthTyped ? String(pin.depthM) : "",
+});
 
 /** The form of an existing pin starts from the pin as it is. */
 export function draftFromPin(pin: Pin): PinDraft {
@@ -48,19 +55,19 @@ export function draftFromPin(pin: Pin): PinDraft {
     name: pin.name,
     type: pin.type,
     point: pin.point,
-    depthM: depthOf(pin),
+    ...depthOf(pin),
     note: pin.note,
   };
 }
 
-/** A depth belongs to a point: at a new one, the old depth goes at once, before the new one is read. */
+/** The map's depth belongs to a point: at a new one, the old depth goes at once, before the new one is read. */
 export function movedDraft(draft: PinDraft, place: Place): PinDraft {
   return { ...draft, point: place.point, depthM: depthToTenth(place.depthM) };
 }
 
 /** « Annuler le déplacement »: the pin's own point and depth come back. */
 export function restoredDraft(draft: PinDraft, pin: Pin): PinDraft {
-  return { ...draft, point: pin.point, depthM: depthOf(pin) };
+  return { ...draft, point: pin.point, ...depthOf(pin) };
 }
 
 /** A new pin follows the map with its nearest site, unless the diver chose the site (`sites` is then `null`). */
@@ -73,15 +80,30 @@ export function followedDraft(
   return { ...movedDraft(draft, place), site };
 }
 
-/** The fields to write, or null while the draft has no type or no site, or its depth is being read. */
-export function fieldsFromDraft(draft: PinDraft): PinFields | null {
+// Where the map gives no depth. After a failed read no field shows, so a text the diver cannot correct stops nothing:
+// the pin keeps the typed depth it had.
+function typedDepthM({ depthM, typedDepth }: PinDraft, base: Pin | null) {
+  const typed = parseDepthM(typedDepth);
+  if (typed !== "invalid" || depthM !== "failed") return typed;
+  return base?.depthTyped ? base.depthM : null;
+}
+
+/**
+ * The fields to write, or null while the draft has no type or no site, its depth is being read or the typed one is not
+ * valid. `base` is the saved pin, or null for a new one.
+ */
+export function fieldsFromDraft(draft: PinDraft, base: Pin | null = null): PinFields | null {
   if (draft.type === "" || draft.site === null || draft.depthM === undefined) return null;
+  const mapDepthM = typeof draft.depthM === "number" ? draft.depthM : null;
+  const depthM = mapDepthM ?? typedDepthM(draft, base);
+  if (depthM === "invalid") return null;
   return {
     siteId: draft.site,
     name: draft.name.trim(),
     type: draft.type,
     point: draft.point,
-    depthM: draft.depthM === "failed" ? null : draft.depthM,
+    depthM,
+    depthTyped: mapDepthM === null && depthM !== null,
     note: draft.note,
   };
 }

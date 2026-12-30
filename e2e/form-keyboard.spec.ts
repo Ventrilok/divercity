@@ -3,10 +3,11 @@ import { fr } from "../src/i18n/fr";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
 import { openPinSheet } from "./panel";
-import { chooseAdd, settledPosition, startPlacement } from "./placement";
+import { chooseAdd, depthField, settledPosition, startPlacement } from "./placement";
+import { pickIn } from "./pick-list";
 import { mapBox, viewAt, viewLink } from "./pointer";
 import { expectReadyAsDiver } from "./session";
-import { SPOTS, STACK } from "./spots";
+import { DEPTH_POINTS, SPOTS, STACK } from "./spots";
 import { expectSupabaseRunning } from "./supabase";
 
 test.beforeEach(async ({ request }) => {
@@ -77,6 +78,25 @@ test("puts a pin's form in the room above the keyboard", async ({ browser }, tes
     await formOf(page).getByRole("button", { name: fr.editor.cancel, exact: true }).click();
     await expect(panelOf(page)).toBeHidden();
     await expect(page.locator(".tab-bar")).toBeVisible();
+  } finally {
+    await diver.close();
+  }
+});
+
+test("keeps the depth field and its error above the keyboard", async ({ browser }, testInfo) => {
+  test.skip(sizeOf(testInfo) !== "phone", "Phone only");
+  const diver = await openAsDiver(browser, testInfo, "a");
+  const { page } = diver;
+  try {
+    await page.goto(viewLink(viewAt(DEPTH_POINTS.land, 16)));
+    await startPlacement(page);
+    await expect(depthField(page)).toHaveAttribute("inputmode", "decimal");
+    await depthField(page).focus();
+    await showOnly(page, ABOVE_KEYBOARD);
+    await expectAboveKeyboard(depthField(page));
+    await depthField(page).fill("500");
+    await nameOf(page).focus();
+    await expectAboveKeyboard(formOf(page).getByText(fr.editor.depthRefused));
   } finally {
     await diver.close();
   }
@@ -183,6 +203,33 @@ test("leaves a tablet's form in its place", async ({ browser }, testInfo) => {
     await nameOf(page).focus();
     await showOnly(page, { height: 700 });
     expect(await panelOf(page).boundingBox()).toEqual(box);
+  } finally {
+    await diver.close();
+  }
+});
+
+test("keeps the water body being typed and its list above the keyboard", async ({
+  browser,
+}, testInfo) => {
+  test.skip(sizeOf(testInfo) !== "phone", "Phone only");
+  const diver = await openAsDiver(browser, testInfo, "e");
+  const { page } = diver;
+  const form = page.locator(".site-form");
+  const field = form.getByRole("combobox", { name: fr.sites.lake, exact: true });
+  try {
+    await page.goto(linkTo("phone"));
+    await expectReadyAsDiver(page);
+    await chooseAdd(page, fr.add.site);
+    await expect(field).toHaveValue("Lac de Neuchâtel");
+    await field.click();
+    await showOnly(page, ABOVE_KEYBOARD);
+    await expectAboveKeyboard(field);
+    await expectAboveKeyboard(form.locator(".pick-list-drop"));
+    await field.fill("neuch");
+    await expectAboveKeyboard(field);
+    await pickIn(field, "Lac de Neuchâtel");
+    // Chosen, the field lets the keyboard go.
+    await expect(field).not.toBeFocused();
   } finally {
     await diver.close();
   }

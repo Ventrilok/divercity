@@ -22,6 +22,7 @@ const base: Pin = {
   type: "wreck",
   point: { lat: 46.95, lon: 6.85 },
   depthM: null,
+  depthTyped: false,
   note: "",
   updatedAt: "2026-12-13T10:00:00+00:00",
   authorName: null,
@@ -56,7 +57,11 @@ describe("linkedPlace", () => {
 });
 
 describe("placesOfPins", () => {
-  const lakes = ["l1", "l2", "l3"].map((id) => ({ id, name: id }));
+  const lakes = ["l1", "l2", "l3"].map((id) => ({
+    id,
+    name: id,
+    names: { fr: id, de: null, en: null },
+  }));
   const idsOf = (some: Pin[], lakeId = "", siteId = "") => {
     const places = placesOfPins(some, sites, lakes, { lakeId, siteId });
     return [places.lakes, places.sites].map((list) => list.map(({ id }) => id));

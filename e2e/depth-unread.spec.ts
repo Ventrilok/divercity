@@ -5,12 +5,14 @@ import { expect, test, type TestPins } from "./fixtures";
 import { chooseType, editChosenPin, openPinSheet, openSavedCard, sheetDepth } from "./panel";
 import { pinIdByName } from "./pins-api";
 import {
+  depthField,
   distanceM,
   formDepth,
   formPosition,
   placementForm,
   settledPosition,
   startPlacement,
+  chooseOwnSite,
 } from "./placement";
 import { viewAt, viewLink } from "./pointer";
 import { DEPTH_POINTS, SPOTS, STACK } from "./spots";
@@ -71,7 +73,10 @@ for (const placing of ["new", "moved"] as const) {
       for (const route of held) await route.continue();
       await expect(formDepth(page)).toHaveText(READ);
       await expect(formDepth(page)).not.toHaveText("150 m");
-      expect(distanceM(await formPosition(page), before)).toBeLessThanOrEqual(1);
+      // « Déplacer » may still be sliding the pin under the mark.
+      await expect
+        .poll(async () => distanceM(await formPosition(page), before))
+        .toBeLessThanOrEqual(1);
     } finally {
       await diver.close();
     }
@@ -116,10 +121,10 @@ test("ignores a water body without a depth map", async ({ browser }, testInfo) =
       if (request.url().includes(".pmtiles")) files.push(new URL(request.url()).pathname);
     });
     await page.route(LAKES, (route) => route.fulfill({ json }));
-    // Off every lake, a map that could not be read would say so in place of « no depth ».
+    // Off every lake, a map that could not be read would say so in place of the field.
     await page.goto(viewLink(viewAt(DEPTH_POINTS.north, 16)));
     await startPlacement(page);
-    await expect(formDepth(page)).toHaveText(fr.editor.noDepthHere);
+    await expect(depthField(page)).toBeVisible();
 
     await page.goto(viewLink(viewAt(DEPTH_POINTS.deep, 16)));
     await startPlacement(page);
@@ -140,9 +145,10 @@ test("saves a pin without a depth after a failed read, then gives it one with «
   const size = sizeOf(testInfo);
   const spot = SPOTS.create[size];
   const name = `Sans profondeur ${size} ${Date.now()}`;
+  const site = `Site sans profondeur ${size} ${Date.now()}`;
   const preparer = await openAsDiver(browser, testInfo, "f");
   await testSites.create(preparer.token, {
-    name: `Site sans profondeur ${size} ${Date.now()}`,
+    name: site,
     at: { e: spot.e, n: spot.n - 150 },
   });
   await preparer.close();
@@ -152,6 +158,7 @@ test("saves a pin without a depth after a failed read, then gives it one with «
     await page.route(LAKES, (route) => route.abort());
     await page.goto(viewLink(viewAt(spot, 16)));
     await startPlacement(page);
+    await chooseOwnSite(page, site);
     await page.getByLabel(fr.editor.name, { exact: true }).fill(name);
     await chooseType(page, fr.pinTypes.wreck);
     await expect(formDepth(page)).toHaveText(fr.editor.depthUnread, FAILED);
