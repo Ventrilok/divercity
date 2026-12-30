@@ -1,0 +1,49 @@
+.site-form legend {
+  padding: 0;
+}
+
+.site-ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* A box or a round button in a field's frame: a press anywhere on it chooses. */
+.site-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: var(--touch);
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--field-edge);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.site-choice:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.site-choice input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.site-choice span {
+  display: block;
+}
+
+.site-level-name {
+  font-weight: 600;
+}
+
+.site-level-definition {
+  color: var(--text-muted);
+  font-size: 13px;
+}

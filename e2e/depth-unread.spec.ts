@@ -73,7 +73,10 @@ for (const placing of ["new", "moved"] as const) {
       for (const route of held) await route.continue();
       await expect(formDepth(page)).toHaveText(READ);
       await expect(formDepth(page)).not.toHaveText("150 m");
-      expect(distanceM(await formPosition(page), before)).toBeLessThanOrEqual(1);
+      // « Déplacer » may still be sliding the pin under the mark.
+      await expect
+        .poll(async () => distanceM(await formPosition(page), before))
+        .toBeLessThanOrEqual(1);
     } finally {
       await diver.close();
     }

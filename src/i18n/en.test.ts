@@ -56,6 +56,7 @@ const SAME_IN_BOTH = new Set([
   "screens.titles.contact",
   "menu.label",
   "sites.description",
+  "sites.facts.dangers",
   "locate.dismiss",
   "position.format.lv95",
   "position.format.lv03",

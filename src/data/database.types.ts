@@ -163,14 +163,14 @@ isOneToOne: false
                   ]
                 },"sites": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string,"entry": unknown,"id": string,"lake_id": string | null,"name": string,"updated_at": string,"updated_by": string | null
+                    "access_note": string,"by_boat": boolean,"created_at": string,"created_by": string | null,"dangers": string,"deleted_at": string | null,"description": string,"entry": unknown,"entry_note": string,"from_shore": boolean,"id": string,"lake_id": string | null,"level": Database["public"]['Enums']["site_level"] | null,"name": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string,"entry": unknown,"id"?: string,"lake_id"?: string | null,"name": string,"updated_at"?: string,"updated_by"?: string | null
+                    "access_note"?: string,"by_boat"?: boolean,"created_at"?: string,"created_by"?: string | null,"dangers"?: string,"deleted_at"?: string | null,"description"?: string,"entry": unknown,"entry_note"?: string,"from_shore"?: boolean,"id"?: string,"lake_id"?: string | null,"level"?: Database["public"]['Enums']["site_level"] | null,"name": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string,"entry"?: unknown,"id"?: string,"lake_id"?: string | null,"name"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "access_note"?: string,"by_boat"?: boolean,"created_at"?: string,"created_by"?: string | null,"dangers"?: string,"deleted_at"?: string | null,"description"?: string,"entry"?: unknown,"entry_note"?: string,"from_shore"?: boolean,"id"?: string,"lake_id"?: string | null,"level"?: Database["public"]['Enums']["site_level"] | null,"name"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -218,7 +218,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "pin_type": "wreck"|"structure"|"statue"|"relief"|"fauna_flora"|"landmark"|"hazard"|"other","revision_action": "create"|"update"|"delete","water_body_kind": "lake"|"river"|"pond"
+            "pin_type": "wreck"|"structure"|"statue"|"relief"|"fauna_flora"|"landmark"|"hazard"|"other","revision_action": "create"|"update"|"delete","site_level": "beginner"|"intermediate"|"advanced","water_body_kind": "lake"|"river"|"pond"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -338,7 +338,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "pin_type": ["wreck", "structure", "statue", "relief", "fauna_flora", "landmark", "hazard", "other"],"revision_action": ["create", "update", "delete"],"water_body_kind": ["lake", "river", "pond"]
+            "pin_type": ["wreck", "structure", "statue", "relief", "fauna_flora", "landmark", "hazard", "other"],"revision_action": ["create", "update", "delete"],"site_level": ["beginner", "intermediate", "advanced"],"water_body_kind": ["lake", "river", "pond"]
           }
         }
 } as const

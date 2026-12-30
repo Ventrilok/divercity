@@ -185,7 +185,7 @@ Seven tables. A lake's map is shared by all divers; there is no notion of projec
 | Table | Main columns | Role |
 | --- | --- | --- |
 | `lakes` | `id`, `name`, `name_de`, `name_en`, `kind`, `lake_level_m`, `bounds`, `tiles_url`, `created_at` | A water body (lake, river or pond) and, when it has a depth map, its reference level, its extent and its map files |
-| `sites` | `id`, `lake_id`, `name`, `entry`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | A dive site: a name, an entry point and, when known, its water body |
+| `sites` | `id`, `lake_id`, `name`, `entry`, `from_shore`, `by_boat`, `level`, `access_note`, `entry_note`, `dangers`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at` | A dive site: a name, an entry point and, when known, its water body and practical facts |
 | `site_revisions` | `id`, `site_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per site creation, edit or deletion |
 | `pins` | `id`, `site_id`, `name`, `type`, `geom`, `depth_m`, `depth_typed`, `note`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at`, `sightings_reset_at`, `sightings_reset_geom`, `sightings_reset_depth_m` | A pin of the shared map |
 | `pin_revisions` | `id`, `pin_id`, `action`, `snapshot`, `changed_by`, `changed_at` | One row per creation, edit or deletion |
@@ -219,6 +219,14 @@ Model details:
 - A site's name is unique on its water body, regardless of capitals, accents or look-alike letters. Sites without a
   water body share a single namespace for all of Switzerland. Nicknames, pin names and site names follow the same
   character rules.
+- A site's practical facts are all optional: from the shore, by boat or both, a level (beginner, intermediate, advanced)
+  and three texts of 500 characters at most: access and parking, where to get into the water, dangers. The level is
+  about the site in good conditions, not the diver's certification; null means that nobody knows. An edit that does not
+  name a fact keeps it. The site's form offers them all after the entry point and writes them together with the name.
+  Everyone reads them on the site's sheet: the text on access and parking under « Y aller », after the water body and
+  the position; then, under « Pour plonger ici », the level, whose definition shows on demand, the way into the water
+  and the dangers. A fact not filled in does not show, nor does « Pour plonger ici » without any of its own. The texts
+  show as plain text, as they were written.
 - An online pin belongs to an online site: a site that has online pins cannot be deleted.
 - `depth_m` is the map's depth at the pin's point, to the tenth; where the map has none, the one a diver typed, or null.
   The browser reads the map's from the depth tiles when the pin is placed or moved, or when « Modifier » opens a pin

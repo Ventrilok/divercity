@@ -61,7 +61,7 @@ test("lays out a site's sheet as a pin's, every control in reach of the keyboard
     );
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
     expect(tops).not.toContain(NaN);
-    await expect(titlesIn(page)).toHaveText([fr.sites.description, fr.sheetTitles.location]);
+    await expect(titlesIn(page)).toHaveText([fr.sites.description, fr.sites.gettingThere]);
     await expect(sheet.locator(".sheet-tile-label")).toHaveText([
       fr.sites.deepestPin,
       fr.pins.title,
@@ -98,7 +98,7 @@ test("lays out a site's sheet as a pin's, every control in reach of the keyboard
     if (size === "phone") await visitor.setViewportSize({ width: 360, height: 640 });
     await visitor.goto(address);
     await showWholeSheet(visitor, name);
-    await expect(titlesIn(visitor)).toHaveText([de.sites.description, de.sheetTitles.location]);
+    await expect(titlesIn(visitor)).toHaveText([de.sites.description, de.sites.gettingThere]);
     await expect(sheetOf(visitor).getByText(de.pins.signInToEdit)).toBeVisible();
     await expectNothingCutOff(visitor);
   } finally {

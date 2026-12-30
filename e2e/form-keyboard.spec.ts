@@ -141,7 +141,11 @@ test("shows a failed save above the keyboard", async ({ browser }, testInfo) => 
     await expectReadyAsDiver(page);
     await chooseAdd(page, fr.add.site);
     await formOf(page).getByLabel(fr.sites.name).fill("Site refusé");
+    // The last field of the longest form.
+    const last = formOf(page).getByLabel(fr.sites.facts.dangers, { exact: true });
+    await last.focus();
     await showOnly(page, ABOVE_KEYBOARD);
+    await expectAboveKeyboard(last);
     await formOf(page).getByRole("button", { name: fr.sites.save }).click();
     const message = formOf(page).getByRole("alert");
     await expect(message).toHaveText(fr.sites.failed);

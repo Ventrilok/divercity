@@ -42,6 +42,37 @@ export const frSites = {
       "La liste des plans d'eau n'a pas pu être lue. Vous pouvez quand même enregistrer le site.",
     unknownLake: "Ce plan d'eau n'existe plus. Choisissez-en un autre.",
     description: "Description",
+    // The two parts of the sheet that hold the practical facts.
+    gettingThere: "Y aller",
+    divingHere: "Pour plonger ici",
+    facts: {
+      wayIn: "Mise à l'eau",
+      fromShore: "Du bord",
+      byBoat: "En bateau",
+      level: "Difficulté",
+      // The site in good conditions. The definition always shows with the choice: a level too low is a safety risk.
+      levels: {
+        beginner: {
+          name: "Débutant",
+          definition: "Pas besoin de descendre sous 20\u00a0m. Mise à l'eau facile, sans courant.",
+        },
+        intermediate: {
+          name: "Intermédiaire",
+          definition: "Jusqu'à 30\u00a0m, ou forte pente, ou orientation difficile.",
+        },
+        advanced: {
+          name: "Avancé",
+          definition:
+            "Au-delà de 30\u00a0m, ou courant, accès difficile, ou épave dans laquelle on peut entrer.",
+        },
+      },
+      levelUnknown: "Je ne sais pas",
+      // On the sheet, after the level: shows its definition.
+      why: "Pourquoi\u00a0?",
+      accessNote: "Accès et parking",
+      entryNote: "Où entrer dans l'eau",
+      dangers: "Dangers",
+    },
     save: "Enregistrer",
     cancel: "Annuler",
     movePrompt: "Faites glisser la carte pour amener le rond sur le nouveau point d'entrée.",
@@ -56,7 +87,7 @@ export const frSites = {
     limited: "Trop de modifications de sites en peu de temps. Réessayez dans quelques minutes.",
     failed: "Enregistrement impossible. Réessayez dans un moment.",
     refused:
-      "Vérifiez le nom (1 à 80 caractères, sans caractère invisible) et la description (2 000 caractères au plus).",
+      "Vérifiez le nom (1 à 80 caractères, sans caractère invisible), la description (2 000 caractères au plus) et les textes sur l'accès, l'entrée dans l'eau et les dangers (500 caractères au plus chacun).",
     signedOut: "Votre session a expiré. Reconnectez-vous, puis recommencez.",
     conflict: "Ce site a changé entre-temps. Vérifiez-le avant de recommencer.",
   },

@@ -7,6 +7,12 @@ const row: SiteRow = {
   name: "Boudry plage",
   description: "Entrée par la plage.\nParking au port.",
   entry: "0101000020E6100000522AE109BD7E1B402A8D98D9E7794740",
+  from_shore: true,
+  by_boat: false,
+  level: "advanced",
+  access_note: "Parking payant.",
+  entry_note: "À gauche du ponton.",
+  dangers: "Bateaux.",
   updated_at: "2026-12-13T06:37:41.209274+00:00",
   author: { display_name: "Marine" },
 };
@@ -19,6 +25,14 @@ describe("siteFromRow", () => {
       lakeId: "neuchatel",
       name: "Boudry plage",
       description: "Entrée par la plage.\nParking au port.",
+      facts: {
+        fromShore: true,
+        byBoat: false,
+        level: "advanced",
+        accessNote: "Parking payant.",
+        entryNote: "À gauche du ponton.",
+        dangers: "Bateaux.",
+      },
       authorName: "Marine",
       updatedAt: "2026-12-13T06:37:41.209274+00:00",
     });

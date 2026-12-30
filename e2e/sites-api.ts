@@ -51,6 +51,20 @@ export async function siteIdByName(
   return id;
 }
 
+/** Changes some columns of a site as another diver would, whoever changed it last. */
+export async function updateSiteAs(
+  request: APIRequestContext,
+  token: string,
+  id: string,
+  change: Record<string, unknown>,
+): Promise<void> {
+  const response = await request.patch(`${supabaseEnv().url}/rest/v1/sites?id=eq.${id}`, {
+    headers: headers(token),
+    data: change,
+  });
+  if (!response.ok()) throw new Error(`Site change failed: ${response.status()}`);
+}
+
 // Soft delete, filtered on deleted_at so a site already deleted is left alone.
 export async function removeSiteAs(
   request: APIRequestContext,
@@ -64,11 +78,15 @@ export async function removeSiteAs(
   if (!response.ok()) throw new Error(`Site removal failed: ${response.status()}`);
 }
 
+const FACTS = ["from_shore", "by_boat", "level", "access_note", "entry_note", "dangers"];
+
 export type SiteState = {
   name: unknown;
   description: unknown;
   entry: Wgs84 | null;
   lakeId: unknown;
+  /** The practical facts, by column. */
+  facts: Record<string, unknown>;
   deleted: boolean;
 };
 
@@ -79,7 +97,7 @@ export async function siteStateOf(
 ): Promise<SiteState> {
   const response = await request.get(`${supabaseEnv().url}/rest/v1/sites`, {
     headers: headers(token),
-    params: { id: `eq.${id}`, select: "name,description,entry,lake_id,deleted_at" },
+    params: { id: `eq.${id}`, select: `name,description,entry,lake_id,deleted_at,${FACTS.join()}` },
   });
   if (!response.ok()) throw new Error(`Site read failed: ${response.status()}`);
   const row = firstRow(await response.json());
@@ -90,6 +108,7 @@ export async function siteStateOf(
     description: row["description"],
     entry: typeof entry === "string" ? pointFromEwkb(entry) : null,
     lakeId: row["lake_id"],
+    facts: Object.fromEntries(FACTS.map((column) => [column, row[column]])),
     deleted: row["deleted_at"] !== null,
   };
 }

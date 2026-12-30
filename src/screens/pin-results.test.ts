@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import type { Pin } from "../data/pin-row";
-import type { Site } from "../data/site-row";
+import { NO_FACTS, type Site } from "../data/site-row";
 import { pinResults } from "./pin-results";
 
 const point = { lat: 46.9, lon: 6.8 };
@@ -20,6 +20,7 @@ const wreck: Pin = {
 const boudry: Site = {
   id: "boudry",
   lakeId: null,
+  facts: NO_FACTS,
   name: "Boudry plage",
   description: "",
   entry: point,

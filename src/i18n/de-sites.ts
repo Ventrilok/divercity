@@ -44,6 +44,38 @@ export const deSites: typeof frSites = {
       "Die Liste der Gewässer konnte nicht gelesen werden. Sie können den Tauchplatz trotzdem speichern.",
     unknownLake: "Dieses Gewässer gibt es nicht mehr. Wählen Sie ein anderes.",
     description: "Beschreibung",
+    // The two parts of the sheet that hold the practical facts.
+    gettingThere: "So kommen Sie hin",
+    divingHere: "Hier tauchen",
+    facts: {
+      wayIn: "Einstieg ins Wasser",
+      fromShore: "Vom Ufer",
+      byBoat: "Vom Boot",
+      level: "Schwierigkeit",
+      // The site in good conditions. The definition always shows with the choice: a level too low is a safety risk.
+      levels: {
+        beginner: {
+          name: "Anfänger",
+          definition:
+            "Man muss nicht tiefer als 20\u00a0m tauchen. Einfacher Einstieg, keine Strömung.",
+        },
+        intermediate: {
+          name: "Fortgeschritten",
+          definition: "Bis 30\u00a0m, oder steiler Hang, oder schwierige Orientierung.",
+        },
+        advanced: {
+          name: "Erfahren",
+          definition:
+            "Tiefer als 30\u00a0m, oder Strömung, schwieriger Zugang, oder ein Wrack, in das man hineintauchen kann.",
+        },
+      },
+      levelUnknown: "Weiss ich nicht",
+      // On the sheet, after the level: shows its definition.
+      why: "Warum?",
+      accessNote: "Anfahrt und Parkplatz",
+      entryNote: "Wo man ins Wasser steigt",
+      dangers: "Gefahren",
+    },
     save: "Speichern",
     cancel: "Abbrechen",
     movePrompt: "Ziehen Sie die Karte, bis der Kreis auf dem neuen Einstieg liegt.",
@@ -60,7 +92,7 @@ export const deSites: typeof frSites = {
       "Zu viele Änderungen an Tauchplätzen in kurzer Zeit. Versuchen Sie es in einigen Minuten erneut.",
     failed: "Speichern nicht möglich. Versuchen Sie es später erneut.",
     refused:
-      "Prüfen Sie den Namen (1 bis 80 Zeichen, ohne unsichtbare Zeichen) und die Beschreibung (höchstens 2000 Zeichen).",
+      "Prüfen Sie den Namen (1 bis 80 Zeichen, ohne unsichtbare Zeichen), die Beschreibung (höchstens 2000 Zeichen) und die Texte zu Anfahrt, Einstieg und Gefahren (je höchstens 500 Zeichen).",
     signedOut:
       "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und versuchen Sie es dann noch einmal.",
     conflict:

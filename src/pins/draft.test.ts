@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
-import type { Site } from "../data/site-row";
+import { NO_FACTS, type Site } from "../data/site-row";
 import { lv95ToWgs84, wgs84ToLv95 } from "../lib/coords";
 import { draftFromPin, fieldsFromDraft, movedDraft, newDraft } from "./draft";
 
@@ -9,6 +9,7 @@ const at = wgs84ToLv95(point);
 const siteNorth = (id: string, northM: number): Site => ({
   id,
   lakeId: "neuchatel",
+  facts: NO_FACTS,
   name: id,
   entry: lv95ToWgs84({ e: at.e, n: at.n + northM }),
   updatedAt: "2026-12-13T08:00:00+00:00",

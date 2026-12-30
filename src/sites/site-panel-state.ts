@@ -1,4 +1,4 @@
-import type { Site } from "../data/site-row";
+import { NO_FACTS, type Site, type SiteFacts } from "../data/site-row";
 import type { Failure, WriteResult } from "../data/write-result";
 import type { Wgs84 } from "../lib/coords";
 
@@ -7,6 +7,7 @@ export type SiteDraft = {
   name: string;
   description: string;
   entry: Wgs84 | null;
+  facts: SiteFacts;
   /** `null` when the diver's is not in the list; `undefined` while nothing is chosen. */
   lakeId: string | null | undefined;
 };
@@ -59,7 +60,7 @@ export function closeSite(state: SitePanelState): SitePanelState {
 
 /** « + Ajouter » then « Un site »: an empty form whose entry follows the map. The open site stays, for « Annuler ». */
 export function startNew(state: SitePanelState): SitePanelState {
-  const draft = { name: "", description: "", entry: null, lakeId: undefined };
+  const draft = { name: "", description: "", entry: null, facts: NO_FACTS, lakeId: undefined };
   return {
     ...state,
     open: true,
@@ -78,8 +79,8 @@ export function startNew(state: SitePanelState): SitePanelState {
 
 /** « Modifier »: the site's form, its entry staying put until « Déplacer ». */
 export function startEdit(state: SitePanelState, site: Site): SitePanelState {
-  const { name, description, entry, lakeId } = site;
-  const draft = { name, description, entry, lakeId: lakeId ?? undefined };
+  const { name, description, entry, facts, lakeId } = site;
+  const draft = { name, description, entry, facts, lakeId: lakeId ?? undefined };
   return {
     ...state,
     open: true,

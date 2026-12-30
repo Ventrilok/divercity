@@ -15,8 +15,19 @@ export async function listSites(): Promise<Site[] | null> {
 }
 
 // Left undefined, `lake_id` is not sent.
-function rowOf({ name, description, entry, lakeId }: SiteFields) {
-  return { name, description, entry: ewktPoint(entry), lake_id: lakeId };
+function rowOf({ name, description, entry, facts, lakeId }: SiteFields) {
+  return {
+    name,
+    description,
+    entry: ewktPoint(entry),
+    from_shore: facts.fromShore,
+    by_boat: facts.byBoat,
+    level: facts.level,
+    access_note: facts.accessNote,
+    entry_note: facts.entryNote,
+    dangers: facts.dangers,
+    lake_id: lakeId,
+  };
 }
 
 // The same database code refuses to delete a site that has pins and to save one on a water body that is gone.
@@ -50,7 +61,7 @@ async function guardedUpdate(site: Site, change: SiteChange): Promise<WriteResul
   }
 }
 
-/** Writes the name, the description, the entry and, when given, the water body in one request. */
+/** Writes the name, the description, the entry, the practical facts and, when given, the water body in one request. */
 export async function updateSite(site: Site, fields: SiteFields): Promise<WriteResult> {
   return saveResult(await guardedUpdate(site, rowOf(fields)));
 }

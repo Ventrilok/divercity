@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Site } from "../data/site-row";
+import { NO_FACTS, type Site } from "../data/site-row";
 import { fr } from "../i18n/fr";
 import {
   CLOSED,
@@ -27,6 +27,7 @@ const site: Site = {
   name: "Vaumarcus",
   description: "Entrée au port.",
   entry: { lat: 46.88, lon: 6.76 },
+  facts: { ...NO_FACTS, dangers: "Bateaux." },
   updatedAt: "2026-12-15T08:00:00+00:00",
   authorName: "Marine",
 };
@@ -36,12 +37,18 @@ const open = toggleFold(card);
 const editing = startEdit(open, site);
 const moving = startMove(editing);
 const creating = startNew(open);
-const typed = { name: "Autre", description: "", entry: site.entry, lakeId: "neuchatel" };
+const typed = {
+  name: "Autre",
+  description: "",
+  entry: site.entry,
+  facts: site.facts,
+  lakeId: "neuchatel",
+};
 
 describe("startNew", () => {
   it("opens an empty form whose entry follows the map, and keeps the open site for « Annuler »", () => {
     expect(creating.form).toEqual({
-      draft: { name: "", description: "", entry: null, lakeId: undefined },
+      draft: { name: "", description: "", entry: null, facts: NO_FACTS, lakeId: undefined },
       isNew: true,
       following: true,
       fromSheet: true,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { NO_FACTS } from "../data/site-row";
 import { CLOSED, openSite, startEdit, startNew, toggleFold } from "../sites/site-panel-state";
 import { shownPlace } from "./shown-place";
 
@@ -6,6 +7,7 @@ const point = { lat: 46.95, lon: 6.87 };
 const site = {
   id: "plage",
   lakeId: null,
+  facts: NO_FACTS,
   name: "Plage",
   description: "",
   entry: { lat: 46.96, lon: 6.88 },

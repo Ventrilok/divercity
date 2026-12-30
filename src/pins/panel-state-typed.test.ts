@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
+import { NO_FACTS } from "../data/site-row";
 import { draftFromPin } from "./draft";
 import {
   INITIAL_PANEL,
@@ -18,6 +19,7 @@ const sites = [
   {
     id: "start",
     lakeId: "neuchatel",
+    facts: NO_FACTS,
     name: "Départ",
     entry: start,
     updatedAt: "",
@@ -27,6 +29,7 @@ const sites = [
   {
     id: "typed",
     lakeId: "neuchatel",
+    facts: NO_FACTS,
     name: "Saisi",
     entry: typed,
     updatedAt: "",

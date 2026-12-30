@@ -1,5 +1,5 @@
 begin;
-select plan(52);
+select plan(65);
 
 -- Diver accounts are inserted as postgres: this transaction cannot take the supabase_auth_admin role.
 insert into auth.users (id, email) values
@@ -10,8 +10,8 @@ insert into auth.users (id, email) values
 select columns_are(
   'public', 'sites',
   array['id', 'name', 'lake_id', 'entry', 'created_by', 'updated_by', 'created_at', 'updated_at', 'deleted_at',
-        'description'],
-  'sites has the 10 designed columns'
+        'description', 'from_shore', 'by_boat', 'level', 'access_note', 'entry_note', 'dangers'],
+  'sites has the 16 designed columns'
 );
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.sites'::regclass),
@@ -57,6 +57,11 @@ select throws_ok(
 select throws_ok($$update public.sites set name = 'x'$$, '42501', null, 'a visitor cannot update a site');
 select throws_ok($$delete from public.sites$$, '42501', null, 'a visitor cannot delete a site');
 reset role;
+-- By column too: a right on one column would still end in 42501, refused by the write limit.
+select ok(
+  not has_any_column_privilege('anon', 'public.sites', 'INSERT, UPDATE'),
+  'a visitor has no write right on any column of sites'
+);
 
 -- Diver A creates a site
 set local role authenticated;
@@ -133,6 +138,54 @@ select is(
   1::bigint,
   'a description alone is recorded in the site history'
 );
+
+-- Practical facts. The site above was created and edited without naming them, as from a page still open on the
+-- previous version of the site.
+select results_eq(
+  $$select from_shore, by_boat, level, access_note, entry_note, dangers
+    from public.sites where name = 'pgtap Vaumarcus'$$,
+  $$values (false, false, null::public.site_level, ''::text, ''::text, ''::text)$$,
+  'a site sent without practical facts has none'
+);
+select lives_ok(
+  $$insert into public.sites (name, entry, from_shore, by_boat, level, access_note, entry_note, dangers)
+    values ('pgtap facts', 'SRID=4326;POINT(6.7573 46.8788)', true, true, 'advanced',
+            repeat('é', 500), repeat('é', 500), repeat('é', 500))$$,
+  'a diver creates a site with its practical facts, each text 500 characters long'
+);
+select throws_ok(
+  format($$insert into public.sites (name, entry, %I)
+           values ('pgtap long', 'SRID=4326;POINT(6.7573 46.8788)', repeat('a', 501))$$, note),
+  '23514', null, format('a new site with a 501-character %s is refused', note)
+)
+from unnest(array['access_note', 'entry_note', 'dangers']) as note;
+select throws_ok(
+  format($$update public.sites set %I = repeat('a', 501) where name = 'pgtap facts'$$, note),
+  '23514', null, format('a 501-character %s is refused on an existing site', note)
+)
+from unnest(array['access_note', 'entry_note', 'dangers']) as note;
+select throws_ok(
+  $$update public.sites set level = 'expert' where name = 'pgtap facts'$$, '22P02', null, 'an unknown level is refused'
+);
+-- The previous version of the site sends these columns only.
+select lives_ok(
+  $$update public.sites set name = 'pgtap facts kept', description = 'x', entry = 'SRID=4326;POINT(6.7574 46.8788)'
+    where name = 'pgtap facts'$$,
+  'an edit that names no practical fact is accepted'
+);
+select results_eq(
+  $$select from_shore, by_boat, level, access_note, entry_note, dangers
+    from public.sites where name = 'pgtap facts kept'$$,
+  $$values (true, true, 'advanced'::public.site_level, repeat('é', 500), repeat('é', 500), repeat('é', 500))$$,
+  'and it keeps them all'
+);
+set local role anon;
+select is(
+  (select level from public.sites where name = 'pgtap facts kept'), 'advanced'::public.site_level,
+  'a visitor reads the practical facts'
+);
+set local role authenticated;
+
 -- A site of our own gets a live pin
 insert into public.sites (name, entry) values ('pgtap pinned', 'SRID=4326;POINT(6.7700 46.8900)');
 insert into public.pins (site_id, name, type, geom)

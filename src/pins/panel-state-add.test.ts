@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Pin } from "../data/pin-row";
+import { NO_FACTS } from "../data/site-row";
 import { followedDraft, newDraft } from "./draft";
 import {
   INITIAL_PANEL,
@@ -32,6 +33,7 @@ describe("adding a new pin", () => {
     {
       id: "near",
       lakeId: "neuchatel",
+      facts: NO_FACTS,
       name: "Près",
       entry: place.point,
       updatedAt: "",
@@ -41,6 +43,7 @@ describe("adding a new pin", () => {
     {
       id: "far",
       lakeId: "neuchatel",
+      facts: NO_FACTS,
       name: "Loin",
       entry: { lat: 46.9, lon: 6.8 },
       updatedAt: "",

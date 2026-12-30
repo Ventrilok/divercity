@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Lake } from "../data/lake-row";
-import type { Site } from "../data/site-row";
+import { NO_FACTS, type Site } from "../data/site-row";
 import {
   CLOSED,
   cancelMove,
@@ -37,6 +37,7 @@ const site: Site = {
   name: "Vaumarcus",
   description: "",
   entry: onNeuchatel,
+  facts: { ...NO_FACTS, fromShore: true },
   updatedAt: "2026-12-15T08:00:00+00:00",
   authorName: null,
 };
@@ -114,6 +115,7 @@ describe("fieldsOf", () => {
       name: "Port",
       description: " Ligne 1\nLigne 2 ",
       entry: onNeuchatel,
+      facts: site.facts,
     });
   });
 
