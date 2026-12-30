@@ -48,7 +48,7 @@ export function useMapWiring(
 ) {
   const { markers, focus, follow, shown, onMarkerSelect, onMapTap } = wiring;
   const placing = follow !== null;
-  const measure = useMeasure(placing || focus);
+  const measure = useMeasure(placing || focus, markers);
   useEscape(measure.active ? measure.finish : wiring.onEscape);
   const chosen = placing || measure.measurement !== null;
   const { reading, readAt } = useDepthReading(readingUse(chosen, measure.active));

@@ -30,6 +30,7 @@ describe("pinMarkers", () => {
         label: "Épave du Lac, Épave",
         kind: "Épave",
         depth: null,
+        depthM: null,
         note: "",
         createdBy: null,
         selected: false,
