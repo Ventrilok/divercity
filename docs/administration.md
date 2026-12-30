@@ -104,8 +104,9 @@ body, the database refuses the whole update: rename that site first. An unknown 
 ## Loading or refreshing the useful places
 
 Defibrillators, parking, toilets and stops come from OpenStreetMap, as a `places.csv` file with the columns of the
-`places` table. The position is written `SRID=4326;POINT(6.8738 46.9524)`: longitude first, then latitude. The file
-replaces the whole table, so empty it first in the SQL editor:
+`places` table. Prepare it as described in `pipeline/README.md`, « Useful places ». The position is written
+`SRID=4326;POINT(6.8738 46.9524)`: longitude first, then latitude. The file replaces the whole table, so empty it first
+in the SQL editor:
 
 ```sql
 truncate public.places;
