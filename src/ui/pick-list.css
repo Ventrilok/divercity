@@ -1,0 +1,83 @@
+/* A field that opens a list under it. */
+.pick-list-box {
+  position: relative;
+}
+
+.pick-list input[type="text"] {
+  padding-right: 36px;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 10px center / 18px;
+  text-overflow: ellipsis;
+  /* With its label. */
+  scroll-margin: 28px 0 8px;
+}
+
+.pick-list input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.pick-list-drop {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  box-sizing: border-box;
+  width: max(100%, 240px);
+  /* Four rows and a part of the next: it shows that the list goes on, and fits above a phone's keyboard. */
+  max-height: 210px;
+  margin-top: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-popover);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.pick-list-drop ul {
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+
+.pick-list-drop p {
+  margin: 0;
+  padding: 14px 20px;
+  color: var(--text-muted);
+}
+
+.pick-list-drop p:empty {
+  display: none;
+}
+
+.pick-list-group {
+  display: block;
+  padding: 8px 12px 4px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pick-list-option {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* The pointer only tints: a list that shortens under it must not change what Enter takes. */
+.pick-list-option:hover,
+.pick-list-option[data-shown="true"] {
+  background: var(--surface-soft);
+}
+
+.pick-list-option[aria-selected="true"] {
+  background: var(--accent-soft);
+  font-weight: 600;
+}

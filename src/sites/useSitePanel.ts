@@ -10,9 +10,9 @@ import {
   closeSite,
   draftChanged,
   entryFollowed,
-  fieldsOf,
   fold,
   keepSite,
+  lakeChosen,
   openSite,
   startEdit,
   startMove,
@@ -24,6 +24,8 @@ import {
   type SiteDraft,
   type SitePanelState,
 } from "./site-panel-state";
+import { fieldsOf } from "./site-water-body";
+import type { LakesState } from "./useLakes";
 import type { SitesState } from "./useSites";
 
 /**
@@ -31,7 +33,11 @@ import type { SitesState } from "./useSites";
  * write the sites are read again: the sheet shows the saved site, and closes once it is gone. While the entry follows
  * the map, the point under the mark is the entry. `startId` is the site whose short card shows first, once it is read.
  */
-export function useSitePanel({ sites, reload }: SitesState, startId: string | null) {
+export function useSitePanel(
+  { sites, reload }: SitesState,
+  lakes: LakesState,
+  startId: string | null,
+) {
   const [stored, setState] = useState<SitePanelState>({ ...CLOSED, openId: startId });
   const state = withoutGone(stored, sites);
   const site = sites.find(({ id }) => id === state.openId) ?? null;
@@ -42,16 +48,19 @@ export function useSitePanel({ sites, reload }: SitesState, startId: string | nu
     setState(writeStarted);
     const result = await written;
     await reload();
+    // The message asks for another water body: the list no longer offers the one that is gone.
+    if (result.status === "unknown-lake") await lakes.reload();
     setState((current) => writeEnded(current, result));
   };
   const save = () => {
-    const fields = state.form && fieldsOf(state.form.draft);
+    const fields = state.form && fieldsOf(state.form, lakes.lakes);
     if (!fields || state.busy) return;
     void write(site && !state.form?.isNew ? updateSite(site, fields) : createSite(fields));
   };
 
   return {
     sites,
+    lakes,
     state,
     site,
     open: (id: string) => update((current) => openSite(current, id)),
@@ -62,7 +71,8 @@ export function useSitePanel({ sites, reload }: SitesState, startId: string | nu
     edit: () => site && update((current) => startEdit(current, site)),
     /** « Déplacer » on the sheet: the form, its entry following the map at once. */
     move: () => site && update((current) => startMove(startEdit(current, site))),
-    change: (draft: SiteDraft) => update((current) => draftChanged(current, draft)),
+    change: (change: Partial<SiteDraft>) => update((current) => draftChanged(current, change)),
+    chooseLake: (lakeId: string | null) => update((current) => lakeChosen(current, lakeId)),
     save,
     cancel: () => update(cancelForm),
     startMove: () => update(startMove),

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { Site } from "../data/site-row";
 import { text } from "../i18n/text";
+import type { NamedLake } from "../lib/lake-tiles";
 import { DepthLine } from "./DepthLine";
 import { EditorActions } from "./EditorActions";
 import type { PinDraft } from "./draft";
@@ -17,6 +18,7 @@ export type PinEditorProps = {
   editor: Editor;
   /** Every live site, to choose the pin's from. */
   sites: readonly Site[];
+  lakes: readonly NamedLake[];
   saving: boolean;
   onChange: (change: Partial<PinDraft>) => void;
   /** « Réessayer », once the depth could not be read. */
@@ -50,6 +52,7 @@ export function PinEditor(props: PinEditorProps) {
         <SiteField
           site={draft.site}
           sites={sites}
+          lakes={props.lakes}
           point={draft.point}
           onChange={(site) => onChange({ site })}
         />

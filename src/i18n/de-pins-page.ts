@@ -6,11 +6,11 @@ const counted = (count: number, one: string, many: string) =>
 export const dePinsPage: typeof frPinsPage = {
   pinsPage: {
     summary: (site: string, count: number) => `${site} · ${counted(count, "Pin", "Pins")}`,
-    lake: "See:",
+    lake: "Gewässer:",
     site: "Tauchplatz:",
-    allLakes: "Alle Seen",
-    // The sites whose entry lies outside every lake, such as on a river.
-    noLake: "Ausserhalb der Seen",
+    allLakes: "Alle",
+    // The sites without a water body: nobody has said which.
+    noLake: "Nicht angegeben",
     allSites: "Alle Tauchplätze",
     depth: "Tiefe:",
     upTo: (depthM: number) => `bis ${depthM}\u00a0m`,

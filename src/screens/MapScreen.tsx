@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Lake } from "../data/lake-row";
 import { text } from "../i18n/text";
 import { mappedLakes } from "../lib/lake-tiles";
 import type { LinkedView, MapLayer, MapLink } from "../lib/map-link";
@@ -10,6 +9,7 @@ import { PinsPanel } from "../pins/PinsPanel";
 import { PinTypeFilter } from "../pins/PinTypeFilter";
 import { ShareAnnouncement } from "../pins/ShareStatus";
 import type { PinsBoard } from "../pins/usePinsPanel";
+import type { LakesState } from "../sites/useLakes";
 import { useSitePanel } from "../sites/useSitePanel";
 import type { SitesState } from "../sites/useSites";
 import type { MapChoice } from "./pin-results";
@@ -21,7 +21,7 @@ import { useWideScreen } from "./useWideScreen";
 
 type MapScreenProps = {
   board: PinsBoard;
-  lakes: readonly Lake[];
+  lakes: LakesState;
   sites: SitesState;
   /** The site chosen on the map, kept while another screen is open; on arrival, the one the link names. */
   chosenSiteId: string | null;
@@ -48,8 +48,9 @@ const pinShareOf = (board: PinsBoard, formOpen: boolean) =>
   formOpen ? board.askToFinish : board.sharePin;
 
 /** The site's panel, opened on the site chosen before, unless a pin has been since. */
-function useChosenSite({ board, sites, chosenSiteId, onSiteChosen, view }: MapScreenProps) {
-  const panel = useSitePanel(sites, board.linkedPinId === null ? chosenSiteId : null);
+function useChosenSite(props: MapScreenProps) {
+  const { board, sites, lakes, chosenSiteId, onSiteChosen, view } = props;
+  const panel = useSitePanel(sites, lakes, board.linkedPinId === null ? chosenSiteId : null);
   const siteId = panel.site?.id ?? null;
   useEffect(() => onSiteChosen(siteId), [siteId, onSiteChosen]);
   useAddressBar(view, board.linkedPinId, siteId);
@@ -61,10 +62,10 @@ export function MapScreen(props: MapScreenProps) {
   useScreenTitle(text.map.title);
   const retry = board.load.status === "failed" ? board.retry : null;
   const wide = useWideScreen();
-  const onMap = useSitesOnMap(board, useChosenSite(props), props.signedIn, lakes);
+  const onMap = useSitesOnMap(board, useChosenSite(props), props.signedIn, lakes.lakes);
   const place = sheetPlace(board.panel, wide, onMap.chooseSite);
   // A new list at each render would make the map recompute its style.
-  const drawnLakes = useMemo(() => mappedLakes(lakes), [lakes]);
+  const drawnLakes = useMemo(() => mappedLakes(lakes.lakes), [lakes.lakes]);
   const heading = useRef<HTMLHeadingElement>(null);
   useMapChoice(props, board, onMap, heading);
   // Arriving by a link of the page just left, the keyboard lands on the map's title rather than nowhere; a sheet

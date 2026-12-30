@@ -1,9 +1,15 @@
-import type { Site, SiteFields } from "../data/site-row";
+import type { Site } from "../data/site-row";
 import type { Failure, WriteResult } from "../data/write-result";
 import type { Wgs84 } from "../lib/coords";
 
 /** The form's fields; a new site's entry is `null` until the map gives it. */
-export type SiteDraft = { name: string; description: string; entry: Wgs84 | null };
+export type SiteDraft = {
+  name: string;
+  description: string;
+  entry: Wgs84 | null;
+  /** `null` when the diver's is not in the list; `undefined` while nothing is chosen. */
+  lakeId: string | null | undefined;
+};
 
 export type SiteForm = {
   draft: SiteDraft;
@@ -13,6 +19,10 @@ export type SiteForm = {
   following: boolean;
   /** The site's whole sheet showed before the form, not its short card: « Annuler » gives back the one that did. */
   fromSheet: boolean;
+  /** The diver chose the water body in this form: a suggestion never replaces it, and it is written. */
+  lakeChosen: boolean;
+  /** The entry the water body was given for, when the form opened or at the diver's last choice. */
+  lakeFrom: Wgs84 | null;
 };
 
 export type SitePanelState = {
@@ -49,11 +59,18 @@ export function closeSite(state: SitePanelState): SitePanelState {
 
 /** « + Ajouter » then « Un site »: an empty form whose entry follows the map. The open site stays, for « Annuler ». */
 export function startNew(state: SitePanelState): SitePanelState {
-  const draft = { name: "", description: "", entry: null };
+  const draft = { name: "", description: "", entry: null, lakeId: undefined };
   return {
     ...state,
     open: true,
-    form: { draft, isNew: true, following: true, fromSheet: state.open },
+    form: {
+      draft,
+      isNew: true,
+      following: true,
+      fromSheet: state.open,
+      lakeChosen: false,
+      lakeFrom: null,
+    },
     confirming: false,
     failure: null,
   };
@@ -61,11 +78,19 @@ export function startNew(state: SitePanelState): SitePanelState {
 
 /** « Modifier »: the site's form, its entry staying put until « Déplacer ». */
 export function startEdit(state: SitePanelState, site: Site): SitePanelState {
-  const draft = { name: site.name, description: site.description, entry: site.entry };
+  const { name, description, entry, lakeId } = site;
+  const draft = { name, description, entry, lakeId: lakeId ?? undefined };
   return {
     ...state,
     open: true,
-    form: { draft, isNew: false, following: false, fromSheet: state.open },
+    form: {
+      draft,
+      isNew: false,
+      following: false,
+      fromSheet: state.open,
+      lakeChosen: false,
+      lakeFrom: entry,
+    },
     confirming: false,
     failure: null,
   };
@@ -100,8 +125,21 @@ export function entryFollowed(state: SitePanelState, point: Wgs84): SitePanelSta
   return { ...moved, failure: null };
 }
 
-export function draftChanged(state: SitePanelState, draft: SiteDraft): SitePanelState {
-  return { ...withForm(state, (form) => ({ ...form, draft })), failure: null };
+/** Only what the diver changed: the entry may have moved since the form was last shown. */
+export function draftChanged(state: SitePanelState, change: Partial<SiteDraft>): SitePanelState {
+  const changed = withForm(state, (form) => ({ ...form, draft: { ...form.draft, ...change } }));
+  return { ...changed, failure: null };
+}
+
+/** The diver chose a water body, or that theirs is not in the list. */
+export function lakeChosen(state: SitePanelState, lakeId: string | null): SitePanelState {
+  const chosen = withForm(state, (form) => ({
+    ...form,
+    draft: { ...form.draft, lakeId },
+    lakeChosen: true,
+    lakeFrom: form.draft.entry,
+  }));
+  return { ...chosen, failure: null };
 }
 
 /** « Annuler »: the open site's sheet or short card again, or what showed before a new site. */
@@ -146,9 +184,4 @@ export function withoutGone(
 ): SitePanelState {
   const gone = state.openId !== null && !sites.some(({ id }) => id === state.openId);
   return gone && !state.form?.isNew ? CLOSED : state;
-}
-
-/** What « Enregistrer » writes; nothing before the map gives a new site's entry. */
-export function fieldsOf({ name, description, entry }: SiteDraft): SiteFields | null {
-  return entry && { name: name.trim(), description, entry };
 }

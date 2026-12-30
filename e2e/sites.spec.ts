@@ -680,9 +680,13 @@ test("keeps the new site's form and its name when the name is taken", async ({
   const diver = await openAsDiver(browser, testInfo, "a");
   try {
     const taken = `Pris ${size} ${Date.now()}`;
-    await testSites.create(diver.token, { name: taken, at: { e: at.e, n: at.n + TAKEN_NORTH_M } });
+    await testSites.create(diver.token, {
+      name: taken,
+      at: { e: at.e, n: at.n + TAKEN_NORTH_M },
+      lakeId: "neuchatel",
+    });
     const form = await startNewSite(diver.page, at);
-    // Neither site has a water body, so both share one name space; capitals do not make another name.
+    // The form suggests the same lake; capitals do not make another name.
     const typed = taken.toUpperCase();
     await form.getByLabel(fr.sites.name).fill(typed);
     await form.getByRole("button", { name: fr.sites.save }).click();

@@ -166,7 +166,7 @@ function sharePinOf(
   };
 }
 
-export function usePinsPanel(askedPinId: string | null, { sites, depths }: FormSources): PinsBoard {
+export function usePinsPanel(askedPinId: string | null, { sites, ...etc }: FormSources): PinsBoard {
   const userId = useSessionUser();
   const { load, deleted, reload, put } = usePins(userId);
   const [state, setState] = useState(INITIAL_PANEL);
@@ -177,7 +177,7 @@ export function usePinsPanel(askedPinId: string | null, { sites, depths }: FormS
   const pins = load.status === "loaded" ? load.pins : NO_PINS;
   const { shown, filter } = useTypeFilter(pins);
   const sheetPin = shownPin(state, pins);
-  const form = usePinForm(state, { reload, put }, setState, { sites, depths });
+  const form = usePinForm(state, { reload, put }, setState, { sites, ...etc });
   const share = useShare(sheetPin);
   const { remove, restoring, onRestore } = usePinDeletion(sheetPin, state, reload, setState);
   const markers = markersOf(shown, sheetPin, form?.editor ?? null, state.placing);

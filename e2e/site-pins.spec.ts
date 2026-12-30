@@ -4,6 +4,7 @@ import type { Lv95 } from "../src/lib/coords";
 import { formatDepthM } from "../src/lib/format";
 import { openAsDiver, sizeOf } from "./divers";
 import { expect, test } from "./fixtures";
+import { pickIn } from "./pick-list";
 import {
   CLOSE_SHEET,
   chosenSiteOf,
@@ -117,15 +118,15 @@ test("marks the chosen site and leads to its pins, every type shown, then back t
   const rows = page.locator(".pins-table tbody tr");
   await expect(rows).toHaveCount(2);
   await expect(rows.filter({ hasText: `Danger ${stamp}` })).toHaveCount(1);
-  const lake = page.locator("label", { hasText: fr.pinsPage.lake }).locator("select");
+  const lake = page.getByRole("combobox", { name: fr.pinsPage.lake });
   const site = page.locator("label", { hasText: fr.pinsPage.site }).locator("select");
-  await expect(lake.locator("option:checked")).toHaveText("Lac de Neuchâtel");
+  await expect(lake).toHaveValue("Lac de Neuchâtel");
   await expect(site).toHaveValue(siteId);
 
   // The site let go, its lake stays, then every lake.
   await site.selectOption({ label: fr.pinsPage.allSites });
-  await expect(lake.locator("option:checked")).toHaveText("Lac de Neuchâtel");
-  await lake.selectOption({ label: fr.pinsPage.allLakes });
+  await expect(lake).toHaveValue("Lac de Neuchâtel");
+  await pickIn(lake, fr.pinsPage.allLakes);
   await expect(site).toHaveValue("");
   // Back on the map, the site is still the chosen one, with its short card; the address, opened again, says so too.
   await page.goBack();
