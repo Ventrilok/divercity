@@ -24,7 +24,9 @@ const SPOTS = {
 const words = fr.sites.facts;
 
 const formOf = (page: Page) => page.locator(".site-form");
-const noteOf = (page: Page, label: string) => formOf(page).getByLabel(label, { exact: true });
+// By its role: the label around a field also holds the text it opened with.
+const noteOf = (page: Page, name: string) =>
+  formOf(page).getByRole("textbox", { name, exact: true });
 const levelOf = (page: Page, name: string) =>
   formOf(page).getByRole("radio", { name, exact: true });
 const save = (page: Page) => formOf(page).getByRole("button", { name: fr.sites.save }).click();
