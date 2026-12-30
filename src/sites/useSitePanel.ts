@@ -24,6 +24,7 @@ import {
   type SiteDraft,
   type SitePanelState,
 } from "./site-panel-state";
+import { rebased } from "./rebased-form";
 import { fieldsOf } from "./site-water-body";
 import type { LakesState } from "./useLakes";
 import type { SitesState } from "./useSites";
@@ -47,10 +48,10 @@ export function useSitePanel(
   const write = async (written: Promise<WriteResult>) => {
     setState(writeStarted);
     const result = await written;
-    await reload();
+    const after = (await reload())?.find(({ id }) => id === site?.id);
     // The message asks for another water body: the list no longer offers the one that is gone.
     if (result.status === "unknown-lake") await lakes.reload();
-    setState((current) => writeEnded(current, result));
+    setState((current) => rebased(writeEnded(current, result), site, after));
   };
   const save = () => {
     const fields = state.form && fieldsOf(state.form, lakes.lakes);

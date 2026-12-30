@@ -120,6 +120,13 @@ test("saves one fact alone, and tells a diver whose site changed meanwhile", asy
     await expect(formOf(page).getByRole("alert")).toHaveText(fr.sites.conflict);
     await expect(levelOf(page, words.levels.beginner.name)).toBeChecked();
     expect(await dangers()).toBe("Filets.");
+
+    // Saving again keeps both divers' changes.
+    await expect(noteOf(page, words.dangers)).toHaveValue("Filets.");
+    await save(page);
+    await expect(edit).toBeVisible();
+    const { facts } = await siteStateOf(request, diver.token, id);
+    expect(facts).toMatchObject({ level: "beginner", dangers: "Filets." });
   } finally {
     await diver.close();
     await other.close();
